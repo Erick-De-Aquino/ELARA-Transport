@@ -29,6 +29,15 @@ window.ElaraOperationalData = (() => {
   let request = 0;
   const pendingReads = new Map();
   let readScope = null;
+  let serverRealScope = false;
+  async function confirmOperationScope() {
+    const scope = scopeIdentity(), token = generation;
+    const load = window.ElaraSupabase?.getOperationScope;
+    if (typeof load !== "function") return; // Older isolated clients use legacy exclusions.
+    const result = await load();
+    if (scope !== scopeIdentity() || token !== generation) throw new Error("Lectura obsoleta.");
+    serverRealScope = result.contract === "0058" && result.enabled === true;
+  }
   const identityTables = ["persons", "companies", "customers", "drivers", "vehicles", "cash_accounts",
     "services", "service_assignments", "cash_counts", "cash_discrepancies"];
   // QA exclusions propagate to children, never from a child back to its parent.
@@ -77,15 +86,18 @@ window.ElaraOperationalData = (() => {
   const has = (value) => value !== undefined && value !== null && value !== "" && value !== false;
 
   function isQaRecord(row = {}) {
+    if (serverRealScope) return false; // Server classification/RLS supersedes legacy heuristics.
     const marked = (o) => o && (has(o.qa_run) || has(o.qa_case) || has(o.entity_alias) || o.qa_fixture === true || o.qa_fixture === "true");
     return Boolean(marked(row) || marked(row.metadata) || qaIds.has(identity(row)) ||
       [row.notes, row.internal_notes, row.observations].some((s) =>
         typeof s === "string" && /(?:^|;)\s*(?:qa_run|qa_case|entity_alias)\s*=\s*[^;\s]+|(?:^|;)\s*qa_fixture\s*=\s*true(?:;|$)/i.test(s)));
   }
   function isLegacyQaRecord(row = {}) {
+    if (serverRealScope) return false;
     return legacyIds.has(identity(row)) || relationKeys.some((k) => legacyIds.has(row[k]));
   }
   function isOperationalRecord(row = {}) {
+    if (serverRealScope) return true;
     return !isQaRecord(row) && !excludedIds.has(identity(row)) &&
       !relationKeys.some((k) => excludedIds.has(row[k])) &&
       !(row.source_type && excludedIds.has(row.source_id));
@@ -123,6 +135,7 @@ window.ElaraOperationalData = (() => {
     excludedIds = new Set(legacyIds);
     pendingReads.clear();
     readScope = null;
+    serverRealScope = false;
     document.querySelectorAll("[data-operational-panel]").forEach((panel) => panel.replaceChildren());
   }
   function readAll(table, key = "id", scope = null) {
@@ -130,6 +143,7 @@ window.ElaraOperationalData = (() => {
     return shareRead("table", {table, key, filter, pageSize: 500}, () => readAllPages(table, key, filter));
   }
   async function readAllPages(table, key, scope) {
+    await confirmOperationScope();
     if (scope && !scope.values.length) return [];
     const readGeneration = generation, readRequest = request, actor = scopeIdentity();
     const rows = [], seen = new Set();
@@ -162,6 +176,7 @@ window.ElaraOperationalData = (() => {
   }
   async function readRpcPages(name, args) {
     if (!readRpcs.has(name)) throw new Error("Contrato de lectura no autorizado.");
+    await confirmOperationScope();
     const rows = [], seen = new Set();
     const readGeneration = generation, readRequest = request, actor = scopeIdentity();
     let expected;

@@ -1,0 +1,1111 @@
+{
+  "format": "elara.operation-scope.v1",
+  "tables": [
+    "cash_accounts",
+    "cash_count_items",
+    "cash_counts",
+    "cash_discrepancies",
+    "cash_movements",
+    "cash_remittance_items",
+    "cash_remittances",
+    "companies",
+    "company_contacts",
+    "customers",
+    "driver_cash_source_allocations",
+    "driver_settlement_overrides",
+    "driver_vehicle_assignments",
+    "drivers",
+    "expense_allocations",
+    "expense_documents",
+    "expense_payments",
+    "expense_reimbursements",
+    "expense_status_history",
+    "expenses",
+    "incident_comments",
+    "incident_events",
+    "incidents",
+    "persons",
+    "receivable_allocations",
+    "receivable_collection_attempts",
+    "receivable_notes",
+    "receivable_status_history",
+    "receivables",
+    "service_assignments",
+    "service_cancellations",
+    "service_closures",
+    "service_driver_progress",
+    "service_events",
+    "service_financial_status_history",
+    "service_financials",
+    "service_locations",
+    "service_passengers",
+    "service_payment_allocations",
+    "service_payments",
+    "service_price_components",
+    "service_snapshots",
+    "service_status_history",
+    "services",
+    "settlement_items",
+    "settlement_payments",
+    "settlement_status_history",
+    "settlements",
+    "suppliers",
+    "vehicle_documents",
+    "vehicle_external_owners",
+    "vehicle_maintenance_records",
+    "vehicle_odometer_readings",
+    "vehicle_technical_incidents",
+    "vehicles"
+  ],
+  "structural": [
+    "human_code_counters",
+    "app_users",
+    "roles",
+    "user_roles",
+    "app_sessions",
+    "user_driver_links",
+    "vehicle_document_types",
+    "vehicle_status_reasons",
+    "expense_categories",
+    "settlement_rules",
+    "incident_categories",
+    "app_settings",
+    "app_setting_history",
+    "configurable_catalogs",
+    "configurable_catalog_items",
+    "audit_logs"
+  ],
+  "functions": [
+    {
+      "signature": "accept_driver_service(uuid)",
+      "before": "cdfb6a0448ac5da923239f439f17d27a0a80d7779beca6ffb1e813d39c94d238",
+      "after": "4b266781ae0e0a1de4e97fa570d697a0adf81742d40c710bc61596c84eecdc48"
+    },
+    {
+      "signature": "accept_service_assignment(uuid)",
+      "before": "6e2f5ab3497fdd3284e29add10167db10a58bfdd1fbc17fd97aba222ba0326e5",
+      "after": "c45a33becb1e0561a3986f9bc0aa8b65c3f6dcc456f347db9fdc57f6ef8afbc4"
+    },
+    {
+      "signature": "acknowledge_incident(uuid)",
+      "before": "44eca7d83a2cff2ed7386f66aad2a7c4160b3ae5b527a08b6d17770aa5f170af",
+      "after": "27464f6ae7c01ddaea7d66ddae9c9e917db7cc3fe0cff668a54287f5fd64d532"
+    },
+    {
+      "signature": "add_incident_comment(uuid,text,text,boolean)",
+      "before": "67438084e7f492f8d639521fc18cdbb37f84d31481c17bf063189e6e223b2724",
+      "after": "2af15f1948d08486415aaa9f731db74aa6e31de261a6a31ba028075fb8d656b5"
+    },
+    {
+      "signature": "admin_add_company_contact(uuid,uuid,jsonb,boolean,text)",
+      "before": "21bbf8e3d346814656136bce6b532f78b39f0a055723b0c2cc87b190e15b8970",
+      "after": "92f1cde89d8d4ecca04d8da7855df7b12d004e29a51c5175a96048c7d1202d8a"
+    },
+    {
+      "signature": "admin_assign_driver_vehicle(uuid,uuid,uuid,timestamp with time zone,text)",
+      "before": "4cc0ed816abd8378be0a8672f9eea7372636185a1321e881e703aabb74311cef",
+      "after": "2cd5ed8147d0db0d828e3fb49886fd5fc9377bcecc703a68dd308cfdae3fbb73"
+    },
+    {
+      "signature": "admin_close_driver_vehicle_assignment(uuid,text,timestamp with time zone)",
+      "before": "7fb0ea20478e8117b77b22ddadf359a576fd9bc3535c915585566abbf711443c",
+      "after": "3b3d733600afaba77df33059eaa9b7ae3b2ed9908acc1e7fd3230d861c201449"
+    },
+    {
+      "signature": "admin_create_company_customer(uuid,text,text,text,text,text,text,text,text,text,jsonb)",
+      "before": "d2363bbbd60300546f7f1750f5b6460a67fcadf9b56909b46b159e059ac60291",
+      "after": "09fa73bf0567f9e114a3b4082ae807f47ee8d7a38ed53fa2f0ac40ceb69d3984"
+    },
+    {
+      "signature": "admin_inactivate_vehicle(uuid,text)",
+      "before": "b7ea41fcecec747b8eb6369f53949b664bc893e3250ea9b12f3482dbcfbaf273",
+      "after": "8b85a5021b13259242cdc182ef906c01c9ce4fa877b7197d4d7be3bca5f61b53"
+    },
+    {
+      "signature": "admin_initialize_operational_central(uuid,uuid,jsonb,text,text,boolean,text)",
+      "before": "189df60e730df2431095ae10d73c77ae2d277afc877bd9e7d2203a9721df2b0a",
+      "after": "c374c8851677cf573aa2c0b8fa51f45ca95e43ce4fe0b126d58a545c28980351"
+    },
+    {
+      "signature": "admin_register_vehicle_document(uuid,uuid,text,text,date,date,text,text,uuid,text)",
+      "before": "88088467e82976c6052e9184a09b4b99601591208336c8e4f905e94373b1e2b6",
+      "after": "7dfd60983bb513e270dba0fc6fc31de2293457bd4fd9bb45dcda6f7545ba4536"
+    },
+    {
+      "signature": "admin_revoke_driver_portal_access(uuid,uuid,text)",
+      "before": "a7cce3ecd9d8a23c0f31107e72cf422ee3780d1fbadd49704cdc9db6a1a182b4",
+      "after": "2efb695e8f9bc7af7125608e197a02724d13692095a36d911b189b11f0e46742"
+    },
+    {
+      "signature": "admin_set_company_primary_contact(uuid,uuid,uuid,bigint,uuid,bigint,text)",
+      "before": "f997886fed727fdab12697d2d2f8278fefeda499aaf4243d606ce2ba00433258",
+      "after": "d54cc585c6fca0a1c025613603eed741769ae59ee5f9624b92d9b038b3e1ec11"
+    },
+    {
+      "signature": "admin_set_customer_status(uuid,text,text)",
+      "before": "a3348c32c4bbaee0f5ecc491597cda2633356838e168f6e361e2d02b3229cc6b",
+      "after": "83305dcf3b692888eff092a1539ba5a2cedb87e4918b00f43d1ddeb0c8c30e99"
+    },
+    {
+      "signature": "admin_update_company_contact(uuid,uuid,uuid,bigint,jsonb,text)",
+      "before": "78932465879a84c12429b0a278147a0cef19e94ae0e613fef63fe011c80a23ef",
+      "after": "a5d5c0321d424125ddbc960df0715279de6ccd8b090733af1a025fe9a05d3ed9"
+    },
+    {
+      "signature": "admin_update_driver(uuid,text,text,date,text)",
+      "before": "49e458f57ff7d96868993f461a0148fb5e7e55d420cabbe4067c17fd8ea8900c",
+      "after": "a4d9dab68e115cf512a0efb98677de4ad43a752ad5d8906636662f63f69b1818"
+    },
+    {
+      "signature": "advance_driver_service_progress(uuid,text)",
+      "before": "3d4a212ac40232fcb151c6ea49c0f510bf7bdf550cc950220e1ceb580d34196e",
+      "after": "3d05627f7a85da45a932844f61def1ff3e142f99f7ac56fccb649ad0a8e8df7b"
+    },
+    {
+      "signature": "advance_service_progress(uuid,text,text)",
+      "before": "b5ec4e9225e184afa5f487df14e7c0bb242a03a8c15e0eba61e20fccca73b800",
+      "after": "d8b02399c2835a04ab959743bdbeea0ab145a77c1a519f31c85b10f2de78e8db"
+    },
+    {
+      "signature": "approve_expense(uuid,text)",
+      "before": "b0e7b028ff08f9ed400d34e17a73cbffd3a3c31b1ad565719d87c507fbd12fa9",
+      "after": "130abd72b3bea74dc3bb5653c3205cebdbf6ffbc38389b850215bd671eff0203"
+    },
+    {
+      "signature": "approve_settlement(uuid)",
+      "before": "fa0d1d4255227aefdd7e96d4deb12049896a7bac421eb036d53c0d5db3fbc3ba",
+      "after": "8adf68f9696d93c677398313a825ebe734ad9ae0a713fa9bd38abd53f7b64ede"
+    },
+    {
+      "signature": "assign_service(uuid,uuid,uuid,boolean,text)",
+      "before": "7abdaf99335dbfec586a8f98be05a300145fac0be902ddc640a4c672933438bf",
+      "after": "246ec069ec099a915f20425973299c0c65b5f43ad84eecf6c0804ed7f8937fc8"
+    },
+    {
+      "signature": "calculate_cash_account_balance(uuid,timestamp with time zone)",
+      "before": "9125b599eaad28c74789a3b72363352ccaba54a82d357b62fde855ca6e6ce81f",
+      "after": "9d0a797a91d1669362a457ea87c1def930d3a4886bd0648add72844bf638befb"
+    },
+    {
+      "signature": "calculate_cash_remittance_items_total(uuid)",
+      "before": "edfd37eafd71a676956dc25a6a36d1bab78a3536ccee2366a68d5f6a9923916e",
+      "after": "acbec00d8d029abe77febcc506c0b7cde76eb28eebb52736ac51d166f933c68a"
+    },
+    {
+      "signature": "cancel_approved_settlement(uuid,text)",
+      "before": "5ea0f092993dbd98eb81dde5dbe2751e65c6f39ddf8af814192031154d20b435",
+      "after": "60d9e78a4f734226decb6d1c331d432d3d850a5930b474d2362d87170672159c"
+    },
+    {
+      "signature": "cancel_cash_discrepancy(uuid,text)",
+      "before": "8b17f1514eb3ed725901bbbe492e3b2410528c8bca9edf4b4b8e4fef014e3faf",
+      "after": "5ba61e3efd0597ba791fd20623af3ba32b04fa3d801315315c27bf59cfbdff98"
+    },
+    {
+      "signature": "cancel_expense(uuid,text)",
+      "before": "b158f552e4e7ce9e412087c52e09d2f3760e0cba092becb757a7530cfbee2adf",
+      "after": "7e50fa14ed3cfbc66d2e622a3fb688f8a03cb478d48de39ee41436f756ddf081"
+    },
+    {
+      "signature": "cancel_incident(uuid,text)",
+      "before": "2aa0bbf74a3122eb31a87045f1db4a3503a5be091543c34b330b17ca23af8134",
+      "after": "0f1da584d467972fd129383933661742b555ddc955dad78bd1c379cfa8ecd57f"
+    },
+    {
+      "signature": "cancel_service(uuid,text,text)",
+      "before": "4f62c24922589e335caa62c9bd139c097819a3d569fbde8acb65fd70cc70d1c5",
+      "after": "f9e64d645ddc8edc20ac6c8623b425a3ff7ea84e6c88bb4027855ed49a6b8ae9"
+    },
+    {
+      "signature": "cancel_settlement(uuid,text)",
+      "before": "09fd223650b939aed6c67ea23b67d8a76e6872d0021db0ef6390704cb5a19935",
+      "after": "150883ac78e9e8d67437892ff0ab01f27e3322245c973b386148962e4adae2a5"
+    },
+    {
+      "signature": "collect_receivable(uuid,uuid,timestamp with time zone,text,text)",
+      "before": "bb3bb1cc8e8ab94b9021ed75d25fec13a9b7a9f94d577bab160d5521e2d89076",
+      "after": "de9d65df5ddeb5c9ef7addc369edd74bc89da6ef4c4e6a117d3ecd8d68c04e12"
+    },
+    {
+      "signature": "collect_receivable_cash(uuid,text,numeric,uuid,text,text,text)",
+      "before": "dc391bd02921df1a1d438eb1ed317269bb10778e30025dd89af2f50f9d9a41dd",
+      "after": "60e8455824aa5b9741d027be3c32e60e1e8a7930e37ded0a7ca471707cd5dccd"
+    },
+    {
+      "signature": "complete_service(uuid,text)",
+      "before": "4642dd3cb541fc4e89f861a4851d868697b4917588ed2743d135dd7a002a10aa",
+      "after": "e253016f5523c264d9028b007fcc807613dbe06df1bc7578066d65b3335e65df"
+    },
+    {
+      "signature": "create_cash_count(uuid,numeric,timestamp with time zone,text)",
+      "before": "0ddb2ed2cecd93b3c4c67a3f9094ded8273e3ac23109cdf07c4b362e062ff21d",
+      "after": "18598fd5ca37f77864549e5497681af0b4e575fcc6dd57ba77635f88bff6ea2e"
+    },
+    {
+      "signature": "create_cash_movement(uuid,text,numeric,text,timestamp with time zone,text,jsonb)",
+      "before": "56b20d1ba6d935289402439c3687433ddeac135b1b302330fa0ed3a299bf29d4",
+      "after": "67fbfe61cc3d22f9161450031c7b4aecdfd48d3b6877b6d669c550d8546e26bb"
+    },
+    {
+      "signature": "create_cash_remittance(uuid,uuid,numeric,text)",
+      "before": "02343a02b71810b94a740e35160329d4d0dd9f155a136d7186c1a76391781343",
+      "after": "68e984252c4421c79b48a319ab0af279136dbb881afb2a845443431539e45af4"
+    },
+    {
+      "signature": "create_driver_cash_discrepancy(uuid,text)",
+      "before": "ac9ebef30ed3430f7457726eace9e59523740f60fd687a511f9137caa1a83700",
+      "after": "1ea31d4a4eeb1cf21c4d616a46e7513a0574a6fb40791d58e48204361cb88555"
+    },
+    {
+      "signature": "create_driver_cash_remittance(text)",
+      "before": "889d1e736d6c56698d1f54c4ee72f9e5a26c32fe4d7193f3a0552bb19118c497",
+      "after": "d22c2d55f0f3e950057895824bd00a1b8905f932d4a3492e303699aaca18594c"
+    },
+    {
+      "signature": "create_driver_expense(text,numeric,date,text,uuid)",
+      "before": "e88017c95f2159d86ccd81913f00ed7bff2ccfdeb9128516ca2e329969d91677",
+      "after": "96d823aa6a33d5b1b21eec935696a9a9bdddcf0b9ddcc43d7775b3dec9f0b3cf"
+    },
+    {
+      "signature": "create_driver_service_incident(uuid,text,text)",
+      "before": "93dbd888c8018bae0d0f20efe271ce36b737c1113961c98fab26b1cc0ea450cb",
+      "after": "bb10a28d6d87f3ff4a5ce58bb2a472abe8318125478c80490100e213edaede0f"
+    },
+    {
+      "signature": "create_incident(uuid,text,text,text,uuid,uuid,uuid,uuid,uuid,text)",
+      "before": "03ccddad4ebe8223fd9b7d722bf37cf50ea73af5376dc1efda2dbbd0cb7f8af1",
+      "after": "1233400c73069f95a9ee03780c7d959f6924f65ce01edd3ab97c04f8e45b7c70"
+    },
+    {
+      "signature": "create_receivable_from_service(uuid,timestamp with time zone,text)",
+      "before": "dcf5672e3547abb611219c960b64df8679d534a54f5917c02ae1a5032c9cfcce",
+      "after": "9c61bc122b003fba7e306d4ea4459fea1a20d2788bb662dc735dbbe5f9e606c9"
+    },
+    {
+      "signature": "create_service(uuid,text,timestamp with time zone,text,text,text,text,text,text,text)",
+      "before": "a4811dd9e4bf2ebbde0b82892c1389b1d7a68d9c8dbbbb901c406aaed2b93a7b",
+      "after": "40d685a2f614c775d0c61dd1633a2a998b54cd51a47d56e4d1cc3c173f61d818"
+    },
+    {
+      "signature": "current_driver_id()",
+      "before": "f5a94c6bffa7690cc727a0b68071f1b25e77ed7232a9c66a5e620c7ba823d61d",
+      "after": "e4ee4b8236bb8a326631706dc7eae3f39bc3cbc035345caf7d75387fe3a9218d"
+    },
+    {
+      "signature": "driver_is_active(uuid)",
+      "before": "57e2428b0c678d64fcaa18746d4a3586809d318981b28dddcaee933eb5711eb3",
+      "after": "1e8731b405065de50f45129cacc4a8884f6636d9927321021b2b93a708d4fe23"
+    },
+    {
+      "signature": "elara_private.bootstrap_initial_superadmin(uuid,uuid,text,text,text,text,text)",
+      "before": "26b6df502bf9c3b8cdbe9ad83bc2c5e9754b26ec79773bc26c5df40bfb83df32",
+      "after": "8e0b9772b118fd3d3cdd0575d0d262fe16d25a4720d12e9469c664cea7da5d9b"
+    },
+    {
+      "signature": "elara_private.cash_close_driver(uuid)",
+      "before": "2ea10e647f890404c4687d40044d5211c3c6d0c61cd78ad3f4a83151891824ef",
+      "after": "c95d85d1974616b10c8e705c6c358f2fc3ce082e3d5a4a87453ed0b5d9edfa45"
+    },
+    {
+      "signature": "elara_private.cash_service_close(uuid,text,numeric,text,text,text,uuid,boolean,timestamp with time zone,text,uuid)",
+      "before": "9bc05b15f5c5a9ba750df0fc166c09a20ad2ac08c07e6d096310cfdaa6068c0f",
+      "after": "11d62ea771efc5e21bbaa936c4cb1b6765a32ea8f9239e481d480ebd444c9666"
+    },
+    {
+      "signature": "elara_private.catalog_person(text,text,text,text,text)",
+      "before": "bdce1b5691890ce0bb57296ae690c4068fb07420283609d3c6eafd4c4df53a75",
+      "after": "1f9ac2a0d2c8d11c0c5379a127972ea34c56295b3cfb73328b83c48bd5af0df6"
+    },
+    {
+      "signature": "elara_private.central_0051_snapshot(uuid)",
+      "before": "75142d7373c9b50df1f2dc69697b022410e6a334a9d758a2ce12aacbead3a5b0",
+      "after": "12c1b42b9e8bbd8c5ca92eda8c7796c434c74c88ad21484cf3a39bf106b4acda"
+    },
+    {
+      "signature": "elara_private.check_remittance_allocations()",
+      "before": "7198f2140c8c59c6644c36b4d75280e6afed62b460e5e661944fd252256a8cb6",
+      "after": "edebdaed38e45afea707c15cacd27a65367d8c123aab18fe6b71195717dcd283"
+    },
+    {
+      "signature": "elara_private.check_settlement_economics()",
+      "before": "50b1a9c3d651734886aad21e24ebe0b7e6b83d70a1f37c58aebf9a5fbcb160ef",
+      "after": "e42586addc8cef66b25179a05762fc09e3bf67bc40a6d599f21ad0934420fb35"
+    },
+    {
+      "signature": "elara_private.company_contact_company(uuid)",
+      "before": "45e286efb5e2327d9b0db8939642b970e420e0b4f61fc4e0e6e7200203eb2955",
+      "after": "91c87e98bd50ef35aada0d962abc8a7e1cc7ee888c99636c125f710d3b49f4a9"
+    },
+    {
+      "signature": "elara_private.control_0051_request(uuid,text,text,jsonb)",
+      "before": "f078b886f81485b0634684394c9fcc645fabceb6be173beb5786b10602d75081",
+      "after": "d8ee3130441b1ef87dda138b13bc915834e5b331924124d852e519f57ce95f1b"
+    },
+    {
+      "signature": "elara_private.guard_cash_account_identity()",
+      "before": "971f5bafd5ceaed9b06fe8ab37688796f560a4c1a38ed90e81164f7694dd793a",
+      "after": "b070ef6ac0e935e104186b4bfd935842d29870c4dffd62673e551e548425370e"
+    },
+    {
+      "signature": "elara_private.guard_cash_allocation()",
+      "before": "b29894b067b96f66b0dc34fd54fa3ef490179e49e0375f590e30029d614a7d4e",
+      "after": "9a538a1ae42702e7263d4f557783aeee8958c950518174cea103883116dafcde"
+    },
+    {
+      "signature": "elara_private.guard_cash_payment()",
+      "before": "fbd4b6e03d430fa3259966c8807840c719a7577e39477b2d8c437ec4a5271efa",
+      "after": "5d7987c634add8415687be7d9d7021b807803b1ab1e477da407e01f2d0140079"
+    },
+    {
+      "signature": "elara_private.guard_cash_reversal()",
+      "before": "64b5cd83273c32af9c4b0e623ba90d8514154af051263fdf6502fab5076a1ae5",
+      "after": "018237d2711735ef52d896cce821a841bc78f5ba31554185c6fdefedbecf42fa"
+    },
+    {
+      "signature": "elara_private.guard_reserved_cash_outflow()",
+      "before": "bfdd5b3b8889aeac564e468ec97256e7e22d6033c9e5510e254cd697bc9d642e",
+      "after": "8a84543c554e1c12a9dcf497440fbec7fb9890f4c7e01fe9c61148dcf5a5f19b"
+    },
+    {
+      "signature": "elara_private.guard_settlement_override()",
+      "before": "6bb0b1d3e86e94effcbcdc42e9333fab110b07258fe7dc962754b58cfd581574",
+      "after": "3d19ec2c33eef15397099d10dcf312fa5227dbc06465f6476520b1e692f27b77"
+    },
+    {
+      "signature": "elara_private.recalculate_settlement_legacy(uuid)",
+      "before": "70bd2d43d7a4e0a27f2e5f62f8e34cfe41759d2b4f08dcf86e992795fa1acc39",
+      "after": "b1eb46b176189156573beb5f50ca5dec6757b72b6dd13c2e0c003253dd518451"
+    },
+    {
+      "signature": "elara_private.service_percentage(uuid,date,text)",
+      "before": "f32908f8af3bc3ffe7d413e205cb0b5f1f84c4f92359062eb5e621f977053cd3",
+      "after": "85cc9d70acb458d0a205fcf92aa6f928e3a3775d138733ac231c243360f71a02"
+    },
+    {
+      "signature": "elara_private.settlement_plan(uuid,date,date)",
+      "before": "c99c86485dd3dccec6fe4bb6dcbbe986a1529433da6a07f2024c36fd7dbcc014",
+      "after": "1b5c6473f637d9d498e989e099388627aad6f440304d4b00a5872b25a92d514b"
+    },
+    {
+      "signature": "elara_private.sync_remittance_item_allocation()",
+      "before": "97db1ac516a01918654ce94cd9f73f7c6683f768320ca5f2d24f89991890966b",
+      "after": "5ac664be161e7d05ed2017d94c8039f41051b6870235fd6175c10a9548f7b587"
+    },
+    {
+      "signature": "elara_private.verify_cash_remittance_transfer(uuid,numeric)",
+      "before": "d332ce7ac9afc52af5dfb41beb68f1517d9b60326aa7b74afd1a248dbaf2ee8e",
+      "after": "2c167c57817d4826eddcae2e59114b4f9e88770c8a90bfa627e7f108e5409a58"
+    },
+    {
+      "signature": "elara_private.write_service_status_history()",
+      "before": "a6654f33343c3618854c95f00c0100cddef019ec59d79c8a3b91f9aa50f93897",
+      "after": "51374633189cc93ea55a3409bf9eada9a80083fbe32067802f57372c79620499"
+    },
+    {
+      "signature": "expense_is_locked_by_settlement(uuid)",
+      "before": "af300752fea222708bd2d518e38ab3bd76660fb8fd3b16b2e1f4cad86985e8e4",
+      "after": "8231354527c43a84da04049e7178a4d7e91266e6eae65e04f22b8eb1d6ff2792"
+    },
+    {
+      "signature": "finalize_service_pricing(uuid,numeric,numeric,text)",
+      "before": "5061ae121229e862ec2554e01037afacb4fdf416ff41524a13bd33cc7e58ba8d",
+      "after": "7b8b0d680fa92c4d734de745f4cb7c7c1947e9c56c5c96437e24c7b043f5d778"
+    },
+    {
+      "signature": "generate_settlement(uuid,date,date,text)",
+      "before": "5287286b32d872918fc3519dab8160915ed157decdd0b8d39885ab1574593460",
+      "after": "fcbaeb4fdafc43ccfb1cc1de02565fd9ef638719ee4b9629569c50eac07336d7"
+    },
+    {
+      "signature": "get_admin_cash_discrepancies(text,text,uuid,text,integer,integer)",
+      "before": "3f65401630d7095898e21ac059045bb6acab2be247b53c3fd667e43e6beaad58",
+      "after": "ea93e955436afb419061198a73148357282dbf480f81f277c88b03fcb63c6d7c"
+    },
+    {
+      "signature": "get_admin_cash_discrepancy_detail(uuid)",
+      "before": "245ff76104f92c7fb30541cdcc0949dc3e103f11568af1dd9e719b0727b7e790",
+      "after": "eaf559e172f7e66d950c5b0228567ede1bc1cec4a426cea3b05a9ec898acbc69"
+    },
+    {
+      "signature": "get_admin_cash_movements(uuid,text,text,timestamp with time zone,timestamp with time zone,text,integer,integer)",
+      "before": "102d35a6cd47db4c889954adfdf031203cc3d6fbf3bd6271e0f30416f0dfd9cf",
+      "after": "f6695898c9bdab50bb605b9e5ee1faab21c5c45fbc3fcfd43c9a24ab9e21e9ff"
+    },
+    {
+      "signature": "get_admin_cash_remittance_detail(uuid)",
+      "before": "605c3b73c04291f89d176e1d008a0331370615feee9da7db08b72f4bed5f93da",
+      "after": "81cbaaa76fd96473e964d5efd5484467ac410f4c095638e4193a8df78a731ced"
+    },
+    {
+      "signature": "get_admin_cash_remittances(text,uuid,text,integer,integer)",
+      "before": "3a1721bd51c054acc840047a6c4683db013c6fba47098fa382d55a6f66c76bda",
+      "after": "74023f1586483e5744db7ad25665eb11674ba5844762c1b9e8c5104479684910"
+    },
+    {
+      "signature": "get_admin_driver_portal_access_context(uuid)",
+      "before": "6613b58d75562224d6531f3baa1e5e454754f4ed00d404dd0d3b5dd42a798aa1",
+      "after": "4a11bea2cc3623bbf2bfdf3a4c855bd8dbb2c491d2e21dc94b8b4496af5c0921"
+    },
+    {
+      "signature": "get_admin_expense_detail(uuid)",
+      "before": "de00b018f88076fec5bcb5d16ba6ce559bdd61a7f5a6bdf9b9d1017984803a54",
+      "after": "5ee2ec6d7aa8eeb40b9e3e0460d918fef28e5d2e8370486ee825494af764246e"
+    },
+    {
+      "signature": "get_admin_expenses(text,uuid,uuid,uuid,text,text,integer,integer)",
+      "before": "f99de449a2b124bc6fc3a0855342fa00b41788c79b30ddf5c2956aef006be3f9",
+      "after": "058b68aea673f69fd68effb35aea3636eefcdc847a59e83910521a02c6dd9398"
+    },
+    {
+      "signature": "get_admin_operational_central_context()",
+      "before": "ead1d492cb20dbc2063832132d1c9a9084cacb023ab73b88724a43758e74aa79",
+      "after": "70b467e0da6b27adb16af52fdf9d61d73dea4cfe81a0515d94f1b3a0bc9fd93c"
+    },
+    {
+      "signature": "get_admin_settlement_detail(uuid)",
+      "before": "a3e54847c61525b00bc6f2c5a5d4bc069803aea8ec1ad5a6705eb01e27deab95",
+      "after": "fa22fb93e1b65414be06430a23ec26336523176ee8bd34fe5be856d8d3add91d"
+    },
+    {
+      "signature": "get_admin_settlements(text,text,uuid,text,date,date,text,integer,integer)",
+      "before": "b200c592e67eabc219a26c3cfa04f3f895725ca473ffd0bbcf564344a5a5d653",
+      "after": "ff737c41cc69f38b5c61b06a4ca9b565ac2dddeb93a71f16f4f431171297a2b1"
+    },
+    {
+      "signature": "get_driver_cash_finance_summary()",
+      "before": "fa1dc0b475fdafdd6c77f576e4caeac6b0f2f2c640014cf4b695fa04ef950d43",
+      "after": "25e8c747e994845ea9889e7be6c38a074dbb1bd6f761761bdb18a712733dd9cc"
+    },
+    {
+      "signature": "get_driver_expense_detail(uuid)",
+      "before": "71c705feb3ea8174d8e3ec528c9c2ee5c03e846455fe9721e7da41cafa09dd44",
+      "after": "589efacd3168168a1a0f60ce79e4f7f768b4608e1f823ce590f5e91763b28c45"
+    },
+    {
+      "signature": "get_driver_expenses()",
+      "before": "cfe9566a78a615d9ecd0703a42297497772f546a8239ec7b0727e29b6b3f8b0c",
+      "after": "949934cf6ef8e30e19555bb1b34f2f95c3d563d6cc2fa887e2eec0739089dbea"
+    },
+    {
+      "signature": "get_driver_service_overview()",
+      "before": "dfb7269de7c3e5d1259e8d8daca676ddfcf1faed35a63362ca0eb95afd92e033",
+      "after": "93b487ae0e60710e9db91264db2bab949a1ed3abe439e340b52d6aa26353e489"
+    },
+    {
+      "signature": "get_service_financial_close_context(uuid)",
+      "before": "59d8c9884fb00280e08c3343399b9a3d3541029aaaba8ddc5a4a4cd5cf74c7b6",
+      "after": "fd99522719af5913e959805d5504b2f9942b17760fd95a5984368abc31324d5a"
+    },
+    {
+      "signature": "has_available_internal_driver(timestamp with time zone,uuid)",
+      "before": "7aeb67aab1131922083e2e9be81c35af98187bb6a8d0a4ae8420bee648fb0ea7",
+      "after": "d9ed521d64374f11ad1db71f53507c75b6bb37e37adb60cfb352ea15b811fb7f"
+    },
+    {
+      "signature": "investigate_incident(uuid)",
+      "before": "145a7dce27750db14e05b7eb21f8dda6472ca140a44f89a97db13242ccc7b4be",
+      "after": "e4b438979315f67e7d04c6f68b7609205dea019bb172ea2b336667a554d49312"
+    },
+    {
+      "signature": "pay_settlement(uuid,uuid,timestamp with time zone,text)",
+      "before": "f7b048024e1c57f09f8e3b58b8aee840776c30bcb2e993207244a2cab89d8eec",
+      "after": "fadb459519d5548ecd53a4ccc4beaec307c991f6c7e6761b595e3d6e2fa5181e"
+    },
+    {
+      "signature": "prepare_cash_count()",
+      "before": "d3470b2dc96f313aff2805b26c5bbb5411c055d2f93779062ed0bee43c3ecce1",
+      "after": "4f085d91c7182bf3f0c6a557557bd8fe043c0aa86b915cbaacda7f8c58cd6d21"
+    },
+    {
+      "signature": "prepare_cash_count_item()",
+      "before": "aec14c6ab26f692c3c1c83ccd24f66d5ff9e21d06d6fe8fab1a511911619e865",
+      "after": "bf849aa5383e18f74c3e108b07ca9f22641ff83fb42874f98e91c863bb564ef2"
+    },
+    {
+      "signature": "prepare_cash_discrepancy()",
+      "before": "0a20617c38f85698b436cf96beed334cd7400476a083591c978b4844940e1b35",
+      "after": "d83188c7d028c35c6a9d98fe2f66fc6d73c774f27a2e2736e9c77afb05248eee"
+    },
+    {
+      "signature": "prepare_cash_remittance()",
+      "before": "052499d2eb33d9a05c645a13d36f8a9a6c5a80b772f3b104feb622f406a32dad",
+      "after": "7b546b11828b7ff29fb64a62e96d78c3ee1a2e5f5111cc84fbdd6d5fe7a3b729"
+    },
+    {
+      "signature": "prepare_cash_remittance_item()",
+      "before": "5e902a17e0a440a4889ed03a54461386cdec517153a595da342bf1d63a3d1acf",
+      "after": "1fb6fe55f20bdba00374407fda4b60d896ed97dbf0de537f0b7bf9e915389dba"
+    },
+    {
+      "signature": "prepare_expense_allocation()",
+      "before": "a5218de9b5c59e181a6bbe6e934b2148255f47dc4426e8a7218231129c7b810d",
+      "after": "e3e799341765e7b0869bc4b82005aff7f9d7f113a3813ce567359ffb76d8c3e9"
+    },
+    {
+      "signature": "prepare_expense_document()",
+      "before": "80d0c264721cfc4b4d7427012f36414a8cfc414a65eded0c02ce6dc36cfc5888",
+      "after": "b636a537c8843d0110a00e794c8faae89b4e3732f66cafe80c72c4dea2a2b6fd"
+    },
+    {
+      "signature": "prepare_expense_payment()",
+      "before": "f6c6d0e3bc9f7e83a1f522443eb1bd4f6c021d3ad19f1e309682c514a9050350",
+      "after": "ae02222a9ca718e101c5dddddb9b167499bbdac2cbf54438f3559133863e93f5"
+    },
+    {
+      "signature": "prepare_expense_reimbursement()",
+      "before": "1d35a9b4b7ec437fb3fc585ec46d0ee9d47ca600c546f20ee3634c0efca8bea6",
+      "after": "2707b25ba2ebe2b0878df62b06fea5a2c5779eff0631d7a4358b68e6fb29ca24"
+    },
+    {
+      "signature": "prepare_incident_comment()",
+      "before": "74c27dad9b6abe98bdaeb278ffedee95014c4169a1f86359f170511bdda70eeb",
+      "after": "a897c4af8ab769e120f301a3d4de71eb97a892fa1208a045332fcfb29819d96c"
+    },
+    {
+      "signature": "prepare_receivable()",
+      "before": "e7e431b4c10d6e869f77b268b8c0939c8abc23701b5d6a21b18e596f7015e435",
+      "after": "d7b2d07a6a2c9d0d2a4e5726e7e617bc8d24d3eaf0486e5b94977d56ab22fb78"
+    },
+    {
+      "signature": "prepare_receivable_allocation()",
+      "before": "7e191ef67e04ca5b3913fa1de1aa41a26c52be77ac5e73c2f2858ccab50ec41c",
+      "after": "fa0ade3504ffbab4ff53916700a669c8f61d12462d88c9b42cd4fea41ce71df8"
+    },
+    {
+      "signature": "prepare_receivable_collection_attempt()",
+      "before": "23ea59e82167fbbc8bf0850848a3003ec47f5b92ba0f8977cc42a37e39ba4db3",
+      "after": "513591af2a40500b634fb3c91c4d607950ae33fb75a2d89491ea4a032ca94073"
+    },
+    {
+      "signature": "prepare_service_financial()",
+      "before": "067f44e9679bac3dde5f83185b4697b50783eb16ff47fd9aa8237d0f9491bed1",
+      "after": "31de5c9443d7f1e53502ac38816dae0ac47047b82e644eb44998cf95287f22ad"
+    },
+    {
+      "signature": "prepare_service_price_component()",
+      "before": "046af2c365c957920b74469ce3757b649a95f1c245a246f1dcdae49c09c27a39",
+      "after": "5ffc56a1f074e3822c53e2ea9a49affdd1c0453c6635ef9f86b1a9a3bc95ee56"
+    },
+    {
+      "signature": "prepare_settlement()",
+      "before": "cb7863cc0c8b1df308709db8dd8531a2040373d59bad5e7bfbd752be37876c83",
+      "after": "2acfd1d8ae999a521b5335a18fc50f2806d4eb45a0dba7d2efeb4b9d707621e9"
+    },
+    {
+      "signature": "prepare_settlement_payment()",
+      "before": "8dac34d7f138dbf8c51737eb5dd6e839f151ece046e455991a9f4f9ab09264d9",
+      "after": "55e55253f6429dff3d53f948fab0f47693ff52780b97cc83f0627ff4f5021b53"
+    },
+    {
+      "signature": "prevent_cash_account_delete_with_movements()",
+      "before": "0e45b57f47679f7538a5c246be9f11da3a2f76f84ac0cdfd070a188024fd3665",
+      "after": "f130ea5b5d4cded8abb164469deba42a88e8d632203e87fd9dd6430ed9a44229"
+    },
+    {
+      "signature": "prevent_expense_category_delete()",
+      "before": "3868f222e45567926ab3913fa2895390e8b606ab5956d1a6c99e27716f6c4cdd",
+      "after": "a22eede875709554838372b8be5ee1b0618869bfbbbb6eaf1bd03a6ff2821053"
+    },
+    {
+      "signature": "prevent_incident_category_delete()",
+      "before": "fc3fba74c4b5137637c60c40df3672ad4c6fb552a95221b08739af13cd5675c5",
+      "after": "5c37c158d945dd603a5fe54b92d066a2880cba3dc5e8526efbd5c1abb90d4e16"
+    },
+    {
+      "signature": "prevent_service_physical_delete_with_history()",
+      "before": "ecba028d569315d0608974c6862266ed244fc56eac5af7d7beeb67da1563d31c",
+      "after": "6261814ae1090cc3b4ceb8afbc6f6f8d0dd81b71c97250822e07fe5b98849a41"
+    },
+    {
+      "signature": "provision_driver_cash_account(uuid)",
+      "before": "7d150b291e1e6a530acf3defcf5239aca44c9352871a72c8f1976f4b60cd7320",
+      "after": "d284f5f5865aa9441bce52e55a77e5d5ae71e2d81d6fe18fe4b3cbbc457fd82f"
+    },
+    {
+      "signature": "recalculate_cash_count(uuid)",
+      "before": "1b44f719e6401b18ede22be48984967c20de69982ae20f267a43cc3bf0cd6641",
+      "after": "57b0d7ca063ff364f4bf5b1e695f5cdf062b744a6a4896102e7fb76cea5b80b4"
+    },
+    {
+      "signature": "recalculate_expense(uuid)",
+      "before": "2d1fb23b43079a9d1152b3625ec691f004c2c802aed10988c0abeabedd4ee724",
+      "after": "f15fdd7eef69ca0fcf4db3b233dc341f6df2afdd7949b5f149f36bdae5fd0aff"
+    },
+    {
+      "signature": "recalculate_receivable(uuid)",
+      "before": "1e6c338de4507ac84093b623fce03f79a113ae1854425b49143958509bb74983",
+      "after": "47f9effb2d2a313ee8c56a32b08137578ef03416525db129c23aeb4108547200"
+    },
+    {
+      "signature": "recalculate_service_financial(uuid)",
+      "before": "bd8bad027d7ad91a9f17e3b2b8bd19e7e3815037aa906e79bbb0d02748c07d76",
+      "after": "5d4c90f6118ff2eb8b399dae72a5d52ef545fed75f83620c34a54f3d5ca95fde"
+    },
+    {
+      "signature": "recalculate_settlement(uuid)",
+      "before": "d679d41f9ccfc62f5695204562b9c86e8a2a9d3e5d28948781d5eeb75f91d008",
+      "after": "56ba10dc2d9ee7999c879b767f99baa85428aa0ca7310851036f927f47bdf712"
+    },
+    {
+      "signature": "recalculate_settlement_from_item()",
+      "before": "828017f142a0fafa5831ea537f6f1ec0f778126ca6075e624aaec11ba9baaf71",
+      "after": "b5141e17a4ed7c6d225db6ecb83a2aa9030a86e3e47b3d0e1d5a5f6c1c0c9b19"
+    },
+    {
+      "signature": "receivable_is_overdue(uuid,timestamp with time zone)",
+      "before": "381d4cc3e86d2c402eec2be9157317aaa46200ea818e7cabe6df019d37b2e6fd",
+      "after": "fe543ce55ef3ac36aadf2c6fe03a9477c93d3ff26bb57837287d1bc6f186d4e3"
+    },
+    {
+      "signature": "receive_cash_remittance(uuid)",
+      "before": "42e648d6cca2213872b72e255d73dd81c038f43f76a1c0eca900fab14262fdd3",
+      "after": "46404e292b3d24b394a452baca839f8631d9915e0baeda71f12ef03efe522af3"
+    },
+    {
+      "signature": "record_receivable_status_change()",
+      "before": "82ae08177e388564bf85e813ba160a0b6b509aa6e65ea3d095b8453274416130",
+      "after": "1dc5156859619984d19537593472cf5566648e050b54da0dbcc5d23d00e0ddf8"
+    },
+    {
+      "signature": "register_expense_payment(uuid,uuid,text,timestamp with time zone,text)",
+      "before": "050eaaa24f4ae8ab4802fa1870b8c12b19ea45ca12261e34cddd69ca142bc286",
+      "after": "99908483dfbcebb2899c290e2c2884edb422bea6b0041f7306f3ea0c96f3de62"
+    },
+    {
+      "signature": "register_service_payment(uuid,numeric,text,uuid,timestamp with time zone,text,text,text)",
+      "before": "4441013fe9dd0c31ce3db32abd48a88d837a620e14b1d529a521836137a2f5cc",
+      "after": "028521512134473af52f8b0448b08f7343de0578c69539095ab73881f9ddf270"
+    },
+    {
+      "signature": "reimburse_expense(uuid,uuid,text,text,text)",
+      "before": "8cc58a56f6d40dc6c0545b213d3ca15307635a9585fddd9f63e9e4b00612c896",
+      "after": "45d5f01646d78be3dfebde8cce98ecac516c6ba668304e7e6bf8c9483c76d245"
+    },
+    {
+      "signature": "reject_expense(uuid,text)",
+      "before": "120be816c8cb1cc732bf7329f2e8e8fd3e56f76ef2eca3e4b7c4cd5bcc488a2a",
+      "after": "c482e185b7ec832f1664a84c5dece3107acd52f48699d0aca86bfd52a2876654"
+    },
+    {
+      "signature": "reject_service_assignment(uuid,text)",
+      "before": "4c271b07c4a339ff48b16bca58690dbbeb339744e59aa1ef4963b7594464b4d6",
+      "after": "849c0c1ce83d7e4c312360e389de2e9eec8887ca52ce341898ad20c6053bf545"
+    },
+    {
+      "signature": "reject_settlement(uuid,text)",
+      "before": "c4f4b76a33dce1be45247cd092949fa99f27fd53bfdbe740392bbae14e1ad23c",
+      "after": "797cc2ac915ee645cb066c30675662efdd02cea64e9ce569f07bd350205b1723"
+    },
+    {
+      "signature": "resolve_cash_discrepancy(uuid,text)",
+      "before": "e9ed0b397ba92c1416f4c6634e88346aa237d6d82c366b435270c5bff539c6a7",
+      "after": "8965218c4f6328a8fa5d8c1e1a9bcfaa96ed295c71418bdc05b05e0923ec9c73"
+    },
+    {
+      "signature": "resolve_incident(uuid,text)",
+      "before": "7f988e101e8e30c671907c6d2eb53b82e4d0d1fed597de6f6c79fdc8d0e81be9",
+      "after": "8cd613627fa6f94eff26750a4c780c4d819530adf481e5b1d5feec243dadd646"
+    },
+    {
+      "signature": "reverse_cash_movement(uuid,text)",
+      "before": "0c04acba74d4cf53540b45ea9078bbd8bce0eaf6a3ee71ea9f23c5060c40a21e",
+      "after": "477c3c12514150c680680131d9edc3752fb02eca0f7b09447074f31dd60094f6"
+    },
+    {
+      "signature": "reverse_service_payment(uuid,text)",
+      "before": "730f48614c0055feb0e43a543325dbae8da1f160cae0b4739f97fca7c2f4b180",
+      "after": "63276292148af5391df6cc3d531b32cadb1b5973b9040a1bae05cc89d761311a"
+    },
+    {
+      "signature": "review_cash_discrepancy(uuid)",
+      "before": "04f347b0aec2a618c3bf3c4e503097dd2cf4968c0e1ab9bb77757862f0555eb8",
+      "after": "923cd2f9449926276da6292219309c918312f70437aab609346228dcae7319f3"
+    },
+    {
+      "signature": "rls_current_driver_id()",
+      "before": "0baf4b9cc67e7df6087ade6a123e742028daf2a52936bf8aa1ac50632952ffe1",
+      "after": "863614fd1c5b1c1d508dd4d751324221908e1be73c409700cc8192b170a5de6a"
+    },
+    {
+      "signature": "rls_driver_can_access_customer(uuid)",
+      "before": "745b97fe83eea2ede9b7d569777cc55fa87c3c355251b25e5609404ce117079d",
+      "after": "27d85dd5a399de83a1ef69e012141ce3b0ef3082cd69979a26cf2ba0d7b8c9a9"
+    },
+    {
+      "signature": "rls_driver_can_access_incident(uuid)",
+      "before": "2f909c724f83a5550450075b72b78108f416c4d9967fcb0dc4802ed66e4fb804",
+      "after": "cac0a6c7e16787841a388715a9ec084c66227ffb9a9d7687171008a2a67aea46"
+    },
+    {
+      "signature": "rls_driver_can_access_remittance(uuid)",
+      "before": "eecab32da2f22b8001b9b2d67e06d08c4ed3cbf15c911ecb0c64565db1c83b5f",
+      "after": "f16552be8b88ce2bf09b20c2a2d5df87b95351708543c7f6526042e6f6f681e8"
+    },
+    {
+      "signature": "rls_driver_can_access_service(uuid)",
+      "before": "abec4ec4dea2b2940a9eecb9336b3b4b058d57ae6aef16984db6eb82bd106b5a",
+      "after": "75f3a84205f606e015854962b75dc558b731378d6442eeccabcc17477a2decd1"
+    },
+    {
+      "signature": "rls_driver_can_access_settlement(uuid)",
+      "before": "7ed6edeb2adfc511c45015dde6e43ad15787e898aa1e49dbc920161a586ff89a",
+      "after": "453c79e1a8b376766856523bb6cd2808e52f6640761e8c0bb56f7aa3240fa257"
+    },
+    {
+      "signature": "rls_driver_can_access_vehicle(uuid)",
+      "before": "e701c1a1d62fdb35ccb7aa684443223a774c4b380691ac411d28d95f727bd589",
+      "after": "bdc7135ddb7e29530214575946d7d3294018c489d57cfb12d646380bd37aa8ed"
+    },
+    {
+      "signature": "start_driver_service(uuid)",
+      "before": "354866ce1ce175523433ec9a5542f9bd5813c1ec0f48d1a461e9c1db0e8f48af",
+      "after": "c472f67ea21893d2587c9ad4a1008983f526e5f7f2164edff73ce7c03b9544e6"
+    },
+    {
+      "signature": "storage_expense_document_path_is_valid(text,text)",
+      "before": "0775d7a1f79975cbbce764999baf099041f08be91080e94c5ac4f45a98fda8c1",
+      "after": "1ef6cdf21201246b92225dbf6e6cc8bed477774e407d20a104039d9683be062e"
+    },
+    {
+      "signature": "storage_vehicle_document_path_is_valid(text,text)",
+      "before": "2d7c6aef48a3d951fcc00abe12b76b8e9ec8a69df5160fbb5722da975697f05b",
+      "after": "d2d6573b99ab91c39581e4f834ee03f0134b4c677d797732a0f41299644721f4"
+    },
+    {
+      "signature": "submit_driver_expense(uuid)",
+      "before": "2b15033c547a3d3ffd0be5244d952e5fcbc0ddda652d90138411971adbfd399a",
+      "after": "9d11f9548bb39fe43874eadf778b47cf522042b6d0aa9d2c06ea90f6b454a099"
+    },
+    {
+      "signature": "submit_expense(uuid)",
+      "before": "9a6241df68f77b49dad1a73c065cbbd59472b25a0bac1793c658df88ca9d8aa1",
+      "after": "bd8050294a1facc1e2cb6d1562fd6dddcd87e959c957bf7a131b1935cc87969c"
+    },
+    {
+      "signature": "submit_settlement(uuid)",
+      "before": "5e71b5863b66c03ed96f210dabec9201d6b51aca53894255cd0bfbf1a958bfff",
+      "after": "c98faa6e75ffd3ec5e9b9b19df86cc562d3844f1210d937b07505f71a9fd1d33"
+    },
+    {
+      "signature": "update_current_driver_availability(text)",
+      "before": "f9b7f775c1a584e92f8e1693595b2aaed1fa5697e377dbd25f35b2a95d9c27e1",
+      "after": "b1a23a4e88518c6466e4fd22e79025bf4b0f41c03aa216f9e954d6a5305282ba"
+    },
+    {
+      "signature": "update_current_driver_phone(text)",
+      "before": "c392527a12bc387f23e1b67922b7e2cae713359b65ac8711d8b0d55261da0b71",
+      "after": "adba0dd8d7e6eba6d67d2287a932c1a6ebfea77d956ac1ce1b205199355c5b73"
+    },
+    {
+      "signature": "update_service(uuid,timestamp with time zone,text,text)",
+      "before": "e513be4695d9e389f18470fb3f66c1b95b2c7807cba8cdf8f03449038f5c1551",
+      "after": "eddc07c2da4381f23934c0c69f7903a2d12d41fba6fe8b70169869aee8a86fb0"
+    },
+    {
+      "signature": "validate_cash_count_totals()",
+      "before": "c5d4d7bfdeb1768307faa12b7c9571859ffe4c5b4a69c3c573cf24122f44d756",
+      "after": "7321d38200a441d97b4a802ffd61eab50d8f108da215b3249b3490b0a72b94e6"
+    },
+    {
+      "signature": "validate_cash_movement_integrity()",
+      "before": "935ce4b617f6f2adfb8c0a3c9ad38d0941925476f3679ac3e4266625e2727d3b",
+      "after": "d1711cfa0c899ca11e88671da2860814f6fb92a664ab6a176dd2777af0cb0593"
+    },
+    {
+      "signature": "validate_cash_remittance_totals()",
+      "before": "cfa6a0f83ba124204b2a1c543fcaee453921ab0d148d4511119abae2fcedb9b9",
+      "after": "25d50f129ab665d83debee491d1807e10c3d0ede09e5cfa7d9d4a9ff3cbefefe"
+    },
+    {
+      "signature": "validate_driver_vehicle_assignment()",
+      "before": "176f5d5500c8fdbe419a605cfd074abdedda129cfdb0831d71bdfd0d5e6d109b",
+      "after": "585d8a078aeb1826adc27932cc662dc00019e86bcc56b61c5219d0c7d06e0b7c"
+    },
+    {
+      "signature": "validate_expense_allocation_totals()",
+      "before": "6a420767dba67beaaa583a2cffb9284915524ae85f913bd2cb32249208eeb882",
+      "after": "f6fb26daed29701b3ec0f837717ac4e8db94d2013e7a1f90c8ecd6a3c1a4104a"
+    },
+    {
+      "signature": "validate_expense_references()",
+      "before": "4f4bba186d7f1f6bf43a4bee1391afafda981176c8cff95577d2fa9f567764a8",
+      "after": "2596dd43870c21e363bde9d49ad581320c953a33fe0d21b37e646518110c0a8f"
+    },
+    {
+      "signature": "validate_people_commercial_integrity()",
+      "before": "128246725d6327141930b5d2e5dc9f5344afecd4986c15fe1ff012c3dffb432b",
+      "after": "27139a76e7ae978103e86e387d10563a7b5ca29fc571e58e72c10f076a12ee32"
+    },
+    {
+      "signature": "validate_receivable_integrity()",
+      "before": "d0889ae4f689f8f074462da770a41013d520d3bebcc63243e9595088975ab151",
+      "after": "5214cfe8a0fe4b20f05318030b0f8763b940353c0c02a9b68dfd95fcd8579243"
+    },
+    {
+      "signature": "validate_service_assignment_integrity()",
+      "before": "831b7d82ac0a39bff1de10dd7321b1b947300a7439e7deb040785b0ed3d607cb",
+      "after": "448ee09f6bb38110a23c7d88c769b3a95150ee3cd1b9cc674498011887faa3ce"
+    },
+    {
+      "signature": "validate_service_cancellation_integrity()",
+      "before": "7b9417f794e6ce9b62308c5eb556ba5ec581117141bdb33c002c135b6a3cc425",
+      "after": "08069d93c18b8d499e8ec3f9e45a8d0b85285470e90e88494a013007d3666002"
+    },
+    {
+      "signature": "validate_service_closure_integrity()",
+      "before": "bd1aa82b6a3e22b4991ec28a13f51b4aa44e23dc2b7a6ad278feb6109777fad7",
+      "after": "3bbf5c221138ba2fd34f398135dd2fd014387a8e87615562e7ebb8a8fbcda46e"
+    },
+    {
+      "signature": "validate_service_driver_progress_integrity()",
+      "before": "da1c42190b1ada24b6b6393aa9ee2d15f24acd52b2d3bfc4e68512be4e838489",
+      "after": "836c73c49ee6716518d1330d07341408bd2d0e6e9acf69e5f388c16df285399d"
+    },
+    {
+      "signature": "validate_service_integrity()",
+      "before": "521e9950ac9ae4d1c0298be021425bd2499c54f4f6a55e0bf510492cad479624",
+      "after": "d260967d7f12f148c173767f24dcd588f1c5f829baecbe57f869de46e3ac1ebd"
+    },
+    {
+      "signature": "validate_service_payment_allocation_integrity()",
+      "before": "15042033e1c22e477ee25f9d12a7314571ad18f2974cb20f3acaf2a7e9124bc7",
+      "after": "0b309b190a5ea2eb1d3f355efb3600b5d043f59609987d3703857fca2d895460"
+    },
+    {
+      "signature": "validate_service_payment_integrity()",
+      "before": "6de95c2858fe85b56ccc14b2e69a1ba379c63c9f2e2db4e498bf91f60dfd0884",
+      "after": "3308531aa0910436363e869ba914816b37faa5696a57f074c9f8460c3e8cf146"
+    },
+    {
+      "signature": "validate_settlement_item()",
+      "before": "06fa4bb7756ba536374965745f7a5085b505cf9c697c9e23ab32d3874329298a",
+      "after": "3c84a58b1a41a33d7a3762244caa9f174e88e6665bcc8d78f9a05d0708a39be5"
+    },
+    {
+      "signature": "validate_settlement_rule_integrity()",
+      "before": "3c5eb66fc5bdf7607b764c13df3438ff4720cbbea076f0f253b23e618f4bafaf",
+      "after": "1a8910490714964af5bc98a5f637dcf7514db134ffe45e208c9039c4fbaf98ce"
+    },
+    {
+      "signature": "validate_single_receivable_coherence(uuid)",
+      "before": "447f5c6a500776f4f0839f85d98994b17bd334b77fd129ff5e7637d0d28f9d7b",
+      "after": "c7679914ae45fc725e1372bb01fd99743e57e64e7a3c7e67a052693117204e92"
+    },
+    {
+      "signature": "validate_user_driver_link_integrity()",
+      "before": "8cba1476c374826f2939b69d88cbe846ffdea47ce92cb623bfda177978026a68",
+      "after": "db1c6bcac2c34964e3bc552e43a7b892d8682a7ddefdc8d0a696bfded28312c8"
+    },
+    {
+      "signature": "validate_vehicle_integrity()",
+      "before": "6d51887ae086119dd5e5934b35459d1bb97ecf62f9e07f45a64c7b3aa140f850",
+      "after": "d8cbbda6934b5348eb55801da21c04fa6bc7cb56702845fe29c9bbe87d8936b6"
+    },
+    {
+      "signature": "validate_vehicle_odometer_reading()",
+      "before": "a27adb7cb89ce25907630decaaa57f5b622caf144f74574d8a2ac754bf94c71c",
+      "after": "c1c7ff47757b245f289dce8d245fb04bdff80586693bea023b1b7c8f41c6b745"
+    },
+    {
+      "signature": "validate_vehicle_owner_integrity()",
+      "before": "66d70cdce19eabc361439d6b2da342f44b0f319bf0358f6637a878e7e0e64ff5",
+      "after": "37f62a8dc1881ade50d4b9b9db5b54d30b6eedc1657f8719bdc2e724d245b3c5"
+    },
+    {
+      "signature": "vehicle_is_assignable(uuid)",
+      "before": "cf8259330dce3f7c23d25a43340de667628142344bf0b9786f1328f9e05e871a",
+      "after": "75c2f8f712b45008d9d046d7b573d860c9f78596ebd5cfd76748d5d64a1de41f"
+    },
+    {
+      "signature": "verify_cash_remittance(uuid,numeric)",
+      "before": "c082415fc97fb7366654eb738f17fa30c6200a8c64c95e96e32f8026091c47a5",
+      "after": "44a65fb6ca7147b0b06158df36bf357d97b13b993f4f17f3f9ba56c3f3e4bc5e"
+    }
+  ],
+  "views": [
+    {
+      "name": "elara_private.driver_cash_available",
+      "before": "3d91e1158b36472cf0177deb1479fd93c57d3cac440def8d406e493b93817f7d",
+      "after": "d6773d1d6fb98152614e2d8fa7bdcc461a15a65bca2c50ea3559911689ec4394"
+    },
+    {
+      "name": "elara_private.driver_cash_coverage",
+      "before": "408fae9746e48e256525b4aefaface556359767a1d17e67ae59888baff77f33a",
+      "after": "800c75e9be577d30b39de113fa7ab4dd6be7ae9da711061f6faec177b65bcb56"
+    },
+    {
+      "name": "v_admin_cash_account_overview",
+      "before": "a9019003eac7706a7fa3d4a74f4a72c606e835325bc905b6fa90afdfef7a7b2f",
+      "after": "4f53f10605932a5c3f7f03dcf14e004893e63fe119b4f609d0ce3271226be072"
+    },
+    {
+      "name": "v_admin_receivable_overview",
+      "before": "d1b2e26acc32284de83abf521f625a0c63c931975cbdeb7b8947e4f8a6c05551",
+      "after": "932e0e99a1c948dedc14c3d66e3a31c901591d95c0b9ea3ebd06a746416919b9"
+    },
+    {
+      "name": "v_admin_service_overview",
+      "before": "15540e968538e877e01f617b77177a3caab6fa8029e24e82a68208016221effa",
+      "after": "1cfaa2cd78f619029aae20fb735c2493b5f86b31138275a3e5e49f8645e9eb0d"
+    },
+    {
+      "name": "v_admin_settlement_overview",
+      "before": "48453577464362461b5f94aed487652fbf7b9ca76290bae6038957cd503c499d",
+      "after": "64cb0254cc48282a1dc6a66164981666f0a068327468abe72fa0774e0757e2f9"
+    },
+    {
+      "name": "v_driver_service_overview",
+      "before": "160da54f82e1e6fab92319f2b6e0aade002bac20245f45b18cb5350f810ef482",
+      "after": "d65d2c2e5ca6ddcdb4883f0261c5995067c6d9dad8f054bbf8d7d205e36ad69c"
+    },
+    {
+      "name": "v_driver_settlement_summary",
+      "before": "b3d19b115934b7825860b2c0cf9f02cdfb68c1f17003e239d988b49329ba05e2",
+      "after": "332ccba9a52d3cfba301beaea424c255509976d6fbe88bbb17c0ace2fa0738c7"
+    },
+    {
+      "name": "v_integrity_cash_movements",
+      "before": "90b6ca2c8acdf3437e1797eef71e21c16f70e3b79b75c6465111d1024c3b38d2",
+      "after": "706c03cbd6d5dd10e0ca8dc94df52989c131bedd56a9972e02edbac445549b32"
+    },
+    {
+      "name": "v_integrity_document_storage",
+      "before": "1d7fc6bf94b64fe59f7890b54c5331f76650468c9d4e0437da922cd31972cdd2",
+      "after": "fd29c27f13300f0f0889237835502d0707a15f8cca7e99b2d5e32827457c9720"
+    },
+    {
+      "name": "v_integrity_expenses",
+      "before": "32e608830d7385ad03575e32a70219abaa9b0027aa6b2f7e242f1eb444a31a0d",
+      "after": "96262f1b6241a5d8577547d2e53060bc78cda0b055c1d8d6a02f843f20bcc355"
+    },
+    {
+      "name": "v_integrity_identity_sessions",
+      "before": "e355af78de686fc8e2bf2e0df04b509ed12af0d2a7ace3b8c604fa2aaa480e2b",
+      "after": "992cecb99c538047c93b60236849d41e68677d468d5ff9ab25e6b5a87832d66e"
+    },
+    {
+      "name": "v_integrity_incidents",
+      "before": "dc513458e4465dd681be31679561d071a0d6617ed3b121f167f8fa8dc345cc60",
+      "after": "cccd056a443e0c5356976126bc803c3d5ef68aeda52cb497b929d12091ca1158"
+    },
+    {
+      "name": "v_integrity_receivables",
+      "before": "4595e78f2f315e6064875fdd493894b4feb98fafb2974c805444965f0727a1e7",
+      "after": "8a0b1f8096533524a5b5dd73a524f48c19a932f871d2cc12d2807f80b7ffb76d"
+    },
+    {
+      "name": "v_integrity_service_financials",
+      "before": "b9a855b3cb4e98a872e647b5bcfd2ff2d57009d6f86fa382b8cbf78438f38eec",
+      "after": "b419da8bac3b045a7715b441464066557a32ccc8a7c32fc7334f6e29c9c17325"
+    },
+    {
+      "name": "v_integrity_service_payments",
+      "before": "13004f297a7f3c7e136419a388ceb6c4b23487ab73a1b8f56b16456341e30110",
+      "after": "5982aadef215736386f6f8e12d51d23f1841e300fab0d27272399b27a3db84a7"
+    },
+    {
+      "name": "v_integrity_services",
+      "before": "b5a1608e56e3c464aef295515e5402c86e53d6d5004fff93d18c444b7d0feb7c",
+      "after": "2b07717b49ea75a58096f4e920e9ef4f38c526513c948d5252aaf46021ef1ce5"
+    },
+    {
+      "name": "v_integrity_settlements",
+      "before": "a662e311561f4c42240fbc612a02f8139310a9c2fb38e0cf052d81d7b2debb7f",
+      "after": "d2acf9241038f56c15cedc6f741c1138cd5209c71442add279aba6d9392924b7"
+    },
+    {
+      "name": "v_integrity_vehicle_assignments",
+      "before": "0b038ffb6a828916f57c6927f29abf7e5593cfad7bde681ab2e4675475e860d1",
+      "after": "e340e7d4c890266c8a6f94319d735eeaefd41ad8ef49a0885e172cfbba6e4579"
+    }
+  ],
+  "fixed0057": [
+    "user_admin_version",
+    "user_admin_dependency",
+    "user_admin_rollout_lock",
+    "user_admin_operation_enabled",
+    "user_admin_driver_revocations",
+    "user_admin_driver_attempt_current",
+    "admin_begin_driver_portal_access",
+    "admin_link_driver_portal_access",
+    "user_admin_actor",
+    "user_admin_lock",
+    "user_admin_receipt",
+    "admin_get_user_control",
+    "admin_get_user_request",
+    "admin_manage_user",
+    "admin_prepare_user_invitation",
+    "admin_claim_user_invitation",
+    "admin_complete_user_invitation"
+  ],
+  "sql_sha256": "57cf8aaf96abf4e1fd0e68cf93a0a74f1b4661dab786b7917f158b16beb0e4b6",
+  "inputs": {
+    "0001_extensions_and_base_helpers.sql": "567d1ea1fe3cda5aee83f9bca62fc9943dd397ac2ea3be4698225b3f2509a9ba",
+    "0002_human_code_generation.sql": "1010d23aaf4e42c40f2f34ea989334e86e502c9811d621f2727e6613dbbf2efd",
+    "00031_identity_integrity_fixes.sql": "12eb84497881f12e4c8bd574b7734c170e2806713997a14f2cba3cbfca3f8b2e",
+    "0003_identity_roles_sessions.sql": "8c8c9c76ccec78c6f0f54b02f3b8b54a418ff817d5e9884cb72d4957d0a480dc",
+    "0004_people_customers_drivers_suppliers.sql": "9cba9440da74947d6bda26724b34a5521e946adda4ca459bf7ba82faf72c7791",
+    "00051_human_code_padding_adjustments.sql": "32d693b22bcfbec9308cb6793018cbecb44f64442ad05a65bded876b55358260",
+    "0005_vehicles_documents_assignments.sql": "988494c2d13eb759697b3bec8e30b29edefdaf7b962cadb75946d79c51b80e4b",
+    "0006_services_operations.sql": "f7a2dff5c5d086d839ac010179660a4b6356d37fd5d5cae4c5757931c5396f28",
+    "0007_service_financials_payments.sql": "aaf6732e27f9c9100225be397a6bfba2cfc043fc92ed9dd92335ccd40bb1a8ff",
+    "0008_cash_remittances_counts.sql": "2a0cf60f8fcfcdd2e5ac1a0cf836a6db81cbb9051ac35433a9a4b6cc817b4522",
+    "0009_receivables.sql": "bc9ca9ce28228b0212744875d064e540eee5fa9e84a7d38544bd560227b78914",
+    "0010_expenses.sql": "5df85ec0462c1dbcdc258c6655c367de0c8f615a056f77233f005efb46fe57cf",
+    "0011_settlements.sql": "b8ab1632fa1e883e2bf7f43af7d7b8b54569fb6c152afc15a7911362770d54a9",
+    "0012_incidents_settings_audit.sql": "e9ff1991a1f55e6b802d0bc148f915334d7f3c95dafbc9fadd8e05d2affc199f",
+    "0013_domain_secure_functions.sql": "1d249a5b8dfac1da83eeb7febb8c1a6e3a0b080aece15c8bbcb18854c0060bb1",
+    "0014_rls_policies.sql": "131d4412d65150309890cb0e64ce3400e952c5db41fd0c71cd1dceac4a362844",
+    "0015_storage_buckets_policies.sql": "f68d7c3cdd9a965f0baf916900f695a3b681032dcac2e656744d7c6b428e9447",
+    "0016_views_integrity_checks.sql": "ad6ad50106d2db74ae0a994d6b87b4f8ba6d564443dd5a668763ddc3121e296c",
+    "0017_app_session_bootstrap.sql": "5c9426ebb5c4f3a06073d7abcc463e593c29fda0c98c8385a81faa96cc583aa0",
+    "0018_driver_cash_finance_summary.sql": "d8c2601f084479e380078722f6acab92c0d42f69d47d888e001893f9b5196aba",
+    "0019_driver_expenses_read_api.sql": "7988afb73d4213bbc372d93066b034a76e46a355e2864c9c06981b24461d38ec",
+    "0020_driver_customer_person_rls.sql": "0001b7c83ab1bfd66fc022153a9e5c6d0c2590fbebf44689da76669ab6888184",
+    "0021_driver_accept_service_rpc.sql": "419920904b43b56f8ef336d588c857c2b712782d393c61858d43aac61d3f1993",
+    "0022_driver_start_service_rpc.sql": "921ddcaa434871f93295e5a1ace8b6eabb1e5c2780ba9b4a723ae98589be4f5b",
+    "0023_driver_service_overview_rpc.sql": "a64f7f31684592cbc9ad64413a6dab6f9db894bfb14875d991756e4e02391b78",
+    "0024_driver_service_progress_rpc.sql": "d4370952df400ddc472eee664bfe5f00525574648d2998287e36d2a90429f458",
+    "0025_driver_service_incident_rpc.sql": "7f4c45e4a645a9d55de50c1244d6620bc66c0973d2a3f3ee8c4da57452385f68",
+    "0026_driver_create_expense_rpc.sql": "690b2fee160868a99fd6c4637b7800dae34e4435378a26cf18b64f15320e2ac1",
+    "0027_driver_expenses_list_operational_relation.sql": "38c82cc5e6d0938770779dd2ab719cd34814ec668acbd5ea7fd2d7bcc4cf1d18",
+    "0028_driver_profile_update_rpcs.sql": "3392c3e76af502a47f49a5fa374c523f3fa9f2854fb8621b3b1efabf0998e818",
+    "0029_driver_cash_discrepancy_rpc.sql": "0d057f7319e6f855a23fe964270034f9cff4075de7619657f1ad90cc49809953",
+    "0030_driver_cash_remittance_submit_rpc.sql": "c6dc2aecf5f337e103229cc1ba3a66df1c7040848377e0ab001674b48b22ff61",
+    "0031_end_current_app_session_rpc.sql": "be4f221956fec78caec6e15a75c04cc7a86b38be1c4c61b481fa1e5616eb8ec6",
+    "0032_admin_cash_remittance_read_rpcs.sql": "feda390b31dc7b26f3895848c0ce5ccbc918602969e24ad48a700950c3170080",
+    "0033_admin_receive_cash_remittance_rpc.sql": "1090d0dfccee3c41670d614335fafa46e3d1efdf057c1b157b8e5e81e351d890",
+    "0034_admin_verify_cash_remittance_rpc.sql": "ab6ecf0b5799dae3e0bef20286d23809f511f8273d8379e465d6102b014e2978",
+    "0035_fix_verify_cash_remittance_encoding.sql": "03286c827ef09ac6190daba641b18b1b10ff257732c92f9393bd65cc18ec5c59",
+    "0036_admin_cash_discrepancy_management_rpcs.sql": "c7d6a0fd5cc622d9f78b8b26884604b7c966557b41dfc6e73959655793c418ea",
+    "0037_admin_expense_read_rpcs.sql": "a1aa5ee63b2e49d675b53638aecc9f6275655648d41b645247d71a0b3434b9a6",
+    "0038_admin_expense_review_rpcs.sql": "f1ef2faac550adde36b18fe787fba53d9111c033e08beffb76e1b680948f77b2",
+    "0039_expense_submit_rpcs.sql": "c9724cbcc2ee715ef219491f536a1f7c61b32b1b985257a6bdba01b28ecec9d2",
+    "0040_admin_expense_reimbursement_rpc.sql": "205f7828712ccd9ea57e6678fb4a5d3ab89a9b5896da83b6ee7e4eb64baf120a",
+    "0041_harden_register_expense_payment.sql": "4152c061249623abaf38908d381910ff9bffaed0c88eb90db16b2257d1efb647",
+    "0042_harden_cancel_expense_rpc.sql": "729db9cb614dd8afa521a288e9416a1b5ad5f4010c03793892a47c1a19977260",
+    "0043_enforce_expense_cash_balance.sql": "6fe9ea19898361a0da3ed990f777374bd13ebedeb60a9e21d4cf205f2fd021a3",
+    "0044_admin_settlement_read_rpcs.sql": "1415d392cfa2bfa85a3637e0a75c5d41b2c47eca83f129777bc01eed343b664f",
+    "0045_driver_cash_source_consumption.sql": "cafdc6aec99cd994a5c5f39d070dc55cb546c0523b3c4aee1061785272842cd0",
+    "0046_harden_settlement_generation.sql": "e5f55b82c1d58c106acf5d2e199eb48b1548dbe0aac6642b2560deb25e0c8ea3",
+    "0047_admin_cash_movement_read_rpc.sql": "961d86f244684b053d6790d800e1459f49ad31749c34ad9fe2232f8c84d20d5a",
+    "0048_admin_catalog_management.sql": "167066db96358c861235cd75d2ab050a61b1a3394dffafa0e26503f544b09f41",
+    "0049_service_status_history_central_writer.sql": "8928341b945026d6e6636e155ffe8b80feef283932c0ae23c04cad60fcc8151b",
+    "0050_cash_service_financial_close.sql": "07c51b02e0fe7b798544cd35a91b51e5add79b7f66c3449b3e87598568ecb6a6",
+    "0051_driver_portal_access_and_operational_central.sql": "27f4ce0cfbee1eb1cca9c51b8087853f52333697ca1b5795c8c038027baf6737",
+    "0052_initial_superadmin_bootstrap.sql": "5553d603f25bfcf354d6213193fcd6f640f36deaaede77344ff931c8fdb15072",
+    "0053_app_session_concurrency.sql": "a9da1caaee0426c1fd6956a33dd44b789c5987a543126fac3f8150bcc23dc7be",
+    "0054_driver_accept_confirms_service.sql": "36da6d17b2f40fefb7da6004005bddd0accd0de6d2a6b372d43a0e4b4cd4d138",
+    "0055_admin_create_company_customer.sql": "31d5747d750b084055bc2f2628052df92e68e634c132402e73aa9300e7504723",
+    "0056_admin_company_contacts.sql": "2a4dfadbeae7834e15591eef1a016c7b50524e9b58477145b525cac05497d297",
+    "0057_admin_users.sql": "d3246ed536478b8a204d01fd63e3aaddc03ddb8aee4fe2909927dd080aa656f7"
+  },
+  "sources": {
+    "scripts/operation-scope-0058-base.sql": "cbe051df2d80ae110ceff71de9fd45358b6b32778ca78ead9721260b704cffc0",
+    "scripts/operation-scope-sql.cjs": "ed7f316abdbf90d82b6a726ba1b925dab82b8b1ff2acb8f0355e7d081cc409cb",
+    "scripts/build-operation-scope-0058.cjs": "dbae2b2bee127ae6fb2553219e8a08ea2545cf807be1864a320c780faaa661bb",
+    "src/js/supabase.js": "ba2452b621b9c8611e2665ab8df86426c32514da5c436fdfeba67fc195eefdd8",
+    "src/js/operational-data.js": "77fe62eddae5fd68e734ec56d3085d5140394870fd3d459d8e3559ec6aa58728",
+    "src/js/reports.js": "3d20ac457bd4540c08a9df20ae9e35c02402ff913b4fea887c009a361bdd60f1"
+  }
+}

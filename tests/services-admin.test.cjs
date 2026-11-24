@@ -39,6 +39,13 @@ function setup(overrides = {}, rpcHandler) {
 const draft = {customerId:ids.customer,serviceType:'transfer',schedule:'2026-10-20T12:00:00+02:00',
   origin:'Origen',originAddress:'Calle A',destination:'Destino',destinationAddress:'Calle B',passenger:'Pasajero',phone:'+34000000000',notes:'Servicio aislado de validación'};
 
+test('normal service scheduling accepts January 2027 without a November transition restriction',async()=>{
+  const {api,calls}=setup();
+  await api.execute('create',{...draft,schedule:'2027-01-05T10:00:00+01:00'});
+  assert.equal(calls[0].name,'create_service');
+  assert.equal(calls[0].args.p_scheduled_start_at,'2027-01-05T09:00:00.000Z');
+});
+
 test('create uses exactly the existing RPC fields and preserves returned identity', async()=>{
   const {api,calls,tables,notices}=setup();const before=JSON.stringify(tables);
   const result=await api.execute('create',{...draft,price:99,internalNotes:'unsupported',driverId:ids.driver});

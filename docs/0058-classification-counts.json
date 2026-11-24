@@ -1,0 +1,843 @@
+{
+  "format": "elara.0058.classification-counts.v1",
+  "status": "PROPOSED_NOT_APPLIED",
+  "project": "pfdvehcyauoncxeolcjc",
+  "snapshot_utc": "2026-11-22T12:24:07.928Z",
+  "sql_sha256": "dce09bd61c4d6f693db77db7e9e2e7ca530635ca0c5fa9a90b3509ec6c4e36ff",
+  "encrypted_row_manifest": "0058-classification-preflight-2026-11-22T12-24-07-928Z.json.dpapi",
+  "encrypted_row_manifest_sha256": "95f555990d49054f008693a137686b8738f733ccbd303d09741aac556c011301",
+  "classification_criteria": {
+    "QA": "Owner declaration that existing operational data is fictitious, verified identity UUIDs and FK closure; never dates or names alone",
+    "REAL": "Two protected Auth/app/person identity chains and their current administrative role assignments",
+    "ESTRUCTURAL": "Catalogs, configuration, migration metadata and Storage bucket definitions; preserve",
+    "HISTORICO_PROTEGIDO": "Audit, session/security and settings history; preserve",
+    "PENDIENTE": "Any unmatched identity, unsupported dependency or unconfirmed operational origin; do not apply"
+  },
+  "domain_scope_tables": 55,
+  "domain_scope_totals": {
+    "QA": 399,
+    "REAL": 2,
+    "PENDIENTE": 0
+  },
+  "totals": {
+    "QA": 418,
+    "REAL": 11,
+    "ESTRUCTURAL": 394,
+    "HISTORICO_PROTEGIDO": 454,
+    "PENDIENTE": 0
+  },
+  "entities": {
+    "auth.audit_log_entries": {
+      "QA": 0,
+      "REAL": 0,
+      "ESTRUCTURAL": 0,
+      "HISTORICO_PROTEGIDO": 0,
+      "PENDIENTE": 0
+    },
+    "auth.custom_oauth_providers": {
+      "QA": 0,
+      "REAL": 0,
+      "ESTRUCTURAL": 0,
+      "HISTORICO_PROTEGIDO": 0,
+      "PENDIENTE": 0
+    },
+    "auth.flow_state": {
+      "QA": 0,
+      "REAL": 0,
+      "ESTRUCTURAL": 0,
+      "HISTORICO_PROTEGIDO": 0,
+      "PENDIENTE": 0
+    },
+    "auth.identities": {
+      "QA": 3,
+      "REAL": 2,
+      "ESTRUCTURAL": 0,
+      "HISTORICO_PROTEGIDO": 0,
+      "PENDIENTE": 0
+    },
+    "auth.instances": {
+      "QA": 0,
+      "REAL": 0,
+      "ESTRUCTURAL": 0,
+      "HISTORICO_PROTEGIDO": 0,
+      "PENDIENTE": 0
+    },
+    "auth.mfa_amr_claims": {
+      "QA": 0,
+      "REAL": 0,
+      "ESTRUCTURAL": 0,
+      "HISTORICO_PROTEGIDO": 4,
+      "PENDIENTE": 0
+    },
+    "auth.mfa_challenges": {
+      "QA": 0,
+      "REAL": 0,
+      "ESTRUCTURAL": 0,
+      "HISTORICO_PROTEGIDO": 0,
+      "PENDIENTE": 0
+    },
+    "auth.mfa_factors": {
+      "QA": 0,
+      "REAL": 0,
+      "ESTRUCTURAL": 0,
+      "HISTORICO_PROTEGIDO": 0,
+      "PENDIENTE": 0
+    },
+    "auth.mfa_recovery_code_sets": {
+      "QA": 0,
+      "REAL": 0,
+      "ESTRUCTURAL": 0,
+      "HISTORICO_PROTEGIDO": 0,
+      "PENDIENTE": 0
+    },
+    "auth.mfa_recovery_codes": {
+      "QA": 0,
+      "REAL": 0,
+      "ESTRUCTURAL": 0,
+      "HISTORICO_PROTEGIDO": 0,
+      "PENDIENTE": 0
+    },
+    "auth.oauth_authorizations": {
+      "QA": 0,
+      "REAL": 0,
+      "ESTRUCTURAL": 0,
+      "HISTORICO_PROTEGIDO": 0,
+      "PENDIENTE": 0
+    },
+    "auth.oauth_client_states": {
+      "QA": 0,
+      "REAL": 0,
+      "ESTRUCTURAL": 0,
+      "HISTORICO_PROTEGIDO": 0,
+      "PENDIENTE": 0
+    },
+    "auth.oauth_clients": {
+      "QA": 0,
+      "REAL": 0,
+      "ESTRUCTURAL": 0,
+      "HISTORICO_PROTEGIDO": 0,
+      "PENDIENTE": 0
+    },
+    "auth.oauth_consents": {
+      "QA": 0,
+      "REAL": 0,
+      "ESTRUCTURAL": 0,
+      "HISTORICO_PROTEGIDO": 0,
+      "PENDIENTE": 0
+    },
+    "auth.one_time_tokens": {
+      "QA": 0,
+      "REAL": 0,
+      "ESTRUCTURAL": 0,
+      "HISTORICO_PROTEGIDO": 0,
+      "PENDIENTE": 0
+    },
+    "auth.refresh_tokens": {
+      "QA": 0,
+      "REAL": 0,
+      "ESTRUCTURAL": 0,
+      "HISTORICO_PROTEGIDO": 16,
+      "PENDIENTE": 0
+    },
+    "auth.saml_providers": {
+      "QA": 0,
+      "REAL": 0,
+      "ESTRUCTURAL": 0,
+      "HISTORICO_PROTEGIDO": 0,
+      "PENDIENTE": 0
+    },
+    "auth.saml_relay_states": {
+      "QA": 0,
+      "REAL": 0,
+      "ESTRUCTURAL": 0,
+      "HISTORICO_PROTEGIDO": 0,
+      "PENDIENTE": 0
+    },
+    "auth.schema_migrations": {
+      "QA": 0,
+      "REAL": 0,
+      "ESTRUCTURAL": 84,
+      "HISTORICO_PROTEGIDO": 0,
+      "PENDIENTE": 0
+    },
+    "auth.scim_tokens": {
+      "QA": 0,
+      "REAL": 0,
+      "ESTRUCTURAL": 0,
+      "HISTORICO_PROTEGIDO": 0,
+      "PENDIENTE": 0
+    },
+    "auth.scim_users": {
+      "QA": 0,
+      "REAL": 0,
+      "ESTRUCTURAL": 0,
+      "HISTORICO_PROTEGIDO": 0,
+      "PENDIENTE": 0
+    },
+    "auth.sessions": {
+      "QA": 0,
+      "REAL": 0,
+      "ESTRUCTURAL": 0,
+      "HISTORICO_PROTEGIDO": 4,
+      "PENDIENTE": 0
+    },
+    "auth.sso_domains": {
+      "QA": 0,
+      "REAL": 0,
+      "ESTRUCTURAL": 0,
+      "HISTORICO_PROTEGIDO": 0,
+      "PENDIENTE": 0
+    },
+    "auth.sso_providers": {
+      "QA": 0,
+      "REAL": 0,
+      "ESTRUCTURAL": 0,
+      "HISTORICO_PROTEGIDO": 0,
+      "PENDIENTE": 0
+    },
+    "auth.users": {
+      "QA": 3,
+      "REAL": 2,
+      "ESTRUCTURAL": 0,
+      "HISTORICO_PROTEGIDO": 0,
+      "PENDIENTE": 0
+    },
+    "auth.webauthn_challenges": {
+      "QA": 0,
+      "REAL": 0,
+      "ESTRUCTURAL": 0,
+      "HISTORICO_PROTEGIDO": 0,
+      "PENDIENTE": 0
+    },
+    "auth.webauthn_credentials": {
+      "QA": 0,
+      "REAL": 0,
+      "ESTRUCTURAL": 0,
+      "HISTORICO_PROTEGIDO": 0,
+      "PENDIENTE": 0
+    },
+    "elara_private.driver_cash_source_usage": {
+      "QA": 4,
+      "REAL": 0,
+      "ESTRUCTURAL": 0,
+      "HISTORICO_PROTEGIDO": 0,
+      "PENDIENTE": 0
+    },
+    "elara_private.user_admin_requests": {
+      "QA": 0,
+      "REAL": 0,
+      "ESTRUCTURAL": 0,
+      "HISTORICO_PROTEGIDO": 0,
+      "PENDIENTE": 0
+    },
+    "elara_private.user_admin_rollout": {
+      "QA": 0,
+      "REAL": 0,
+      "ESTRUCTURAL": 0,
+      "HISTORICO_PROTEGIDO": 0,
+      "PENDIENTE": 0
+    },
+    "elara_private.user_driver_access_attempts": {
+      "QA": 0,
+      "REAL": 0,
+      "ESTRUCTURAL": 0,
+      "HISTORICO_PROTEGIDO": 0,
+      "PENDIENTE": 0
+    },
+    "elara_private.user_suspended_driver_links": {
+      "QA": 0,
+      "REAL": 0,
+      "ESTRUCTURAL": 0,
+      "HISTORICO_PROTEGIDO": 0,
+      "PENDIENTE": 0
+    },
+    "public.app_sessions": {
+      "QA": 0,
+      "REAL": 0,
+      "ESTRUCTURAL": 0,
+      "HISTORICO_PROTEGIDO": 42,
+      "PENDIENTE": 0
+    },
+    "public.app_setting_history": {
+      "QA": 0,
+      "REAL": 0,
+      "ESTRUCTURAL": 0,
+      "HISTORICO_PROTEGIDO": 8,
+      "PENDIENTE": 0
+    },
+    "public.app_settings": {
+      "QA": 0,
+      "REAL": 0,
+      "ESTRUCTURAL": 8,
+      "HISTORICO_PROTEGIDO": 0,
+      "PENDIENTE": 0
+    },
+    "public.app_users": {
+      "QA": 3,
+      "REAL": 2,
+      "ESTRUCTURAL": 0,
+      "HISTORICO_PROTEGIDO": 0,
+      "PENDIENTE": 0
+    },
+    "public.audit_logs": {
+      "QA": 0,
+      "REAL": 0,
+      "ESTRUCTURAL": 0,
+      "HISTORICO_PROTEGIDO": 380,
+      "PENDIENTE": 0
+    },
+    "public.cash_accounts": {
+      "QA": 12,
+      "REAL": 0,
+      "ESTRUCTURAL": 0,
+      "HISTORICO_PROTEGIDO": 0,
+      "PENDIENTE": 0
+    },
+    "public.cash_count_items": {
+      "QA": 0,
+      "REAL": 0,
+      "ESTRUCTURAL": 0,
+      "HISTORICO_PROTEGIDO": 0,
+      "PENDIENTE": 0
+    },
+    "public.cash_counts": {
+      "QA": 0,
+      "REAL": 0,
+      "ESTRUCTURAL": 0,
+      "HISTORICO_PROTEGIDO": 0,
+      "PENDIENTE": 0
+    },
+    "public.cash_discrepancies": {
+      "QA": 1,
+      "REAL": 0,
+      "ESTRUCTURAL": 0,
+      "HISTORICO_PROTEGIDO": 0,
+      "PENDIENTE": 0
+    },
+    "public.cash_movements": {
+      "QA": 13,
+      "REAL": 0,
+      "ESTRUCTURAL": 0,
+      "HISTORICO_PROTEGIDO": 0,
+      "PENDIENTE": 0
+    },
+    "public.cash_remittance_items": {
+      "QA": 3,
+      "REAL": 0,
+      "ESTRUCTURAL": 0,
+      "HISTORICO_PROTEGIDO": 0,
+      "PENDIENTE": 0
+    },
+    "public.cash_remittances": {
+      "QA": 4,
+      "REAL": 0,
+      "ESTRUCTURAL": 0,
+      "HISTORICO_PROTEGIDO": 0,
+      "PENDIENTE": 0
+    },
+    "public.companies": {
+      "QA": 1,
+      "REAL": 0,
+      "ESTRUCTURAL": 0,
+      "HISTORICO_PROTEGIDO": 0,
+      "PENDIENTE": 0
+    },
+    "public.company_contacts": {
+      "QA": 0,
+      "REAL": 0,
+      "ESTRUCTURAL": 0,
+      "HISTORICO_PROTEGIDO": 0,
+      "PENDIENTE": 0
+    },
+    "public.configurable_catalog_items": {
+      "QA": 0,
+      "REAL": 0,
+      "ESTRUCTURAL": 10,
+      "HISTORICO_PROTEGIDO": 0,
+      "PENDIENTE": 0
+    },
+    "public.configurable_catalogs": {
+      "QA": 0,
+      "REAL": 0,
+      "ESTRUCTURAL": 6,
+      "HISTORICO_PROTEGIDO": 0,
+      "PENDIENTE": 0
+    },
+    "public.customers": {
+      "QA": 4,
+      "REAL": 0,
+      "ESTRUCTURAL": 0,
+      "HISTORICO_PROTEGIDO": 0,
+      "PENDIENTE": 0
+    },
+    "public.driver_cash_source_allocations": {
+      "QA": 6,
+      "REAL": 0,
+      "ESTRUCTURAL": 0,
+      "HISTORICO_PROTEGIDO": 0,
+      "PENDIENTE": 0
+    },
+    "public.driver_settlement_overrides": {
+      "QA": 1,
+      "REAL": 0,
+      "ESTRUCTURAL": 0,
+      "HISTORICO_PROTEGIDO": 0,
+      "PENDIENTE": 0
+    },
+    "public.driver_vehicle_assignments": {
+      "QA": 10,
+      "REAL": 0,
+      "ESTRUCTURAL": 0,
+      "HISTORICO_PROTEGIDO": 0,
+      "PENDIENTE": 0
+    },
+    "public.drivers": {
+      "QA": 11,
+      "REAL": 0,
+      "ESTRUCTURAL": 0,
+      "HISTORICO_PROTEGIDO": 0,
+      "PENDIENTE": 0
+    },
+    "public.expense_allocations": {
+      "QA": 0,
+      "REAL": 0,
+      "ESTRUCTURAL": 0,
+      "HISTORICO_PROTEGIDO": 0,
+      "PENDIENTE": 0
+    },
+    "public.expense_categories": {
+      "QA": 0,
+      "REAL": 0,
+      "ESTRUCTURAL": 15,
+      "HISTORICO_PROTEGIDO": 0,
+      "PENDIENTE": 0
+    },
+    "public.expense_documents": {
+      "QA": 0,
+      "REAL": 0,
+      "ESTRUCTURAL": 0,
+      "HISTORICO_PROTEGIDO": 0,
+      "PENDIENTE": 0
+    },
+    "public.expense_payments": {
+      "QA": 0,
+      "REAL": 0,
+      "ESTRUCTURAL": 0,
+      "HISTORICO_PROTEGIDO": 0,
+      "PENDIENTE": 0
+    },
+    "public.expense_reimbursements": {
+      "QA": 0,
+      "REAL": 0,
+      "ESTRUCTURAL": 0,
+      "HISTORICO_PROTEGIDO": 0,
+      "PENDIENTE": 0
+    },
+    "public.expense_status_history": {
+      "QA": 5,
+      "REAL": 0,
+      "ESTRUCTURAL": 0,
+      "HISTORICO_PROTEGIDO": 0,
+      "PENDIENTE": 0
+    },
+    "public.expenses": {
+      "QA": 3,
+      "REAL": 0,
+      "ESTRUCTURAL": 0,
+      "HISTORICO_PROTEGIDO": 0,
+      "PENDIENTE": 0
+    },
+    "public.human_code_counters": {
+      "QA": 0,
+      "REAL": 0,
+      "ESTRUCTURAL": 20,
+      "HISTORICO_PROTEGIDO": 0,
+      "PENDIENTE": 0
+    },
+    "public.incident_categories": {
+      "QA": 0,
+      "REAL": 0,
+      "ESTRUCTURAL": 11,
+      "HISTORICO_PROTEGIDO": 0,
+      "PENDIENTE": 0
+    },
+    "public.incident_comments": {
+      "QA": 0,
+      "REAL": 0,
+      "ESTRUCTURAL": 0,
+      "HISTORICO_PROTEGIDO": 0,
+      "PENDIENTE": 0
+    },
+    "public.incident_events": {
+      "QA": 1,
+      "REAL": 0,
+      "ESTRUCTURAL": 0,
+      "HISTORICO_PROTEGIDO": 0,
+      "PENDIENTE": 0
+    },
+    "public.incidents": {
+      "QA": 1,
+      "REAL": 0,
+      "ESTRUCTURAL": 0,
+      "HISTORICO_PROTEGIDO": 0,
+      "PENDIENTE": 0
+    },
+    "public.persons": {
+      "QA": 14,
+      "REAL": 2,
+      "ESTRUCTURAL": 0,
+      "HISTORICO_PROTEGIDO": 0,
+      "PENDIENTE": 0
+    },
+    "public.receivable_allocations": {
+      "QA": 1,
+      "REAL": 0,
+      "ESTRUCTURAL": 0,
+      "HISTORICO_PROTEGIDO": 0,
+      "PENDIENTE": 0
+    },
+    "public.receivable_collection_attempts": {
+      "QA": 0,
+      "REAL": 0,
+      "ESTRUCTURAL": 0,
+      "HISTORICO_PROTEGIDO": 0,
+      "PENDIENTE": 0
+    },
+    "public.receivable_notes": {
+      "QA": 0,
+      "REAL": 0,
+      "ESTRUCTURAL": 0,
+      "HISTORICO_PROTEGIDO": 0,
+      "PENDIENTE": 0
+    },
+    "public.receivable_status_history": {
+      "QA": 4,
+      "REAL": 0,
+      "ESTRUCTURAL": 0,
+      "HISTORICO_PROTEGIDO": 0,
+      "PENDIENTE": 0
+    },
+    "public.receivables": {
+      "QA": 3,
+      "REAL": 0,
+      "ESTRUCTURAL": 0,
+      "HISTORICO_PROTEGIDO": 0,
+      "PENDIENTE": 0
+    },
+    "public.roles": {
+      "QA": 0,
+      "REAL": 0,
+      "ESTRUCTURAL": 3,
+      "HISTORICO_PROTEGIDO": 0,
+      "PENDIENTE": 0
+    },
+    "public.service_assignments": {
+      "QA": 18,
+      "REAL": 0,
+      "ESTRUCTURAL": 0,
+      "HISTORICO_PROTEGIDO": 0,
+      "PENDIENTE": 0
+    },
+    "public.service_cancellations": {
+      "QA": 2,
+      "REAL": 0,
+      "ESTRUCTURAL": 0,
+      "HISTORICO_PROTEGIDO": 0,
+      "PENDIENTE": 0
+    },
+    "public.service_closures": {
+      "QA": 13,
+      "REAL": 0,
+      "ESTRUCTURAL": 0,
+      "HISTORICO_PROTEGIDO": 0,
+      "PENDIENTE": 0
+    },
+    "public.service_driver_progress": {
+      "QA": 7,
+      "REAL": 0,
+      "ESTRUCTURAL": 0,
+      "HISTORICO_PROTEGIDO": 0,
+      "PENDIENTE": 0
+    },
+    "public.service_events": {
+      "QA": 33,
+      "REAL": 0,
+      "ESTRUCTURAL": 0,
+      "HISTORICO_PROTEGIDO": 0,
+      "PENDIENTE": 0
+    },
+    "public.service_financial_status_history": {
+      "QA": 9,
+      "REAL": 0,
+      "ESTRUCTURAL": 0,
+      "HISTORICO_PROTEGIDO": 0,
+      "PENDIENTE": 0
+    },
+    "public.service_financials": {
+      "QA": 15,
+      "REAL": 0,
+      "ESTRUCTURAL": 0,
+      "HISTORICO_PROTEGIDO": 0,
+      "PENDIENTE": 0
+    },
+    "public.service_locations": {
+      "QA": 32,
+      "REAL": 0,
+      "ESTRUCTURAL": 0,
+      "HISTORICO_PROTEGIDO": 0,
+      "PENDIENTE": 0
+    },
+    "public.service_passengers": {
+      "QA": 9,
+      "REAL": 0,
+      "ESTRUCTURAL": 0,
+      "HISTORICO_PROTEGIDO": 0,
+      "PENDIENTE": 0
+    },
+    "public.service_payment_allocations": {
+      "QA": 9,
+      "REAL": 0,
+      "ESTRUCTURAL": 0,
+      "HISTORICO_PROTEGIDO": 0,
+      "PENDIENTE": 0
+    },
+    "public.service_payments": {
+      "QA": 9,
+      "REAL": 0,
+      "ESTRUCTURAL": 0,
+      "HISTORICO_PROTEGIDO": 0,
+      "PENDIENTE": 0
+    },
+    "public.service_price_components": {
+      "QA": 12,
+      "REAL": 0,
+      "ESTRUCTURAL": 0,
+      "HISTORICO_PROTEGIDO": 0,
+      "PENDIENTE": 0
+    },
+    "public.service_snapshots": {
+      "QA": 0,
+      "REAL": 0,
+      "ESTRUCTURAL": 0,
+      "HISTORICO_PROTEGIDO": 0,
+      "PENDIENTE": 0
+    },
+    "public.service_status_history": {
+      "QA": 40,
+      "REAL": 0,
+      "ESTRUCTURAL": 0,
+      "HISTORICO_PROTEGIDO": 0,
+      "PENDIENTE": 0
+    },
+    "public.services": {
+      "QA": 16,
+      "REAL": 0,
+      "ESTRUCTURAL": 0,
+      "HISTORICO_PROTEGIDO": 0,
+      "PENDIENTE": 0
+    },
+    "public.settlement_items": {
+      "QA": 7,
+      "REAL": 0,
+      "ESTRUCTURAL": 0,
+      "HISTORICO_PROTEGIDO": 0,
+      "PENDIENTE": 0
+    },
+    "public.settlement_payments": {
+      "QA": 0,
+      "REAL": 0,
+      "ESTRUCTURAL": 0,
+      "HISTORICO_PROTEGIDO": 0,
+      "PENDIENTE": 0
+    },
+    "public.settlement_rules": {
+      "QA": 0,
+      "REAL": 0,
+      "ESTRUCTURAL": 2,
+      "HISTORICO_PROTEGIDO": 0,
+      "PENDIENTE": 0
+    },
+    "public.settlement_status_history": {
+      "QA": 13,
+      "REAL": 0,
+      "ESTRUCTURAL": 0,
+      "HISTORICO_PROTEGIDO": 0,
+      "PENDIENTE": 0
+    },
+    "public.settlements": {
+      "QA": 7,
+      "REAL": 0,
+      "ESTRUCTURAL": 0,
+      "HISTORICO_PROTEGIDO": 0,
+      "PENDIENTE": 0
+    },
+    "public.suppliers": {
+      "QA": 0,
+      "REAL": 0,
+      "ESTRUCTURAL": 0,
+      "HISTORICO_PROTEGIDO": 0,
+      "PENDIENTE": 0
+    },
+    "public.user_driver_links": {
+      "QA": 3,
+      "REAL": 0,
+      "ESTRUCTURAL": 0,
+      "HISTORICO_PROTEGIDO": 0,
+      "PENDIENTE": 0
+    },
+    "public.user_roles": {
+      "QA": 3,
+      "REAL": 3,
+      "ESTRUCTURAL": 0,
+      "HISTORICO_PROTEGIDO": 0,
+      "PENDIENTE": 0
+    },
+    "public.vehicle_document_types": {
+      "QA": 0,
+      "REAL": 0,
+      "ESTRUCTURAL": 4,
+      "HISTORICO_PROTEGIDO": 0,
+      "PENDIENTE": 0
+    },
+    "public.vehicle_documents": {
+      "QA": 40,
+      "REAL": 0,
+      "ESTRUCTURAL": 0,
+      "HISTORICO_PROTEGIDO": 0,
+      "PENDIENTE": 0
+    },
+    "public.vehicle_external_owners": {
+      "QA": 0,
+      "REAL": 0,
+      "ESTRUCTURAL": 0,
+      "HISTORICO_PROTEGIDO": 0,
+      "PENDIENTE": 0
+    },
+    "public.vehicle_maintenance_records": {
+      "QA": 0,
+      "REAL": 0,
+      "ESTRUCTURAL": 0,
+      "HISTORICO_PROTEGIDO": 0,
+      "PENDIENTE": 0
+    },
+    "public.vehicle_odometer_readings": {
+      "QA": 0,
+      "REAL": 0,
+      "ESTRUCTURAL": 0,
+      "HISTORICO_PROTEGIDO": 0,
+      "PENDIENTE": 0
+    },
+    "public.vehicle_status_reasons": {
+      "QA": 0,
+      "REAL": 0,
+      "ESTRUCTURAL": 7,
+      "HISTORICO_PROTEGIDO": 0,
+      "PENDIENTE": 0
+    },
+    "public.vehicle_technical_incidents": {
+      "QA": 0,
+      "REAL": 0,
+      "ESTRUCTURAL": 0,
+      "HISTORICO_PROTEGIDO": 0,
+      "PENDIENTE": 0
+    },
+    "public.vehicles": {
+      "QA": 10,
+      "REAL": 0,
+      "ESTRUCTURAL": 0,
+      "HISTORICO_PROTEGIDO": 0,
+      "PENDIENTE": 0
+    },
+    "realtime.messages": {
+      "QA": 0,
+      "REAL": 0,
+      "ESTRUCTURAL": 0,
+      "HISTORICO_PROTEGIDO": 0,
+      "PENDIENTE": 0
+    },
+    "realtime.schema_migrations": {
+      "QA": 0,
+      "REAL": 0,
+      "ESTRUCTURAL": 89,
+      "HISTORICO_PROTEGIDO": 0,
+      "PENDIENTE": 0
+    },
+    "realtime.subscription": {
+      "QA": 0,
+      "REAL": 0,
+      "ESTRUCTURAL": 0,
+      "HISTORICO_PROTEGIDO": 0,
+      "PENDIENTE": 0
+    },
+    "storage.buckets": {
+      "QA": 0,
+      "REAL": 0,
+      "ESTRUCTURAL": 2,
+      "HISTORICO_PROTEGIDO": 0,
+      "PENDIENTE": 0
+    },
+    "storage.buckets_analytics": {
+      "QA": 0,
+      "REAL": 0,
+      "ESTRUCTURAL": 0,
+      "HISTORICO_PROTEGIDO": 0,
+      "PENDIENTE": 0
+    },
+    "storage.buckets_vectors": {
+      "QA": 0,
+      "REAL": 0,
+      "ESTRUCTURAL": 0,
+      "HISTORICO_PROTEGIDO": 0,
+      "PENDIENTE": 0
+    },
+    "storage.migrations": {
+      "QA": 0,
+      "REAL": 0,
+      "ESTRUCTURAL": 74,
+      "HISTORICO_PROTEGIDO": 0,
+      "PENDIENTE": 0
+    },
+    "storage.objects": {
+      "QA": 0,
+      "REAL": 0,
+      "ESTRUCTURAL": 0,
+      "HISTORICO_PROTEGIDO": 0,
+      "PENDIENTE": 0
+    },
+    "storage.s3_multipart_uploads": {
+      "QA": 0,
+      "REAL": 0,
+      "ESTRUCTURAL": 0,
+      "HISTORICO_PROTEGIDO": 0,
+      "PENDIENTE": 0
+    },
+    "storage.s3_multipart_uploads_parts": {
+      "QA": 0,
+      "REAL": 0,
+      "ESTRUCTURAL": 0,
+      "HISTORICO_PROTEGIDO": 0,
+      "PENDIENTE": 0
+    },
+    "storage.vector_indexes": {
+      "QA": 0,
+      "REAL": 0,
+      "ESTRUCTURAL": 0,
+      "HISTORICO_PROTEGIDO": 0,
+      "PENDIENTE": 0
+    },
+    "supabase_migrations.schema_migrations": {
+      "QA": 0,
+      "REAL": 0,
+      "ESTRUCTURAL": 59,
+      "HISTORICO_PROTEGIDO": 0,
+      "PENDIENTE": 0
+    },
+    "vault.secrets": {
+      "QA": 0,
+      "REAL": 0,
+      "ESTRUCTURAL": 0,
+      "HISTORICO_PROTEGIDO": 0,
+      "PENDIENTE": 0
+    }
+  }
+}

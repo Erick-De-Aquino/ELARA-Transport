@@ -1,0 +1,18 @@
+{
+  "status": "PREPARED_NOT_AUTHORIZED",
+  "project_ref": "pfdvehcyauoncxeolcjc",
+  "version": "20261122005800",
+  "name": "0058_operation_scope",
+  "source_sha256": "57cf8aaf96abf4e1fd0e68cf93a0a74f1b4661dab786b7917f158b16beb0e4b6",
+  "source_manifest_sha256": "d888e804b62771f88c6662cd63b6437b816e2606be244ad910c1b502f8b082cc",
+  "classification_counts_sha256": "4a5b2bd3dde54bec4c64c7987bca7a1ffc3eb63b7df07dedb930cdf95b89e0be",
+  "artifact_sha256": "c6c7e33375e1e585ea7cf7a2a1fef21662b724a716f36b58b05651f42196825b",
+  "artifact": "docs/0058-atomic-deployment.sql",
+  "expected_initial_origin_rows": 401,
+  "expected_tables": 55,
+  "enabled": false,
+  "locks": {
+    "lock_timeout": "5s",
+    "statement_timeout": "60s"
+  }
+}
