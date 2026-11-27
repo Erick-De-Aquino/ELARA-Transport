@@ -1,5 +1,12 @@
 const test=require('node:test'),assert=require('node:assert/strict');
 const {fixture,setup,uuid,settle}=require('./receivables-presentation-harness.cjs');
+
+test('empty receivable summary keeps its titles and displays five numeric zeros',async()=>{
+  const s=setup({tables:fixture(0)});await s.show();
+  const summary=s.document.getElementById('receivables-summary');
+  assert.deepEqual([...summary.querySelectorAll('strong')].map(e=>e.textContent),['0','0','0','0','0']);
+  assert.deepEqual([...summary.querySelectorAll('article > span')].map(e=>e.textContent),['Importe pendiente','Cuentas pendientes','Clientes con deuda','Cobrado aplicado','Importe vencido']);
+});
 test('receivables: restores original nodes with 25 rows and no legacy reads or duplicate IDs',async()=>{const s=setup(),summary=s.document.getElementById('receivables-summary');await s.show();assert.equal(s.panel().querySelectorAll('.receivables-row').length,25);assert.equal(s.panel().querySelector('#receivables-summary'),summary);const ids=[...s.document.querySelectorAll('[id]')].map(e=>e.id);assert.equal(ids.length,new Set(ids).size);assert.equal(s.document.getElementById('primary-action').hidden,true);});
 test('receivables: exact cents and separate currencies, no payment/ledger double counting',async()=>{const tables=fixture(3);tables.v_admin_receivable_overview[2].currency_code='USD';const s=setup({tables});await s.show();const t=s.document.getElementById('receivables-summary').textContent;assert.match(t,/200,50 EUR/);assert.match(t,/100,20 USD/);assert.match(t,/0,10 EUR/);assert.equal(s.calls.some(c=>c.table==='cash_movements'),false);});
 test('receivables: exact parser rejects uncertain amounts and retains large decimals',()=>{const s=setup();assert.equal(s.context.receivableMinor('0.29'),29n);assert.equal(s.context.receivableMinor('999999999999.99'),99999999999999n);for(const v of ['-1','1.001','NaN','',null,'1e2'])assert.equal(s.context.receivableMinor(v),null);assert.match(s.context.receivableExactMoney('999999999999.99','EUR'),/999\.999\.999\.999,99 EUR/);});

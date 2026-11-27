@@ -987,7 +987,7 @@ async function openOperationalReceivable(row, {isCurrent}) {
 function operationalReceivableSummary(rows) {
   const esc=escapeReceivableHtml, groups=new Map();
   for(const r of rows){if(!groups.has(r.currency_code))groups.set(r.currency_code,{pending:0n,collected:0n,overdue:0n,valid:true});const g=groups.get(r.currency_code);if(!receivableAmountsValid(r)){g.valid=false;continue;}if(['open','overdue','partial'].includes(r.status)){g.pending+=receivableMinor(r.pending_amount);if(receivableOverdue(r))g.overdue+=receivableMinor(r.pending_amount);}g.collected+=receivableMinor(r.collected_amount);}
-  const total=key=>groups.size?[...groups].map(([currency,g])=>g.valid?receivableExactMoney(g[key],currency):'Saldo sin confirmar').join(' · '):'Sin cuentas registradas';
+  const total=key=>groups.size?[...groups].map(([currency,g])=>g.valid?receivableExactMoney(g[key],currency):'Saldo sin confirmar').join(' · '):'0';
   const active=rows.filter(r=>['open','overdue','partial'].includes(r.status));
   return [['Importe pendiente',total('pending'),'warning'],['Cuentas pendientes',String(active.length),'warning'],['Clientes con deuda',String(new Set(active.map(r=>r.customer_id)).size),'info'],['Cobrado aplicado',total('collected'),'success'],['Importe vencido',total('overdue'),'warning']].map(([label,value,tone])=>`<article class="summary-card summary-card--${tone}"><span>${esc(label)}</span><strong>${esc(value)}</strong></article>`).join('');
 }

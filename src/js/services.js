@@ -5964,7 +5964,7 @@ filters:[{label:'Estado operativo',value:r=>r.operational_status,text:r=>adaptOp
   {label:'Conductor',value:r=>r.driver_id||'',text:r=>r.driver_display_name||r.driver_id},
   {label:'Cliente',value:r=>r.customer_id||'',text:r=>r.customer_display_name||r.customer_id}],
 searchText:r=>Object.values(adaptOperationalService(r)).join(' '),
-pageSummary:'Servicios reales · QA/legacy excluido · Efectivo 0050 · Finalización administrativa deshabilitada',
+pageSummary:'Gestiona los servicios operativos de ELARA.',
 rowActions:r=>r.operational_status==='completed'?`<button type="button" class="button button--secondary" data-financial-kind="admin" data-financial-id="${serviceAdminEscape(r.service_id)}">Revisar cierre</button>`:'',
 notice: 'Contratos remotos. Cierre financiero en efectivo para servicios completados; finalización operativa a cargo del conductor.',
 columns: [['Servicio','human_code'],['Fecha','scheduled_start_at'],['Cliente','customer_display_name'],['Estado','operational_status'],['Cierre financiero',r=>r.financial_close_label||'No completado'],['Conductor',r=>op.display(r.driver_display_name)],['Matrícula',r=>op.display(r.plate_normalized)],['Pendiente','pending_amount'],['Moneda','currency_code']],
@@ -5984,7 +5984,7 @@ openDetail: (row,guard)=>openOperationalServiceDetail(row.service_id,guard.isCur
     panel.prepend(toolbar);
   }
   const summary = document.getElementById('page-summary');
-  if (summary&&!history) summary.textContent = 'Servicios reales · QA/legacy excluido · Efectivo 0050 · Finalización administrativa deshabilitada';
+  if (summary&&!history) summary.textContent = 'Gestiona los servicios operativos de ELARA.';
   if (requestedService && pendingOperationalService===requestedService) {
     pendingOperationalService=null;
     if (requestedService.scope===operationalServiceScope() && op.getCollection('servicios').some(row=>row.service_id===requestedService.id)) {
@@ -6021,7 +6021,7 @@ function setOperationalServicesHistory(visible) {
   state.panel.hidden=visible;document.getElementById('services-history-panel').hidden=!visible;
   document.getElementById('services-history-action').textContent=visible?'Volver a servicios':'Historial';
   document.getElementById('page-title').textContent=visible?'Historial de servicios':'Servicios';
-  document.getElementById('page-summary').textContent=visible?'Servicios cerrados · Estados operativos terminales · Cierre financiero independiente':'Servicios reales · QA/legacy excluido · Efectivo 0050 · Finalización administrativa deshabilitada';
+  document.getElementById('page-summary').textContent=visible?'Consulta los servicios cerrados de ELARA.':'Gestiona los servicios operativos de ELARA.';
   if(visible)renderOperationalServicesHistory();
 }
 function renderOperationalServicesHistory() {

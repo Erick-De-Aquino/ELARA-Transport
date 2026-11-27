@@ -117,7 +117,7 @@ function showCustomers() {
 
   setText("page-eyebrow", "Módulo Clientes");
   setText("page-title", "Clientes");
-  setText("page-summary", "Gestiona personas, empresas, datos de contacto y relación operativa con ELARA.");
+  setText("page-summary", "Gestiona la cartera de clientes y sus datos operativos.");
   setText("primary-action", "Nuevo cliente");
   setModalTarget("primary-action", "new-customer-modal");
 }

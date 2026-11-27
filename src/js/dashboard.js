@@ -2074,7 +2074,7 @@ function renderOperationalDashboard(rows, {isCurrent}) {
       <span class="status-pill ${state[1]}">${state[0]}</span></section>`;
   }).join('') : '<p class="service-assignment-empty" role="status">No hay próximos servicios pendientes o confirmados.</p>';
   const user = window.ElaraAuth.getCurrentUser();
-  document.getElementById('page-title').textContent = 'Hola, '+(user.name||user.email||'Usuario ELARA');
+  document.getElementById('page-title').textContent = 'Hola, '+(user.displayName||user.name||user.email||'Usuario ELARA');
   document.getElementById('page-eyebrow').textContent = 'Centro de operaciones';
   document.getElementById('page-summary').textContent = `Hoy tienes ${model.metrics[0][1]} servicios programados. ${model.metrics[2][1]} por asignar y ${model.metrics[3][1]} por aceptar. Los indicadores no son sumables entre sí.`;
   const primary = document.getElementById('primary-action');

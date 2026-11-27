@@ -580,6 +580,12 @@ function refreshDriverVisibleSettlementsView() {
 function handleDriverSettlementAuthSessionUpdated() {
   resetDriverSettlementsLoadState();
   selectedDriverSettlementId = "";
+  closeModal("driver-settlement-detail-modal");
+  const detail = getElement("driver-settlement-detail-content");
+  if (detail) detail.innerHTML = "";
+  setText("driver-settlement-detail-title", "");
+  setText("driver-settlement-detail-status", "");
+  renderDriverSettlementLoadingState();
 }
 async function showDriverServices() {
   if (!await window.ElaraOperationalData.checkDriverScope('mis-servicios')) return;
@@ -1699,6 +1705,7 @@ function isDriverSettlementsViewVisible() {
 }
 
 function resetDriverSettlementsLoadState() {
+  ++driverSettlementsRenderRequestId;
   driverSettlementsLoadState = {
     driverId: "",
     status: "idle",
@@ -1708,37 +1715,49 @@ function resetDriverSettlementsLoadState() {
   };
 }
 
+function getDriverSettlementScopeKey() {
+  const user = getDriverAuthenticatedUser();
+  if (!shouldUseRealDriverSettlements()) return "";
+  return JSON.stringify([user?.id, user?.supabaseUserId, user?.appSessionId,
+    getDriverAuthUserActiveContext(user), user?.driverId, driverProfile?.id]);
+}
+
 function isDriverSettlementsLoading() {
   return shouldUseRealDriverSettlements() && driverSettlementsLoadState.status === "loading";
 }
 
 async function loadDriverSettlements(options = {}) {
   const driverId = driverProfile?.id || "";
+  const scopeKey = getDriverSettlementScopeKey();
 
-  if (!driverId || !shouldUseRealDriverSettlements()) {
+  if (!driverId || !scopeKey) {
     return [];
   }
 
-  if (!options.force && driverSettlementsLoadState.status === "loaded" && driverSettlementsLoadState.driverId === driverId) {
+  if (!options.force && driverSettlementsLoadState.status === "loaded" && driverSettlementsLoadState.scopeKey === scopeKey) {
     return driverSettlementsLoadState.settlements.slice();
   }
 
-  if (!options.force && driverSettlementsLoadState.status === "loading" && driverSettlementsLoadState.driverId === driverId && driverSettlementsLoadState.promise) {
+  if (!options.force && driverSettlementsLoadState.status === "loading" && driverSettlementsLoadState.scopeKey === scopeKey && driverSettlementsLoadState.promise) {
     return driverSettlementsLoadState.promise;
   }
 
-  driverSettlementsLoadState = {
+  const loadState = {
     driverId,
+    scopeKey,
     status: "loading",
-    promise: fetchDriverSettlementSummaryRows().then((rows) => rows.map(adaptDriverSettlementSummaryRow)),
+    promise: fetchDriverSettlementSummaryRows(driverId).then((rows) => rows.map(adaptDriverSettlementSummaryRow)),
     settlements: [],
     error: "",
   };
+  driverSettlementsLoadState = loadState;
 
   try {
-    const settlements = await driverSettlementsLoadState.promise;
+    const settlements = await loadState.promise;
+    if (driverSettlementsLoadState !== loadState || getDriverSettlementScopeKey() !== scopeKey) return [];
     driverSettlementsLoadState = {
       driverId,
+      scopeKey,
       status: "loaded",
       promise: null,
       settlements: settlements.slice(),
@@ -1746,8 +1765,10 @@ async function loadDriverSettlements(options = {}) {
     };
     return settlements;
   } catch (error) {
+    if (driverSettlementsLoadState !== loadState || getDriverSettlementScopeKey() !== scopeKey) return [];
     driverSettlementsLoadState = {
       driverId,
+      scopeKey,
       status: "error",
       promise: null,
       settlements: [],
@@ -1757,10 +1778,11 @@ async function loadDriverSettlements(options = {}) {
   }
 }
 
-async function fetchDriverSettlementSummaryRows() {
+async function fetchDriverSettlementSummaryRows(driverId) {
   const { data, error } = await window.ElaraSupabase.client
     .from("v_driver_settlement_summary")
     .select(DRIVER_SETTLEMENT_SUMMARY_SELECT)
+    .eq("driver_id", driverId)
     .order("period_end", { ascending: false, nullsFirst: false })
     .order("period_start", { ascending: false, nullsFirst: false });
 
@@ -1768,7 +1790,7 @@ async function fetchDriverSettlementSummaryRows() {
     throw error;
   }
 
-  return (Array.isArray(data) ? data : []).filter(window.ElaraOperationalData.isOperationalRecord);
+  return (Array.isArray(data) ? data : []).filter((row) => row.driver_id === driverId && window.ElaraOperationalData.isOperationalRecord(row));
 }
 
 function adaptDriverSettlementSummaryRow(row) {
@@ -3121,6 +3143,8 @@ function getFilteredDriverSettlements() {
     return getFilteredDriverRealSettlements();
   }
 
+  if (window.ElaraSupabase?.client) return [];
+
   if (!driverProfile || !window.ElaraSettlementsCore || typeof window.ElaraSettlementsCore.getSettlementsForDriver !== "function") {
     return [];
   }
@@ -3167,8 +3191,11 @@ function getFilteredDriverRealSettlements() {
 }
 function getDriverOwnSettlements() {
   if (shouldUseRealDriverSettlements()) {
-    return driverSettlementsLoadState.driverId === driverProfile?.id ? driverSettlementsLoadState.settlements.slice() : [];
+    return driverSettlementsLoadState.scopeKey === getDriverSettlementScopeKey()
+      ? driverSettlementsLoadState.settlements.filter((row) => row.driverId === driverProfile?.id) : [];
   }
+
+  if (window.ElaraSupabase?.client) return [];
 
   if (!driverProfile || !window.ElaraSettlementsCore || typeof window.ElaraSettlementsCore.getSettlementsForDriver !== "function") {
     return [];
@@ -3179,7 +3206,7 @@ function getDriverOwnSettlements() {
 function getDriverSettlementById(settlementId) {
   const id = String(settlementId || "").trim();
 
-  if (shouldUseRealDriverSettlements()) {
+  if (shouldUseRealDriverSettlements() || window.ElaraSupabase?.client) {
     return getDriverOwnSettlements().find((settlement) => settlement.settlementId === id || settlement.humanCode === id || settlement.settlementUuid === id) || null;
   }
 
@@ -3190,7 +3217,7 @@ function getDriverSettlementById(settlementId) {
   return window.ElaraSettlementsCore.getDriverSettlementById(driverProfile.id, id);
 }
 function getDriverSettlementSummary() {
-  if (shouldUseRealDriverSettlements()) {
+  if (shouldUseRealDriverSettlements() || window.ElaraSupabase?.client) {
     const settlements = getFilteredDriverSettlements();
     const currencyCodes = Array.from(new Set(settlements.map((settlement) => settlement.currencyCode).filter(Boolean)));
     const currencyCode = currencyCodes.length === 1 ? currencyCodes[0] : "";

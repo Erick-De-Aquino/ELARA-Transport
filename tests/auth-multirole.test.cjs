@@ -1,6 +1,21 @@
 const {test}=require('node:test'),assert=require('node:assert/strict');
 const {setup,environment,deferred,tick}=require('./auth-multirole-harness.cjs');
 const roles=p=>Array.from(p.api.getAvailableRoles());
+
+test('display name prefers authenticated account metadata and falls back to email without changing roles',async()=>{
+  for(const [metadata,expected] of [
+    [{full_name:' Erick De Aquino ',name:'Other'},'Erick De Aquino'],
+    [{first_name:'Erick',last_name:'De Aquino'},'Erick De Aquino'],
+    [{name:'Roner De Aquino'},'Roner De Aquino'],
+    [{full_name:' ',name:42},'local@example.invalid'],
+    [{},'local@example.invalid']
+  ]) {
+    const env=environment(['superadmin']);env.session.user.user_metadata=metadata;
+    const p=setup(env);await p.init();const user=p.api.getCurrentUser();
+    assert.equal(user.displayName||user.email,expected);assert.equal(user.name,user.email);
+    assert.deepEqual(roles(p),['superadmin']);
+  }
+});
 test('single assigned role hides selector; multiple roles come from own current assignments and active catalog',async()=>{
   const p=setup(environment(['superadmin']));await p.init();assert.deepEqual(roles(p),['superadmin']);assert.equal(p.document.querySelector('#session-context-switcher').hidden,true);
   const q=setup();q.env.rows.push({user_id:'another',role_key:'conductor',status:'active',starts_at:'2020-01-01'});await q.init();assert.deepEqual(roles(q),['superadmin','administrativo','conductor']);assert.equal(q.document.querySelectorAll('[data-auth-context-option]').length,3);assert.equal(q.storage.size,0);

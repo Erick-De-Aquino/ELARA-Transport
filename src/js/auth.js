@@ -330,6 +330,10 @@ function normalizeAppSessionPayload(data) {
 function toSessionUser(authUser, appSession, roles) {
   const email = String(authUser?.email || "").trim();
   const activeContext = appSession.activeContext;
+  const metadata = authUser?.user_metadata || {};
+  const displayName = [metadata.full_name, metadata.name,
+    [metadata.first_name, metadata.last_name].filter(Boolean).join(" ")]
+    .find(value => typeof value === "string" && value.trim());
 
   return {
     id: appSession.appUserId,
@@ -338,6 +342,7 @@ function toSessionUser(authUser, appSession, roles) {
     firstName: "",
     lastName: "",
     name: email || "Usuario ELARA",
+    displayName: displayName?.trim() || "",
     email,
     roles: roles.slice(),
     defaultContext: activeContext,

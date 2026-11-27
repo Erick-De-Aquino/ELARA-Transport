@@ -35,6 +35,11 @@ test('rich Dashboard reuses its original nodes, real identity and existing compo
  assert.ok(h.dp().querySelector('details table'));assert.equal(h.dp().querySelector('details').hasAttribute('open'),false);assert.equal(h.document.getElementById('incidents-history-action').hidden,false);
  assert.match(h.document.getElementById('alerts-list').textContent,/sin asignación actual/);assert.equal(h.document.getElementById('alerts-count').textContent,'3');assert.match(h.document.getElementById('incidents-list').textContent,/Sin incidencias administrativas abiertas/);assert.equal(grid.querySelector('canvas'),null);
 });
+test('greeting prefers the authenticated display name over email',async()=>{
+ const h=dashboard();h.window.ElaraAuth.getCurrentUser=()=>({id:uuid(900),appSessionId:uuid(901),displayName:'Erick De Aquino',name:'local@example.invalid',email:'local@example.invalid'});
+ await h.dash();assert.equal(h.document.getElementById('page-title').textContent,'Hola, Erick De Aquino');
+});
+
 test('QA in the underlying service excludes both metrics and upcoming cards',async()=>{
  const h=dashboard({rows:fixtureRows(1)});h.tables.services[0].notes='qa_run=isolated;';await h.dash();assert.equal(h.document.querySelector('#summary-cards strong').textContent,'0');assert.equal(h.dp().querySelectorAll('.service-item').length,0);assert.match(h.dp().textContent,/No hay próximos servicios/);
 });
