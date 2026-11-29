@@ -1,0 +1,31 @@
+'use strict';
+// Local presentation fixtures only. No credentials, Auth calls or remote data.
+const fs=require('node:fs'),path=require('node:path'),http=require('node:http'),os=require('node:os'),{spawn}=require('node:child_process');
+(async()=>{
+ const out=fs.mkdtempSync(path.join(os.tmpdir(),'elara-headers-'));
+ let html=fs.readFileSync('src/index.html','utf8').replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'').replace(/<link[^>]+(?:https:|manifest)[^>]*>/gi,'');
+ const bootstrap=`document.body.className='';document.querySelector('.app-shell').hidden=false;for(const e of document.body.children)if(!e.classList.contains('app-shell')&&e.tagName!=='SCRIPT')e.hidden=true;for(const v of document.querySelectorAll('.view'))v.hidden=true;window.context='superadmin';window.owner={id:'local-owner',appSessionId:'local-session',name:'owner@example.invalid',email:'owner@example.invalid'};window.ElaraAuth={getCurrentUser:()=>owner,getActiveContext:()=>window.context};window.ElaraOperationalData={readAll:async table=>table==='app_users'?[{id:'local-owner',person_id:'local-person'}]:[{id:'local-person',first_name:'Erick',last_name:'De Aquino'}]};`;
+ html=html.replace('</body>',`<script>${bootstrap}</script><script src="js/dashboard.js"></script><script src="js/driver.js"></script><script>window.ready=true</script></body>`);
+ const server=http.createServer((req,res)=>{const p=new URL(req.url,'http://localhost').pathname;if(p==='/'){res.setHeader('Content-Type','text/html; charset=utf-8');res.end(html);return;}const file=path.join(process.cwd(),'src',p);if(!file.startsWith(path.join(process.cwd(),'src'))||!fs.existsSync(file)){res.statusCode=404;res.end();return;}res.setHeader('Content-Type',p.endsWith('.css')?'text/css':p.endsWith('.js')?'text/javascript':'image/svg+xml');res.end(fs.readFileSync(file));});await new Promise(r=>server.listen(0,'127.0.0.1',r));
+ const chrome=spawn('C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',['--headless=new','--disable-gpu','--no-sandbox','--remote-debugging-pipe',`--user-data-dir=${path.join(out,'profile')}`,'--no-first-run','--no-default-browser-check','about:blank'],{windowsHide:true,stdio:['ignore','ignore','pipe','pipe','pipe']});
+ let id=0,sessionId;const pending=new Map();let buffer='';chrome.stdio[4].on('data',d=>{buffer+=d.toString();let i;while((i=buffer.indexOf('\0'))>=0){const m=JSON.parse(buffer.slice(0,i));buffer=buffer.slice(i+1);if(m.id){const p=pending.get(m.id);pending.delete(m.id);m.error?p.reject(Error(JSON.stringify(m.error))):p.resolve(m.result);}}});
+ const send=(method,params={},root=false)=>new Promise((resolve,reject)=>{const n=++id;const timer=setTimeout(()=>reject(Error('CDP timeout '+method)),15000);pending.set(n,{resolve:v=>{clearTimeout(timer);resolve(v);},reject});chrome.stdio[3].write(JSON.stringify({id:n,method,params,...(!root&&sessionId?{sessionId}:{})})+'\0');});
+ const {targetInfos}=await send('Target.getTargets',{},true);({sessionId}=await send('Target.attachToTarget',{targetId:targetInfos.find(t=>t.type==='page').targetId,flatten:true},true));
+ const evaluate=async expression=>{const r=await send('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.exceptionDetails)throw Error(JSON.stringify(r.exceptionDetails));return r.result.value;};
+ try{
+ await send('Page.enable');const results=[];
+ for(const width of [390,640,768,1024,1440]){
+  await send('Emulation.setDeviceMetricsOverride',{width,height:900,deviceScaleFactor:1,mobile:false});await send('Page.navigate',{url:`http://127.0.0.1:${server.address().port}/`});
+  for(let i=0;i<100;i++){if(await evaluate('Boolean(window.ready)'))break;await new Promise(r=>setTimeout(r,40));}
+  for(const mode of ['superadmin','conductor']){
+   const metrics=await evaluate(`(async()=>{window.context='${mode}';const header=document.querySelector('.header');header.classList.toggle('header--admin',context==='superadmin');const labels=context==='superadmin'?['Dashboard','Servicios','Clientes','Conductores','Vehículos','Caja','Cuentas por cobrar','Gastos','Liquidaciones','Reportes','Usuarios','Configuración']:['Mis servicios','Historial','Mis finanzas','Mis gastos','Mis liquidaciones','Mi perfil'];const results=[];
+   for(const label of labels){document.getElementById('page-eyebrow').hidden=false;document.getElementById('page-eyebrow').textContent=context==='superadmin'?'SUPERADMINISTRACIÓN':'PORTAL CONDUCTOR';if(context==='conductor')setDriverHeader('Portal conductor',label,'Consulta tu información operativa de ELARA.');else{document.getElementById('page-title').textContent=label;document.getElementById('page-summary').textContent='Gestiona la información operativa de ELARA.';document.getElementById('primary-action').hidden=false;document.getElementById('primary-action').textContent='Nueva operación';}if(label==='Dashboard')await resolveOperationalDashboardGreeting(owner,()=>true);const e=document.getElementById('page-eyebrow'),t=document.getElementById('page-title'),s=document.getElementById('page-summary'),a=document.getElementById('primary-action'),tr=t.getBoundingClientRect(),sr=s.getBoundingClientRect(),ar=a.getBoundingClientRect();results.push({label,title:t.textContent,eyebrow:getComputedStyle(e).display,eyebrowHeight:e.getBoundingClientRect().height,ordered:sr.top>=tr.bottom-1,horizontal:document.documentElement.scrollWidth>innerWidth,overlap:!a.hidden&&tr.left<ar.right&&tr.right>ar.left&&tr.top<ar.bottom&&tr.bottom>ar.top});}
+   return results;})()`);
+   if(metrics.some(m=>m.eyebrow!=='none'||m.eyebrowHeight!==0||!m.ordered||m.horizontal||m.overlap))throw Error('Header layout '+JSON.stringify({width,mode,metrics}));
+   if(mode==='superadmin'&&metrics[0].title!=='Hola, Erick De Aquino')throw Error('Person greeting');
+   results.push({width,mode,metrics});const shot=await send('Page.captureScreenshot',{format:'png'});fs.writeFileSync(path.join(out,width+'-'+mode+'.png'),Buffer.from(shot.data,'base64'));
+  }
+ }
+ fs.writeFileSync(path.join(out,'metrics.json'),JSON.stringify(results,null,2));console.log(JSON.stringify({pass:true,out,widths:[390,640,768,1024,1440],adminScreens:12,driverScreens:6,headerChecks:90,screenshots:10}));
+ }finally{chrome.kill();await new Promise(r=>server.close(r));}
+})().catch(e=>{console.error(e);process.exitCode=1;});

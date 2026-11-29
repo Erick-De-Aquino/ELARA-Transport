@@ -69,7 +69,7 @@ test('abandoned UUID navigation cannot open a service after returning to Dashboa
 });
 test('a confirmed administrative write refreshes the visible Dashboard once using fresh data',async()=>{
  const h=dashboard({rows:fixtureRows(1)});await h.dash();await h.dash();const calls=h.calls.length;
- h.tables.v_admin_service_overview=[];h.tables.services=[];h.window.dispatchEvent(new h.window.Event('elara:service-admin-confirmed'));await settle();assert.equal(h.calls.length-calls,9);assert.equal(h.document.querySelector('#summary-cards strong').textContent,'0');
+ h.tables.v_admin_service_overview=[];h.tables.services=[];h.window.dispatchEvent(new h.window.Event('elara:service-admin-confirmed'));await settle();assert.equal(h.calls.length-calls,10);assert.equal(h.document.querySelector('#summary-cards strong').textContent,'0');
  h.activate('servicios');const after=h.calls.length;h.window.dispatchEvent(new h.window.Event('elara:service-admin-confirmed'));await settle();assert.equal(h.calls.length,after);
 });
 test('empty Dashboard shows real zero metrics and explicit panel coverage',async()=>{
@@ -91,5 +91,27 @@ test('session reset prevents a late Dashboard response from mounting original no
  let release,started;const ready=new Promise(r=>started=r);const h=dashboard({beforeRead:async table=>{if(table==='v_admin_service_overview'){started();await new Promise(r=>release=r);}}});const old=h.dash();await ready;h.op.reset();release();await old;assert.equal(h.dp().textContent,'');h.click(h.document.getElementById('primary-action'));assert.equal(h.actions.length,0);
 });
 test('real remote text is escaped; Dashboard adds no financial calls or legacy reconciliation',async()=>{
- const rows=fixtureRows(2);rows[0].human_code='<script>bad()</script>';rows[0].customer_display_name='<img src=x onerror=bad()>';const h=dashboard({rows});let finance=0;h.window.ElaraFinancialClose.context=()=>{finance++;throw Error('Unexpected finance');};await h.dash();assert.equal(h.dp().querySelector('img,script'),null);assert.match(h.dp().textContent,/<img/);assert.equal(finance,0);assert.equal(h.calls.length,10);assert.equal(h.calls.filter(c=>c.table==='v_admin_service_overview').length,1);
+ const rows=fixtureRows(2);rows[0].human_code='<script>bad()</script>';rows[0].customer_display_name='<img src=x onerror=bad()>';const h=dashboard({rows});let finance=0;h.window.ElaraFinancialClose.context=()=>{finance++;throw Error('Unexpected finance');};await h.dash();assert.equal(h.dp().querySelector('img,script'),null);assert.match(h.dp().textContent,/<img/);assert.equal(finance,0);assert.equal(h.calls.length,11);assert.equal(h.calls.filter(c=>c.table==='v_admin_service_overview').length,1);
+});
+
+test('greeting resolves the authenticated person before profile metadata without changing Auth',async()=>{
+ const h=dashboard();const user={id:uuid(900),appSessionId:uuid(901),displayName:'Nombre de perfil',name:'owner@example.invalid',email:'owner@example.invalid'};
+ h.window.ElaraAuth.getCurrentUser=()=>user;h.tables.app_users=[{id:user.id,person_id:uuid(902)},{id:uuid(999),person_id:uuid(998)}];
+ h.tables.persons=[{id:uuid(902),first_name:'Erick',last_name:'De Aquino'},{id:uuid(998),first_name:'Otra',last_name:'Persona'}];
+ const before=JSON.stringify(user);await h.dash();await settle();
+ assert.equal(h.document.getElementById('page-title').textContent,'Hola, Erick De Aquino');assert.equal(JSON.stringify(user),before);
+ assert.deepEqual(Array.from(h.calls.filter(c=>c.table==='app_users').at(-1).ids),[user.id]);
+});
+test('name priority and fallback never use an email ahead of an available person/profile name',()=>{
+ const h=dashboard(),name=h.context.operationalDashboardDisplayName;
+ assert.equal(name({email:'x@example.invalid',displayName:'Perfil'},{first_name:'Persona',last_name:'Real'}),'Persona Real');
+ assert.equal(name({name:'x@example.invalid',profile:{first_name:'Perfil',last_name:'Visible'},email:'x@example.invalid'}),'Perfil Visible');
+ assert.equal(name({name:'x@example.invalid',email:'x@example.invalid'}),'x@example.invalid');
+});
+test('late person lookup cannot overwrite another view or authenticated identity',{timeout:3000},async()=>{
+ let release,started,block=false;const ready=new Promise(r=>started=r);const h=dashboard({beforeRead:async table=>{if(table==='persons'&&block){started();await new Promise(r=>release=r);}}});
+ await h.dash();
+ h.tables.app_users=[{id:uuid(900),person_id:uuid(902)}];h.tables.persons=[{id:uuid(902),first_name:'Old',last_name:'Person'}];
+ block=true;const pending=h.context.resolveOperationalDashboardGreeting(h.window.ElaraAuth.getCurrentUser(),()=>!h.document.getElementById('dashboard').hidden);
+ await ready;h.activate('servicios');h.document.getElementById('page-title').textContent='Servicios';release();await pending;assert.equal(h.document.getElementById('page-title').textContent,'Servicios');
 });

@@ -178,16 +178,81 @@ window.ElaraFinancialClose = (() => {
       };
     }catch(error){if(element.isConnected){const body=element.querySelector('[data-financial-body]');body.textContent=error.message;const review=document.createElement('button');review.type='button';review.textContent='Revisar estado del cobro';body.append(review);review.onclick=()=>{attempts.delete(mapKey);void open(kind,id,receivableId).catch(e=>window.ElaraNotifications?.showToast(e.message,'error'));};}}
   }
-  async function adminTool(kind,id){
+  // Eligibility is read from the existing scoped/RLS-protected operational client.
+  async function canProvisionDriver(driver){
+    if(!isAdmin()||!driver||driver.administrative_status!=='active'||driver.inactive_at)return false;
+    const op=window.ElaraOperationalData;
+    if(!op.isOperationalRecord(driver))return false;
+    const accounts=await op.readAll('cash_accounts','id',{column:'driver_id',values:[driver.id]});
+    // Inactive accounts require separate review in the existing contract as well.
+    return !accounts.some(a=>a.driver_id===driver.id);
+  }
+  let provisioning=false;
+  async function provisionDriver(id,button){
+    if(provisioning||writing)return;
+    provisioning=true;
+    const user=()=>JSON.stringify([actor(),auth()?.getCurrentUser?.()?.appSessionId,auth()?.getActiveContext?.()]);
+    const expected=user(),route=window.location?.hash,view=document.getElementById('colaboradores');
+    const current=()=>user()===expected&&window.location?.hash===route&&isAdmin()&&view&&!view.hidden&&button?.isConnected&&!button.closest('[hidden]');
+    let element,observer,invalidate,confirmed=false;
+    if(button)button.disabled=true;
+    try{
+      if(!current())throw Error('Contexto administrativo no válido.');
+      const op=window.ElaraOperationalData;
+      await op.loadIdentity({tables:['persons','drivers']});
+      const driver=op.getCollection('drivers').find(d=>d.id===id);
+      if(!await canProvisionDriver(driver))throw Error('Cuenta existente o conductor no elegible. Reabre la ficha para revisar.');
+      if(!current())return;
+      element=document.createElement('div');element.className='modal-backdrop';
+      element.innerHTML='<section class="modal financial-close-modal" role="dialog" aria-modal="true" aria-labelledby="driver-provision-title"><header class="modal__header"><h2 id="driver-provision-title">Preparar cuenta de efectivo</h2></header><div class="modal__body"><p data-provision-identity></p><p>Se solicitará una cuenta individual EUR, con saldo inicial cero. Esta acción no traslada fondos. La integridad financiera debe comprobarse mediante las lecturas y auditorías correspondientes.</p><p role="status" aria-live="polite"></p><div class="modal__actions"><button type="button" data-provision-cancel>Cancelar</button><button type="button" data-provision-confirm>Confirmar preparación</button></div></div></section>';
+      element.querySelector('[data-provision-identity]').textContent=(driver.human_code||id)+' · '+op.personName(driver.person_id);
+      document.body.append(element);
+      await new Promise(resolve=>{
+        const cancel=()=>{element.remove();resolve();};
+        invalidate=()=>{if(!current()){if(writing)element.remove();else cancel();}};
+        window.addEventListener('hashchange',invalidate);
+        window.addEventListener('elara:auth-session-updated',invalidate);
+        if(window.MutationObserver){observer=new window.MutationObserver(invalidate);observer.observe(view,{attributes:true,childList:true,subtree:true});observer.observe(button.closest('#collaborator-detail-modal'),{attributes:true,childList:true,subtree:true});}
+        element.querySelector('[data-provision-cancel]').onclick=cancel;
+        element.onclick=e=>{if(e.target===element)cancel();};
+        element.onkeydown=e=>{if(e.key==='Escape'){e.stopPropagation();cancel();}else if(e.key==='Tab'){const buttons=[...element.querySelectorAll('button')];const target=e.shiftKey?buttons[0]:buttons[buttons.length-1];if(document.activeElement===target){e.preventDefault();buttons[e.shiftKey?buttons.length-1:0].focus();}}};
+        element.querySelector('[data-provision-confirm]').onclick=async()=>{
+          if(writing)return;
+          if(!current()){cancel();return;}
+          writing=true;
+          element.onclick=null;element.onkeydown=e=>{e.stopPropagation();if(e.key==='Tab'||e.key==='Escape')e.preventDefault();};
+          for(const b of element.querySelectorAll('button'))b.disabled=true;
+          const status=element.querySelector('[role="status"]');status.textContent='Esperando confirmación del servidor…';
+          try{
+            await op.loadIdentity({tables:['persons','drivers']});
+            if(!await canProvisionDriver(op.getCollection('drivers').find(d=>d.id===id)))throw Error('Cuenta existente o conductor no elegible.');
+            if(!current())throw Error('La sesión o la ficha cambió.');
+            const result=await rpc('provision_driver_cash_account',{p_driver_id:id});
+            if(!uuid(result))throw Error('Respuesta no confirmada; consulta la cuenta y la auditoría antes de reintentar.');
+            confirmed=true;
+            if(current()){
+              button.remove();
+              try{await button.refreshDriverDetail?.();}catch(_){throw Error('Provisión confirmada; no se pudo actualizar la ficha. Reabre y verifica la cuenta y la auditoría.');}
+              if(user()===expected&&view&&!view.hidden)window.ElaraNotifications?.showToast('Provisión confirmada por el servidor. Verifica la cuenta y la auditoría.','success');
+            }
+            element.remove();resolve();
+          }catch(error){
+            if(!current()){cancel();return;}
+            status.textContent=error.message+' No se repetirá automáticamente la solicitud.';
+            const close=element.querySelector('[data-provision-cancel]');close.disabled=false;close.textContent='Cerrar';close.onclick=cancel;
+            element.onkeydown=e=>{if(e.key==='Escape'){e.stopPropagation();cancel();}else if(e.key==='Tab'){e.preventDefault();close.focus();}};
+          }finally{writing=false;}
+        };
+        element.querySelector('[data-provision-cancel]').focus?.();
+      });
+    }finally{observer?.disconnect();if(invalidate){window.removeEventListener('hashchange',invalidate);window.removeEventListener('elara:auth-session-updated',invalidate);}element?.remove();provisioning=false;if(button&&!confirmed)button.disabled=false;}
+  }
+  async function adminTool(kind,id,button){
+    if(kind==='provision')return provisionDriver(id,button);
     if(writing)return;if(!isAdmin())throw Error('Se requiere Administración.');
     const expectedActor=actor();
     const op=window.ElaraOperationalData;await op.loadIdentity();
     if(actor()!==expectedActor||!isAdmin())throw Error('La sesión cambió.');
-    if(kind==='provision'){
-      if(!op.getCollection('drivers').some(d=>d.id===id))throw Error('Conductor no operativo.');
-      // Provision is already idempotent on the driver account identity.
-      writing=true;try{const provisioned=await rpc('provision_driver_cash_account',{p_driver_id:id});if(!uuid(provisioned))throw Error('Confirmación de cuenta no válida; revisa la cuenta remota.');window.ElaraNotifications?.showToast('Cuenta driver preparada.','success');}finally{writing=false;}return;
-    }
     if(!op.getCollection('services').some(s=>s.id===id))throw Error('Servicio no operativo.');
     const c=await context(id);if(c.pricing_status==='finalized')throw Error('Precio ya finalizado; revisa el detalle remoto.');
     if(dialog?.attempt?.busy)return;if(dialog)reset();
@@ -201,6 +266,6 @@ window.ElaraFinancialClose = (() => {
       finally{writing=false;buttons[0].disabled=false;/* no blind retry of the one-shot pricing RPC */}
     };
   }
-  document.addEventListener('click',event=>{const b=event.target.closest?.('[data-financial-kind]');if(!b)return;const kind=b.dataset.financialKind,id=b.dataset.financialId;const task=['pricing','provision'].includes(kind)?adminTool(kind,id):open(kind,id,b.dataset.receivableId);void task.catch(error=>window.ElaraNotifications?.showToast(error.message,'error'));});
-  return Object.freeze({operation,args,execute,context,open,reset});
+  document.addEventListener('click',event=>{const b=event.target.closest?.('[data-financial-kind]');if(!b)return;const kind=b.dataset.financialKind,id=b.dataset.financialId;const task=['pricing','provision'].includes(kind)?adminTool(kind,id,b):open(kind,id,b.dataset.receivableId);void task.catch(error=>window.ElaraNotifications?.showToast(error.message,'error'));});
+  return Object.freeze({operation,args,execute,context,open,reset,canProvisionDriver});
 })();

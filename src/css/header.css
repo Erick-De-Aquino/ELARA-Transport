@@ -41,30 +41,24 @@
   min-width: 0;
 }
 
+.header__eyebrow {
+  display: none;
+}
+
 .header--admin .header__content {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   grid-template-areas:
-    "eyebrow eyebrow"
-    "title summary";
+    "title"
+    "summary";
   align-items: baseline;
   column-gap: 8px;
   row-gap: 2px;
 }
 
-.header--admin .header__eyebrow {
-  grid-area: eyebrow;
-}
-
 .header--admin #page-title {
   grid-area: title;
   font-size: 1.55rem;
-}
-
-.header--admin #page-title::after {
-  color: var(--color-muted);
-  content: " \00b7";
-  font-weight: 700;
 }
 
 .header__summary {
@@ -79,9 +73,7 @@
   max-width: none;
   margin-top: 0;
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 /* =========================

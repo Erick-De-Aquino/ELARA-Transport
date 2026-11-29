@@ -2074,7 +2074,8 @@ function renderOperationalDashboard(rows, {isCurrent}) {
       <span class="status-pill ${state[1]}">${state[0]}</span></section>`;
   }).join('') : '<p class="service-assignment-empty" role="status">No hay próximos servicios pendientes o confirmados.</p>';
   const user = window.ElaraAuth.getCurrentUser();
-  document.getElementById('page-title').textContent = 'Hola, '+(user.displayName||user.name||user.email||'Usuario ELARA');
+  document.getElementById('page-title').textContent = 'Hola, '+operationalDashboardDisplayName(user);
+  void resolveOperationalDashboardGreeting(user, operationalDashboardGuard(isCurrent));
   document.getElementById('page-eyebrow').textContent = 'Centro de operaciones';
   document.getElementById('page-summary').textContent = `Hoy tienes ${model.metrics[0][1]} servicios programados. ${model.metrics[2][1]} por asignar y ${model.metrics[3][1]} por aceptar. Los indicadores no son sumables entre sí.`;
   const primary = document.getElementById('primary-action');
@@ -2145,6 +2146,33 @@ function operationalDashboardCompactWhen(value) {
 function operationalDashboardScope() {
   const user=window.ElaraAuth?.getCurrentUser?.();
   return JSON.stringify([user?.id,user?.appSessionId,window.ElaraAuth?.getActiveContext?.()]);
+}
+
+// Presentation only: prefer the account's existing person, without changing Auth state.
+function operationalDashboardDisplayName(user = {}, person = user.person) {
+  const full = value => [value?.first_name || value?.firstName, value?.last_name || value?.lastName]
+    .filter(v => typeof v === 'string' && v.trim()).map(v => v.trim()).join(' ');
+  const candidates = [full(person), person?.full_name, person?.display_name,
+    full(user.profile), user.profile?.full_name, user.profile?.name,
+    full(user), user.fullName, user.full_name, user.displayName, user.name];
+  return candidates.find(v => typeof v === 'string' && v.trim() && !v.includes('@'))?.trim()
+    || user.email || (typeof user.name === 'string' && user.name.includes('@') ? user.name : '') || 'Usuario ELARA';
+}
+async function resolveOperationalDashboardGreeting(user, isCurrent) {
+  if (!user?.id || !isCurrent()) return;
+  try {
+    const op = window.ElaraOperationalData;
+    const accounts = await op.readAll('app_users', 'id', {column:'id', values:[user.id]});
+    if (!isCurrent()) return;
+    const account = accounts.find(row => row.id === user.id);
+    if (!account?.person_id) return;
+    const people = await op.readAll('persons', 'id', {column:'id', values:[account.person_id]});
+    if (!isCurrent()) return;
+    const person = people.find(row => row.id === account.person_id);
+    document.getElementById('page-title').textContent = 'Hola, '+operationalDashboardDisplayName(user, person);
+  } catch {
+    // The already-rendered profile/email fallback remains; no Auth or business mutation.
+  }
 }
 function operationalDashboardGuard(isCurrent) {
   const scope=operationalDashboardScope();

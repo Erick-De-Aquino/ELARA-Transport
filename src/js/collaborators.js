@@ -2512,7 +2512,10 @@ async function openOperationalCollaboratorDetail(row,{isCurrent}) {
     const [links,assignments,services,vehicles]=await Promise.all([op.related('driver_vehicle_assignments','driver_id',r.id),op.related('service_assignments','driver_id',r.id),op.readAll('services'),op.readAll('vehicles')]);
     const html=await window.ElaraCatalogAdmin.detailActions('drivers',r);if(!current())return;
     const source=document.createElement('div');source.innerHTML=html;
-    actions.replaceChildren(...source.querySelectorAll('[data-catalog-action]'));actions.insertAdjacentHTML('beforeend','<button type="button" class="button button--compact button--muted" data-modal-close>Cerrar</button>');for(const b of actions.querySelectorAll('button'))if(b.dataset.catalogAction==='driverUpdate')b.textContent='Editar estado, licencia y observaciones';
+    actions.replaceChildren(...source.querySelectorAll('[data-catalog-action], [data-financial-kind="provision"]'));
+    const provision=actions.querySelector('[data-financial-kind="provision"]');
+    if(provision)provision.refreshDriverDetail=async()=>{if(current())await openOperationalCollaboratorDetail(r,{isCurrent});};
+    actions.insertAdjacentHTML('beforeend','<button type="button" class="button button--compact button--muted" data-modal-close>Cerrar</button>');for(const b of actions.querySelectorAll('button'))if(b.dataset.catalogAction==='driverUpdate')b.textContent='Editar estado, licencia y observaciones';
     const p=op.getCollection('persons').find(p=>p.id===r.person_id)||{};
     body.innerHTML=operationalDriverSection('Datos del conductor',[['Código',r.human_code],['Nombre completo',op.personName(r.person_id)],['Tipo de conductor',operationalDriverLabel(r.driver_type)],['Teléfono',p.phone],['Email',p.contact_email],['Estado administrativo',operationalDriverLabel(r.administrative_status)],['Preferencia de disponibilidad',operationalDriverLabel(r.availability_preference)],['Estado operativo','Sin información disponible'],['Vencimiento carnet',r.license_expiration],['Observaciones',r.observations]])+
       '<p>Los datos personales no se pueden editar desde esta ficha. No se pueden editar conductores suspendidos.</p><button type="button" class="button button--muted" disabled title="La disponibilidad no se puede cambiar desde esta ficha">Cambiar disponibilidad</button>'+
