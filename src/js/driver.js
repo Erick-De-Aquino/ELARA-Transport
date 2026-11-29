@@ -10709,6 +10709,8 @@ function clearDriverLegacyStorage() {
 }
 
 function setDriverHeader(eyebrow, title, summary) {
+  const view = document.querySelector('.view:not([hidden])');
+  const description = title === 'En operacion' ? null : window.ElaraOperationalData?.pageHeader?.(view?.id)?.[1];
   const eyebrowElement = getElement("page-eyebrow");
 
   if (eyebrowElement) {
@@ -10717,7 +10719,7 @@ function setDriverHeader(eyebrow, title, summary) {
   }
 
   setText("page-title", title);
-  setText("page-summary", summary);
+  setText("page-summary", description || summary);
 
   const primaryAction = getElement("primary-action");
 

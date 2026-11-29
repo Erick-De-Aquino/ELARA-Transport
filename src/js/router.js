@@ -168,6 +168,7 @@ function showCurrentRoute(options = {}) {
       replaceHash(routeName);
     }
 
+    window.ElaraOperationalData?.setPageHeader?.(route.viewId);
     hideInactiveViews(route.viewId);
     updateActiveLink(routeName);
     applyHeaderVariant(route);
@@ -396,7 +397,7 @@ function showProfileRoute() {
     genericProfilePlaceholder.hidden = false;
   }
 
-  showPlaceholder("Cuenta", "Mi perfil", "Vista temporal para datos b\u00e1sicos de la cuenta mock activa.");
+  showPlaceholder("Cuenta", "Mi perfil", "Consulta tu información de perfil.");
 }
 
 function getRouterActiveContext(currentUser) {

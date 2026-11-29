@@ -2074,8 +2074,10 @@ function renderOperationalDashboard(rows, {isCurrent}) {
       <span class="status-pill ${state[1]}">${state[0]}</span></section>`;
   }).join('') : '<p class="service-assignment-empty" role="status">No hay próximos servicios pendientes o confirmados.</p>';
   const user = window.ElaraAuth.getCurrentUser();
-  document.getElementById('page-title').textContent = 'Hola, '+operationalDashboardDisplayName(user);
-  void resolveOperationalDashboardGreeting(user, operationalDashboardGuard(isCurrent));
+  if (!operationalDashboardGreetingStarted) {
+    operationalDashboardGreetingStarted = true;
+    void resolveOperationalDashboardGreeting(user, operationalDashboardGuard(isCurrent));
+  }
   document.getElementById('page-eyebrow').textContent = 'Centro de operaciones';
   document.getElementById('page-summary').textContent = `Hoy tienes ${model.metrics[0][1]} servicios programados. ${model.metrics[2][1]} por asignar y ${model.metrics[3][1]} por aceptar. Los indicadores no son sumables entre sí.`;
   const primary = document.getElementById('primary-action');
@@ -2104,7 +2106,9 @@ function bindOperationalDashboard() {
   });
   operationalDashboardBound = true;
 }
+let operationalDashboardGreetingStarted = false;
 function showOperationalDashboard() {
+  operationalDashboardGreetingStarted = false;
   const op = window.ElaraOperationalData;
   if (!op) throw new Error('Lectura operativa no disponible.');
   operationalDashboardCurrent = () => false;
@@ -2160,19 +2164,21 @@ function operationalDashboardDisplayName(user = {}, person = user.person) {
 }
 async function resolveOperationalDashboardGreeting(user, isCurrent) {
   if (!user?.id || !isCurrent()) return;
+  let person = user.person;
   try {
     const op = window.ElaraOperationalData;
     const accounts = await op.readAll('app_users', 'id', {column:'id', values:[user.id]});
     if (!isCurrent()) return;
     const account = accounts.find(row => row.id === user.id);
-    if (!account?.person_id) return;
-    const people = await op.readAll('persons', 'id', {column:'id', values:[account.person_id]});
-    if (!isCurrent()) return;
-    const person = people.find(row => row.id === account.person_id);
-    document.getElementById('page-title').textContent = 'Hola, '+operationalDashboardDisplayName(user, person);
+    if (account?.person_id) {
+      const people = await op.readAll('persons', 'id', {column:'id', values:[account.person_id]});
+      if (!isCurrent()) return;
+      person = people.find(row => row.id === account.person_id) || person;
+    }
   } catch {
-    // The already-rendered profile/email fallback remains; no Auth or business mutation.
+    // Resolve the profile/email fallback only after the identity read has settled.
   }
+  if (isCurrent()) document.getElementById('page-title').textContent = 'Hola, '+operationalDashboardDisplayName(user, person);
 }
 function operationalDashboardGuard(isCurrent) {
   const scope=operationalDashboardScope();

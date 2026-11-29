@@ -218,11 +218,39 @@ window.ElaraOperationalData = (() => {
     window.ElaraNotifications?.showToast(unavailable, "info");
     return false;
   }
-  function header(title) {
-    for (const [id, text] of [["page-title", title], ["page-eyebrow", "Operación"], ["page-summary", "Lectura real · QA/legacy excluido · Sin escrituras habilitadas"]]) {
+  const pageHeaders = Object.freeze({
+    dashboard: ['Hola', 'Consulta la actividad y los servicios programados de hoy.'],
+    servicios: ['Servicios', 'Gestiona los servicios operativos de ELARA.'],
+    clientes: ['Clientes', 'Gestiona la cartera de clientes y sus datos operativos.'],
+    colaboradores: ['Conductores', 'Gestiona el equipo conductor, sus datos y vehículos vinculados.'],
+    vehiculos: ['Vehículos', 'Gestiona flota, documentación y vínculos con conductores.'],
+    caja: ['Caja', 'Control de efectivo, rendiciones y movimientos registrados.'],
+    'cuentas-por-cobrar': ['Cuentas por cobrar', 'Consulta deudas confirmadas y cobros registrados por cliente.'],
+    gastos: ['Gastos', 'Gastos registrados, pagos y reembolsos. Resumen completo de los registros del filtro, separado por moneda.'],
+    liquidaciones: ['Liquidaciones', 'Liquidaciones, participación de conductores y pagos. Importes confirmados por el servidor, separados por moneda.'],
+    reportes: ['Reportes', 'Economía y actividad registradas. Análisis por conductor y cliente.'],
+    usuarios: ['Usuarios', 'Consulta de usuarios, roles y accesos.'],
+    configuracion: ['Configuración', 'Consulta de parámetros y catálogos de ELARA.'],
+    'mis-servicios': ['Mis servicios', 'Consulta tus servicios asignados.'],
+    historial: ['Historial', 'Servicios realizados por el chofer.'],
+    'mis-finanzas': ['Mis finanzas', 'Consulta tus rendiciones y diferencias financieras.'],
+    'mis-gastos': ['Mis gastos', 'Gastos adelantados por ti y estado de reembolso.'],
+    'mis-liquidaciones': ['Mis liquidaciones', 'Consulta tus periodos, servicios incluidos e importes aprobados o pagados.'],
+    'mi-perfil': ['Mi perfil', 'Consulta tu información de perfil.'],
+    'mis-reservas': ['Mis reservas', 'Consulta tus reservas de ELARA.'],
+  });
+  function pageHeader(viewId) { return pageHeaders[viewId]; }
+  function setPageHeader(viewId, title, summary) {
+    const preset = pageHeaders[viewId];
+    for (const [id, text] of [["page-title", title || preset?.[0] || 'ELARA'], ["page-summary", summary || preset?.[1] || 'Consulta tu información operativa de ELARA.']]) {
       const el = document.getElementById(id);
       if (el) el.textContent = text;
     }
+    const eyebrow = document.getElementById('page-eyebrow');
+    if (eyebrow) { eyebrow.hidden = true; eyebrow.textContent = ''; }
+  }
+  function header(title, viewId, summary) {
+    setPageHeader(viewId, viewId === 'dashboard' ? 'Hola' : title, summary);
     const action = document.getElementById("primary-action");
     if (action) { action.hidden = true; action.removeAttribute("data-modal-target"); }
   }
@@ -241,7 +269,7 @@ window.ElaraOperationalData = (() => {
     return panel;
   }
   function unavailableView(viewId, title, message = unavailable) {
-    header(title);
+    header(title, viewId);
     const panel = panelFor(viewId);
     panel.textContent = message;
   }
@@ -259,8 +287,7 @@ window.ElaraOperationalData = (() => {
   }
   async function show(viewId, spec) {
     ensureScope();
-    header(spec.title);
-    if(spec.pageSummary){const summary=document.getElementById('page-summary');if(summary)summary.textContent=spec.pageSummary;}
+    header(spec.title, viewId, spec.pageSummary);
     const panel = panelFor(viewId);
     const presentation = spec.presentation || {};
     panel.className = presentation.panelClassName || "panel";
@@ -445,6 +472,6 @@ window.ElaraOperationalData = (() => {
   }
   // Auth remains owned by auth.js; discard data when its caller ends a session.
   return Object.freeze({isQaRecord, isLegacyQaRecord, isOperationalRecord, indexRecords, reset,
-    readAll, readRpc, shareRead, loadIdentity, getCollection, blocked, unavailableView, show, fields,
+    readAll, readRpc, shareRead, loadIdentity, getCollection, blocked, unavailableView, show, fields, pageHeader, setPageHeader,
     related, serviceDetail, readDetail, checkDriverScope, personName, customerName, money, display, tableHtml});
 })();

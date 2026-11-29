@@ -2464,6 +2464,7 @@ function operationalDriverScope() {
 function closeOperationalCollaboratorDetail(focus=true) {
   const state=operationalCollaboratorDialog;if(!state)return;
   operationalCollaboratorDialog=null;state.observer?.disconnect();state.modal.hidden=true;
+  if(state.shell&&!state.wasInert)state.shell.removeAttribute('inert');
   state.modal.querySelector('#collaborator-detail-view').replaceChildren();
   state.modal.querySelector('#collaborator-detail-view-actions').replaceChildren();
   if(focus&&state.previous?.isConnected)state.previous.focus?.();
@@ -2497,13 +2498,17 @@ function operationalDriverSection(title,fields) {
 async function openOperationalCollaboratorDetail(row,{isCurrent}) {
   if(!row||!isCurrent())return;closeOperationalCollaboratorDetail(false);
   const op=window.ElaraOperationalData,modal=document.getElementById('collaborator-detail-modal'),body=modal.querySelector('#collaborator-detail-view'),actions=modal.querySelector('#collaborator-detail-view-actions');
-  const state={modal,previous:document.activeElement,scope:operationalDriverScope()};operationalCollaboratorDialog=state;
+  const shell=document.querySelector('.app-shell');
+  const state={modal,previous:document.activeElement,scope:operationalDriverScope(),shell,wasInert:shell?.hasAttribute('inert')};operationalCollaboratorDialog=state;
+  shell?.setAttribute('inert','');
   const current=()=>operationalCollaboratorDialog===state&&isCurrent()&&state.scope===operationalDriverScope()&&!document.getElementById('colaboradores').hidden&&!modal.hidden;
   modal.hidden=false;body.hidden=false;modal.querySelector('#collaborator-detail-edit-form').hidden=true;modal.querySelector('#collaborator-detail-edit-actions').hidden=true;
   actions.replaceChildren();body.innerHTML='<p role="status">Cargando ficha…</p>';
+  body.tabIndex=0;
+  modal.tabIndex=-1;modal.focus?.();
   modal.querySelector('#collaborator-detail-modal-title').textContent=row.human_code||'Conductor';modal.querySelector('#collaborator-detail-description').textContent=op.personName(row.person_id);
   modal.onclick=event=>{const b=event.target.closest('[data-catalog-action]');if(b){event.stopPropagation();if(current()){closeOperationalCollaboratorDetail(false);void window.ElaraCatalogAdmin.open('drivers',b.dataset.catalogAction,b.dataset.catalogId);}}else if(event.target===modal||event.target.closest('[data-modal-close]')){event.stopPropagation();closeOperationalCollaboratorDetail();}};
-  modal.onkeydown=event=>{if(event.key==='Escape'){event.stopPropagation();closeOperationalCollaboratorDetail();}else if(event.key==='Tab'){const buttons=[...modal.querySelectorAll('button')].filter(b=>!b.disabled&&!b.closest('[hidden]'));const first=buttons[0],last=buttons[buttons.length-1];if(event.shiftKey&&document.activeElement===first){event.preventDefault();last?.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first?.focus();}}};
+  modal.onkeydown=event=>{if(event.key==='Escape'){event.stopPropagation();closeOperationalCollaboratorDetail();}else if(event.key==='Tab'){const buttons=[...modal.querySelectorAll('button, [tabindex="0"]')].filter(b=>!b.disabled&&!b.closest('[hidden]'));const first=buttons[0],last=buttons[buttons.length-1];if(event.shiftKey&&document.activeElement===first){event.preventDefault();last?.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first?.focus();}}};
   if(window.MutationObserver){state.observer=new window.MutationObserver(()=>{if(operationalCollaboratorDialog===state&&!current())closeOperationalCollaboratorDetail(false);});state.observer.observe(document.getElementById('colaboradores'),{attributes:true,childList:true,subtree:true});}
   modal.querySelector('[data-modal-close]')?.focus?.();
   try{
@@ -2516,6 +2521,7 @@ async function openOperationalCollaboratorDetail(row,{isCurrent}) {
     const provision=actions.querySelector('[data-financial-kind="provision"]');
     if(provision)provision.refreshDriverDetail=async()=>{if(current())await openOperationalCollaboratorDetail(r,{isCurrent});};
     actions.insertAdjacentHTML('beforeend','<button type="button" class="button button--compact button--muted" data-modal-close>Cerrar</button>');for(const b of actions.querySelectorAll('button'))if(b.dataset.catalogAction==='driverUpdate')b.textContent='Editar estado, licencia y observaciones';
+    actions.querySelector('[data-modal-close]')?.focus?.();
     const p=op.getCollection('persons').find(p=>p.id===r.person_id)||{};
     body.innerHTML=operationalDriverSection('Datos del conductor',[['Código',r.human_code],['Nombre completo',op.personName(r.person_id)],['Tipo de conductor',operationalDriverLabel(r.driver_type)],['Teléfono',p.phone],['Email',p.contact_email],['Estado administrativo',operationalDriverLabel(r.administrative_status)],['Preferencia de disponibilidad',operationalDriverLabel(r.availability_preference)],['Estado operativo','Sin información disponible'],['Vencimiento carnet',r.license_expiration],['Observaciones',r.observations]])+
       '<p>Los datos personales no se pueden editar desde esta ficha. No se pueden editar conductores suspendidos.</p><button type="button" class="button button--muted" disabled title="La disponibilidad no se puede cambiar desde esta ficha">Cambiar disponibilidad</button>'+

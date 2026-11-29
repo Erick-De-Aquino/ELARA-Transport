@@ -102,6 +102,27 @@ test('greeting resolves the authenticated person before profile metadata without
  assert.equal(h.document.getElementById('page-title').textContent,'Hola, Erick De Aquino');assert.equal(JSON.stringify(user),before);
  assert.deepEqual(Array.from(h.calls.filter(c=>c.table==='app_users').at(-1).ids),[user.id]);
 });
+
+test('greeting stays neutral throughout delayed identity resolution, then commits the person once',async()=>{
+ let release,started;const ready=new Promise(r=>started=r);
+ const h=dashboard({beforeRead:async table=>{if(table==='app_users'){started();await new Promise(r=>release=r);}}});
+ const user={id:uuid(900),appSessionId:uuid(901),displayName:'Perfil provisional',email:'owner@example.invalid'};
+ h.window.ElaraAuth.getCurrentUser=()=>user;
+ h.tables.app_users=[{id:user.id,person_id:uuid(902)}];h.tables.persons=[{id:uuid(902),first_name:'Persona',last_name:'Autenticada'}];
+ const loading=h.dash();await ready;assert.equal(h.document.getElementById('page-title').textContent,'Hola');
+ release();await loading;await settle();assert.equal(h.document.getElementById('page-title').textContent,'Hola, Persona Autenticada');
+ const reads=h.calls.filter(c=>c.table==='app_users').length;
+ h.panel=h.dp();const input=h.panel.querySelector('[data-operational-search]');input.value='SRV';input.oninput({target:input});await settle();
+ assert.equal(h.document.getElementById('page-title').textContent,'Hola, Persona Autenticada');assert.equal(h.calls.filter(c=>c.table==='app_users').length,reads);
+});
+
+test('greeting only uses email after the failed identity read has settled',async()=>{
+ let release,started;const ready=new Promise(r=>started=r);
+ const h=dashboard({beforeRead:async table=>{if(table==='app_users'){started();await new Promise(r=>release=r);throw Error('Unavailable');}}});
+ h.window.ElaraAuth.getCurrentUser=()=>({id:uuid(900),email:'last@example.invalid'});
+ const loading=h.dash();await ready;assert.equal(h.document.getElementById('page-title').textContent,'Hola');release();await loading;await settle();
+ assert.equal(h.document.getElementById('page-title').textContent,'Hola, last@example.invalid');
+});
 test('name priority and fallback never use an email ahead of an available person/profile name',()=>{
  const h=dashboard(),name=h.context.operationalDashboardDisplayName;
  assert.equal(name({email:'x@example.invalid',displayName:'Perfil'},{first_name:'Persona',last_name:'Real'}),'Persona Real');

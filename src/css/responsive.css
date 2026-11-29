@@ -1265,9 +1265,23 @@
 .collaborators-operational-panel .collaborator-card__service { min-width: 0; overflow-wrap: anywhere; }
 .collaborators-operational-panel .collaborator-card__access .status-pill { display: block; min-width: 0; max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
 #collaborator-detail-modal .modal__field-value { overflow-wrap: anywhere; }
-#collaborator-detail-modal .modal__body { overflow-x: auto; }
+#collaborator-detail-modal .modal {
+  max-height: calc(100vh - 36px);
+  max-height: calc(100dvh - 36px);
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+}
+#collaborator-detail-modal .modal__body { max-height: none; overflow: visible; }
+#collaborator-detail-modal table { width: 100%; table-layout: fixed; }
+#collaborator-detail-modal th,
+#collaborator-detail-modal td { overflow-wrap: anywhere; }
+body:has(#collaborator-detail-modal:not([hidden])) { overflow: hidden; }
+body:has(#collaborator-detail-modal:not([hidden])) .app-shell .view { overflow: hidden; }
 #collaborator-detail-modal .modal__header { flex-wrap: wrap; }
 #collaborator-detail-modal .modal__header > div { min-width: 0; max-width: 100%; }
+#collaborator-detail-modal .modal__header-actions { flex-shrink: 1; }
+#collaborator-detail-modal .modal__header-actions button { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
 #collaborator-detail-modal .modal__actions { flex-wrap: wrap; }
 #collaborator-detail-modal .modal__actions button { white-space: normal; }
 @media (max-width: 1100px) {

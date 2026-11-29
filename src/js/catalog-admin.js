@@ -303,7 +303,6 @@ window.ElaraCatalogAdmin = (() => {
       const toolbar=document.createElement('div'); toolbar.dataset.catalogToolbar='';
       toolbar.innerHTML=button(({customers:'customerCreate',drivers:'driverCreate',vehicles:'vehicleCreate'})[module],({customers:'Nuevo cliente',drivers:'Nuevo conductor',vehicles:'Nuevo vehículo propio'})[module]); panel.prepend(toolbar);
     }
-    const summary=document.getElementById('page-summary'); if(summary) summary.textContent='Catálogo real · QA/legacy excluido · Operaciones administrativas 0048';
     view.onclick=event=>{const b=event.target.closest('[data-catalog-action]');if(b) void open(module,b.dataset.catalogAction,b.dataset.catalogId);};
     return true;
   }
