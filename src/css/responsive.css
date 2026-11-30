@@ -1226,6 +1226,8 @@
 .header__actions > [data-catalog-action="driverCreate"] { width: auto; max-width: 100%; }
 .header__actions:has(> [data-catalog-action="vehicleCreate"]:not([hidden])) { justify-content: flex-end; }
 .header__actions > [data-catalog-action="vehicleCreate"] { width: auto; max-width: 100%; }
+.header__actions:has(> [data-service-admin-action="create"]:not([hidden])) { justify-content: flex-end; }
+.header__actions > [data-service-admin-action="create"] { width: auto; max-width: 100%; white-space: normal; }
 #customer-history-modal .modal { display: grid; grid-template-rows: auto minmax(0, 1fr); }
 #customer-history-content { min-height: 0; overflow: auto; overscroll-behavior: contain; }
 #customer-history-modal .modal__header > div:first-child { min-width: 0; overflow-wrap: anywhere; }

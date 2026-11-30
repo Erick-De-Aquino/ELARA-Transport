@@ -5884,11 +5884,26 @@ async function loadOperationalServices(op, isCurrent, identityReady) {
   if (!isCurrent()) return [];
   return enriched.map(row=>({...row,presentation_route:routes.get(row.service_id) || {}}));
 }
+let operationalServiceCreateButton, operationalServiceHistoryButton, operationalServicesActionsObserver;
+function placeOperationalServicesActions(panel) {
+  operationalServiceCreateButton ||= panel.querySelector('[data-service-admin-action="create"]');
+  const view=document.getElementById('servicios');
+  const allowed=()=>Boolean(operationalServicesHistory?.valid());
+  document.querySelector('.header__actions').appendChild(operationalServiceCreateButton);
+  operationalServiceCreateButton.hidden=!allowed();
+  operationalServiceCreateButton.onclick=()=>{if(allowed())void serviceAdminOpen('create','');};
+  const refresh=panel.querySelector('[data-operational-retry]');
+  refresh.before(operationalServiceHistoryButton);
+  if(!operationalServicesActionsObserver&&window.MutationObserver){
+    operationalServicesActionsObserver=new window.MutationObserver(()=>{operationalServiceCreateButton.hidden=!allowed();});
+    operationalServicesActionsObserver.observe(view,{attributes:true,childList:true,subtree:true});
+  }
+}
 function operationalServicesLayout({filters,notice}) {
   return `<div class="summary-grid compact-summary compact-summary--six" data-operational-summary aria-label="Resumen del conjunto filtrado"></div>
     <div class="services-toolbar list-toolbar">
       <div class="list-toolbar__heading"><p class="panel__eyebrow">Operación real</p><h2>Servicios</h2></div>
-      <div class="list-toolbar__actions"><button type="button" class="button button--primary" data-service-admin-action="create">Nuevo servicio</button>
+      <div class="list-toolbar__actions">${operationalServiceCreateButton?'':'<button type="button" class="button button--primary" data-service-admin-action="create">Nuevo servicio</button>'}
         <button type="button" class="button button--secondary" data-operational-retry>Actualizar</button></div>
       <div class="list-toolbar__legend"><label class="field field--search">Buscar servicios<input type="search" data-operational-search placeholder="Código, cliente, ruta o conductor"></label>${filters}</div>
     </div>
@@ -5943,8 +5958,11 @@ async function showOperationalServices({history=false}={}) {
   if (!op) throw new Error('Lectura operativa no disponible.');
   const requestedService=pendingOperationalService;
   closeOperationalServiceDetail();
+  operationalServiceHistoryButton ||= document.getElementById('services-history-action');
+  document.getElementById('services-history-refresh').before(operationalServiceHistoryButton);
   bindOperationalServicesHistory();
   operationalServicesHistory=null;
+  if(operationalServiceCreateButton)operationalServiceCreateButton.hidden=true;
   document.getElementById('services-history-action').hidden=!['administrativo','superadmin'].includes(window.ElaraAuth?.getActiveContext?.());
   document.getElementById('services-history-action').disabled=true;
   document.getElementById('services-history-list').replaceChildren();
@@ -5978,11 +5996,6 @@ openDetail: (row,guard)=>openOperationalServiceDetail(row.service_id,guard.isCur
   const panel = view.querySelector('[data-operational-panel]');
   if (!panel) return;
   if (panel.querySelector('[role="alert"]')) return false;
-  if (!panel.querySelector('[data-service-admin-action="create"]')) {
-    const toolbar = document.createElement('div');
-    toolbar.innerHTML = '<button type="button" class="button button--primary" data-service-admin-action="create">Nuevo servicio</button>';
-    panel.prepend(toolbar);
-  }
   const summary = document.getElementById('page-summary');
   if (summary&&!history) summary.textContent = 'Gestiona los servicios operativos de ELARA.';
   if (requestedService && pendingOperationalService===requestedService) {
@@ -6011,7 +6024,8 @@ function prepareOperationalServicesHistory(rows,{panel,isCurrent},showHistory) {
       }),
     valid:()=>isCurrent()&&scope===operationalServiceScope()&&!document.getElementById('servicios').hidden&&
       ['administrativo','superadmin'].includes(window.ElaraAuth?.getActiveContext?.())};
-  const button=document.getElementById('services-history-action');button.disabled=false;button.textContent='Historial';
+  const button=operationalServiceHistoryButton;button.disabled=false;button.textContent='Historial';
+  placeOperationalServicesActions(panel);
   document.getElementById('services-history-search').value='';
   if(showHistory)setOperationalServicesHistory(true);
 }
@@ -6020,6 +6034,8 @@ function setOperationalServicesHistory(visible) {
   closeOperationalServiceDetail();state.mode=visible;++state.version;
   state.panel.hidden=visible;document.getElementById('services-history-panel').hidden=!visible;
   document.getElementById('services-history-action').textContent=visible?'Volver a servicios':'Historial';
+  const refresh=visible?document.getElementById('services-history-refresh'):state.panel.querySelector('[data-operational-retry]');
+  refresh.before(document.getElementById('services-history-action'));
   document.getElementById('page-title').textContent=visible?'Historial de servicios':'Servicios';
   document.getElementById('page-summary').textContent=visible?'Consulta los servicios cerrados de ELARA.':'Gestiona los servicios operativos de ELARA.';
   if(visible)renderOperationalServicesHistory();
@@ -6064,7 +6080,8 @@ function bindOperationalServicesHistory() {
   window.addEventListener('elara:auth-session-updated',()=>{
     if(operationalServicesHistory&&!operationalServicesHistory.valid()){
       operationalServicesHistory=null;document.getElementById('services-history-panel').hidden=true;
-      document.getElementById('services-history-action').hidden=true;
+      if(operationalServiceCreateButton)operationalServiceCreateButton.hidden=true;
+      operationalServiceHistoryButton.hidden=true;
       document.getElementById('services-history-list').replaceChildren();
     }
   });

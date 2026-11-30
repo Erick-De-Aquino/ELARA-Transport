@@ -36,10 +36,33 @@ test('ambiguous routes remain explicit missing values; SQL rows are not mutated'
  const rows=fixtureRows(1),before=JSON.stringify(rows),h=setup({rows});h.tables.service_locations.push({...h.tables.service_locations[0],id:uuid(9999)});await h.show();assert.match(cards(h)[0].textContent,/Origen no disponible/);assert.equal(JSON.stringify(rows),before);
 });
 test('actions preserve current delegated handler and UUID contracts across repeated openings',async()=>{
- const h=setup();await h.show();await h.show();assert.equal(h.panel().querySelectorAll('[data-service-admin-action="create"]').length,1);
+ const h=setup();await h.show();await h.show();assert.equal(h.document.querySelectorAll('[data-service-admin-action="create"]').length,1);assert.equal(h.panel().querySelectorAll('[data-service-admin-action="create"]').length,0);
  const button=h.panel().querySelector('[data-service-admin-action="assign"]');h.click(button);assert.equal(h.actions.length,1);assert.deepEqual(h.actions[0],['assign',uuid(1)]);
  for(const b of h.panel().querySelectorAll('[data-service-id],[data-financial-id]'))assert.match(b.dataset.serviceId||b.dataset.financialId,/^10000000-0000-4000-8000-\d{12}$/);
  const close=h.panel().querySelector('[data-financial-kind="admin"]');assert.equal(close.dataset.financialId,uuid(4));
+});
+test('create moves to the main header and history shares the refresh toolbar with the original handlers',async()=>{
+ const h=setup();const history=h.document.getElementById('services-history-action');await h.show();
+ const create=h.document.querySelector('.header__actions > [data-service-admin-action="create"]');
+ assert.ok(create);assert.ok(create.classList.contains('button--primary'));assert.equal(create.hidden,false);
+ assert.equal(history.parentElement,h.panel().querySelector('[data-operational-retry]').parentElement);
+ assert.equal(h.document.querySelector('.header__actions #services-history-action'),null);
+ assert.equal(h.document.getElementById('page-summary').textContent,'Gestiona los servicios operativos de ELARA.');
+ h.click(create);assert.deepEqual(h.actions,[['create','']]);
+ const reads=h.calls.length;h.click(history);assert.equal(h.panel().hidden,true);assert.equal(h.document.getElementById('services-history-panel').hidden,false);
+ assert.equal(history.parentElement,h.document.getElementById('services-history-refresh').parentElement);
+ h.click(history);assert.equal(h.panel().hidden,false);assert.equal(h.calls.length,reads);
+ h.click(h.panel().querySelector('[data-operational-retry]'));await settle();await settle();await settle();
+ assert.ok(h.calls.length>reads);assert.equal(h.document.getElementById('services-history-action'),history);
+ assert.equal(h.document.querySelector('.header__actions > [data-service-admin-action="create"]'),create);
+});
+
+test('retained actions survive operational reset/reload and never execute from a foreign role',async()=>{
+ const h=setup();await h.show();const history=h.document.getElementById('services-history-action'),create=h.document.querySelector('.header__actions > [data-service-admin-action="create"]');
+ h.op.reset();await h.show();assert.equal(h.document.getElementById('services-history-action'),history);
+ assert.equal(h.document.querySelectorAll('[data-service-admin-action="create"]').length,1);h.click(create);assert.equal(h.actions.length,1);
+ h.window.ElaraAuth.getActiveContext=()=> 'conductor';h.window.dispatchEvent(new h.window.Event('elara:auth-session-updated'));assert.equal(create.hidden,true);
+ h.click(create);assert.equal(h.actions.length,1);
 });
 test('Ver opens the original modal and keeps current administrative actions',async()=>{
  const h=setup();await h.show();h.click(h.panel().querySelector('[data-operational-detail]'));await settle();await settle();const detail=h.document.getElementById('service-summary-modal');assert.match(detail.textContent,/SRV-000001/);assert.equal(detail.hidden,false);assert.equal(detail.dataset.serviceId,uuid(1));h.click(h.document.getElementById('service-detail-edit'));assert.deepEqual(h.actions,[['update',uuid(1)]]);
