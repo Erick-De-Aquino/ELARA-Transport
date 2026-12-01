@@ -337,6 +337,8 @@ window.ElaraCatalogAdmin = (() => {
     const state=customerDialog;
     if(!state)return;
     customerDialog=null;state.observer?.disconnect();state.modal.hidden=true;state.modal.innerHTML='';
+    state.modal.style.zIndex=state.zIndex;
+    if(state.returnTo)state.returnTo.onClose();
     if(state.scope===sessionScope()&&state.route===window.location?.hash&&!document.getElementById('clientes')?.hidden)state.previous?.focus?.({preventScroll:true});
     state.modal.onclick=null;state.modal.onkeydown=null;
   }
@@ -358,10 +360,11 @@ window.ElaraCatalogAdmin = (() => {
     const next=panel.querySelector('[data-operational-next]');
     for(let page=1;page<state.page&&next&&!next.disabled;page++)next.onclick?.();
   }
-  async function openCustomerCreate() {
+  async function openCustomerCreate({returnTo=null}={}) {
     if(writing||dialog?.attempt.busy|| (dialog?.attempt.sent&&!dialog.attempt.result))return;
+    if(returnTo&&(!['servicios','dashboard'].includes(returnTo.viewId)||typeof returnTo.isCurrent!=='function'||typeof returnTo.onCreated!=='function'||typeof returnTo.onClose!=='function'||!returnTo.isCurrent()))return;
     closeContacts(false);invalidateCustomer();
-    const modal=document.getElementById('new-customer-modal'),view=document.getElementById('clientes');
+    const modal=document.getElementById('new-customer-modal'),view=document.getElementById(returnTo?.viewId||'clientes');
     if(!modal||!view||view.hidden)return;
     const owner=actorKey(),scope=sessionScope(),route=window.location?.hash;
     if(!owner||!['administrativo','superadmin'].includes(window.ElaraAuth?.getActiveContext?.()))return;
@@ -372,14 +375,16 @@ window.ElaraCatalogAdmin = (() => {
     }
     let attempt=customerAttempts.get(owner);
     try {if(!attempt || (!attempt.busy && (!attempt.sent || attempt.rejected))) {attempt=operation('customerCreate');customerAttempts.set(owner,attempt);}}
-    catch(error){modal.hidden=false;modal.innerHTML='<section class="modal"><div class="modal__body"><p role="alert">'+esc(error.message)+'</p><button type="button" data-catalog-close>Cerrar</button></div></section>';modal.onclick=e=>{if(e.target.closest('[data-catalog-close]'))modal.hidden=true;};return;}
-    const state={modal,scope,route,attempt,previous:document.activeElement};customerDialog=state;
-    const current=()=>customerDialog===state&&sessionScope()===scope&&window.location?.hash===route&&!view.hidden&&!modal.hidden;
+    catch(error){if(returnTo)throw error;modal.hidden=false;modal.innerHTML='<section class="modal"><div class="modal__body"><p role="alert">'+esc(error.message)+'</p><button type="button" data-catalog-close>Cerrar</button></div></section>';modal.onclick=e=>{if(e.target.closest('[data-catalog-close]'))modal.hidden=true;};return;}
+    const state={modal,scope,route,attempt,returnTo,zIndex:modal.style.zIndex,previous:document.activeElement};customerDialog=state;
+    if(returnTo)modal.style.zIndex='21';
+    const current=()=>customerDialog===state&&sessionScope()===scope&&window.location?.hash===route&&!view.hidden&&!modal.hidden&&(!returnTo||returnTo.isCurrent());
     modal.hidden=false;
     modal.innerHTML='<section class="modal modal--summary"><header class="modal__header"><h2>Nuevo cliente</h2><button type="button" data-catalog-close>Cerrar</button></header><div class="modal__body" role="status">Cargando opciones reales…</div></section>';
     modal.onclick=e=>{if(e.target===modal||e.target.closest('[data-catalog-close]')){e.stopPropagation?.();invalidateCustomer();}};
-    modal.onkeydown=e=>{if(e.key==='Escape'){e.stopPropagation();invalidateCustomer();}};
-    if(window.MutationObserver){state.observer=new window.MutationObserver(()=>{if(!current())invalidateCustomer();});state.observer.observe(view,{attributes:true,attributeFilter:['hidden']});state.observer.observe(modal,{attributes:true,attributeFilter:['hidden']});}
+    modal.onkeydown=e=>{if(e.key==='Escape'){e.stopPropagation();invalidateCustomer();}else if(returnTo&&e.key==='Tab'){const controls=[...modal.querySelectorAll('button,input,select,textarea')].filter(el=>!el.disabled&&!el.closest('[hidden]'));const first=controls[0],last=controls.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus();}}};
+    if(returnTo)modal.querySelector('button')?.focus?.({preventScroll:true});
+    if(window.MutationObserver){state.observer=new window.MutationObserver(()=>{if(customerDialog===state&&!current())invalidateCustomer();});state.observer.observe(view,{attributes:true,attributeFilter:['hidden']});state.observer.observe(modal,{attributes:true,attributeFilter:['hidden']});if(returnTo)state.observer.observe(document.getElementById('new-service-modal'),{attributes:true,attributeFilter:['hidden']});}
     try {
       await context('customerCreate');if(!current()){if(customerDialog===state)invalidateCustomer();return;}
       modal.innerHTML=customerTemplate;
@@ -454,17 +459,18 @@ window.ElaraCatalogAdmin = (() => {
         if(preview){status.textContent='Validación local correcta. No se han enviado datos.';return;}
         attempt.values={...values};
         status.textContent='Enviando…';
-        const pending=execute(attempt,values,async ()=>{
+        const pending=execute(attempt,values,async row=>{
           if(!current())throw Error('Contexto invalidado');
-          if(type==='company'&&!attempt.listState)attempt.listState=customerListState();
+          if(!returnTo&&type==='company'&&!attempt.listState)attempt.listState=customerListState();
           // Refresh only in the originating view/session; never reopen a detail.
           await op().loadIdentity();if(!current())throw Error('Contexto invalidado');
+          if(returnTo){await returnTo.onCreated(row);return;}
           if(await loaders.customers?.()===false)throw Error('Recarga pendiente');
           if(!current())throw Error('Contexto invalidado');
           if(type==='company'){restoreCustomerList(attempt.listState);attempt.listState=null;}
         },current);
         sync();
-        try {const result=await pending;if(current()){status.textContent=result.refreshPending?'Guardado; actualización pendiente.':'Guardado correctamente. Listado actualizado.';if(!result.refreshPending)customerAttempts.delete(owner);}}
+        try {const result=await pending;if(current()){status.textContent=result.refreshPending?'Guardado; actualización pendiente.':'Guardado correctamente. Listado actualizado.';if(!result.refreshPending){customerAttempts.delete(owner);if(returnTo)invalidateCustomer();}}}
         catch(error){if(current())status.textContent=error.message;}
         finally{if(current())sync();}
       };
@@ -472,6 +478,7 @@ window.ElaraCatalogAdmin = (() => {
       form.querySelector('[data-company-validate]').onclick=()=>submitCustomer({preventDefault(){}},true);
       groups.find(g=>!g.hidden)?.querySelector('input')?.focus();
     } catch(error){if(current()){modal.querySelector('[role="status"]').textContent=error.message;}}
+    return true;
   }
 
   // 0048 status is a set operation without immutable receipts or expected-version input.
@@ -720,5 +727,5 @@ window.ElaraCatalogAdmin = (() => {
       };
     } catch(error) {if(['drivers','vehicles'].includes(module)&&(ownerScope!==sessionScope()||ownerClient!==window.ElaraSupabase?.client||ticket!==opening||document.getElementById(views[module]).hidden)){modal.hidden=true;return;}modal.innerHTML=`<section class="modal"><div class="modal__body"><p role="alert">${esc(error.message)}</p><button type="button" data-catalog-close>Cerrar</button></div></section>`;modal.onclick=e=>{if(e.target.closest('[data-catalog-close]')){modal.hidden=true;dialog=null;}};}
   }
-  return Object.freeze({operation,payload,execute,remoteError,validateResult,candidates,currentDocument,attach,detailActions,open,openContacts,openCustomerStatus});
+  return Object.freeze({operation,payload,execute,remoteError,validateResult,candidates,currentDocument,attach,detailActions,open,openCustomerCreate,openContacts,openCustomerStatus});
 })();

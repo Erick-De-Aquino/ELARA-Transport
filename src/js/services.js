@@ -6424,7 +6424,7 @@ function serviceAdminRequestKey() {
 }
 function serviceAdminCreateWizard(customer, route, passenger) {
   const step = (number, title, content) => `<section class="wizard-step wizard-step--${number === 1 ? 'active' : 'pending'}" data-create-step="${number}"><button class="wizard-step__summary" type="button" data-create-toggle="${number}" aria-expanded="${number === 1}"><span>Paso ${number}</span><strong>${title}</strong></button><div class="wizard-step__body" ${number === 1 ? '' : 'hidden'}><div class="wizard-step__content">${content.replaceAll('class="form-field"','class="field"')}</div><div class="wizard-step__actions">${number > 1 ? `<button class="button button--compact button--muted" type="button" data-create-toggle="${number-1}">Anterior</button>` : ''}${number < 5 ? `<button class="button button--compact" type="button" data-create-toggle="${number+1}">Continuar</button>` : '<button class="button button--primary" type="submit">Crear servicio</button><button class="button button--compact button--muted" type="button" data-service-admin-close>Cancelar</button>'}</div></div></section>`;
-  return `<div class="modal__body--wizard wizard" data-create-wizard>${step(1,'Servicio y trayecto',`<div class="wizard-field-group form-grid">${route}</div><p>Puedes añadir hasta 20 paradas, en orden de recorrido.</p>`)}${step(2,'Cliente y pasajero',`<label class="field"><span>Buscar cliente existente</span><input type="search" data-create-customer-search placeholder="Buscar entre clientes autorizados" autocomplete="off"></label><div class="form-grid">${customer}</div><div class="service-customer-results" data-create-customer-results hidden></div><div class="service-customer-selected" data-create-customer-selected hidden></div><button class="button button--compact button--muted" type="button" disabled>Crear cliente</button><p>La creación de clientes se realiza desde su módulo.</p><div class="form-grid form-grid--passenger">${passenger}</div>`)}${step(3,'Asignación','<section class="service-assignment__section"><h3 class="modal__section-title">Asignación posterior</h3><p>Crear primero y asignar después</p><p>El servicio se crea sin conductor asignado. La asignación se realiza después mediante la operación vigente.</p></section>')}${step(4,'Pago','<fieldset disabled><legend>Precio y cobro</legend><label class="field">Precio<input placeholder="Sin habilitación financiera"></label></fieldset><p>El precio y el cobro no se registran en este formulario. Se gestionan posteriormente mediante los flujos financieros vigentes.</p>')}${step(5,'Confirmación','<dl class="modal__grid summary-list" data-create-summary></dl>')}</div>`;
+  return `<div class="modal__body--wizard wizard" data-create-wizard>${step(1,'Servicio y trayecto',`<div class="wizard-field-group form-grid">${route}</div><p>Puedes añadir hasta 20 paradas, en orden de recorrido.</p>`)}${step(2,'Cliente y pasajero',`<label class="field"><span>Buscar cliente existente</span><input type="search" data-create-customer-search placeholder="Buscar entre clientes autorizados" autocomplete="off"></label><div class="form-grid">${customer}</div><div class="service-customer-results" data-create-customer-results hidden></div><div class="service-customer-selected" data-create-customer-selected hidden></div><button class="button button--compact button--muted" type="button" data-create-customer>Crear cliente</button><p>Al terminar el alta volverás a este paso conservando el servicio.</p><div class="form-grid form-grid--passenger">${passenger}</div>`)}${step(3,'Asignación','<section class="service-assignment__section"><h3 class="modal__section-title">Asignación posterior</h3><p>Crear primero y asignar después</p><p>El servicio se crea sin conductor asignado. La asignación se realiza después mediante la operación vigente.</p></section>')}${step(4,'Pago','<fieldset disabled><legend>Precio y cobro</legend><label class="field">Precio<input placeholder="Sin habilitación financiera"></label></fieldset><p>El precio y el cobro no se registran en este formulario. Se gestionan posteriormente mediante los flujos financieros vigentes.</p>')}${step(5,'Confirmación','<dl class="modal__grid summary-list" data-create-summary></dl>')}</div>`;
 }
 
 function serviceAdminSummarySchedule(value) {
@@ -6443,6 +6443,37 @@ function serviceAdminSummarySchedule(value) {
 function serviceAdminBindCreateWizard(form, context) {
   const modal = form.closest('.modal-backdrop');
   const field = name => form.querySelector(`[name="${name}"]`);
+  const createCustomer=async()=>{
+    if(form.hasAttribute('data-customer-flow')||serviceAdminBusy||serviceAdminSubmitting)return;
+    const status=form.querySelector('[data-service-admin-result]'),view=document.querySelector('.view:not([hidden])');
+    if(!['servicios','dashboard'].includes(view?.id)||!['administrativo','superadmin'].includes(window.ElaraAuth?.getActiveContext?.()))return;
+    if(!window.ElaraCatalogAdmin?.openCustomerCreate){status.textContent='No se pudo cargar el formulario administrativo de clientes.';return;}
+    const scope=operationalServiceScope(),route=window.location?.hash,ticket=serviceAdminDialogRequest,client=window.ElaraSupabase?.client,aria=modal.getAttribute('aria-hidden');
+    const current=()=>ticket===serviceAdminDialogRequest&&scope===operationalServiceScope()&&client===window.ElaraSupabase?.client&&route===window.location?.hash&&!view.hidden&&!modal.hidden&&modal.querySelector('form')===form;
+    const release=()=>{
+      form.removeAttribute('data-customer-flow');modal.removeAttribute('inert');
+      if(aria===null)modal.removeAttribute('aria-hidden');else modal.setAttribute('aria-hidden',aria);
+      if(current())form.querySelector('[data-create-customer]')?.focus?.({preventScroll:true});
+      else if(modal.querySelector('form')===form){modal.hidden=true;++serviceAdminDialogRequest;}
+    };
+    form.setAttribute('data-customer-flow','');modal.setAttribute('inert','');modal.setAttribute('aria-hidden','true');
+    try{
+      const opened=await window.ElaraCatalogAdmin.openCustomerCreate({returnTo:{viewId:view.id,isCurrent:current,onClose:release,onCreated:async row=>{
+        if(!current())throw Error('Contexto invalidado.');
+        const op=window.ElaraOperationalData,customers=op.getCollection('customers').filter(r=>op.isOperationalRecord(r)&&['new','active'].includes(r.status));
+        const customer=customers.find(r=>r.id===row.customer_id);if(!customer)throw Error('El cliente confirmado no está disponible para este servicio.');
+        context.customers=customers;
+        const select=field('customerId');select.replaceChildren();
+        for(const r of customers){const option=document.createElement('option');option.value=r.id;option.textContent=op.customerName(r);select.append(option);}
+        select.value=customer.id;
+        const selected=form.querySelector('[data-create-customer-selected]');selected.textContent=op.customerName(customer);selected.hidden=false;
+        form.querySelector('[data-create-customer-search]').value='';form.querySelector('[data-create-customer-results]').hidden=true;
+        const submit=form.querySelector('[type="submit"]');if(submit.dataset.keepDisabled!=='true')submit.disabled=false;
+        status.textContent='Cliente confirmado y seleccionado.';summary();
+      }}});
+      if(!opened){release();if(current())status.textContent='No se pudo abrir el alta. Revisa si hay otra operación pendiente.';}
+    }catch(error){release();if(current())status.textContent=error.message;}
+  };
   const summary = () => {
     const labels = [['serviceType','Tipo de servicio'],['schedule','Fecha y hora (Europe/Madrid)'],['customerId','Cliente'],['originAddress','Origen'],['destinationAddress','Destino'],['passenger','Persona que viaja'],['phone','Teléfono'],['notes','Observaciones']];
     form.querySelector('[data-create-summary]').innerHTML = labels.map(([name,label]) => {
@@ -6466,6 +6497,8 @@ function serviceAdminBindCreateWizard(form, context) {
     summary();
   };
   form.onclick = event => {
+    if(event.target.closest('[data-create-customer]')){void createCustomer();return;}
+    if(form.hasAttribute('data-customer-flow'))return;
     const add=event.target.closest('[data-create-add-stop]'),remove=event.target.closest('[data-create-remove-stop]');
     if((add||remove)&&!serviceAdminSubmitting&&!serviceAdminBusy){
       const list=form.querySelector('[data-create-stops]');
@@ -6544,6 +6577,7 @@ function serviceAdminFields(action, context) {
 
 async function serviceAdminOpen(action, serviceId = '') {
   if (serviceAdminBusy || serviceAdminSubmitting) return;
+  if(document.querySelector('#service-admin-form[data-customer-flow]'))return;
   const ticket = ++serviceAdminDialogRequest;
   const modal = document.getElementById(action === 'create' ? 'new-service-modal' : 'service-assignment-modal');
   const titleId = action === 'create' ? 'new-service-modal-title' : 'service-assignment-title';
@@ -6565,7 +6599,7 @@ async function serviceAdminOpen(action, serviceId = '') {
     if (action === 'create') serviceAdminBindCreateWizard(form,context);
     if (action === 'create' && !context.customers.length) {
       form.querySelector('[type="submit"]').disabled = true;
-      form.querySelector('[data-service-admin-result]').textContent = 'No hay clientes operativos activos. No se crean catálogos desde este flujo.';
+      form.querySelector('[data-service-admin-result]').textContent = 'No hay clientes operativos activos. Puedes crear uno desde el Paso 2.';
     }
     if (['assign','reassign'].includes(action)) form.elements.driverId.onchange = () => {
       const vehicles = context.vehicles.filter(v => context.links.some(l => l.driver_id === form.elements.driverId.value && l.vehicle_id === v.id));
@@ -6579,7 +6613,7 @@ async function serviceAdminOpen(action, serviceId = '') {
 }
 
 async function serviceAdminSubmit(form, action, serviceId, modal) {
-  if (serviceAdminBusy || serviceAdminSubmitting || !form.reportValidity()) return;
+  if (serviceAdminBusy || serviceAdminSubmitting || form.hasAttribute('data-customer-flow') || !form.reportValidity()) return;
   serviceAdminSubmitting = true;
   const values = Object.fromEntries(new FormData(form));
   if(action==='create'){values.requestKey=form.dataset.requestKey;values.stops=[...form.querySelectorAll('[data-create-stop]')].map(row=>({address:row.querySelector('[data-stop-address]').value,label:row.querySelector('[data-stop-label]').value}));}
