@@ -932,6 +932,78 @@
   gap: 14px;
 }
 
+/* Operational assignment reuses the historical summary and section components. */
+#service-assignment-modal[data-assignment-presentation] .modal {
+  display: flex;
+  flex-direction: column;
+  max-height: min(860px, calc(100dvh - 36px));
+  overflow: hidden;
+}
+
+#service-assignment-modal[data-assignment-presentation] .modal__header {
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+}
+
+#service-assignment-modal[data-assignment-presentation] .modal__body {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 18px;
+}
+
+#service-assignment-modal[data-assignment-presentation] form {
+  display: grid;
+  min-width: 0;
+}
+
+#service-assignment-modal[data-assignment-presentation] .modal__grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+#service-assignment-modal[data-assignment-presentation] .field,
+#service-assignment-modal[data-assignment-presentation] .modal__header > div {
+  min-width: 0;
+}
+
+#service-assignment-modal[data-assignment-presentation] select,
+#service-assignment-modal[data-assignment-presentation] textarea {
+  width: 100%;
+  max-width: 100%;
+}
+
+#service-assignment-modal[data-assignment-presentation] .service-assignment-priority {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+#service-assignment-modal[data-assignment-presentation] .service-assignment-priority input {
+  flex: 0 0 auto;
+  margin-top: 3px;
+}
+
+#service-assignment-modal[data-assignment-presentation] .modal__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+#service-assignment-modal[data-assignment-presentation] p,
+#service-assignment-modal[data-assignment-presentation] dd {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 640px) {
+  #service-assignment-modal[data-assignment-presentation] .modal__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #service-assignment-modal[data-assignment-presentation] .modal__actions .button {
+    flex: 1 1 100%;
+  }
+}
+
 .service-assignment__section,
 .service-assignment__list-view {
   display: grid;

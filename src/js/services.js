@@ -6570,9 +6570,71 @@ function serviceAdminFields(action, context) {
   }
   if (action === 'cancel') return select('reasonCode','Motivo',SERVICE_CANCELLATION_REASONS.map(r => [r.code,r.label])) + area('reason','Detalles de la cancelación');
   const drivers = context.drivers.filter(d => context.links.some(l => l.driver_id === d.id && context.vehicles.some(v => v.id === l.vehicle_id)));
+  if (action === 'assign') {
+    const service = context.service;
+    return `<section class="service-assignment__section" aria-labelledby="service-assignment-service-title">
+      <h3 class="modal__section-title" id="service-assignment-service-title">Servicio seleccionado</h3>
+      <dl class="modal__grid service-summary__list">
+        <div class="modal__field"><dt class="modal__field-label">Servicio</dt><dd class="modal__field-value">${esc(service.human_code)}</dd></div>
+        <div class="modal__field"><dt class="modal__field-label">Fecha y hora</dt><dd class="modal__field-value">${esc(serviceAdminSummarySchedule(service.scheduled_start_at))}</dd></div>
+        <div class="modal__field"><dt class="modal__field-label">Cliente</dt><dd class="modal__field-value">${esc(op.customerName(context.customers.find(row => row.id === service.customer_id) || {}))}</dd></div>
+      </dl>
+    </section><section class="service-assignment__section" aria-labelledby="service-assignment-selection-title">
+      <h3 class="modal__section-title" id="service-assignment-selection-title">Conductor y vehículo</h3>
+      <p class="modal__hint" id="service-assignment-options-hint">Selecciona un conductor operativo y uno de sus vehículos con vínculo activo. La disponibilidad se valida al asignar.</p>
+      <div class="modal__grid">
+        <label class="field"><span>Conductor operativo</span><select name="driverId" required aria-describedby="service-assignment-options-hint"><option value="">Selecciona…</option>${drivers.map(d => `<option value="${esc(d.id)}">${esc(op.personName(d.person_id))}</option>`).join('')}</select></label>
+        <label class="field"><span>Vehículo con vínculo activo</span><select name="vehicleId" required aria-describedby="service-assignment-options-hint"><option value="">Selecciona…</option></select></label>
+      </div>
+    </section><section class="service-assignment-confirm" aria-labelledby="service-assignment-priority-title">
+      <h3 class="modal__section-title" id="service-assignment-priority-title">Prioridad interna</h3>
+      <label class="service-assignment-priority"><input type="checkbox" name="priorityException" aria-describedby="service-assignment-priority-hint"><span>Solicitar excepción de prioridad interna</span></label>
+      <p class="modal__hint" id="service-assignment-priority-hint">Utiliza la excepción administrativa solo cuando corresponda. Si la solicitas, debes indicar el motivo; se mantienen las comprobaciones del servidor.</p>
+      <label class="field"><span>Motivo obligatorio si se solicita excepción</span><textarea name="reason" rows="3" aria-describedby="service-assignment-priority-hint"></textarea></label>
+    </section>`;
+  }
   return select('driverId','Conductor operativo',drivers.map(d => [d.id,op.personName(d.person_id)])) +
     select('vehicleId','Vehículo con vínculo activo',[]) +
     '<label><input type="checkbox" name="priorityException">Solicitar excepción de prioridad interna</label>' + area('reason',action === 'reassign' ? 'Motivo obligatorio de reasignación' : 'Motivo obligatorio si se solicita excepción');
+}
+
+// Presentation lifecycle only: the operational context, validation and RPC stay shared.
+let serviceAdminAssignmentCleanup = null;
+function serviceAdminBindAssignmentPresentation(modal) {
+  const previousFocus = document.activeElement;
+  const previousOverflow = document.body.style.overflow;
+  document.body.style.overflow = 'hidden';
+  const background = document.querySelector('.app-shell');
+  const wasInert = background?.hasAttribute('inert');
+  background?.setAttribute('inert','');
+  let observer;
+  const cleanup = () => {
+    observer?.disconnect();
+    modal.hidden = true;
+    modal.querySelector('form')?.remove();
+    modal.onkeydown = null;
+    document.body.style.overflow = previousOverflow;
+    if (!wasInert) background?.removeAttribute('inert');
+    if (previousFocus?.isConnected && previousFocus.matches('button,input,select,textarea,a[href],[tabindex]') && !previousFocus.closest('[hidden]')) previousFocus.focus();
+    else document.querySelector('#servicios [data-service-admin-action="assign"]')?.focus();
+    if (serviceAdminAssignmentCleanup === cleanup) serviceAdminAssignmentCleanup = null;
+  };
+  modal.onkeydown = event => {
+    if (event.key === 'Escape') {
+      event.preventDefault(); event.stopPropagation();
+      if (!serviceAdminBusy && !serviceAdminSubmitting) { ++serviceAdminDialogRequest; modal.hidden = true; cleanup(); }
+    } else if (event.key === 'Tab') {
+      const controls = [...modal.querySelectorAll('button,input,select,textarea,[tabindex="0"]')].filter(el => !el.disabled && !el.closest('[hidden]'));
+      const first = controls[0], last = controls.at(-1);
+      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
+      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
+    }
+  };
+  if (window.MutationObserver) {
+    observer = new window.MutationObserver(() => { if (modal.hidden) cleanup(); });
+    observer.observe(modal,{attributes:true,attributeFilter:['hidden']});
+  }
+  serviceAdminAssignmentCleanup = cleanup;
 }
 
 async function serviceAdminOpen(action, serviceId = '') {
@@ -6583,17 +6645,20 @@ async function serviceAdminOpen(action, serviceId = '') {
   const titleId = action === 'create' ? 'new-service-modal-title' : 'service-assignment-title';
   const titles = {create:'Nuevo servicio',update:'Editar fecha y notas',assign:'Asignar servicio',reassign:'Reasignar servicio',cancel:'Confirmar cancelación'};
   if (!modal || !titles[action]) return;
+  serviceAdminAssignmentCleanup?.();
+  modal.toggleAttribute('data-assignment-presentation',action === 'assign');
   modal.hidden = false;
-  modal.innerHTML = `<section class="modal${action === 'create' ? ' modal--wizard' : ''}"><header class="modal__header"><div>${action === 'create' ? '<p class="panel__eyebrow">Módulo Servicios</p>' : ''}<h2 id="${titleId}">${titles[action]}</h2>${action === 'create' ? '<p>Registra una reserva de transporte de forma guiada y sin saturar la pantalla.</p>' : ''}</div><button class="button button--compact button--muted" type="button" data-service-admin-close>Cerrar</button></header><div class="modal__body" role="status">Cargando opciones operativas…</div></section>`;
+  modal.innerHTML = `<section class="modal${action === 'create' ? ' modal--wizard' : action === 'assign' ? ' modal--summary' : ''}"><header class="modal__header"><div>${action === 'create' ? '<p class="panel__eyebrow">Módulo Servicios</p>' : ''}<h2 id="${titleId}">${titles[action]}</h2>${action === 'create' ? '<p>Registra una reserva de transporte de forma guiada y sin saturar la pantalla.</p>' : action === 'assign' ? '<p>Selecciona el conductor y el vehículo para este servicio.</p>' : ''}</div><button class="button button--compact button--muted" type="button" data-service-admin-close>Cerrar</button></header><div class="modal__body" role="status">Cargando opciones operativas…</div></section>`;
+  if (action === 'assign') { serviceAdminBindAssignmentPresentation(modal); modal.querySelector('[data-service-admin-close]').focus(); }
   modal.onclick = event => {
-    if ((event.target.closest('[data-service-admin-close]') || (action === 'create' && event.target === modal)) && !serviceAdminBusy && !serviceAdminSubmitting) { ++serviceAdminDialogRequest; modal.hidden = true; }
+    if ((event.target.closest('[data-service-admin-close]') || (action === 'create' && event.target === modal)) && !serviceAdminBusy && !serviceAdminSubmitting) { ++serviceAdminDialogRequest; modal.hidden = true; serviceAdminAssignmentCleanup?.(); }
   };
   try {
     const context = await serviceAdminContext(action,serviceId);
     if (ticket !== serviceAdminDialogRequest || modal.hidden) return;
     const body = modal.querySelector('.modal__body');
     body.removeAttribute('role');
-    body.innerHTML = `<form id="service-admin-form">${serviceAdminFields(action,context)}${action === 'create' ? '' : '<p>Solo se guardan los campos de este formulario. Cobros y finalizaci\u00f3n administrativa deshabilitados.</p>'}<p data-service-admin-result role="status" aria-live="polite"></p>${action === 'create' ? '' : `<div class="modal__actions"><button class="button button--primary" type="submit">${titles[action]}</button><button type="button" data-service-admin-close>Volver sin guardar</button></div>`}</form>`;
+    body.innerHTML = `<form id="service-admin-form"${action === 'assign' ? ' class="service-assignment"' : ''}>${serviceAdminFields(action,context)}${['create','assign'].includes(action) ? '' : '<p>Solo se guardan los campos de este formulario. Cobros y finalizaci\u00f3n administrativa deshabilitados.</p>'}<p data-service-admin-result role="status" aria-live="polite"></p>${action === 'create' ? '' : action === 'assign' ? `<div class="modal__actions"><button type="button" class="button button--muted" data-service-admin-close>Cancelar</button><button class="button button--primary" type="submit">${titles[action]}</button></div>` : `<div class="modal__actions"><button class="button button--primary" type="submit">${titles[action]}</button><button type="button" data-service-admin-close>Volver sin guardar</button></div>`}</form>`;
     const form = body.querySelector('form');
     if(action==='create')form.dataset.requestKey=serviceAdminRequestKey();
     if (action === 'create') serviceAdminBindCreateWizard(form,context);
