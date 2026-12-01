@@ -1436,3 +1436,14 @@ body:has(#collaborator-detail-modal:not([hidden])) .app-shell .view { overflow: 
 @media (max-width: 640px) {
   #reportes .summary-grid { grid-template-columns: minmax(0, 1fr); }
 }
+/* Borrador de itinerario: conserva las filas del asistente histórico. */
+#new-service-modal .modal__body { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+#new-service-modal [data-create-stops] .field,
+#new-service-modal [data-create-stops] label { min-width: 0; display: grid; gap: 6px; }
+#new-service-modal [data-create-stops] input { width: 100%; box-sizing: border-box; }
+#new-service-modal [data-create-summary] { overflow-wrap: anywhere; }
+#new-service-modal .wizard-step__actions { flex-wrap: wrap; }
+@media (max-width: 640px) {
+  #new-service-modal [data-create-stop] { flex-wrap: wrap; }
+  #new-service-modal [data-create-stop] .field { flex-basis: 100%; }
+}

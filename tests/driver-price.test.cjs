@@ -4,9 +4,9 @@ const {parseHTML}=require(path.join(process.env.ELARA_PGLITE_ROOT,'linkedom'));
 const source=fs.readFileSync('src/js/driver.js','utf8'),html=fs.readFileSync('src/index.html','utf8');
 const id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
 const overview={service_id:id,human_code:'SRV-TEST',service_type:'transfer',operational_status:'in_progress',assignment_status:'accepted',assignment_id:'assignment',scheduled_start_at:'2026-11-07T12:00:00Z',driver_stage:'on_way',origin_address:'Origin',destination_address:'Destination',primary_passenger_name:'Passenger'};
-function setup({price={},row={},failure=false,rows}={}){
+function setup({price={},row={},failure=false,rows,stops=[]}={}){
  const {window,document}=parseHTML(html),calls=[];
- window.ElaraOperationalData={isOperationalRecord:r=>!r.excluded};
+ window.ElaraOperationalData={isOperationalRecord:r=>!r.excluded,readServiceItineraries:async ids=>{assert.deepEqual(Array.from(ids),rows?.every(r=>r.excluded)?[]:[id]);return new Map([[id,stops.map(address=>({address}))]]);},serviceLocationText:p=>p.address||p.label};
  // Administrative/demo data must never override the real service's price.
  window.ElaraServicesMock={services:[{serviceId:id,financial:{totalPrice:99999}}]};
  window.ElaraServices={calculateServiceFinancialSummary:()=>{throw Error('Real price must not use demo/admin summary');}};
@@ -55,4 +55,12 @@ test('only operational accepted assignments request financial context; QA rows s
   const p=setup({row}),[service]=await p.load();assert.equal(service.finalPrice,null);assert.equal(p.calls.length,1);
  }
  const p=setup({rows:[{...overview,excluded:true}]});assert.equal((await p.load()).length,0);assert.equal(p.calls.length,1);
+});
+
+test('driver renders complete persisted itinerary in order and keeps a stop equal to the destination',async()=>{
+ const p=setup({row:{origin_label:'Origin',origin_address:'Origin',destination_label:'Destination',destination_address:'Destination'},stops:['First full address','Destination']}),[service]=await p.load();
+ assert.equal(service.origin,'Origin');assert.equal(service.destination,'Destination');
+ const {window,document}=require(path.join(process.env.ELARA_PGLITE_ROOT,'linkedom')).parseHTML(p.ctx.renderDetailItinerary(service));
+ assert.deepEqual([...document.querySelectorAll('li')].map(e=>e.textContent),['First full address','Destination']);
+ assert.equal(document.querySelectorAll('.driver-detail-route__point').length,3);
 });

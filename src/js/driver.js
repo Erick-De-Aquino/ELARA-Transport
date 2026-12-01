@@ -9507,6 +9507,7 @@ function getIntermediateStops(service) {
   if (!Array.isArray(service.stops)) {
     return [];
   }
+  if (service.centralServiceId) return service.stops.slice();
 
   const finalDestination = normalizeRouteText(service.destination);
 
@@ -9883,8 +9884,10 @@ async function fetchDriverServiceOverview() {
   }
 
   const rows = (Array.isArray(data) ? data : []).filter(window.ElaraOperationalData.isOperationalRecord);
+  const itineraries=await window.ElaraOperationalData.readServiceItineraries(rows.map(row=>row.service_id));
   return Promise.all(rows.map(async (row) => ({
     ...row,
+    itineraryStops:(itineraries.get(row.service_id)||[]).map(window.ElaraOperationalData.serviceLocationText),
     finalPrice: await fetchDriverServiceFinalPrice(row),
   })));
 }
@@ -9936,7 +9939,7 @@ function adaptDriverServiceOverviewRow(row) {
     type: getDriverServiceTypeLabel(row?.service_type),
     origin: getDriverLocationLabel(row, "origin"),
     destination: getDriverLocationLabel(row, "destination"),
-    stops: [],
+    stops: row.itineraryStops || [],
     passengerName,
     passengerPhone: row?.primary_passenger_phone || "",
     passengerEmail: "",
@@ -10091,7 +10094,8 @@ function getDriverLocationLabel(row, prefix) {
   const address = String(row?.[`${prefix}_address`] || "").trim();
   const city = String(row?.[`${prefix}_city`] || "").trim();
 
-  return [label, address, city].filter(Boolean).join(" - ") || "-";
+  const values=[label,address,city].filter(Boolean);
+  return values.filter((v,i)=>values.findIndex(s=>s.toLocaleLowerCase()===v.toLocaleLowerCase())===i).join(" - ") || "-";
 }
 
 function getDriverServiceTypeLabel(serviceType) {

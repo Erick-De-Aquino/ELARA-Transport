@@ -5840,6 +5840,7 @@ function adaptOperationalService(row) {
     vehicle:row.plate_normalized || row.vehicle_human_code || 'Vehículo no disponible',
     origin:row.presentation_route?.origin || 'Origen no disponible',
     destination:row.presentation_route?.destination || 'Destino no disponible',
+    stops:row.presentation_route?.stops || [],
     price:price || 'Sin precio definitivo',
     paid:price ? operationalServiceMoney(row.paid_amount,row.currency_code) : null,
     pending:price ? operationalServiceMoney(row.pending_amount,row.currency_code) : null,
@@ -5868,10 +5869,12 @@ async function loadOperationalServices(op, isCurrent, identityReady) {
     if (['origin','destination'].includes(location.location_type)) {
       // Ambiguous historical locations are not guessed.
       const key=location.location_type;
-      route[key] = Object.hasOwn(route,key) ? null : (location.label || location.address || null);
+      route[key] = Object.hasOwn(route,key) ? null : (op.serviceLocationText(location) || null);
     }
+    if(location.location_type==='stop')(route.stops ||= []).push(location);
     routes.set(location.service_id,route);
   }
+  for(const route of routes.values())route.stops=op.orderedServiceStops(route.stops||[]);
   return routes;
   })();
   const financesReady = Promise.all(operational.map(async row=>{
@@ -5930,7 +5933,7 @@ function renderOperationalServiceCards(rows) {
       <div class="operation-card__marker" aria-hidden="true"></div>
       <time class="operation-card__time operation-card__payment operation-card__payment--financial"><strong>${esc(s.code)}</strong><small>${esc(s.date)}</small></time>
       <span class="operation-card__type">${esc(s.type)}</span><strong class="operation-card__client">${esc(s.customer)}</strong>
-      <p class="operation-card__route">${esc(s.origin)} → ${esc(s.destination)}</p>
+      <p class="operation-card__route">${esc(s.origin)} → ${esc(s.destination)}${s.stops?.length?` <span class="operation-card__stops">(+${s.stops.length} paradas)</span>`:""}</p>
       <div class="operation-card__collaborator operation-card__payment operation-card__payment--financial"><strong>${esc(s.state)}</strong><small>Asignación: ${esc(s.assignment)}</small><small>${esc(s.driver)}</small><small>${esc(s.vehicle)}</small></div>
       <div class="operation-card__payment operation-card__payment--financial"><strong>${esc(s.price)}</strong>${s.paid!==null?`<small>Pagado: ${esc(s.paid)}</small><small>Pendiente: ${esc(s.pending)}</small>`:''}<small>${esc(s.close)}</small>${s.receivable?`<small>${esc(s.receivable)}</small>`:''}</div>
       <div class="operation-card__actions"><button type="button" class="button button--compact button--muted" data-operational-detail="${index}">Ver</button>
@@ -6049,7 +6052,7 @@ function renderOperationalServicesHistory() {
   const visible=rows.slice((state.page-1)*25,state.page*25);
   document.getElementById('services-history-list').innerHTML=visible.length?visible.map(row=>{
     const s=adaptOperationalService(row);
-    return `<article class="operation-card services-list-grid operation-card--${s.tone}" data-historical-service-id="${html(s.id)}"><div class="operation-card__marker" aria-hidden="true"></div><time class="operation-card__time operation-card__payment operation-card__payment--financial"><strong>${html(s.code)}</strong><small>${html(s.date)}</small></time><span class="operation-card__type">${html(s.type)}</span><strong class="operation-card__client">${html(s.customer)}</strong><p class="operation-card__route">${html(s.origin)} → ${html(s.destination)}</p><div class="operation-card__collaborator operation-card__payment operation-card__payment--financial"><strong>${html(s.driver)}</strong><small>${html(s.vehicle)}</small></div><div class="operation-card__payment operation-card__payment--financial"><strong>${html(s.state)}</strong><small>${html(row.operational_status==='completed'?s.close:'Cierre financiero: no evaluado para este estado')}</small></div><div class="operation-card__actions"><button class="button button--compact button--muted" type="button" data-history-service-detail="${html(s.id)}">Detalle</button></div></article>`;
+    return `<article class="operation-card services-list-grid operation-card--${s.tone}" data-historical-service-id="${html(s.id)}"><div class="operation-card__marker" aria-hidden="true"></div><time class="operation-card__time operation-card__payment operation-card__payment--financial"><strong>${html(s.code)}</strong><small>${html(s.date)}</small></time><span class="operation-card__type">${html(s.type)}</span><strong class="operation-card__client">${html(s.customer)}</strong><p class="operation-card__route">${html(s.origin)} → ${html(s.destination)}${s.stops?.length?` <span class="operation-card__stops">(+${s.stops.length} paradas)</span>`:""}</p><div class="operation-card__collaborator operation-card__payment operation-card__payment--financial"><strong>${html(s.driver)}</strong><small>${html(s.vehicle)}</small></div><div class="operation-card__payment operation-card__payment--financial"><strong>${html(s.state)}</strong><small>${html(row.operational_status==='completed'?s.close:'Cierre financiero: no evaluado para este estado')}</small></div><div class="operation-card__actions"><button class="button button--compact button--muted" type="button" data-history-service-detail="${html(s.id)}">Detalle</button></div></article>`;
   }).join(''):'<p class="service-assignment-empty" role="status">No hay servicios cerrados para esta búsqueda.</p>';
   document.getElementById('services-history-status').textContent=`${rows.length} servicios cerrados. Orden: fecha programada descendente. Datos de la última lectura operativa completa; usa Actualizar para renovarlos.`;
   document.getElementById('services-history-page').textContent=`Página ${state.page} de ${Math.ceil(rows.length/25)||1}`;
@@ -6192,6 +6195,12 @@ async function openOperationalServiceDetail(id,isCurrent=()=>true,viewId='servic
       fields[kind+'-address']=values.length===1?values[0].address||'Sin dirección registrada':'No disponible';
     }
     for(const [name,value]of Object.entries(fields))operationalServiceDetailText(name,value);
+    const stops=op.orderedServiceStops(locations),stopView=document.getElementById('summary-service-stops');
+    stopView.innerHTML=stops.length?`<ol>${stops.map(l=>`<li>${serviceAdminEscape(op.serviceLocationText(l))}</li>`).join('')}</ol>`:'Sin paradas intermedias';
+    for(const kind of ['origin','destination']){
+      const location=locations.find(l=>l.location_type===kind);
+      document.getElementById('summary-service-'+kind+'-address').closest('.modal__field').hidden=Boolean(location&&String(location.label||'').trim().toLocaleLowerCase()===String(location.address||'').trim().toLocaleLowerCase());
+    }
     const editable=['pending','confirmed'].includes(service.operational_status);
     for(const key of ['service-detail-edit','service-detail-assign','service-detail-reassign','service-detail-cancel-service']){
       const button=document.getElementById(key);button.hidden=!editable;button.disabled=!editable;button.title=editable?'':'El estado operativo no permite esta acción';
@@ -6274,7 +6283,7 @@ function renderOperationalServiceEconomics(service,results) {
 }
 
 // Administrative writes are deliberately isolated from the legacy demo handlers.
-const SERVICE_ADMIN_RPCS = Object.freeze({create: 'create_service', update: 'update_service',
+const SERVICE_ADMIN_RPCS = Object.freeze({create: 'admin_create_service_with_itinerary', update: 'update_service',
   assign: 'assign_service', reassign: 'reassign_service', cancel: 'cancel_service'});
 let serviceAdminBusy = false;
 let serviceAdminSubmitting = false;
@@ -6330,11 +6339,21 @@ function serviceAdminArgs(action, values, context) {
   if (op.isQaRecord({notes: values.notes, internal_notes: values.internalNotes})) throw new Error('No se permiten etiquetas QA en este flujo operativo.');
   if (action === 'create') {
     if (!context.customers.some(r => r.id === values.customerId)) throw new Error('Selecciona un cliente operativo activo.');
-    if (!text('serviceType') || !text('origin') || !text('destination')) throw new Error('Completa tipo, origen y destino.');
+    if (!text('serviceType') || !text('originAddress') || !text('destinationAddress')) throw new Error('Completa tipo y direcciones de origen y destino.');
+    if(!/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(values.requestKey||''))throw Error('Solicitud de alta no válida. Reabre el formulario.');
+    const stops=values.stops===undefined?[]:values.stops;
+    if(!Array.isArray(stops)||stops.length>20)throw Error('Se permiten hasta 20 paradas.');
+    const itinerary=[{location_type:'origin',label:text('origin'),address:text('originAddress')},...stops.map(s=>({location_type:'stop',label:s?.label,address:s?.address})),{location_type:'destination',label:text('destination'),address:text('destinationAddress')}];
+    const seen=new Set();
+    for(const [i,point]of itinerary.entries()){
+      if(typeof point.address!=='string'||!point.address.trim()||point.address.length>2000||(point.label!=null&&typeof point.label!=='string'))throw Error('Completa la dirección de cada parada.');
+      point.address=point.address.trim();point.label=String(point.label||'').trim()||point.address;point.sort_order=i;
+      if(point.label.length>3000||op.isQaRecord({notes:point.address+' '+point.label}))throw Error('Texto de ubicación no válido.');
+      if(point.location_type==='stop'){const key=point.address.toLocaleLowerCase().replace(/\s+/g,' ');if(seen.has(key))throw Error('Hay paradas intermedias duplicadas.');seen.add(key);}
+    }
     if (text('phone') && !text('passenger')) throw new Error('Indica el nombre del pasajero para guardar su teléfono.');
-    return {p_customer_id: values.customerId, p_service_type: text('serviceType'),
-      p_scheduled_start_at: date(values.schedule), p_origin_label: text('origin'), p_origin_address: optional('originAddress'),
-      p_destination_label: text('destination'), p_destination_address: optional('destinationAddress'),
+    return {p_request_key:values.requestKey,p_customer_id: values.customerId, p_service_type: text('serviceType'),
+      p_scheduled_start_at: date(values.schedule),p_itinerary:itinerary,
       p_passenger_display_name: optional('passenger'), p_passenger_phone: optional('phone'), p_notes: optional('notes')};
   }
   const service = context.service;
@@ -6395,9 +6414,17 @@ async function serviceAdminExecute(action, values, serviceId = '') {
   } finally { serviceAdminBusy = false; }
 }
 
+function serviceAdminRequestKey() {
+  if(window.crypto?.randomUUID)return window.crypto.randomUUID();
+  const bytes=window.crypto?.getRandomValues?.(new Uint8Array(16));
+  if(!bytes)throw Error('Generador seguro no disponible.');
+  bytes[6]=(bytes[6]&15)|64;bytes[8]=(bytes[8]&63)|128;
+  const h=[...bytes].map(b=>b.toString(16).padStart(2,'0')).join('');
+  return `${h.slice(0,8)}-${h.slice(8,12)}-${h.slice(12,16)}-${h.slice(16,20)}-${h.slice(20)}`;
+}
 function serviceAdminCreateWizard(customer, route, passenger) {
   const step = (number, title, content) => `<section class="wizard-step wizard-step--${number === 1 ? 'active' : 'pending'}" data-create-step="${number}"><button class="wizard-step__summary" type="button" data-create-toggle="${number}" aria-expanded="${number === 1}"><span>Paso ${number}</span><strong>${title}</strong></button><div class="wizard-step__body" ${number === 1 ? '' : 'hidden'}><div class="wizard-step__content">${content.replaceAll('class="form-field"','class="field"')}</div><div class="wizard-step__actions">${number > 1 ? `<button class="button button--compact button--muted" type="button" data-create-toggle="${number-1}">Anterior</button>` : ''}${number < 5 ? `<button class="button button--compact" type="button" data-create-toggle="${number+1}">Continuar</button>` : '<button class="button button--primary" type="submit">Crear servicio</button><button class="button button--compact button--muted" type="button" data-service-admin-close>Cancelar</button>'}</div></div></section>`;
-  return `<div class="modal__body--wizard wizard" data-create-wizard>${step(1,'Servicio y trayecto',`<div class="wizard-field-group form-grid">${route}</div><p>Paradas y detalles específicos por tipo no disponibles en creación.</p>`)}${step(2,'Cliente y pasajero',`<label class="field"><span>Buscar cliente existente</span><input type="search" data-create-customer-search placeholder="Buscar entre clientes autorizados" autocomplete="off"></label><div class="form-grid">${customer}</div><div class="service-customer-results" data-create-customer-results hidden></div><div class="service-customer-selected" data-create-customer-selected hidden></div><button class="button button--compact button--muted" type="button" disabled>Crear cliente</button><p>La creación de clientes se realiza desde su módulo.</p><div class="form-grid form-grid--passenger">${passenger}</div>`)}${step(3,'Asignación','<section class="service-assignment__section"><h3 class="modal__section-title">Asignación posterior</h3><p>Crear primero y asignar después</p><p>El servicio se crea sin conductor asignado. La asignación se realiza después mediante la operación vigente.</p></section>')}${step(4,'Pago','<fieldset disabled><legend>Precio y cobro</legend><label class="field">Precio<input placeholder="Sin habilitación financiera"></label></fieldset><p>El precio y el cobro no se registran en este formulario. Se gestionan posteriormente mediante los flujos financieros vigentes.</p>')}${step(5,'Confirmación','<dl class="modal__grid summary-list" data-create-summary></dl>')}</div>`;
+  return `<div class="modal__body--wizard wizard" data-create-wizard>${step(1,'Servicio y trayecto',`<div class="wizard-field-group form-grid">${route}</div><p>Puedes añadir hasta 20 paradas, en orden de recorrido.</p>`)}${step(2,'Cliente y pasajero',`<label class="field"><span>Buscar cliente existente</span><input type="search" data-create-customer-search placeholder="Buscar entre clientes autorizados" autocomplete="off"></label><div class="form-grid">${customer}</div><div class="service-customer-results" data-create-customer-results hidden></div><div class="service-customer-selected" data-create-customer-selected hidden></div><button class="button button--compact button--muted" type="button" disabled>Crear cliente</button><p>La creación de clientes se realiza desde su módulo.</p><div class="form-grid form-grid--passenger">${passenger}</div>`)}${step(3,'Asignación','<section class="service-assignment__section"><h3 class="modal__section-title">Asignación posterior</h3><p>Crear primero y asignar después</p><p>El servicio se crea sin conductor asignado. La asignación se realiza después mediante la operación vigente.</p></section>')}${step(4,'Pago','<fieldset disabled><legend>Precio y cobro</legend><label class="field">Precio<input placeholder="Sin habilitación financiera"></label></fieldset><p>El precio y el cobro no se registran en este formulario. Se gestionan posteriormente mediante los flujos financieros vigentes.</p>')}${step(5,'Confirmación','<dl class="modal__grid summary-list" data-create-summary></dl>')}</div>`;
 }
 
 function serviceAdminSummarySchedule(value) {
@@ -6417,11 +6444,16 @@ function serviceAdminBindCreateWizard(form, context) {
   const modal = form.closest('.modal-backdrop');
   const field = name => form.querySelector(`[name="${name}"]`);
   const summary = () => {
-    const labels = [['serviceType','Tipo de servicio'],['schedule','Fecha y hora (Europe/Madrid)'],['customerId','Cliente'],['origin','Origen'],['originAddress','Dirección de origen'],['destination','Destino'],['destinationAddress','Dirección de destino'],['passenger','Persona que viaja'],['phone','Teléfono'],['notes','Observaciones']];
+    const labels = [['serviceType','Tipo de servicio'],['schedule','Fecha y hora (Europe/Madrid)'],['customerId','Cliente'],['originAddress','Origen'],['destinationAddress','Destino'],['passenger','Persona que viaja'],['phone','Teléfono'],['notes','Observaciones']];
     form.querySelector('[data-create-summary]').innerHTML = labels.map(([name,label]) => {
       const el = field(name), value = el.tagName === 'SELECT' ? el.querySelector('option:checked')?.textContent || el.value : el.value;
-      return `<div class="modal__field"><dt class="modal__field-label">${label}</dt><dd class="modal__field-value">${serviceAdminEscape(name === 'schedule' ? serviceAdminSummarySchedule(value) : value || 'Sin indicar')}</dd></div>`;
-    }).join('') + '<div class="modal__field"><dt class="modal__field-label">Asignación y precio</dt><dd class="modal__field-value">Se gestionan después de crear</dd></div>';
+      const alias=name==='originAddress'?field('origin').value:name==='destinationAddress'?field('destination').value:'';
+      const display=alias&&alias.trim().toLocaleLowerCase()!==value.trim().toLocaleLowerCase()?alias+' · '+value:value;
+      return `<div class="modal__field"><dt class="modal__field-label">${label}</dt><dd class="modal__field-value">${serviceAdminEscape(name === 'schedule' ? serviceAdminSummarySchedule(value) : display || 'Sin indicar')}</dd></div>`;
+    }).join('') + '<div class="modal__field"><dt class="modal__field-label">Paradas intermedias</dt><dd class="modal__field-value"><ol>'+[...form.querySelectorAll('[data-create-stop]')].map(row=>{
+      const address=row.querySelector('[data-stop-address]').value,label=row.querySelector('[data-stop-label]').value;
+      return '<li>'+serviceAdminEscape(label&&label.trim().toLocaleLowerCase()!==address.trim().toLocaleLowerCase()?label+' · '+address:address||'Dirección pendiente')+'</li>';
+    }).join('')+'</ol></dd></div><div class="modal__field"><dt class="modal__field-label">Asignación y precio</dt><dd class="modal__field-value">Se gestionan después de crear</dd></div>';
   };
   const show = number => {
     form.querySelectorAll('[data-create-step]').forEach(step => {
@@ -6434,6 +6466,14 @@ function serviceAdminBindCreateWizard(form, context) {
     summary();
   };
   form.onclick = event => {
+    const add=event.target.closest('[data-create-add-stop]'),remove=event.target.closest('[data-create-remove-stop]');
+    if((add||remove)&&!serviceAdminSubmitting&&!serviceAdminBusy){
+      const list=form.querySelector('[data-create-stops]');
+      if(remove)remove.closest('[data-create-stop]').remove();
+      else if(list.children.length<20){const row=document.createElement('div');row.className='new-service-stop-item';row.dataset.createStop='';row.innerHTML='<div class="field"><label>Dirección completa de la parada<input type="text" data-stop-address required maxlength="2000"></label><label>Nombre del lugar (opcional)<input type="text" data-stop-label maxlength="3000"></label></div><button type="button" class="button button--compact button--muted" data-create-remove-stop>Eliminar parada</button>';list.append(row);row.querySelector('input').focus();}
+      form.querySelector('[data-create-add-stop]').disabled=list.children.length>=20;
+      summary();return;
+    }
     const button = event.target.closest('[data-create-toggle]');
     if (!button || serviceAdminSubmitting || serviceAdminBusy) return;
     const target = Number(button.dataset.createToggle);
@@ -6450,6 +6490,7 @@ function serviceAdminBindCreateWizard(form, context) {
     if (step) show(Number(step.dataset.createStep));
   }, true);
   form.oninput = event => {
+    summary();
     if (!event.target.matches('[data-create-customer-search]')) return;
     const query = event.target.value.trim().toLocaleLowerCase();
     const results = form.querySelector('[data-create-customer-results]');
@@ -6482,8 +6523,9 @@ function serviceAdminFields(action, context) {
   if (action === 'create') return serviceAdminCreateWizard(select('customerId','Cliente operativo',context.customers.map(r => [r.id,op.customerName(r)])),
     select('serviceType','Tipo',[['transfer','Punto a punto'],['airport','Aeropuerto'],['full_day','Full Day'],['pets','Mascotas'],['long_distance','Larga distancia']]) +
     input('schedule','Fecha y hora (zona horaria de este navegador)','datetime-local','',true) +
-    input('origin','Origen','text','',true) + input('originAddress','Dirección de origen') +
-    input('destination','Destino','text','',true) + input('destinationAddress','Dirección de destino') +
+    input('originAddress','Dirección completa de origen','text','',true) + input('origin','Nombre del origen (opcional)') +
+    '<div class="field field--wide"><div class="new-service-stops-list" data-create-stops aria-live="polite"></div><button type="button" class="button button--compact button--muted" data-create-add-stop>Añadir parada</button></div>' +
+    input('destinationAddress','Dirección completa de destino','text','',true) + input('destination','Nombre del destino (opcional)') +
     area('notes','Observaciones del trayecto'),
     input('passenger','Nombre de pasajero') + input('phone','Teléfono de pasajero','tel'));
   if (action === 'update') {
@@ -6519,6 +6561,7 @@ async function serviceAdminOpen(action, serviceId = '') {
     body.removeAttribute('role');
     body.innerHTML = `<form id="service-admin-form">${serviceAdminFields(action,context)}${action === 'create' ? '' : '<p>Solo se guardan los campos de este formulario. Cobros y finalizaci\u00f3n administrativa deshabilitados.</p>'}<p data-service-admin-result role="status" aria-live="polite"></p>${action === 'create' ? '' : `<div class="modal__actions"><button class="button button--primary" type="submit">${titles[action]}</button><button type="button" data-service-admin-close>Volver sin guardar</button></div>`}</form>`;
     const form = body.querySelector('form');
+    if(action==='create')form.dataset.requestKey=serviceAdminRequestKey();
     if (action === 'create') serviceAdminBindCreateWizard(form,context);
     if (action === 'create' && !context.customers.length) {
       form.querySelector('[type="submit"]').disabled = true;
@@ -6539,6 +6582,7 @@ async function serviceAdminSubmit(form, action, serviceId, modal) {
   if (serviceAdminBusy || serviceAdminSubmitting || !form.reportValidity()) return;
   serviceAdminSubmitting = true;
   const values = Object.fromEntries(new FormData(form));
+  if(action==='create'){values.requestKey=form.dataset.requestKey;values.stops=[...form.querySelectorAll('[data-create-stop]')].map(row=>({address:row.querySelector('[data-stop-address]').value,label:row.querySelector('[data-stop-label]').value}));}
   values.priorityException = form.elements.priorityException?.checked === true;
   const result = form.querySelector('[data-service-admin-result]');
   const controls = [...modal.querySelectorAll('input,select,textarea,button')].map(el => [el,el.disabled]);

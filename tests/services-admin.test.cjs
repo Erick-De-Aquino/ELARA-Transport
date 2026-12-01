@@ -19,7 +19,7 @@ function setup(overrides = {}, rpcHandler) {
   const window = {ElaraServicesMock:{services:[]},ElaraAuth:{getActiveContext:()=> 'administrativo'},
     ElaraNotifications:{showToast:(...args)=>notices.push(args)},ElaraSupabase:{client:{rpc:async(name,args)=>{
       calls.push({name,args:plain(args)});
-      return rpcHandler ? rpcHandler(name,args) : {data:name==='create_service'?[{service_id:ids.service,human_code:'SRV-TEST'}]:ids.assignment,error:null};
+      return rpcHandler ? rpcHandler(name,args) : {data:name==='admin_create_service_with_itinerary'?[{service_id:ids.service,human_code:'SRV-TEST'}]:ids.assignment,error:null};
     }}}};
   const context = {window,document:{querySelectorAll:()=>[]},console,Intl,Set,Map};
   vm.createContext(context);
@@ -36,22 +36,22 @@ function setup(overrides = {}, rpcHandler) {
   vm.runInContext(fs.readFileSync(path.join(root,'src/js/services.js'),'utf8'),context);
   return {api:window.ElaraServiceAdmin,window,context,tables,calls,notices};
 }
-const draft = {customerId:ids.customer,serviceType:'transfer',schedule:'2026-10-20T12:00:00+02:00',
+const draft = {requestKey:'ffffffff-ffff-4fff-8fff-ffffffffffff',customerId:ids.customer,serviceType:'transfer',schedule:'2026-10-20T12:00:00+02:00',
   origin:'Origen',originAddress:'Calle A',destination:'Destino',destinationAddress:'Calle B',passenger:'Pasajero',phone:'+34000000000',notes:'Servicio aislado de validación'};
 
 test('normal service scheduling accepts January 2027 without a November transition restriction',async()=>{
   const {api,calls}=setup();
   await api.execute('create',{...draft,schedule:'2027-01-05T10:00:00+01:00'});
-  assert.equal(calls[0].name,'create_service');
+  assert.equal(calls[0].name,'admin_create_service_with_itinerary');
   assert.equal(calls[0].args.p_scheduled_start_at,'2027-01-05T09:00:00.000Z');
 });
 
 test('create uses exactly the existing RPC fields and preserves returned identity', async()=>{
   const {api,calls,tables,notices}=setup();const before=JSON.stringify(tables);
   const result=await api.execute('create',{...draft,price:99,internalNotes:'unsupported',driverId:ids.driver});
-  assert.equal(calls[0].name,'create_service');
+  assert.equal(calls[0].name,'admin_create_service_with_itinerary');
   assert.deepEqual(calls[0].args,{p_customer_id:ids.customer,p_service_type:'transfer',p_scheduled_start_at:'2026-10-20T10:00:00.000Z',
-    p_origin_label:'Origen',p_origin_address:'Calle A',p_destination_label:'Destino',p_destination_address:'Calle B',
+    p_request_key:draft.requestKey,p_itinerary:[{location_type:'origin',sort_order:0,label:'Origen',address:'Calle A'},{location_type:'destination',sort_order:1,label:'Destino',address:'Calle B'}],
     p_passenger_display_name:'Pasajero',p_passenger_phone:'+34000000000',p_notes:draft.notes});
   assert.equal(result.serviceId,ids.service);assert.equal(result.humanCode,'SRV-TEST');
   assert.equal(JSON.stringify(tables),before);assert.equal(notices.length,0);
@@ -150,4 +150,12 @@ test('forms expose only supported edits, disabled financial controls and distinc
 test('driver context cannot submit administrative writes',async()=>{
   const {api,window,calls}=setup();window.ElaraAuth.getActiveContext=()=> 'conductor';
   await assert.rejects(api.execute('create',draft),/contexto administrativo/);assert.equal(calls.length,0);
+});
+
+test('itinerary uses address fallback, insertion order and rejects empty or duplicated stops before RPC',async()=>{
+ const {api,calls}=setup();
+ await api.execute('create',{...draft,origin:'',destination:'',stops:[{address:'Calle parada',label:''},{address:'Otra parada',label:'Lugar'}]});
+ assert.deepEqual(calls[0].args.p_itinerary.map(p=>[p.location_type,p.sort_order,p.label]),[['origin',0,'Calle A'],['stop',1,'Calle parada'],['stop',2,'Lugar'],['destination',3,'Calle B']]);
+ for(const stops of [[{address:''}],[{address:'Same'},{address:' same '}],Array.from({length:21},(_,i)=>({address:String(i)}))])await assert.rejects(api.execute('create',{...draft,stops}));
+ assert.equal(calls.length,1);
 });

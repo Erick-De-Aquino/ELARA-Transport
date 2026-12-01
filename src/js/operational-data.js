@@ -470,8 +470,37 @@ window.ElaraOperationalData = (() => {
     const c = getCollection("companies").find((r) => r.id === row.company_id);
     return c?.trade_name || c?.legal_name || "No disponible";
   }
+  function serviceLocationText(point = {}) {
+    const seen=new Set();
+    return [point.label,point.address,point.city].map(v=>String(v||'').trim()).filter(v=>{
+      const key=v.toLocaleLowerCase().replace(/\s+/g,' ');if(!v||seen.has(key))return false;seen.add(key);return true;
+    }).join(' · ');
+  }
+  function orderedServiceStops(locations) {
+    const seen=new Set();
+    return locations.filter(l=>l.location_type==='stop').map(l=>{
+      if(!Number.isSafeInteger(l.sort_order)||l.sort_order<1||seen.has(l.sort_order)||!serviceLocationText(l))throw Error('Orden de paradas no válido.');
+      seen.add(l.sort_order);return l;
+    }).sort((a,b)=>a.sort_order-b.sort_order);
+  }
+  async function readServiceItineraries(serviceIds) {
+    const scope=ensureScope(), token=generation, ticket=request;
+    const current=()=>{if(scope!==scopeIdentity()||token!==generation||ticket!==request)throw Error('Lectura obsoleta.');};
+    const ids=[...new Set(serviceIds)];
+    if(ids.some(id=>!(/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(id))))throw Error('Identidad de servicio no válida.');
+    const result=new Map(ids.map(id=>[id,[]]));
+    for(let i=0;i<ids.length;i+=100){
+      current();
+      const batch=ids.slice(i,i+100),rows=await readAll('service_locations','id',{column:'service_id',values:batch});
+      current();
+      for(const row of rows){if(!batch.includes(row.service_id))throw Error('Ubicación fuera de la consulta autorizada.');if(isOperationalRecord(row))result.get(row.service_id).push(row);}
+    }
+    for(const [id,locations]of result)result.set(id,orderedServiceStops(locations));
+    return result;
+  }
   // Auth remains owned by auth.js; discard data when its caller ends a session.
   return Object.freeze({isQaRecord, isLegacyQaRecord, isOperationalRecord, indexRecords, reset,
     readAll, readRpc, shareRead, loadIdentity, getCollection, blocked, unavailableView, show, fields, pageHeader, setPageHeader,
+    serviceLocationText, orderedServiceStops, readServiceItineraries,
     related, serviceDetail, readDetail, checkDriverScope, personName, customerName, money, display, tableHtml});
 })();

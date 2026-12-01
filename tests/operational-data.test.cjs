@@ -16,6 +16,17 @@ function setup(client = {}) {
   return {op: context.window.ElaraOperationalData, context};
 }
 
+test('itinerary reads are bounded to supplied service UUIDs, ordered and fail closed on foreign rows',async()=>{
+ const id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',foreign='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',calls=[];
+ let rows=[{id:'one',service_id:id,location_type:'stop',sort_order:2,label:'Same',address:' same '},{id:'two',service_id:id,location_type:'stop',sort_order:1,label:'Place',address:'Address'}];
+ const {op}=setup({from(table){assert.equal(table,'service_locations');return {select(){return this;},in(column,ids){calls.push([column,ids]);return this;},order(){return this;},async range(){return {data:rows,count:rows.length,error:null};}};}});
+ const result=await op.readServiceItineraries([id]);assert.deepEqual(Array.from(result.get(id),op.serviceLocationText),['Place · Address','Same']);
+ assert.deepEqual(JSON.parse(JSON.stringify(calls)),[['service_id',[id]]]);
+ rows=[{id:'foreign',service_id:foreign,location_type:'stop',sort_order:1,address:'Private'}];
+ await assert.rejects(op.readServiceItineraries([id]),/fuera/);
+ await assert.rejects(op.readServiceItineraries(['invalid']),/Identidad/);
+});
+
 test("cash discrepancies use their own identity even when they share a remittance", async () => {
   const records = [{discrepancy_id:"discrepancy-a",remittance_id:"shared-remittance",total_count:2},
     {discrepancy_id:"discrepancy-b",remittance_id:"shared-remittance",total_count:2}];

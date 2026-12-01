@@ -2,6 +2,16 @@ const test=require('node:test'),assert=require('node:assert/strict'),vm=require(
 const {setup,uuid,fixtureRows,settle}=require('./services-presentation-harness.cjs');
 const cards=h=>[...h.panel().querySelectorAll('[data-operational-service-id]')];
 const search=(h,value)=>h.panel().querySelector('[data-operational-search]').oninput({target:{value}});
+
+test('ordered stops appear in admin cards and detail without duplicated label/address or inline HTML',async()=>{
+ const h=setup({rows:fixtureRows(1)}),id=uuid(1);
+ h.tables.service_locations.push({id:uuid(9001),service_id:id,location_type:'stop',sort_order:2,label:'Second',address:'Second'},
+ {id:uuid(9002),service_id:id,location_type:'stop',sort_order:1,label:'<First>',address:'First address'});
+ await h.show();assert.match(cards(h)[0].textContent,/\(\+2 paradas\)/);
+ await h.context.openOperationalServiceDetail(id);
+ const stops=h.document.getElementById('summary-service-stops');assert.deepEqual([...stops.querySelectorAll('li')].map(e=>e.textContent),['<First> · First address','Second']);
+ assert.equal(stops.querySelector('first'),null);
+});
 function filter(h,index,value){const select=h.panel().querySelector(`[data-operational-filter="${index}"]`);Object.defineProperty(select,'value',{configurable:true,value});select.onchange();}
 
 test('SQL adapter is pure, preserves zero and separates operational, assignment and financial states',()=>{

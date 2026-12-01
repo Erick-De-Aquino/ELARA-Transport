@@ -1,6 +1,9 @@
 # Auto detect text files and perform LF normalization
 * text=auto
 
+# Preserve the exact installed and rehearsed 0062 source hash.
+supabase/migrations/20261130212801_0062_admin_service_itinerary.sql -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+
 # Preserve validated publication bytes and approved deployment hashes across checkouts.
 src/accept-invite.html -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
 src/accept-user-invite.html -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol

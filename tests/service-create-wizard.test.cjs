@@ -38,6 +38,20 @@ test('repeated open/close has unique ids and fresh fields; backdrop closes, cont
 });
 test('non administrative context cannot load a create form',async()=>{const h=setup('conductor');await h.open();assert.equal(h.modal.querySelector('form'),null);assert.match(h.modal.textContent,/contexto administrativo/);});
 
+test('draft stops append, edit, delete and renumber without losing values across five steps',async()=>{
+ const h=setup(),f=await h.open(),add=()=>h.click(f.querySelector('[data-create-add-stop]'));
+ add();add();let rows=[...f.querySelectorAll('[data-create-stop]')];
+ rows[0].querySelector('[data-stop-address]').value='First address';rows[1].querySelector('[data-stop-address]').value='Second address';
+ rows[1].querySelector('[data-stop-label]').value='Second address';
+ h.click(rows[0].querySelector('[data-create-remove-stop]'));rows=[...f.querySelectorAll('[data-create-stop]')];assert.equal(rows.length,1);
+ assert.equal(rows[0].querySelector('[data-stop-address]').value,'Second address');
+ for(const el of f.querySelectorAll('input,select,textarea'))el.checkValidity=()=>true;
+ for(const n of [2,3,4,5,1,5])h.click(f.querySelector(`[data-create-toggle="${n}"]`));
+ const summary=f.querySelector('[data-create-summary] ol');assert.equal(summary.children.length,1);assert.equal(summary.textContent,'Second address');
+ for(let i=1;i<20;i++)add();assert.equal(f.querySelectorAll('[data-create-stop]').length,20);assert.equal(f.querySelector('[data-create-add-stop]').disabled,true);
+ h.click(f.querySelector('[data-create-remove-stop]'));assert.equal(f.querySelector('[data-create-add-stop]').disabled,false);
+});
+
 test('confirmation formats Madrid winter/summer time without changing the input or RPC instant',async()=>{
  const h=setup(),f=await h.open(),schedule=f.querySelector('[name="schedule"]');
  for(const [value,expected] of [['2026-11-14T14:39:45.566Z','14/11/2026 — 15:39'],['2026-07-14T13:39:45.566Z','14/07/2026 — 15:39'],['2026-11-14T23:30:00Z','15/11/2026 — 00:30']]) {
@@ -47,7 +61,7 @@ test('confirmation formats Madrid winter/summer time without changing the input 
  const value='2026-11-14T15:39:45.566';schedule.value=value;
  const expected=vm.runInContext('serviceAdminSummarySchedule("2026-11-14T15:39:45.566")',h.context);
  h.click(f.querySelector('[data-create-toggle="5"]'));assert.match(f.querySelector('[data-create-summary]').textContent,new RegExp(expected));assert.equal(schedule.value,value);
- h.context.values={customerId:'authorized',serviceType:'transfer',schedule:value,origin:'A',destination:'B'};
+ h.context.values={customerId:'authorized',serviceType:'transfer',schedule:value,origin:'A',destination:'B',originAddress:'Address A',destinationAddress:'Address B',requestKey:'ffffffff-ffff-4fff-8fff-ffffffffffff'};
  const args=vm.runInContext('serviceAdminArgs("create",values,{customers:[{id:"authorized"}]})',h.context);
  assert.equal(args.p_scheduled_start_at,new Date(value).toISOString());assert.equal(schedule.value,value);
 });
@@ -77,7 +91,7 @@ test('Dashboard and Services entry controls open the identical operational wizar
  activate('dashboard');await h.context.showOperationalDashboard();h.click(h.document.getElementById('primary-action'));await settle();await settle();
  const modal=h.document.getElementById('new-service-modal'),first=modal.querySelector('form');assert.ok(first);const markup=first.innerHTML;
  h.click(modal.querySelector('[data-service-admin-close]'));activate('servicios');await h.show();
- h.click(h.panel().querySelector('[data-service-admin-action="create"]'));await settle();await settle();
+ h.click(h.document.querySelector('.header__actions [data-service-admin-action="create"]'));await settle();await settle();
  assert.equal(modal.hidden,false);assert.equal(modal.querySelector('form').innerHTML,markup);assert.equal(h.document.querySelectorAll('#service-admin-form').length,1);
  assert.equal(vm.runInContext('createOpenCount',h.context),2);
 });
