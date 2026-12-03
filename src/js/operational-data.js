@@ -214,6 +214,20 @@ window.ElaraOperationalData = (() => {
     return collections;
   }
   const getCollection = (name) => (collections[name] || []).filter(isOperationalRecord);
+  async function vehicleOccupancy(ids) {
+    return shareRead('vehicle-occupancy', {ids}, async () => {
+      const result = new Map();
+      for (let i=0;i<ids.length;i+=200) {
+        const batch=[...new Set(ids.slice(i,i+200))];
+        try {
+          const {data,error}=await client().rpc('get_vehicle_occupancy',{p_vehicle_ids:batch});
+          if(error || !Array.isArray(data)) continue; // Unknown is never presented as free.
+          for(const row of data)if(batch.includes(row.vehicle_id)&&typeof row.occupied==='boolean')result.set(row.vehicle_id,row.occupied);
+        } catch (_) { /* Older backend or unavailable read: leave status unknown. */ }
+      }
+      return result;
+    });
+  }
   function blocked() {
     window.ElaraNotifications?.showToast(unavailable, "info");
     return false;
@@ -501,6 +515,6 @@ window.ElaraOperationalData = (() => {
   // Auth remains owned by auth.js; discard data when its caller ends a session.
   return Object.freeze({isQaRecord, isLegacyQaRecord, isOperationalRecord, indexRecords, reset,
     readAll, readRpc, shareRead, loadIdentity, getCollection, blocked, unavailableView, show, fields, pageHeader, setPageHeader,
-    serviceLocationText, orderedServiceStops, readServiceItineraries,
+    serviceLocationText, orderedServiceStops, readServiceItineraries, vehicleOccupancy,
     related, serviceDetail, readDetail, checkDriverScope, personName, customerName, money, display, tableHtml});
 })();

@@ -4,6 +4,11 @@
 # Preserve the exact installed and rehearsed 0062 source hash.
 supabase/migrations/20261130212801_0062_admin_service_itinerary.sql -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
 
+# Preserve the exact installed 0063 source and reproducible recovery inputs.
+supabase/migrations/20261203085843_0063_shared_vehicle_occupancy.sql -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+scripts/shared-vehicle-0063-base.sql -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+docs/0063-shared-vehicle.rollback.sql -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+
 # Preserve validated publication bytes and approved deployment hashes across checkouts.
 src/accept-invite.html -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
 src/accept-user-invite.html -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol

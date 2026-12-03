@@ -13,7 +13,7 @@ function setup(handler){
  proto.reportValidity=function(){return [...this.querySelectorAll('[required]')].every(e=>e.checkValidity());};
  proto.focus=function(){Object.defineProperty(this.ownerDocument,'activeElement',{configurable:true,value:this});};
  context.FormData=class{constructor(f){this.rows=[...f.querySelectorAll('[name]')].filter(e=>!e.disabled&&(!['radio','checkbox'].includes(e.type)||e.checked)).map(e=>[e.name,e.value]);}[Symbol.iterator](){return this.rows[Symbol.iterator]();}};
- window.ElaraSupabase.client.rpc=async(name,args)=>{writes.push({name,args:JSON.parse(JSON.stringify(args))});return handler?handler(name,args,h):{data:uuid(830)};};
+ window.ElaraSupabase.client.rpc=async(name,args)=>{if(name==='get_vehicle_occupancy')return {data:args.p_vehicle_ids.map(vehicle_id=>({vehicle_id,occupied:false,service_id:null}))};writes.push({name,args:JSON.parse(JSON.stringify(args))});return handler?handler(name,args,h):{data:uuid(830)};};
  const source=fs.readFileSync('src/js/services.js','utf8');vm.runInContext(source.slice(source.indexOf('async function serviceAdminOpen('),source.indexOf('async function serviceAdminSubmit(')),context);
  const modal=document.getElementById('service-assignment-modal');
  const open=(id=uuid(1))=>window.ElaraServiceAdmin.open('assign',id);

@@ -6581,7 +6581,7 @@ function serviceAdminFields(action, context) {
       </dl>
     </section><section class="service-assignment__section" aria-labelledby="service-assignment-selection-title">
       <h3 class="modal__section-title" id="service-assignment-selection-title">Conductor y vehículo</h3>
-      <p class="modal__hint" id="service-assignment-options-hint">Selecciona un conductor operativo y uno de sus vehículos con vínculo activo. La disponibilidad se valida al asignar.</p>
+      <p class="modal__hint" id="service-assignment-options-hint">Selecciona un conductor autorizado y uno de sus vehículos con vínculo activo. La ocupación actual no reserva servicios futuros; se comprueba de nuevo al iniciar.</p>
       <div class="modal__grid">
         <label class="field"><span>Conductor operativo</span><select name="driverId" required aria-describedby="service-assignment-options-hint"><option value="">Selecciona…</option>${drivers.map(d => `<option value="${esc(d.id)}">${esc(op.personName(d.person_id))}</option>`).join('')}</select></label>
         <label class="field"><span>Vehículo con vínculo activo</span><select name="vehicleId" required aria-describedby="service-assignment-options-hint"><option value="">Selecciona…</option></select></label>
@@ -6655,6 +6655,7 @@ async function serviceAdminOpen(action, serviceId = '') {
   };
   try {
     const context = await serviceAdminContext(action,serviceId);
+    if(action==='assign')context.vehicleOccupancies=await window.ElaraOperationalData.vehicleOccupancy(context.vehicles.map(v=>v.id));
     if (ticket !== serviceAdminDialogRequest || modal.hidden) return;
     const body = modal.querySelector('.modal__body');
     body.removeAttribute('role');
@@ -6668,7 +6669,7 @@ async function serviceAdminOpen(action, serviceId = '') {
     }
     if (['assign','reassign'].includes(action)) form.elements.driverId.onchange = () => {
       const vehicles = context.vehicles.filter(v => context.links.some(l => l.driver_id === form.elements.driverId.value && l.vehicle_id === v.id));
-      form.elements.vehicleId.innerHTML = '<option value="">Selecciona…</option>' + vehicles.map(v => `<option value="${serviceAdminEscape(v.id)}">${serviceAdminEscape(v.plate_normalized)} · ${serviceAdminEscape(v.brand)} ${serviceAdminEscape(v.model)}</option>`).join('');
+      form.elements.vehicleId.innerHTML = '<option value="">Selecciona…</option>' + vehicles.map(v => `<option value="${serviceAdminEscape(v.id)}">${serviceAdminEscape(v.plate_normalized)} · ${serviceAdminEscape(v.brand)} ${serviceAdminEscape(v.model)} · ${context.vehicleOccupancies?.get(v.id)===true?'Ocupado ahora':context.vehicleOccupancies?.get(v.id)===false?'Sin ocupación activa':'Ocupación sin comprobar'}</option>`).join('');
     };
     form.onsubmit = event => { event.preventDefault(); void serviceAdminSubmit(form,action,serviceId,modal); };
     form.querySelector('input,select,textarea')?.focus();

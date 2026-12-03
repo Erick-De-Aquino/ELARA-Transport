@@ -6332,6 +6332,7 @@ function getAdvanceDriverServiceProgressErrorMessage(error) {
 function getStartDriverServiceErrorMessage(error) {
   const code = String(error?.code || "");
   const message = String(error?.message || "").toLowerCase();
+  if (message.includes('ocupado')) return 'El vehículo está ocupado por otro servicio activo. Actualiza el estado antes de reintentar.';
 
   if (message.includes("active context")) {
     return "Tu sesion de conductor no esta activa. Vuelve a iniciar sesion.";
@@ -6840,7 +6841,7 @@ function renderDriverRealProfileLines() {
     ${renderDriverProfileLine("Codigo conductor", driverProfile.humanCode)}
     ${renderDriverProfileLine("Tipo", driverProfile.driverType)}
     ${renderDriverProfileLine("Estado", driverProfile.administrativeStatus)}
-    ${renderDriverProfileLine("Vehiculo", driverProfile.assignedVehicle)}
+    ${renderDriverProfileLine("Vehiculos autorizados", driverProfile.assignedVehicle)}
   `;
 }
 
@@ -6849,7 +6850,7 @@ function renderDriverMockProfileLines() {
     ${renderDriverAvailabilityControl()}
     ${renderDriverProfileLine("Email", driverProfile.email)}
     ${renderDriverProfilePhoneLine()}
-    ${renderDriverProfileLine("Vehiculo", driverProfile.assignedVehicle)}
+    ${renderDriverProfileLine("Vehiculos autorizados", driverProfile.assignedVehicle)}
     ${renderDriverProfileLine("Color", driverProfile.vehicleColor)}
     ${renderDriverProfileLine("Matricula", driverProfile.plate)}
   `;
@@ -10409,41 +10410,15 @@ async function fetchDriverProfileAccountEmail() {
 
 async function fetchDriverActiveVehicle(driverId) {
   const client = window.ElaraSupabase?.client;
-
-  if (!client) {
-    throw new Error("Supabase client is not available.");
-  }
-
-  // Active assignments are unique by constraint; the order keeps inconsistent data deterministic.
-  const { data: assignments, error } = await client
-    .from("driver_vehicle_assignments")
-    .select("vehicle_id, started_at")
-    .eq("driver_id", driverId)
-    .eq("status", "active")
-    .order("started_at", { ascending: false })
-    .limit(1);
-
-  if (error) {
-    throw error;
-  }
-
-  const assignment = Array.isArray(assignments) ? assignments[0] : assignments;
-
-  if (!assignment?.vehicle_id) {
-    return null;
-  }
-
-  const { data: vehicle, error: vehicleError } = await client
-    .from("vehicles")
-    .select("id, human_code, plate_normalized, brand, model")
-    .eq("id", assignment.vehicle_id)
-    .maybeSingle();
-
-  if (vehicleError) {
-    throw vehicleError;
-  }
-
-  return vehicle?.id ? normalizeDriverActiveVehicle(vehicle) : null;
+  if (!client) throw new Error('Supabase client is not available.');
+  const {data:assignments,error}=await client.from('driver_vehicle_assignments').select('vehicle_id, started_at').eq('driver_id',driverId).eq('status','active').order('started_at',{ascending:false});
+  if(error) throw error;
+  const ids=[...new Set((assignments||[]).map(row=>row.vehicle_id).filter(Boolean))];
+  if(!ids.length)return [];
+  const {data,error:vehicleError}=await client.from('vehicles').select('id, human_code, plate_normalized, brand, model').in('id',ids);
+  if(vehicleError)throw vehicleError;
+  const occupancy=await window.ElaraOperationalData?.vehicleOccupancy?.(ids);
+  return (data||[]).map(vehicle=>({...normalizeDriverActiveVehicle(vehicle),occupied:occupancy?.get(vehicle.id)}));
 }
 
 function normalizeDriverActiveVehicle(vehicle) {
@@ -10469,10 +10444,13 @@ function buildDriverProfileFromIdentity(identity, accountEmail, user, activeVehi
   const administrativeStatus = getDriverIdentityAdministrativeStatusLabel(identity?.administrativeStatus);
   const availabilityPreference = getDriverIdentityAvailabilityLabel(identity?.availabilityPreference);
   const driverType = getDriverIdentityTypeLabel(identity?.driverType);
-  const assignedVehicle = getDriverProfileVehicleLabel(activeVehicle);
+  const authorizedVehicles = Array.isArray(activeVehicle) ? activeVehicle : activeVehicle ? [activeVehicle] : [];
+  activeVehicle = authorizedVehicles.length === 1 ? authorizedVehicles[0] : null;
+  const assignedVehicle = authorizedVehicles.map(v => getDriverProfileVehicleLabel(v) + (v.occupied === true ? ' (ocupado)' : v.occupied === false ? ' (sin ocupaci\u00f3n activa)' : ' (ocupaci\u00f3n sin comprobar)')).join(' / ');
 
   return {
     isRealDriverProfile: true,
+    authorizedVehicles,
     id: identity?.driverId || user?.driverId || "",
     driverId: identity?.driverId || user?.driverId || "",
     humanCode: identity?.humanCode || "",
