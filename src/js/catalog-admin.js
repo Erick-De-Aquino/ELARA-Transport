@@ -305,8 +305,8 @@ window.ElaraCatalogAdmin = (() => {
     view.onclick=event=>{const b=event.target.closest('[data-catalog-action]');if(b) void open(module,b.dataset.catalogAction,b.dataset.catalogId);};
     return true;
   }
-  async function refresh(module,row,action) {
-    if(refreshers[module])return refreshers[module](row,action);
+  async function refresh(module,row,action,options) {
+    if(refreshers[module])return refreshers[module](row,action,options);
     await op().loadIdentity();
     const key=contracts[action][1], entity=action==='document'?row.vehicle_id:action==='assign'?row.vehicle_id:row[key];
     if(action==='document') await op().related('vehicle_documents','vehicle_id',row.vehicle_id);
@@ -686,6 +686,8 @@ window.ElaraCatalogAdmin = (() => {
       modal.innerHTML=vehicleCreate ? `<section class="modal modal--summary vehicle-create-modal" role="dialog" aria-modal="true" aria-labelledby="${titleId}" aria-describedby="vehicle-create-description"><header class="modal__header"><div><h2 id="${titleId}">Nuevo vehículo propio</h2><p id="vehicle-create-description">Registra los datos básicos del vehículo de ELARA.</p></div><button type="button" class="button button--compact button--muted" data-catalog-close>Cerrar</button></header><form class="modal__body modal__body--summary service-summary new-vehicle-form" novalidate>${fields(action,row,c)}<p role="status" aria-live="polite" data-catalog-status></p><footer class="modal__actions"><button type="button" class="button button--secondary" data-catalog-close>Cancelar</button><button type="submit" class="button button--primary">Guardar vehículo</button></footer></form></section>` : `<section class="modal" role="dialog" aria-modal="true" aria-labelledby="${titleId}"><header class="modal__header"><h2 id="${titleId}">${esc(labels[action])}</h2><button type="button" data-catalog-close>Cerrar</button></header><form class="modal__body" novalidate>${fields(action,row,c)}<p role="status" data-catalog-status></p><button type="submit" class="button button--primary">Confirmar</button><button type="button" data-catalog-close>Cancelar</button></form></section>`;
 
       const form=modal.querySelector('form'), status=form.querySelector('[data-catalog-status]');
+      let disposeDialog=()=>{},transitioned=false;
+      const handoffVehicle=()=>{if(!current())fail('La vista cambió.');disposeDialog(false);modal.hidden=true;modal.onclick=null;modal.onkeydown=null;form.onsubmit=null;modal.replaceChildren();if(dialog?.attempt===attempt)dialog=null;++opening;transitioned=true;return returnFocus;};
       if(action==='assign') {
         const valid=candidates(c),select=form.elements.vehicleId;
         const options=()=>{const previous=select.value||row.vehicle_id||'',available=valid.vehicles.filter(v=>!c.driver_vehicle_assignments.some(l=>l.status==='active'&&l.driver_id===form.elements.driverId.value&&l.vehicle_id===v.id));select.innerHTML='<option value="">Selecciona…</option>'+available.map(v=>`<option value="${esc(v.id)}">${esc(v.plate_normalized)}</option>`).join('');select.value=available.some(v=>v.id===previous)?previous:'';};
@@ -695,7 +697,8 @@ window.ElaraCatalogAdmin = (() => {
         const view=document.getElementById(views[module]);
         const previousOverflow=document.body.style.overflow;let disposed=false;
         if(vehicleCreate)document.body.style.overflow='hidden';
-        const dispose=()=>{if(disposed)return;disposed=true;observer?.disconnect();window.removeEventListener?.('elara:auth-session-updated',invalidate);if(vehicleCreate){document.body.style.overflow=previousOverflow;if(!view.hidden&&owner===sessionScope()&&returnFocus?.isConnected)returnFocus.focus();}};
+        const dispose=(focus=true)=>{if(disposed)return;disposed=true;observer?.disconnect();window.removeEventListener?.('elara:auth-session-updated',invalidate);if(vehicleCreate){document.body.style.overflow=previousOverflow;if(focus&&!view.hidden&&owner===sessionScope()&&returnFocus?.isConnected)returnFocus.focus();}};
+        disposeDialog=dispose;
         const invalidate=()=>{if(!current()){if(dialog?.attempt===attempt)modal.hidden=true;dispose();}};
         const observer=window.MutationObserver?new window.MutationObserver(invalidate):null;
         observer?.observe(view,{attributes:true,attributeFilter:['hidden']});observer?.observe(modal,{attributes:true,attributeFilter:['hidden']});
@@ -719,7 +722,9 @@ window.ElaraCatalogAdmin = (() => {
         attempt.values={...values};
         controls.forEach(el=>el.disabled=true);status.textContent='Enviando…';
         try {
-          const result=await execute(attempt,values,r=>refresh(module,r,action),current);
+          const result=await execute(attempt,values,r=>refresh(module,r,action,vehicleCreate?{beforeDetail:handoffVehicle}:undefined),current);
+          if(transitioned){if(owner===sessionScope()&&client===window.ElaraSupabase?.client&&!document.getElementById(views[module]).hidden)window.ElaraNotifications?.showToast('Guardado correctamente.','success');return;}
+          if(vehicleCreate&&!current())return;
           status.textContent=result.refreshPending?'Guardado; actualización pendiente.':'Guardado correctamente. Listado actualizado.';
           if(!result.refreshPending) window.ElaraNotifications?.showToast('Guardado correctamente.','success');
         } catch(error) { status.textContent=error.message;
@@ -729,9 +734,9 @@ window.ElaraCatalogAdmin = (() => {
           }
         }
         finally {
-          controls.forEach(el=>el.disabled=false);
+          if(!transitioned){controls.forEach(el=>el.disabled=false);
           if(attempt.sent&&!attempt.result) controls.filter(el=>!['BUTTON'].includes(el.tagName)).forEach(el=>el.disabled=true);
-          if(attempt.result) {form.querySelector('[type="submit"]').textContent='Actualizar lectura';controls.filter(el=>el.tagName!=='BUTTON').forEach(el=>el.disabled=true);}
+          if(attempt.result) {form.querySelector('[type="submit"]').textContent='Actualizar lectura';controls.filter(el=>el.tagName!=='BUTTON').forEach(el=>el.disabled=true);}}
         }
       };
     } catch(error) {if(['drivers','vehicles'].includes(module)&&(ownerScope!==sessionScope()||ownerClient!==window.ElaraSupabase?.client||ticket!==opening||document.getElementById(views[module]).hidden)){modal.hidden=true;return;}modal.innerHTML=`<section class="modal"><div class="modal__body"><p role="alert">${esc(error.message)}</p><button type="button" data-catalog-close>Cerrar</button></div></section>`;modal.onclick=e=>{if(e.target.closest('[data-catalog-close]')){modal.hidden=true;dialog=null;}};}

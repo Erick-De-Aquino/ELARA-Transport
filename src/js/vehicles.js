@@ -1981,20 +1981,22 @@ function renderOperationalVehicleCards(rows) {
 }
 function closeOperationalVehicleDetail(focus=true) {
   const state=operationalVehicleDialog;if(!state)return;operationalVehicleDialog=null;state.observer?.disconnect();state.modal.hidden=true;
+  state.modal.onclick=null;state.modal.onkeydown=null;document.body.style.overflow=state.previousOverflow;
   state.modal.querySelector('#vehicle-detail-view').replaceChildren();state.modal.querySelector('#vehicle-detail-view-actions').replaceChildren();
   if(focus&&state.previous?.isConnected)state.previous.focus?.();
 }
-async function openOperationalVehicleDetail(row,{isCurrent}) {
+async function openOperationalVehicleDetail(row,{isCurrent,returnFocus}) {
   if(!row||!isCurrent())return;closeOperationalVehicleDetail(false);
   const op=window.ElaraOperationalData,modal=document.getElementById('vehicle-detail-modal'),body=modal.querySelector('#vehicle-detail-view'),actions=modal.querySelector('#vehicle-detail-view-actions');
-  const state={modal,previous:document.activeElement,scope:operationalVehicleScope()};operationalVehicleDialog=state;
+  const state={modal,previous:returnFocus||document.activeElement,previousOverflow:document.body.style.overflow,scope:operationalVehicleScope()};operationalVehicleDialog=state;
+  document.body.style.overflow='hidden';
   const current=()=>operationalVehicleDialog===state&&isCurrent()&&state.scope===operationalVehicleScope()&&!document.getElementById('vehiculos').hidden&&!modal.hidden;
   modal.hidden=false;body.hidden=false;modal.querySelector('#vehicle-detail-edit-form').hidden=true;modal.querySelector('#vehicle-detail-edit-actions').hidden=true;
   modal.querySelector('#vehicle-detail-title').textContent=row.plate_normalized||'Vehículo';modal.querySelector('#vehicle-detail-description').textContent=[row.brand,row.model,row.human_code].filter(Boolean).join(' · ');
   actions.innerHTML='<button type="button" class="button button--compact button--muted" data-modal-close>Cerrar</button>';body.innerHTML='<p role="status">Cargando ficha…</p>';
   modal.onclick=event=>{const b=event.target.closest('[data-catalog-action]');if(b){event.stopPropagation();if(current()){closeOperationalVehicleDetail(false);void window.ElaraCatalogAdmin.open('vehicles',b.dataset.catalogAction,b.dataset.catalogId);}}else if(event.target===modal||event.target.closest('[data-modal-close]')){event.stopPropagation();closeOperationalVehicleDetail();}};
   modal.onkeydown=event=>{if(event.key==='Escape'){event.stopPropagation();closeOperationalVehicleDetail();}else if(event.key==='Tab'){const buttons=[...modal.querySelectorAll('button')].filter(b=>!b.disabled&&!b.closest('[hidden]'));const first=buttons[0],last=buttons[buttons.length-1];if(event.shiftKey&&document.activeElement===first){event.preventDefault();last?.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first?.focus();}}};
-  if(window.MutationObserver){state.observer=new window.MutationObserver(()=>{if(operationalVehicleDialog===state&&!current())closeOperationalVehicleDetail(false);});state.observer.observe(document.getElementById('vehiculos'),{attributes:true,childList:true,subtree:true});}
+  if(window.MutationObserver){state.observer=new window.MutationObserver(()=>{if(operationalVehicleDialog===state&&!current())closeOperationalVehicleDetail(false);});state.observer.observe(document.getElementById('vehiculos'),{attributes:true,childList:true,subtree:true});state.observer.observe(modal,{attributes:true,attributeFilter:['hidden']});}
   modal.querySelector('[data-modal-close]').focus?.();
   try{
     await op.loadIdentity({tables:['vehicles','drivers','persons']});
@@ -2018,16 +2020,18 @@ async function openOperationalVehicleDetail(row,{isCurrent}) {
       '<h3 class="modal__section-title">Incidencias técnicas</h3>'+(incidents.length?op.tableHtml(incidents.map(i=>({...i,state:operationalVehicleLabel(i.status)})),[['Estado','state'],['Descripción','description']]):'<p>No se muestran incidencias técnicas.</p>')+
       '<h3 class="modal__section-title">Mantenimiento</h3>'+(maintenance.length?op.tableHtml(maintenance.map(m=>({...m,state:operationalVehicleLabel(m.status)})),[['Tipo','maintenance_type'],['Estado','state'],['Observaciones','notes']]):'<p>No se muestran mantenimientos.</p>');
   }catch(_){if(current()){actions.innerHTML='<button type="button" class="button button--compact" data-modal-close>Cerrar</button>';body.innerHTML='<p role="alert">No se pudo cargar la ficha. Cierra y vuelve a abrir para intentarlo de nuevo.</p>';}}
-  finally{if(operationalVehicleDialog===state&&!current())closeOperationalVehicleDetail(false);}
+  finally{if(operationalVehicleDialog===state&&!current())closeOperationalVehicleDetail(false);else if(current()&&!modal.contains(document.activeElement))actions.querySelector('[data-modal-close]')?.focus?.();}
 }
-async function refreshOperationalVehicle(row,action) {
+async function refreshOperationalVehicle(row,action,options={}) {
   const op=window.ElaraOperationalData,current=operationalVehiclesCurrent,scope=operationalVehicleScope();
   if(!current()||!operationalVehiclesRefresh)throw Error('La vista cambió');
   await operationalVehiclesRefresh(()=>current()&&scope===operationalVehicleScope());
   if(!current()||scope!==operationalVehicleScope())throw Error('La sesión cambió');
   const id=row.vehicle_id||(action==='close'?(await op.readAll('driver_vehicle_assignments')).find(l=>l.id===row.assignment_id)?.vehicle_id:null);
   const fresh=op.getCollection('vehicles').find(v=>v.id===id);
-  if(fresh)await openOperationalVehicleDetail(fresh,{isCurrent:current});
+  if(!fresh&&options.beforeDetail)throw Error('El vehículo guardado no está disponible por lectura.');
+  const returnFocus=fresh?options.beforeDetail?.():null;
+  if(fresh)await openOperationalVehicleDetail(fresh,{isCurrent:current,returnFocus});
 }
 async function showOperationalVehicles() {
   closeOperationalVehicleDetail(false);

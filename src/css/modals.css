@@ -424,7 +424,35 @@
   padding-top: 4px;
 }
 
-/* Current administrative vehicle creation only; reuse the historical form components. */
+/* Scoped vehicle dialogs reuse the historical summary and form components. */
+#vehicle-detail-modal > .modal--summary {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - 36px);
+}
+
+#vehicle-detail-modal .modal__header {
+  flex: 0 0 auto;
+}
+
+#vehicle-detail-modal #vehicle-detail-view {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: none;
+  grid-auto-rows: max-content;
+  align-content: start;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  padding-bottom: 28px;
+}
+
+#vehicle-detail-modal #vehicle-detail-view table {
+  width: 100%;
+  table-layout: fixed;
+  overflow-wrap: anywhere;
+}
+
 #new-vehicle-modal .vehicle-create-modal {
   display: flex;
   flex-direction: column;
