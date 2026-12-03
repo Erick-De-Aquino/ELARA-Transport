@@ -273,7 +273,7 @@ window.ElaraCatalogAdmin = (() => {
       case 'customerStatus': return select('status','Estado',[['active','Activo'],['inactive','Inactivo']],r.status)+area('reason','Motivo obligatorio');
       case 'driverCreate': return personal()+select('driverType','Tipo',[['internal_driver','Chofer'],['external_collaborator','Colaborador']])+input('license','Vencimiento del permiso (opcional)','','date')+area('observations','Observaciones')+'<p>Alta activa; disponibilidad inicial no disponible. No crea acceso al portal.</p>';
       case 'driverUpdate': { const person=c.persons.find(p=>p.id===r.person_id)||{}; return `<p>${esc(op().personName(r.person_id))} · ${esc(r.driver_type)} · ${esc(person.phone)} · ${esc(person.contact_email)} · Identidad y contacto: solo lectura.</p>`+select('status','Estado',statuses,r.administrative_status)+input('license','Vencimiento; vacío conserva valor',r.license_expiration||'','date')+area('observations','Observaciones; vacío borra texto',r.observations||'')+area('reason','Motivo obligatorio'); }
-      case 'vehicleCreate': return input('plate','Matrícula ES','','text',true)+input('brand','Marca','','text',true)+input('model','Modelo','','text',true)+select('manualStatus','Estado manual',[['available','Disponible'],['unavailable','No disponible']],'available')+area('notes','Notas')+'<p>Vehículo propio. Documentación se registra después; disponibilidad sujeta a validación.</p>';
+      case 'vehicleCreate': return '<section class="new-vehicle-form__section"><h3 class="modal__section-title">Datos del vehículo</h3><div class="form-grid form-grid--vehicle-pair">'+input('plate','Matrícula','','text',true)+select('manualStatus','Estado manual',[['available','Disponible'],['unavailable','No disponible']],'available')+'</div><div class="form-grid form-grid--vehicle-pair">'+input('brand','Marca','','text',true)+input('model','Modelo','','text',true)+'</div></section><section class="new-vehicle-form__section"><h3 class="modal__section-title">Observaciones</h3>'+area('notes','Notas')+'<p>La documentación se registra después. El estado manual no garantiza la disponibilidad operativa.</p></section>';
       case 'vehicleInactive': case 'close': return area('reason','Motivo obligatorio');
       case 'document': return select('documentType','Tipo',c.vehicle_document_types.filter(t=>t.is_active && ['insurance','itv','circulation_permit','vtc_license'].includes(t.key) && (r.ownership_type==='owned'?t.required_for_owned:t.required_for_external)).map(t=>[t.key,t.label_es||t.name||t.key]))+select('status','Estado',[['pending','Pendiente'],['valid','Válido'],['expiring_soon','Próximo a vencer']])+input('issued','Emisión real','','date')+input('expires','Vencimiento real (si aplica)','','date')+input('reference','Referencia')+area('notes','Notas')+'<div data-catalog-replacement></div>'+area('reason','Motivo obligatorio si reemplaza')+'<p>Archivo físico no habilitado todavía.</p>';
       case 'assign': { const valid=candidates(c); return select('driverId','Conductor operativo',valid.drivers.map(d=>[d.id,op().personName(d.person_id)]),r?.driver_id||'')+select('vehicleId','Vehículo operativo elegible',valid.vehicles.map(v=>[v.id,v.plate_normalized]),r?.vehicle_id||'')+area('notes','Notas')+'<p>El vínculo autoriza el uso; no ocupa el vehículo ni reserva servicios. Inicio con hora del servidor. Sin transferencia automática.</p>'; }
@@ -668,6 +668,7 @@ window.ElaraCatalogAdmin = (() => {
     closeContacts(false);invalidateCustomer();
     const ticket=++opening, modal=document.getElementById(modals[module]); if(!modal) return;
     const ownerScope=sessionScope(),ownerClient=window.ElaraSupabase?.client;
+    const vehicleCreate=action==='vehicleCreate',returnFocus=vehicleCreate?document.activeElement:null;
     modal.hidden=false;
     modal.innerHTML='<section class="modal"><div class="modal__body" role="status">Cargando opciones reales…</div></section>';
     try {
@@ -682,7 +683,8 @@ window.ElaraCatalogAdmin = (() => {
       if(!row) fail('Registro no operativo o no accesible.');
       const titleId=module==='vehicles'?'vehicle-catalog-title':'catalog-title';
       if(module==='vehicles')modal.setAttribute('aria-labelledby',titleId);
-      modal.innerHTML=`<section class="modal" role="dialog" aria-modal="true" aria-labelledby="${titleId}"><header class="modal__header"><h2 id="${titleId}">${esc(labels[action])}</h2><button type="button" data-catalog-close>Cerrar</button></header><form class="modal__body" novalidate>${fields(action,row,c)}<p role="status" data-catalog-status></p><button type="submit" class="button button--primary">Confirmar</button><button type="button" data-catalog-close>Cancelar</button></form></section>`;
+      modal.innerHTML=vehicleCreate ? `<section class="modal modal--summary vehicle-create-modal" role="dialog" aria-modal="true" aria-labelledby="${titleId}" aria-describedby="vehicle-create-description"><header class="modal__header"><div><h2 id="${titleId}">Nuevo vehículo propio</h2><p id="vehicle-create-description">Registra los datos básicos del vehículo de ELARA.</p></div><button type="button" class="button button--compact button--muted" data-catalog-close>Cerrar</button></header><form class="modal__body modal__body--summary service-summary new-vehicle-form" novalidate>${fields(action,row,c)}<p role="status" aria-live="polite" data-catalog-status></p><footer class="modal__actions"><button type="button" class="button button--secondary" data-catalog-close>Cancelar</button><button type="submit" class="button button--primary">Guardar vehículo</button></footer></form></section>` : `<section class="modal" role="dialog" aria-modal="true" aria-labelledby="${titleId}"><header class="modal__header"><h2 id="${titleId}">${esc(labels[action])}</h2><button type="button" data-catalog-close>Cerrar</button></header><form class="modal__body" novalidate>${fields(action,row,c)}<p role="status" data-catalog-status></p><button type="submit" class="button button--primary">Confirmar</button><button type="button" data-catalog-close>Cancelar</button></form></section>`;
+
       const form=modal.querySelector('form'), status=form.querySelector('[data-catalog-status]');
       if(action==='assign') {
         const valid=candidates(c),select=form.elements.vehicleId;
@@ -691,11 +693,14 @@ window.ElaraCatalogAdmin = (() => {
       }
       if(['drivers','vehicles'].includes(module)){
         const view=document.getElementById(views[module]);
-        const dispose=()=>{observer?.disconnect();window.removeEventListener?.('elara:auth-session-updated',invalidate);};
+        const previousOverflow=document.body.style.overflow;let disposed=false;
+        if(vehicleCreate)document.body.style.overflow='hidden';
+        const dispose=()=>{if(disposed)return;disposed=true;observer?.disconnect();window.removeEventListener?.('elara:auth-session-updated',invalidate);if(vehicleCreate){document.body.style.overflow=previousOverflow;if(!view.hidden&&owner===sessionScope()&&returnFocus?.isConnected)returnFocus.focus();}};
         const invalidate=()=>{if(!current()){if(dialog?.attempt===attempt)modal.hidden=true;dispose();}};
         const observer=window.MutationObserver?new window.MutationObserver(invalidate):null;
         observer?.observe(view,{attributes:true,attributeFilter:['hidden']});observer?.observe(modal,{attributes:true,attributeFilter:['hidden']});
         window.addEventListener('elara:auth-session-updated',invalidate);
+        if(vehicleCreate)form.querySelector('[name="plate"]')?.focus?.();
         modal.onkeydown=e=>{if(e.key==='Escape'){e.stopPropagation();modal.querySelector('[data-catalog-close]')?.click();}else if(e.key==='Tab'){const controls=[...modal.querySelectorAll('button,input,select,textarea')].filter(el=>!el.disabled&&!el.closest('[hidden]'));const first=controls[0],last=controls[controls.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus();}}};
       }
       const replacement=()=>{const type=form.elements.documentType?.value;if(!type)return;const docs=c.vehicle_documents.filter(d=>d.vehicle_id===row.id&&d.document_type_key===type&&currentDocument(d));const box=form.querySelector('[data-catalog-replacement]');box.textContent=docs.length?`Reemplazo explícito del documento actual ${docs[0].id}. Motivo obligatorio.`:'Nuevo documento: no existe documento actual de este tipo.';};

@@ -424,6 +424,51 @@
   padding-top: 4px;
 }
 
+/* Current administrative vehicle creation only; reuse the historical form components. */
+#new-vehicle-modal .vehicle-create-modal {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - 36px);
+}
+
+#new-vehicle-modal .vehicle-create-modal .modal__header {
+  flex: 0 0 auto;
+  min-width: 0;
+}
+
+#new-vehicle-modal .vehicle-create-modal .modal__header > div {
+  min-width: 0;
+}
+
+#new-vehicle-modal .vehicle-create-modal .modal__header > .button {
+  flex: 0 0 auto;
+  width: auto;
+}
+
+#new-vehicle-modal .vehicle-create-modal .new-vehicle-form {
+  min-height: 0;
+  max-height: none;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+}
+
+#new-vehicle-modal .vehicle-create-modal .modal__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+@media (max-width: 640px) {
+  #new-vehicle-modal .vehicle-create-modal .form-grid--vehicle-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #new-vehicle-modal .vehicle-create-modal .modal__actions .button {
+    flex: 1 1 140px;
+  }
+}
+
 .new-customer-form {
   gap: 12px;
 }
