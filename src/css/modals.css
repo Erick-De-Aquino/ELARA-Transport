@@ -425,6 +425,32 @@
 }
 
 /* Scoped vehicle dialogs reuse the historical summary and form components. */
+.modal-backdrop .administrative-link-modal {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - 36px);
+}
+.administrative-link-modal .modal__header { flex: 0 0 auto; }
+.administrative-link-modal .modal__header > div { min-width: 0; }
+.administrative-link-modal .modal__header > .button { flex: 0 0 auto; width: auto; }
+.administrative-link-modal form {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: none;
+  grid-auto-rows: max-content;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-bottom: 28px;
+}
+.administrative-link-modal .field { min-width: 0; }
+.administrative-link-modal .modal__grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+.administrative-link-modal .field :is(input,select,textarea) { width: 100%; max-width: 100%; }
+.administrative-link-modal [data-link-eligibility] { overflow-wrap: anywhere; }
+@media (max-width: 640px) {
+  .administrative-link-modal .modal__grid { grid-template-columns: minmax(0,1fr); }
+  .administrative-link-modal .modal__actions { flex-wrap: wrap; }
+}
+
 #vehicle-detail-modal > .modal--summary {
   display: flex;
   flex-direction: column;

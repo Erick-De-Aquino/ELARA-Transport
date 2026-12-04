@@ -220,6 +220,12 @@ window.ElaraCatalogAdmin = (() => {
     return {...extra,customers:op().getCollection('customers'),drivers:op().getCollection('drivers'),vehicles:op().getCollection('vehicles'),persons:op().getCollection('persons')};
   }
   function candidates(c) {
+    return {
+      drivers:c.drivers.filter(d=>d.administrative_status==='active' && !d.inactive_at && c.persons.some(p=>p.id===d.person_id && p.status==='active')),
+      vehicles:c.vehicles.filter(v=>!v.inactive_at && ['owned','external'].includes(v.ownership_type))
+    };
+  }
+  function operationalVehicles(c) {
     const today=new Date().toISOString().slice(0,10);
     return {
       drivers:c.drivers.filter(d=>d.administrative_status==='active' && !d.inactive_at && c.persons.some(p=>p.id===d.person_id && p.status==='active')),
@@ -257,7 +263,7 @@ window.ElaraCatalogAdmin = (() => {
       const docs=(await op().related('vehicle_documents','vehicle_id',a.p_vehicle_id)).filter(d=>d.document_type_key===a.p_document_type && currentDocument(d));
       if(docs.length>1 || (docs[0]?.id || null)!==a.p_replaces_document_id) fail('El documento actual cambió. Actualiza antes de registrar o reemplazar.');
     }
-    if(action==='assign') { const c=await context(), valid=candidates(c); if(!valid.drivers.some(d=>d.id===a.p_driver_id)||!valid.vehicles.some(v=>v.id===a.p_vehicle_id)||c.driver_vehicle_assignments.some(l=>l.status==='active'&&l.driver_id===a.p_driver_id&&l.vehicle_id===a.p_vehicle_id)) fail('Selecciona una pareja operativa elegible sin un vínculo activo duplicado.'); }
+    if(action==='assign') { const c=await context(), valid=candidates(c); if(!valid.drivers.some(d=>d.id===a.p_driver_id)||!valid.vehicles.some(v=>v.id===a.p_vehicle_id)||c.driver_vehicle_assignments.some(l=>l.status==='active'&&l.driver_id===a.p_driver_id&&l.vehicle_id===a.p_vehicle_id)) fail('Selecciona una pareja administrativa elegible sin un vínculo activo duplicado.'); }
     if(action==='close') { const links=await op().readAll('driver_vehicle_assignments'); if(!links.some(l=>l.id===a.p_assignment_id && l.status==='active' && op().isOperationalRecord(l))) fail('Vínculo activo no operativo o no accesible.'); }
   }
   const labels={customerCreate:'Nuevo cliente',customerStatus:'Cambiar estado de cliente',driverCreate:'Nuevo conductor',driverUpdate:'Editar estado, licencia y observaciones',vehicleCreate:'Nuevo vehículo propio',vehicleInactive:'Inactivar vehículo',document:'Registrar / reemplazar metadatos documentales',assign:'Crear vínculo conductor–vehículo',close:'Cerrar vínculo'};
@@ -276,7 +282,7 @@ window.ElaraCatalogAdmin = (() => {
       case 'vehicleCreate': return '<section class="new-vehicle-form__section"><h3 class="modal__section-title">Datos del vehículo</h3><div class="form-grid form-grid--vehicle-pair">'+input('plate','Matrícula','','text',true)+select('manualStatus','Estado manual',[['available','Disponible'],['unavailable','No disponible']],'available')+'</div><div class="form-grid form-grid--vehicle-pair">'+input('brand','Marca','','text',true)+input('model','Modelo','','text',true)+'</div></section><section class="new-vehicle-form__section"><h3 class="modal__section-title">Observaciones</h3>'+area('notes','Notas')+'<p>La documentación se registra después. El estado manual no garantiza la disponibilidad operativa.</p></section>';
       case 'vehicleInactive': case 'close': return area('reason','Motivo obligatorio');
       case 'document': return select('documentType','Tipo',c.vehicle_document_types.filter(t=>t.is_active && ['insurance','itv','circulation_permit','vtc_license'].includes(t.key) && (r.ownership_type==='owned'?t.required_for_owned:t.required_for_external)).map(t=>[t.key,t.label_es||t.name||t.key]))+select('status','Estado',[['pending','Pendiente'],['valid','Válido'],['expiring_soon','Próximo a vencer']])+input('issued','Emisión real','','date')+input('expires','Vencimiento real (si aplica)','','date')+input('reference','Referencia')+area('notes','Notas')+'<div data-catalog-replacement></div>'+area('reason','Motivo obligatorio si reemplaza')+'<p>Archivo físico no habilitado todavía.</p>';
-      case 'assign': { const valid=candidates(c); return select('driverId','Conductor operativo',valid.drivers.map(d=>[d.id,op().personName(d.person_id)]),r?.driver_id||'')+select('vehicleId','Vehículo operativo elegible',valid.vehicles.map(v=>[v.id,v.plate_normalized]),r?.vehicle_id||'')+area('notes','Notas')+'<p>El vínculo autoriza el uso; no ocupa el vehículo ni reserva servicios. Inicio con hora del servidor. Sin transferencia automática.</p>'; }
+      case 'assign': { const valid=candidates(c); return '<section class="vehicle-assignment__current"><strong>Autorización administrativa</strong><span>Un vehículo puede estar vinculado a varios conductores. Vincular no habilita la prestación de servicios.</span></section><div class="modal__grid">'+select('driverId','Conductor activo',valid.drivers.map(d=>[d.id,op().personName(d.person_id)]),r?.driver_id||'')+select('vehicleId','Vehículo para vincular',valid.vehicles.map(v=>[v.id,v.plate_normalized+(operationalVehicles(c).vehicles.some(o=>o.id===v.id)?'':' · No habilitado para servicios')]),r?.vehicle_id||'')+'</div><p data-link-eligibility role="status" aria-live="polite"></p>'+area('notes','Notas')+'<p>El vínculo autoriza el uso; no ocupa el vehículo ni reserva servicios. Inicio con hora del servidor. Sin transferencia automática.</p>'; }
     }
   }
   const loaders={},refreshers={};
@@ -665,10 +671,11 @@ window.ElaraCatalogAdmin = (() => {
     if(action==='customerCreate') return openCustomerCreate();
     if(writing || dialog?.attempt.busy) return;
     if(dialog?.attempt.sent && !dialog.attempt.result) { window.ElaraNotifications?.showToast('Resuelve o cierra el intento anterior antes de iniciar otra operación.','info'); return; }
+    dialog?.dispose?.(false);
     closeContacts(false);invalidateCustomer();
     const ticket=++opening, modal=document.getElementById(modals[module]); if(!modal) return;
     const ownerScope=sessionScope(),ownerClient=window.ElaraSupabase?.client;
-    const vehicleCreate=action==='vehicleCreate',returnFocus=vehicleCreate?document.activeElement:null;
+    const vehicleCreate=action==='vehicleCreate',linkCreate=action==='assign',richDialog=vehicleCreate||linkCreate,returnFocus=richDialog?document.activeElement:null;
     modal.hidden=false;
     modal.innerHTML='<section class="modal"><div class="modal__body" role="status">Cargando opciones reales…</div></section>';
     try {
@@ -683,7 +690,7 @@ window.ElaraCatalogAdmin = (() => {
       if(!row) fail('Registro no operativo o no accesible.');
       const titleId=module==='vehicles'?'vehicle-catalog-title':'catalog-title';
       if(module==='vehicles')modal.setAttribute('aria-labelledby',titleId);
-      modal.innerHTML=vehicleCreate ? `<section class="modal modal--summary vehicle-create-modal" role="dialog" aria-modal="true" aria-labelledby="${titleId}" aria-describedby="vehicle-create-description"><header class="modal__header"><div><h2 id="${titleId}">Nuevo vehículo propio</h2><p id="vehicle-create-description">Registra los datos básicos del vehículo de ELARA.</p></div><button type="button" class="button button--compact button--muted" data-catalog-close>Cerrar</button></header><form class="modal__body modal__body--summary service-summary new-vehicle-form" novalidate>${fields(action,row,c)}<p role="status" aria-live="polite" data-catalog-status></p><footer class="modal__actions"><button type="button" class="button button--secondary" data-catalog-close>Cancelar</button><button type="submit" class="button button--primary">Guardar vehículo</button></footer></form></section>` : `<section class="modal" role="dialog" aria-modal="true" aria-labelledby="${titleId}"><header class="modal__header"><h2 id="${titleId}">${esc(labels[action])}</h2><button type="button" data-catalog-close>Cerrar</button></header><form class="modal__body" novalidate>${fields(action,row,c)}<p role="status" data-catalog-status></p><button type="submit" class="button button--primary">Confirmar</button><button type="button" data-catalog-close>Cancelar</button></form></section>`;
+      modal.innerHTML=linkCreate ? `<section class="modal modal--summary administrative-link-modal" role="dialog" aria-modal="true" aria-labelledby="${titleId}" aria-describedby="administrative-link-description"><header class="modal__header"><div><h2 id="${titleId}">Crear vínculo conductor–vehículo</h2><p id="administrative-link-description">Autoriza una pareja conductor–vehículo sin reservar su uso.</p></div><button type="button" class="button button--compact button--muted" data-catalog-close>Cerrar</button></header><form class="modal__body modal__body--summary service-summary" novalidate>${fields(action,row,c)}<p role="status" aria-live="polite" data-catalog-status></p><footer class="modal__actions"><button type="button" class="button button--secondary" data-catalog-close>Cancelar</button><button type="submit" class="button button--primary">Crear vínculo</button></footer></form></section>` : vehicleCreate ? `<section class="modal modal--summary vehicle-create-modal" role="dialog" aria-modal="true" aria-labelledby="${titleId}" aria-describedby="vehicle-create-description"><header class="modal__header"><div><h2 id="${titleId}">Nuevo vehículo propio</h2><p id="vehicle-create-description">Registra los datos básicos del vehículo de ELARA.</p></div><button type="button" class="button button--compact button--muted" data-catalog-close>Cerrar</button></header><form class="modal__body modal__body--summary service-summary new-vehicle-form" novalidate>${fields(action,row,c)}<p role="status" aria-live="polite" data-catalog-status></p><footer class="modal__actions"><button type="button" class="button button--secondary" data-catalog-close>Cancelar</button><button type="submit" class="button button--primary">Guardar vehículo</button></footer></form></section>` : `<section class="modal" role="dialog" aria-modal="true" aria-labelledby="${titleId}"><header class="modal__header"><h2 id="${titleId}">${esc(labels[action])}</h2><button type="button" data-catalog-close>Cerrar</button></header><form class="modal__body" novalidate>${fields(action,row,c)}<p role="status" data-catalog-status></p><button type="submit" class="button button--primary">Confirmar</button><button type="button" data-catalog-close>Cancelar</button></form></section>`;
 
       const form=modal.querySelector('form'), status=form.querySelector('[data-catalog-status]');
       let disposeDialog=()=>{},transitioned=false;
@@ -691,19 +698,20 @@ window.ElaraCatalogAdmin = (() => {
       if(action==='assign') {
         const valid=candidates(c),select=form.elements.vehicleId;
         const options=()=>{const previous=select.value||row.vehicle_id||'',available=valid.vehicles.filter(v=>!c.driver_vehicle_assignments.some(l=>l.status==='active'&&l.driver_id===form.elements.driverId.value&&l.vehicle_id===v.id));select.innerHTML='<option value="">Selecciona…</option>'+available.map(v=>`<option value="${esc(v.id)}">${esc(v.plate_normalized)}</option>`).join('');select.value=available.some(v=>v.id===previous)?previous:'';};
-        form.elements.driverId.onchange=options;options();
+        const eligibility=()=>{const v=valid.vehicles.find(v=>v.id===select.value),box=form.querySelector('[data-link-eligibility]');if(box)box.textContent=!v?'Selecciona un vehículo.':operationalVehicles(c).vehicles.some(o=>o.id===v.id)?'La habilitación se volverá a comprobar al asignar, aceptar e iniciar un servicio.':'No habilitado para servicios: revisa documentación, fechas y estado operativo. Este vínculo no elimina ningún bloqueo.';};select.onchange=eligibility;form.elements.driverId.onchange=()=>{options();eligibility();};options();eligibility();
       }
       if(['drivers','vehicles'].includes(module)){
         const view=document.getElementById(views[module]);
         const previousOverflow=document.body.style.overflow;let disposed=false;
-        if(vehicleCreate)document.body.style.overflow='hidden';
-        const dispose=(focus=true)=>{if(disposed)return;disposed=true;observer?.disconnect();window.removeEventListener?.('elara:auth-session-updated',invalidate);if(vehicleCreate){document.body.style.overflow=previousOverflow;if(focus&&!view.hidden&&owner===sessionScope()&&returnFocus?.isConnected)returnFocus.focus();}};
+        if(richDialog)document.body.style.overflow='hidden';
+        const dispose=(focus=true)=>{if(disposed)return;disposed=true;observer?.disconnect();window.removeEventListener?.('elara:auth-session-updated',invalidate);if(richDialog){document.body.style.overflow=previousOverflow;if(focus&&!view.hidden&&owner===sessionScope()&&returnFocus?.isConnected)returnFocus.focus();}};
         disposeDialog=dispose;
+        if(dialog?.attempt===attempt)dialog.dispose=dispose;
         const invalidate=()=>{if(!current()){if(dialog?.attempt===attempt)modal.hidden=true;dispose();}};
         const observer=window.MutationObserver?new window.MutationObserver(invalidate):null;
         observer?.observe(view,{attributes:true,attributeFilter:['hidden']});observer?.observe(modal,{attributes:true,attributeFilter:['hidden']});
         window.addEventListener('elara:auth-session-updated',invalidate);
-        if(vehicleCreate)form.querySelector('[name="plate"]')?.focus?.();
+        if(richDialog)form.querySelector(vehicleCreate?'[name="plate"]':'[name="driverId"]')?.focus?.();
         modal.onkeydown=e=>{if(e.key==='Escape'){e.stopPropagation();modal.querySelector('[data-catalog-close]')?.click();}else if(e.key==='Tab'){const controls=[...modal.querySelectorAll('button,input,select,textarea')].filter(el=>!el.disabled&&!el.closest('[hidden]'));const first=controls[0],last=controls[controls.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus();}}};
       }
       const replacement=()=>{const type=form.elements.documentType?.value;if(!type)return;const docs=c.vehicle_documents.filter(d=>d.vehicle_id===row.id&&d.document_type_key===type&&currentDocument(d));const box=form.querySelector('[data-catalog-replacement]');box.textContent=docs.length?`Reemplazo explícito del documento actual ${docs[0].id}. Motivo obligatorio.`:'Nuevo documento: no existe documento actual de este tipo.';};
@@ -722,7 +730,7 @@ window.ElaraCatalogAdmin = (() => {
         attempt.values={...values};
         controls.forEach(el=>el.disabled=true);status.textContent='Enviando…';
         try {
-          const result=await execute(attempt,values,r=>refresh(module,r,action,vehicleCreate?{beforeDetail:handoffVehicle}:undefined),current);
+          const result=await execute(attempt,values,r=>refresh(module,r,action,(vehicleCreate||(linkCreate&&module==='vehicles'))?{beforeDetail:handoffVehicle}:undefined),current);
           if(transitioned){if(owner===sessionScope()&&client===window.ElaraSupabase?.client&&!document.getElementById(views[module]).hidden)window.ElaraNotifications?.showToast('Guardado correctamente.','success');return;}
           if(vehicleCreate&&!current())return;
           status.textContent=result.refreshPending?'Guardado; actualización pendiente.':'Guardado correctamente. Listado actualizado.';
@@ -730,7 +738,7 @@ window.ElaraCatalogAdmin = (() => {
         } catch(error) { status.textContent=error.message;
           if(['drivers','vehicles'].includes(module)&&attempt.sent&&!attempt.result&&!attempt.rejected&&!form.querySelector('[data-driver-reconcile]')){
             const check=document.createElement('button');check.type='button';check.className='button button--secondary';check.dataset.driverReconcile='';check.textContent='Comprobar por lectura y cerrar';
-            check.onclick=async()=>{if(!current()||attempt.busy)return;check.disabled=true;try{await op().loadIdentity();if(!current())return;if(module==='vehicles'&&refreshers[module])await refreshers[module]({vehicle_id:row.vehicle_id||row.id},action);else await loaders[module]();if(owner!==sessionScope())return;modal.hidden=true;dialog=null;++opening;}catch(_){status.textContent='No se pudo comprobar el estado. Reintenta solo la lectura.';}finally{check.disabled=false;}};form.appendChild(check);
+            check.onclick=async()=>{if(!current()||attempt.busy)return;check.disabled=true;try{await op().loadIdentity();if(!current())return;if(module==='vehicles'&&refreshers[module])await refreshers[module]({vehicle_id:row.vehicle_id||row.id},action,linkCreate&&module==='vehicles'?{beforeDetail:handoffVehicle}:undefined);else await loaders[module]();if(owner!==sessionScope())return;modal.hidden=true;dialog=null;++opening;}catch(_){status.textContent='No se pudo comprobar el estado. Reintenta solo la lectura.';}finally{check.disabled=false;}};form.appendChild(check);
           }
         }
         finally {
