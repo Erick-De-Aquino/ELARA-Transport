@@ -249,6 +249,7 @@ window.ElaraFinancialClose = (() => {
   }
   async function adminTool(kind,id,button){
     if(kind==='provision')return provisionDriver(id,button);
+    if(kind==='pricing'&&window.ElaraServicePricing)return window.ElaraServicePricing.open(id,button);
     if(writing)return;if(!isAdmin())throw Error('Se requiere Administración.');
     const expectedActor=actor();
     const op=window.ElaraOperationalData;await op.loadIdentity();

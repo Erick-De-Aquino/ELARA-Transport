@@ -1275,3 +1275,12 @@
     justify-self: start;
   }
 }
+/* Scoped inclusive-price form. Other financial/operational dialogs keep their layouts. */
+.service-pricing-modal .modal { max-height: calc(100dvh - 2rem); display: flex; flex-direction: column; }
+.service-pricing-modal .modal__body { min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; }
+.service-pricing-modal .modal__header { flex-shrink: 0; gap: 1rem; }
+.service-pricing-modal .modal__header > div { min-width: 0; }
+.service-pricing-modal .modal__actions { display: flex; flex-wrap: wrap; gap: .75rem; justify-content: flex-end; padding-bottom: 1rem; }
+.service-pricing-modal input { max-width: 100%; box-sizing: border-box; }
+.service-pricing-modal .modal__field { overflow-wrap: anywhere; }
+#service-detail-financial-edit:disabled { opacity: .45; cursor: not-allowed; filter: grayscale(1); }

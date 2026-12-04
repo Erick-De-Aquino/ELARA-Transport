@@ -6130,6 +6130,18 @@ function bindOperationalServiceDetail() {
     const actions={'service-detail-edit':'update','service-detail-assign':'assign','service-detail-reassign':'reassign','service-detail-cancel-service':'cancel'};
     if(actions[button.id]){const id=state.id;closeOperationalServiceDetail({reason:'handoff'});void window.ElaraServiceAdmin.open(actions[button.id],id);}
     // Financial buttons deliberately bubble to the existing 0050 delegated listener.
+    if(button.dataset.financialKind==='pricing'&&window.ElaraServicePricing){
+      event.preventDefault();event.stopPropagation();modal.hidden=true;
+      const restore=()=>{if(operationalServiceDetail===state&&state.valid()){modal.hidden=false;button.focus?.();}};
+      void window.ElaraServicePricing.open(state.id,button,{isCurrent:()=>operationalServiceDetail===state&&state.valid(),onClose:confirmed=>{
+        restore();if(confirmed&&operationalServiceDetail===state&&state.valid()){
+          button.disabled=true;button.textContent='Precio actualizado; vuelve a consultar';
+          document.getElementById('service-detail-operational-status').textContent='Datos de precio guardados. Cierra y vuelve a abrir para consultar el estado financiero actualizado.';
+          modal.querySelector('[data-modal-close]').focus?.();
+        }
+      }}).catch(error=>{restore();window.ElaraNotifications?.showToast(error.message,'error');});
+      return;
+    }
     if(button.dataset.financialKind){modal.hidden=true;++operationalServiceDetailTicket;operationalServiceDetail=null;}
   });
   document.addEventListener('keydown',event=>{
@@ -6265,6 +6277,7 @@ function renderOperationalServiceEconomics(service,results) {
   const records=finances.status==='fulfilled'?finances.value:[],f=records.length===1?records[0]:null;
   const finalized=f?.pricing_status==='finalized';
   const pricing=document.getElementById('service-detail-financial-edit');
+  pricing.textContent='Finalizar precio';
   pricing.disabled=['cancelled','no_show','not_performed'].includes(service.operational_status);
   if(!pricing.disabled){pricing.dataset.financialKind='pricing';pricing.dataset.financialId=id;}
   const closing=document.getElementById('service-detail-payment-register');closing.disabled=service.operational_status!=='completed';
@@ -6354,7 +6367,8 @@ function serviceAdminArgs(action, values, context) {
     if (text('phone') && !text('passenger')) throw new Error('Indica el nombre del pasajero para guardar su teléfono.');
     return {p_request_key:values.requestKey,p_customer_id: values.customerId, p_service_type: text('serviceType'),
       p_scheduled_start_at: date(values.schedule),p_itinerary:itinerary,
-      p_passenger_display_name: optional('passenger'), p_passenger_phone: optional('phone'), p_notes: optional('notes')};
+      p_passenger_display_name: optional('passenger'), p_passenger_phone: optional('phone'), p_notes: optional('notes'),
+      ...(text('agreedTotal')?{p_agreed_total:window.ElaraServicePricing.total(text('agreedTotal'))}:{})};
   }
   const service = context.service;
   if (!service || !op.isOperationalRecord(service) || !['pending','confirmed'].includes(service.operational_status)) throw new Error('Servicio no operativo o estado incompatible.');
@@ -6389,7 +6403,7 @@ async function serviceAdminExecute(action, values, serviceId = '') {
     const context = await serviceAdminContext(action, serviceId);
     const args = serviceAdminArgs(action, values, context);
     let response;
-    try { response = await window.ElaraSupabase.client.rpc(SERVICE_ADMIN_RPCS[action], args); }
+    try { response = await window.ElaraSupabase.client.rpc(action==='create'&&args.p_agreed_total!==undefined?'admin_create_service_with_agreed_price':SERVICE_ADMIN_RPCS[action], args); }
     catch (error) {
       const failure = new Error(error?.message || 'Transporte interrumpido.');
       failure.remoteCommitted = true;
@@ -6424,7 +6438,7 @@ function serviceAdminRequestKey() {
 }
 function serviceAdminCreateWizard(customer, route, passenger) {
   const step = (number, title, content) => `<section class="wizard-step wizard-step--${number === 1 ? 'active' : 'pending'}" data-create-step="${number}"><button class="wizard-step__summary" type="button" data-create-toggle="${number}" aria-expanded="${number === 1}"><span>Paso ${number}</span><strong>${title}</strong></button><div class="wizard-step__body" ${number === 1 ? '' : 'hidden'}><div class="wizard-step__content">${content.replaceAll('class="form-field"','class="field"')}</div><div class="wizard-step__actions">${number > 1 ? `<button class="button button--compact button--muted" type="button" data-create-toggle="${number-1}">Anterior</button>` : ''}${number < 5 ? `<button class="button button--compact" type="button" data-create-toggle="${number+1}">Continuar</button>` : '<button class="button button--primary" type="submit">Crear servicio</button><button class="button button--compact button--muted" type="button" data-service-admin-close>Cancelar</button>'}</div></div></section>`;
-  return `<div class="modal__body--wizard wizard" data-create-wizard>${step(1,'Servicio y trayecto',`<div class="wizard-field-group form-grid">${route}</div><p>Puedes añadir hasta 20 paradas, en orden de recorrido.</p>`)}${step(2,'Cliente y pasajero',`<label class="field"><span>Buscar cliente existente</span><input type="search" data-create-customer-search placeholder="Buscar entre clientes autorizados" autocomplete="off"></label><div class="form-grid">${customer}</div><div class="service-customer-results" data-create-customer-results hidden></div><div class="service-customer-selected" data-create-customer-selected hidden></div><button class="button button--compact button--muted" type="button" data-create-customer>Crear cliente</button><p>Al terminar el alta volverás a este paso conservando el servicio.</p><div class="form-grid form-grid--passenger">${passenger}</div>`)}${step(3,'Asignación','<section class="service-assignment__section"><h3 class="modal__section-title">Asignación posterior</h3><p>Crear primero y asignar después</p><p>El servicio se crea sin conductor asignado. La asignación se realiza después mediante la operación vigente.</p></section>')}${step(4,'Pago','<fieldset disabled><legend>Precio y cobro</legend><label class="field">Precio<input placeholder="Sin habilitación financiera"></label></fieldset><p>El precio y el cobro no se registran en este formulario. Se gestionan posteriormente mediante los flujos financieros vigentes.</p>')}${step(5,'Confirmación','<dl class="modal__grid summary-list" data-create-summary></dl>')}</div>`;
+  return `<div class="modal__body--wizard wizard" data-create-wizard>${step(1,'Servicio y trayecto',`<div class="wizard-field-group form-grid">${route}</div><p>Puedes añadir hasta 20 paradas, en orden de recorrido.</p>`)}${step(2,'Cliente y pasajero',`<label class="field"><span>Buscar cliente existente</span><input type="search" data-create-customer-search placeholder="Buscar entre clientes autorizados" autocomplete="off"></label><div class="form-grid">${customer}</div><div class="service-customer-results" data-create-customer-results hidden></div><div class="service-customer-selected" data-create-customer-selected hidden></div><button class="button button--compact button--muted" type="button" data-create-customer>Crear cliente</button><p>Al terminar el alta volverás a este paso conservando el servicio.</p><div class="form-grid form-grid--passenger">${passenger}</div>`)}${step(3,'Asignación','<section class="service-assignment__section"><h3 class="modal__section-title">Asignación posterior</h3><p>Crear primero y asignar después</p><p>El servicio se crea sin conductor asignado. La asignación se realiza después mediante la operación vigente.</p></section>')}${step(4,'Precio acordado','<label class="field"><span>Precio total acordado (€) — opcional</span><input name="agreedTotal" type="text" inputmode="decimal" autocomplete="off"></label><p>IVA incluido. Se guarda como borrador editable: no es un precio definitivo, un cobro ni una liquidación. Podrás finalizar el precio después.</p>')}${step(5,'Confirmación','<dl class="modal__grid summary-list" data-create-summary></dl>')}</div>`;
 }
 
 function serviceAdminSummarySchedule(value) {
@@ -6475,7 +6489,7 @@ function serviceAdminBindCreateWizard(form, context) {
     }catch(error){release();if(current())status.textContent=error.message;}
   };
   const summary = () => {
-    const labels = [['serviceType','Tipo de servicio'],['schedule','Fecha y hora (Europe/Madrid)'],['customerId','Cliente'],['originAddress','Origen'],['destinationAddress','Destino'],['passenger','Persona que viaja'],['phone','Teléfono'],['notes','Observaciones']];
+    const labels = [['serviceType','Tipo de servicio'],['schedule','Fecha y hora (Europe/Madrid)'],['customerId','Cliente'],['originAddress','Origen'],['destinationAddress','Destino'],['passenger','Persona que viaja'],['phone','Teléfono'],['agreedTotal','Precio acordado (IVA incluido)'],['notes','Observaciones']];
     form.querySelector('[data-create-summary]').innerHTML = labels.map(([name,label]) => {
       const el = field(name), value = el.tagName === 'SELECT' ? el.querySelector('option:checked')?.textContent || el.value : el.value;
       const alias=name==='originAddress'?field('origin').value:name==='destinationAddress'?field('destination').value:'';
@@ -6484,7 +6498,7 @@ function serviceAdminBindCreateWizard(form, context) {
     }).join('') + '<div class="modal__field"><dt class="modal__field-label">Paradas intermedias</dt><dd class="modal__field-value"><ol>'+[...form.querySelectorAll('[data-create-stop]')].map(row=>{
       const address=row.querySelector('[data-stop-address]').value,label=row.querySelector('[data-stop-label]').value;
       return '<li>'+serviceAdminEscape(label&&label.trim().toLocaleLowerCase()!==address.trim().toLocaleLowerCase()?label+' · '+address:address||'Dirección pendiente')+'</li>';
-    }).join('')+'</ol></dd></div><div class="modal__field"><dt class="modal__field-label">Asignación y precio</dt><dd class="modal__field-value">Se gestionan después de crear</dd></div>';
+    }).join('')+'</ol></dd></div><div class="modal__field"><dt class="modal__field-label">Asignación, precio definitivo y cobro</dt><dd class="modal__field-value">Se gestionan después de crear</dd></div>';
   };
   const show = number => {
     form.querySelectorAll('[data-create-step]').forEach(step => {

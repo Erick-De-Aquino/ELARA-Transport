@@ -39,6 +39,7 @@
     "js/expenses-core.js",
     "js/expenses.js",
     "js/financial-close.js",
+    "js/service-pricing.js",
     "js/icons.js",
     "js/mock/activity-log.mock.js",
     "js/mock/admin-incidents.mock.js",

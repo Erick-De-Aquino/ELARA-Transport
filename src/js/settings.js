@@ -65,6 +65,7 @@ window.ElaraSettings = (() => {
       const items=await read('configurable_catalog_items','id',{column:'catalog_id',values:catalogs.map(c=>c.id)});
       if(!valid())return;
       layout(parameterList(rows,'operations.'),parameterList(rows,'system.'),catalogList(catalogs,items));
+      if(window.ElaraServicePricing)await window.ElaraServicePricing.renderSettings($('settings-grid'),valid);
     }catch{if(valid())layout(message('No se pudieron cargar los parámetros. Vuelve a abrir Configuración para reintentar.',true),message('Información del sistema no disponible.',true),message('No se pudieron cargar los catálogos.',true));}
   }
   return {initSettings,showSettings};

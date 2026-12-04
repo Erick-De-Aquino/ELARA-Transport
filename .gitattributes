@@ -1,6 +1,11 @@
 # Auto detect text files and perform LF normalization
 * text=auto
 
+# Preserve the installed 0066 hash and its validated new publication resource.
+supabase/migrations/20261204154059_0066_service_total_pricing.sql -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+scripts/sql/service-pricing-0066.sql -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+src/js/service-pricing.js -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+
 # Preserve the exact installed and rehearsed 0062 source hash.
 supabase/migrations/20261130212801_0062_admin_service_itinerary.sql -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
 

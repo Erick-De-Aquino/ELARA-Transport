@@ -46,6 +46,15 @@ test('normal service scheduling accepts January 2027 without a November transiti
   assert.equal(calls[0].args.p_scheduled_start_at,'2027-01-05T09:00:00.000Z');
 });
 
+test('optional agreed total uses the additive atomic contract; empty or invalid totals never become payments',async()=>{
+ const h=setup({},async(name)=>({data:[{service_id:ids.service,human_code:'SRV-TEST'}]}));
+ vm.runInContext(fs.readFileSync(path.join(root,'src/js/service-pricing.js'),'utf8'),h.context);
+ await h.api.execute('create',{...draft,agreedTotal:'20,05'});
+ assert.equal(h.calls[0].name,'admin_create_service_with_agreed_price');assert.equal(h.calls[0].args.p_agreed_total,'20.05');
+ for(const total of ['-1','1.001','1e2'])await assert.rejects(()=>h.api.execute('create',{...draft,agreedTotal:total}));
+ assert.equal(h.calls.length,1);
+});
+
 test('create uses exactly the existing RPC fields and preserves returned identity', async()=>{
   const {api,calls,tables,notices}=setup();const before=JSON.stringify(tables);
   const result=await api.execute('create',{...draft,price:99,internalNotes:'unsupported',driverId:ids.driver});
@@ -135,10 +144,10 @@ test('transport ambiguity and malformed success responses require review before 
   await assert.rejects(thrown.api.execute('create',draft),e=>e.remoteCommitted===true);
 });
 
-test('forms expose only supported edits, disabled financial controls and distinct actions',()=>{
+test('forms expose optional agreed draft, supported edits and distinct actions',()=>{
   const {api}=setup();const context={customers:[],service:{notes:'<unsafe>',internal_notes:''},initialSchedule:'',assignments:[]};
   const create=api.fields('create',context),update=api.fields('update',context);
-  assert.match(create,/<fieldset disabled>/);assert.match(create,/Crear primero y asignar después/);
+  assert.match(create,/name="agreedTotal"/);assert.doesNotMatch(create,/name="(?:base|tax)"/);assert.match(create,/Crear primero y asignar después/);
   assert.match(update,/name="internalNotes"/);assert.match(update,/&lt;unsafe&gt;/);
   assert.match(update,/Fuera del contrato de edición/);
   const actions=api.actions({service_id:ids.service,operational_status:'pending'});
