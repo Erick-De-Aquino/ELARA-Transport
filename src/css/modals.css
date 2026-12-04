@@ -425,6 +425,22 @@
 }
 
 /* Scoped vehicle dialogs reuse the historical summary and form components. */
+.modal-backdrop .vehicle-document-modal {
+  max-height: calc(100dvh - 32px);
+  display: flex;
+  flex-direction: column;
+}
+.vehicle-document-modal .modal__header { flex: 0 0 auto; }
+.vehicle-document-modal form {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-bottom: 24px;
+}
+.vehicle-document-modal .field { min-width: 0; }
+.vehicle-document-modal :is(input,select,textarea) { max-width: 100%; }
+.vehicle-document-modal [data-catalog-replacement] { overflow-wrap: anywhere; }
+
 .modal-backdrop .administrative-link-modal {
   display: flex;
   flex-direction: column;

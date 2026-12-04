@@ -78,7 +78,7 @@ function dom(s,module) {
   return {modal,get form(){const f=modal.querySelector('form');if(f&&!f.elements)Object.defineProperty(f,'elements',{value:Object.fromEntries([...f.querySelectorAll('[name]')].map(e=>[e.name,e]))});return f;},get status(){return modal.querySelector('[data-catalog-status]');},get controls(){return [...modal.querySelectorAll('form input,form select,form textarea,form button')];},reloads:()=>reloads};
  }
 
- const status={textContent:''},replacement={textContent:''};let form;
+ const status={textContent:'',setAttribute(){}},replacement={textContent:''};let form;
  const controls=[];
  const modal={hidden:true,setAttribute(name,value){this[name]=value;},set innerHTML(html){this.html=html;if(!html.includes('<form'))return;controls.length=0;
   const elements={};
@@ -88,7 +88,7 @@ function dom(s,module) {
    const node={name,value,tagName:m[1]?'INPUT':m[2]?'TEXTAREA':'SELECT',disabled:false,addEventListener(){}};elements[name]=node;controls.push(node);
   }
   const submit={tagName:'BUTTON',disabled:false,textContent:'Confirmar'},close={tagName:'BUTTON',disabled:false};controls.push(submit,close);
-  form={elements,checkValidity:()=>true,reportValidity(){},querySelector:q=>q==='[data-catalog-status]'?status:q==='[data-catalog-replacement]'?replacement:submit,querySelectorAll:()=>controls};
+  form={classList:{add(){}},elements,checkValidity:()=>true,reportValidity(){},querySelector:q=>q==='[data-catalog-status]'?status:q==='[data-catalog-replacement]'?replacement:submit,querySelectorAll:()=>controls};
  },querySelector:()=>form};
  const panel={dataset:{},querySelector:q=>q==='[data-catalog-toolbar]'?{}:null,querySelectorAll:()=>[]};
  const view={hidden:false,querySelector:()=>panel};

@@ -194,6 +194,18 @@ window.ElaraCatalogAdmin = (() => {
         catch (_) { throw remoteError(null); }
         if (!response) throw remoteError(null);
         if (response.error) { const error=remoteError(response.error); attempt.rejected=!error.uncertain;
+          if(attempt.action==='document') {
+            const messages={
+              'Vehicle document update blocked by active occupancy.':'No se puede registrar el documento: el vehículo está ocupado por un servicio activo.',
+              'Vehicle document update blocked by live service assignment.':'No se puede registrar el documento: hay una asignación de servicio pendiente o activa. Revisa Servicios.',
+              'Inverted document dates.':'La emisión no puede ser posterior al vencimiento.',
+              'Valid document requires a nonexpired expiry where applicable.':'El documento vigente requiere una fecha de vencimiento real y no caducada cuando corresponda.',
+              'Explicit current document and reason required for replacement.':'El documento actual ha cambiado o falta el motivo del reemplazo. Actualiza la ficha.',
+              'Invalid document type applicability/status.':'Revisa el tipo de documento y su estado: no son válidos para este vehículo.',
+              'Vehicle is inactive.':'No se puede registrar documentación de un vehículo dado de baja.'
+            };
+            if(messages[response.error.message])error.message=messages[response.error.message]+` [${error.code}]`;
+          }
           if(attempt.action==='vehicleInactive'&&response.error.message==='Vehicle has a live link, service, maintenance or incident.')error.message='No se puede inactivar: hay un conductor vinculado, una asignación de servicio, mantenimiento en curso o una incidencia abierta.';
           if(attempt.action==='customerStatus'&&error.code==='23514') {
             if(response.error.message==='Customer has nonterminal services.')error.message='No se puede inactivar: el cliente tiene servicios pendientes o en curso.';
@@ -675,7 +687,7 @@ window.ElaraCatalogAdmin = (() => {
     closeContacts(false);invalidateCustomer();
     const ticket=++opening, modal=document.getElementById(modals[module]); if(!modal) return;
     const ownerScope=sessionScope(),ownerClient=window.ElaraSupabase?.client;
-    const vehicleCreate=action==='vehicleCreate',linkCreate=action==='assign',richDialog=vehicleCreate||linkCreate,returnFocus=richDialog?document.activeElement:null;
+    const vehicleCreate=action==='vehicleCreate',linkCreate=action==='assign',documentEdit=action==='document',richDialog=vehicleCreate||linkCreate||documentEdit,returnFocus=richDialog?document.activeElement:null;
     modal.hidden=false;
     modal.innerHTML='<section class="modal"><div class="modal__body" role="status">Cargando opciones reales…</div></section>';
     try {
@@ -693,6 +705,7 @@ window.ElaraCatalogAdmin = (() => {
       modal.innerHTML=linkCreate ? `<section class="modal modal--summary administrative-link-modal" role="dialog" aria-modal="true" aria-labelledby="${titleId}" aria-describedby="administrative-link-description"><header class="modal__header"><div><h2 id="${titleId}">Crear vínculo conductor–vehículo</h2><p id="administrative-link-description">Autoriza una pareja conductor–vehículo sin reservar su uso.</p></div><button type="button" class="button button--compact button--muted" data-catalog-close>Cerrar</button></header><form class="modal__body modal__body--summary service-summary" novalidate>${fields(action,row,c)}<p role="status" aria-live="polite" data-catalog-status></p><footer class="modal__actions"><button type="button" class="button button--secondary" data-catalog-close>Cancelar</button><button type="submit" class="button button--primary">Crear vínculo</button></footer></form></section>` : vehicleCreate ? `<section class="modal modal--summary vehicle-create-modal" role="dialog" aria-modal="true" aria-labelledby="${titleId}" aria-describedby="vehicle-create-description"><header class="modal__header"><div><h2 id="${titleId}">Nuevo vehículo propio</h2><p id="vehicle-create-description">Registra los datos básicos del vehículo de ELARA.</p></div><button type="button" class="button button--compact button--muted" data-catalog-close>Cerrar</button></header><form class="modal__body modal__body--summary service-summary new-vehicle-form" novalidate>${fields(action,row,c)}<p role="status" aria-live="polite" data-catalog-status></p><footer class="modal__actions"><button type="button" class="button button--secondary" data-catalog-close>Cancelar</button><button type="submit" class="button button--primary">Guardar vehículo</button></footer></form></section>` : `<section class="modal" role="dialog" aria-modal="true" aria-labelledby="${titleId}"><header class="modal__header"><h2 id="${titleId}">${esc(labels[action])}</h2><button type="button" data-catalog-close>Cerrar</button></header><form class="modal__body" novalidate>${fields(action,row,c)}<p role="status" data-catalog-status></p><button type="submit" class="button button--primary">Confirmar</button><button type="button" data-catalog-close>Cancelar</button></form></section>`;
 
       const form=modal.querySelector('form'), status=form.querySelector('[data-catalog-status]');
+      if(documentEdit){modal.querySelector('.modal').classList.add('modal--summary','vehicle-document-modal');form.classList.add('modal__body--summary');status.setAttribute('aria-live','polite');}
       let disposeDialog=()=>{},transitioned=false;
       const handoffVehicle=()=>{if(!current())fail('La vista cambió.');disposeDialog(false);modal.hidden=true;modal.onclick=null;modal.onkeydown=null;form.onsubmit=null;modal.replaceChildren();if(dialog?.attempt===attempt)dialog=null;++opening;transitioned=true;return returnFocus;};
       if(action==='assign') {
@@ -711,7 +724,7 @@ window.ElaraCatalogAdmin = (() => {
         const observer=window.MutationObserver?new window.MutationObserver(invalidate):null;
         observer?.observe(view,{attributes:true,attributeFilter:['hidden']});observer?.observe(modal,{attributes:true,attributeFilter:['hidden']});
         window.addEventListener('elara:auth-session-updated',invalidate);
-        if(richDialog)form.querySelector(vehicleCreate?'[name="plate"]':'[name="driverId"]')?.focus?.();
+        if(richDialog)form.querySelector(vehicleCreate?'[name="plate"]':documentEdit?'[name="documentType"]':'[name="driverId"]')?.focus?.();
         modal.onkeydown=e=>{if(e.key==='Escape'){e.stopPropagation();modal.querySelector('[data-catalog-close]')?.click();}else if(e.key==='Tab'){const controls=[...modal.querySelectorAll('button,input,select,textarea')].filter(el=>!el.disabled&&!el.closest('[hidden]'));const first=controls[0],last=controls[controls.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus();}}};
       }
       const replacement=()=>{const type=form.elements.documentType?.value;if(!type)return;const docs=c.vehicle_documents.filter(d=>d.vehicle_id===row.id&&d.document_type_key===type&&currentDocument(d));const box=form.querySelector('[data-catalog-replacement]');box.textContent=docs.length?`Reemplazo explícito del documento actual ${docs[0].id}. Motivo obligatorio.`:'Nuevo documento: no existe documento actual de este tipo.';};
@@ -730,15 +743,18 @@ window.ElaraCatalogAdmin = (() => {
         attempt.values={...values};
         controls.forEach(el=>el.disabled=true);status.textContent='Enviando…';
         try {
-          const result=await execute(attempt,values,r=>refresh(module,r,action,(vehicleCreate||(linkCreate&&module==='vehicles'))?{beforeDetail:handoffVehicle}:undefined),current);
+          const result=await execute(attempt,values,r=>refresh(module,r,action,(vehicleCreate||((linkCreate||documentEdit)&&module==='vehicles'))?{beforeDetail:handoffVehicle}:undefined),current);
           if(transitioned){if(owner===sessionScope()&&client===window.ElaraSupabase?.client&&!document.getElementById(views[module]).hidden)window.ElaraNotifications?.showToast('Guardado correctamente.','success');return;}
           if(vehicleCreate&&!current())return;
           status.textContent=result.refreshPending?'Guardado; actualización pendiente.':'Guardado correctamente. Listado actualizado.';
           if(!result.refreshPending) window.ElaraNotifications?.showToast('Guardado correctamente.','success');
         } catch(error) { status.textContent=error.message;
+          // A definitive server rollback permits correction, while uncertain attempts
+          // keep their original immutable receipt/payload and disabled fields.
+          if(documentEdit&&attempt.rejected)Object.assign(attempt,operation('document'),{rejected:false});
           if(['drivers','vehicles'].includes(module)&&attempt.sent&&!attempt.result&&!attempt.rejected&&!form.querySelector('[data-driver-reconcile]')){
             const check=document.createElement('button');check.type='button';check.className='button button--secondary';check.dataset.driverReconcile='';check.textContent='Comprobar por lectura y cerrar';
-            check.onclick=async()=>{if(!current()||attempt.busy)return;check.disabled=true;try{await op().loadIdentity();if(!current())return;if(module==='vehicles'&&refreshers[module])await refreshers[module]({vehicle_id:row.vehicle_id||row.id},action,linkCreate&&module==='vehicles'?{beforeDetail:handoffVehicle}:undefined);else await loaders[module]();if(owner!==sessionScope())return;modal.hidden=true;dialog=null;++opening;}catch(_){status.textContent='No se pudo comprobar el estado. Reintenta solo la lectura.';}finally{check.disabled=false;}};form.appendChild(check);
+            check.onclick=async()=>{if(!current()||attempt.busy)return;check.disabled=true;try{await op().loadIdentity();if(!current())return;if(module==='vehicles'&&refreshers[module])await refreshers[module]({vehicle_id:row.vehicle_id||row.id},action,(linkCreate||documentEdit)&&module==='vehicles'?{beforeDetail:handoffVehicle}:undefined);else await loaders[module]();if(owner!==sessionScope())return;modal.hidden=true;dialog=null;++opening;}catch(_){status.textContent='No se pudo comprobar el estado. Reintenta solo la lectura.';}finally{check.disabled=false;}};form.appendChild(check);
           }
         }
         finally {
