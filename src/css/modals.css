@@ -34,6 +34,28 @@
   max-width: 100%;
 }
 
+.cash-close-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 12px;
+  margin: 0 0 18px;
+}
+.cash-close-summary > div {
+  padding: 14px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-soft, #f5f7fa);
+}
+.cash-close-summary dt { font-size: .85rem; }
+.cash-close-summary dd { margin: 6px 0 0; font-size: 1.3rem; font-weight: 700; }
+.financial-close-modal .cash-close-confirm { display: flex; align-items: flex-start; gap: 10px; }
+.financial-close-modal .cash-close-confirm input { width: auto; margin-top: 4px; flex-shrink: 0; }
+.financial-close-modal [hidden] { display: none; }
+.financial-close-modal input, .financial-close-modal textarea { padding: 12px; font: inherit; border: 1px solid var(--color-border); border-radius: 8px; }
+.financial-close-modal button { min-height: 44px; }
+.driver-financial-reading { display: flex; flex-wrap: wrap; gap: 8px 18px; padding-top: 12px; }
+.driver-financial-reading small { flex-basis: 100%; }
+
 .modal-backdrop {
   position: fixed;
   inset: 0;

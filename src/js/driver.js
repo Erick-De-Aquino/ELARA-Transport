@@ -2198,19 +2198,11 @@ function renderServiceList() {
 
 async function showDriverRealHistory() {
   const requestId = ++driverHistoryRenderRequestId;
-  const driverId = driverProfile?.id || "";
-
-  if (driverServicesLoadState.status === "loaded" && driverServicesLoadState.driverId === driverId) {
-    driverServices = driverServicesLoadState.services.slice();
-    setDriverHeader("", "Historial", "Servicios cerrados visibles para tu conductor.");
-    renderDriverHistory();
-    return;
-  }
 
   renderDriverHistoryLoadingState();
 
   try {
-    const services = await loadDriverServices();
+    const services = await loadDriverServices({ force: true });
 
     if (requestId !== driverHistoryRenderRequestId || !isDriverHistoryViewVisible()) {
       return;
@@ -5516,12 +5508,21 @@ function renderHistoryServiceCard(service) {
         <div class="driver-history-card__meta" aria-label="Resumen del servicio cerrado">
           <span><i class="fa-regular fa-calendar" aria-hidden="true"></i>${escapeHtml(formatShortDate(service.date))}</span>
           <span><i class="fa-regular fa-clock" aria-hidden="true"></i>${escapeHtml(service.time)}</span>
-          <span><i class="fa-solid fa-euro-sign" aria-hidden="true"></i>${escapeHtml(service.estimatedPrice || "Sin importe")}</span>
+          <span><i class="fa-solid fa-euro-sign" aria-hidden="true"></i>${escapeHtml(service.isRealDriverService&&!service.finalPrice?'Precio no disponible':service.estimatedPrice || "Sin importe")}</span>
         </div>
+        ${service.isRealDriverService?renderDriverHistoryFinance(service):''}
       </div>
       ${isExpanded ? renderHistoryExpandedDetail(service) : ""}
     </article>
   `;
+}
+
+function renderDriverHistoryFinance(service){
+  const p=service.finalPrice;
+  if(!p||p.pendingAmount===undefined)return '<p class="driver-financial-reading" role="status">Información financiera no disponible. Vuelve a consultar el historial.</p>';
+  const format=value=>formatDriverFinalPrice({totalAmount:value,currencyCode:p.currencyCode});
+  const state=p.closeStatus==='pending'?'Pendiente de confirmar':p.pendingAmount===0?'Cobro completo':p.receivedAmount===0?'Sin cobro · revisión administrativa':'Cobro parcial · pendiente de Administración';
+  return `<div class="driver-financial-reading"><span>Precio definitivo: ${escapeHtml(format(p.totalAmount))}</span><span>Recibido: ${escapeHtml(format(p.receivedAmount))}</span><span>Pendiente: ${escapeHtml(format(p.pendingAmount))}</span><strong>${escapeHtml(state)}</strong><small>Consultado: ${escapeHtml(new Date(p.readAt).toLocaleString('es-ES'))}</small></div>`;
 }
 
 function renderHistoryExpandedDetail(service) {
@@ -9895,8 +9896,9 @@ async function fetchDriverServiceOverview() {
 
 async function fetchDriverServiceFinalPrice(row) {
   // 0050 authorizes this read against the current conductor's accepted assignment.
-  if (normalizeDriverCode(row.assignment_status) !== "accepted" || row.ended_at ||
-      !["pending", "confirmed", "in_progress"].includes(normalizeDriverCode(row.operational_status))) {
+  const completed=normalizeDriverCode(row.operational_status)==='completed';
+  if (!completed&&(normalizeDriverCode(row.assignment_status) !== "accepted" || row.ended_at ||
+      !["pending", "confirmed", "in_progress"].includes(normalizeDriverCode(row.operational_status)))) {
     return null;
   }
   try {
@@ -9908,7 +9910,12 @@ async function fetchDriverServiceFinalPrice(row) {
     if ((typeof rawAmount !== "number" && typeof rawAmount !== "string") || String(rawAmount).trim() === "") return null;
     const totalAmount = Number(rawAmount);
     if (!Number.isFinite(totalAmount) || totalAmount < 0 || !/^[A-Z]{3}$/.test(data.currency_code || "")) return null;
-    // Do not retain payments, receipts or any other financial context in the overview.
+    // Closed history keeps only the authorized aggregate, never receipts or payment identities.
+    if(completed){
+      const paid=Number(data.paid_amount),pending=Number(data.pending_amount);
+      const reliable=[data.paid_amount,data.pending_amount].every(v=>v!==null&&v!==undefined&&String(v).trim()!=='')&&[paid,pending].every(v=>Number.isFinite(v)&&v>=0)&&Math.abs(paid+pending-totalAmount)<0.001&&['pending','resolved'].includes(data.financial_close);
+      return {totalAmount,currencyCode:data.currency_code,...(reliable?{receivedAmount:paid,pendingAmount:pending,closeStatus:data.financial_close,readAt:new Date().toISOString()}:{})};
+    }
     return { totalAmount, currencyCode: data.currency_code };
   } catch (_) {
     // A failed price read must not invent an amount or hide the operational service.
@@ -10926,10 +10933,12 @@ async function refreshDriverFinancialClose({ finance = false } = {}) {
   if (finance) {
     const state = await loadDriverCashFinances({ force: true });
     if (state.summaryError || state.remittancesError) throw new Error("Lectura financiera pendiente de actualizar.");
+    renderDriverFinances();
   }
 }
 
 window.ElaraDriver = {
+  financialServiceIdentity: id => {const s=driverServices.find(service=>service.centralServiceId===id);return s?{number:s.humanCode||s.id,customer:s.customerName}:null;},
   refreshFinancialClose: refreshDriverFinancialClose,
   initDriver,
   showDriverFinances,

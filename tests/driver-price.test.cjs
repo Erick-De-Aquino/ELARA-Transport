@@ -51,7 +51,7 @@ test('failed, malformed, foreign or missing final-price responses never invent a
  }
 });
 test('only operational accepted assignments request financial context; QA rows stay excluded',async()=>{
- for(const row of [{assignment_status:'pending_acceptance'},{assignment_status:'ended',operational_status:'completed'},{ended_at:'2026-11-07T10:00:00Z'}]){
+ for(const row of [{assignment_status:'pending_acceptance'},{assignment_status:'ended',operational_status:'cancelled'},{ended_at:'2026-11-07T10:00:00Z'}]){
   const p=setup({row}),[service]=await p.load();assert.equal(service.finalPrice,null);assert.equal(p.calls.length,1);
  }
  const p=setup({rows:[{...overview,excluded:true}]});assert.equal((await p.load()).length,0);assert.equal(p.calls.length,1);
@@ -63,4 +63,18 @@ test('driver renders complete persisted itinerary in order and keeps a stop equa
  const {window,document}=require(path.join(process.env.ELARA_PGLITE_ROOT,'linkedom')).parseHTML(p.ctx.renderDetailItinerary(service));
  assert.deepEqual([...document.querySelectorAll('li')].map(e=>e.textContent),['First full address','Destination']);
  assert.equal(document.querySelectorAll('.driver-detail-route__point').length,3);
+});
+
+test('completed history uses authorized aggregate for 20 unpaid, partial and paid; never stores private context',async()=>{
+ for(const [paid,pending,close]of [[0,20,'pending'],[15,5,'resolved'],[20,0,'resolved'],[0,20,'resolved']]){
+  const p=setup({row:{operational_status:'completed',assignment_status:'ended',ended_at:'2026-11-07T13:00:00Z'},price:{paid_amount:paid,pending_amount:pending,financial_close:close}}),[s]=await p.load();
+  const card=p.ctx.renderHistoryServiceCard(s).replace(/\u00a0|\u202f/g,' ');assert.match(card,/Precio definitivo: 20,00/);assert.match(card,new RegExp('Recibido: '+paid+',00'));assert.match(card,new RegExp('Pendiente: '+pending+',00'));assert.match(card,/Consultado:/);assert.doesNotMatch(card,/Sin importe|PRIVATE_/);assert.doesNotMatch(JSON.stringify(s),/PRIVATE_/);
+ }
+});
+
+test('completed history read failure or malformed aggregate never shows invented or cached finance',async()=>{
+ for(const opts of [{failure:true},{price:{pending_amount:null}},{price:{pending_amount:5}},{price:{financial_close:'unknown'}}]){
+  const p=setup({...opts,row:{operational_status:'completed',assignment_status:'ended'}}),[s]=await p.load();const card=p.ctx.renderHistoryServiceCard(s);assert.match(card,/Información financiera no disponible/);assert.doesNotMatch(card,/Recibido:|Pendiente:/);
+ }
+ assert.match(source,/showDriverRealHistory[\s\S]*?loadDriverServices\(\{ force: true \}\)/);
 });
