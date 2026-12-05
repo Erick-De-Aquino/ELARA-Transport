@@ -10066,11 +10066,16 @@ function getDriverStatusFromServiceOverview(row) {
     return getDriverStatusFromRealProgressStage(driverStage) || "en_camino";
   }
 
+  if (operationalStatus === "completed") return "finalizado";
+  if (operationalStatus === "cancelled") return "cancelado";
+  if (operationalStatus === "no_show") return "no_show";
+  if (operationalStatus === "not_performed") return "no_realizado";
+
   if (assignmentStatus === "pending_acceptance" || assignmentStatus === "reassignment_required") {
     return "asignado";
   }
 
-  if (operationalStatus === "completed" || assignmentStatus === "ended" || closureType === "completed") {
+  if (assignmentStatus === "ended" || closureType === "completed") {
     return "finalizado";
   }
 
@@ -10104,6 +10109,11 @@ function getDriverDisplayStatusFromServiceOverview(row, status) {
   if (operationalStatus === "in_progress") {
     return "En curso";
   }
+
+  if (operationalStatus === "completed") return "Completado";
+  if (operationalStatus === "cancelled") return "Cancelado";
+  if (operationalStatus === "no_show") return "No presentado";
+  if (operationalStatus === "not_performed") return "No realizado";
 
   if (assignmentStatus === "rejected") {
     return "Rechazado";

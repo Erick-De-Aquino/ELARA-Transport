@@ -2060,18 +2060,17 @@ function renderOperationalDashboard(rows, {isCurrent}) {
   const model = operationalDashboardModel(rows);
   operationalDashboardNodes.summary.innerHTML = model.metrics.map(([label,value,detail,tone])=>
     `<article class="summary-card summary-card--${tone}"><span>${html(label)}</span><strong>${value}</strong><small>${html(detail)}</small></article>`).join('');
-  const states = {pending:['Pendiente','status--warning'],confirmed:['Confirmado','status--success']};
   const assignments = {pending_acceptance:'Pendiente de aceptación',accepted:'Aceptada',reassignment_required:'Reasignación requerida'};
   const types = {transfer:'Traslado',hourly:'Por horas',airport:'Aeropuerto'};
   operationalDashboardNodes.grid.querySelector('#upcoming-services').innerHTML = model.upcoming.length ? model.upcoming.map(row=>{
-    const date = new Date(row.scheduled_start_at),state=states[row.operational_status];
+    const date = new Date(row.scheduled_start_at),state=window.ElaraOperationalData.servicePresentation(row);
     return `<section class="service-item" data-dashboard-service-id="${html(row.service_id)}">
       <div class="service-item__schedule"><span class="service-item__date">${html(operationalDashboardDateFormat.format(date))}</span><time class="service-item__time" datetime="${html(date.toISOString())}">${html(operationalDashboardTimeFormat.format(date))}</time></div>
       <div class="service-item__main"><h3>${html(types[row.service_type]||esc(row.service_type))}</h3><p>${html(esc(row.customer_display_name))} | ${html(esc(row.human_code))}</p>
         <span class="service-item__assignment">${html(row.driver_display_name||'Conductor no disponible')} | ${html(row.plate_normalized||'Vehículo no disponible')}</span>
         <p>Asignación: ${html(assignments[row.assignment_status]||row.assignment_status||'Sin asignación actual')}</p>
         <button type="button" class="button button--compact button--muted" data-dashboard-operational-action="service" data-service-id="${html(row.service_id)}">Ver servicio</button></div>
-      <span class="status-pill ${state[1]}">${state[0]}</span></section>`;
+      <span class="status-pill status--${state.tone}">${html(state.label)}</span>${state.action?`<p>${html(state.action)}</p>`:''}</section>`;
   }).join('') : '<p class="service-assignment-empty" role="status">No hay próximos servicios pendientes o confirmados.</p>';
   const user = window.ElaraAuth.getCurrentUser();
   if (!operationalDashboardGreetingStarted) {
@@ -2104,6 +2103,7 @@ function bindOperationalDashboard() {
   window.addEventListener('elara:service-admin-confirmed',()=>{
     if (allowed()) void showOperationalDashboard();
   });
+  window.addEventListener('elara:services-updated',()=>{if(allowed())void showOperationalDashboard();});
   operationalDashboardBound = true;
 }
 let operationalDashboardGreetingStarted = false;
@@ -2118,10 +2118,17 @@ function showOperationalDashboard() {
   }
   bindOperationalDashboard();
   closeOperationalDashboardIncidents();
-  return op.show('dashboard', {title: 'Dashboard', load: () => op.readAll('v_admin_service_overview','service_id'),
+  return op.show('dashboard', {title: 'Dashboard', load: async ({isCurrent,identityReady}) => {
+    const rows=await op.readAll('v_admin_service_overview','service_id');await identityReady;
+    if(!isCurrent())return [];return op.servicePresentationRows(rows,isCurrent);
+  },
+defaultFilters:false,
+filters:[{label:'Estado visible',value:r=>op.servicePresentation(r).key,text:r=>op.servicePresentation(r).label},
+  {label:'Conductor',value:r=>r.driver_id||'',text:r=>r.driver_display_name||r.driver_id},
+  {label:'Cliente',value:r=>r.customer_id||'',text:r=>r.customer_display_name||r.customer_id}],
 presentation:{panelClassName:'dashboard-operational-panel',mount:mountOperationalDashboard,ready:renderOperationalDashboard},
 notice: 'Consulta operativa actual. Fechas en Europe/Madrid. Actividad de servicios: cambios de estado registrados; no incluye creación ni rechazo de asignaciones.',
-columns: [['Servicio','human_code'],['Fecha','scheduled_start_at'],['Cliente','customer_display_name'],['Estado','operational_status'],['Conductor',r=>op.display(r.driver_display_name)]],
+columns: [['Servicio','human_code'],['Fecha','scheduled_start_at'],['Cliente','customer_display_name'],['Estado',r=>op.servicePresentation(r).label],['Conductor',r=>op.display(r.driver_display_name)]],
 summary: rows=>'Clientes: '+op.getCollection('customers').length+' · Conductores: '+op.getCollection('drivers').length+' · Vehículos: '+op.getCollection('vehicles').length+' · Servicios en curso: '+rows.filter(r=>r.operational_status==='in_progress').length});
 }
 
@@ -2197,6 +2204,8 @@ function operationalDashboardAlerts(rows, now=new Date()) {
     if(time<start) add('not_started','Hora prevista superada; servicio sin iniciar','critical');
     if(!row.current_assignment_id && time>=start) add('unassigned','Servicio próximo sin asignación actual','medium');
     if(row.current_assignment_id && row.assignment_status==='pending_acceptance') add('acceptance','Asignación pendiente de aceptación','medium');
+    const state=window.ElaraOperationalData.servicePresentation(row);
+    if(state.action)add('assignment_review',state.label+' · '+state.action,'medium');
   }
   return result.sort((a,b)=>a.time-b.time||String(a.row.service_id).localeCompare(String(b.row.service_id))||a.kind.localeCompare(b.kind));
 }

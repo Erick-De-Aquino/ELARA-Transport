@@ -5825,7 +5825,8 @@ function operationalServiceMoney(value, currency) {
   return new Intl.NumberFormat('es-ES', {style:'currency',currency}).format(Number(value));
 }
 function adaptOperationalService(row) {
-  const state = operationalServiceStates[row.operational_status] || [row.operational_status || 'No disponible','neutral'];
+  const presentation = window.ElaraOperationalData.servicePresentation(row);
+  const state = [presentation.label,presentation.tone];
   const assignment = ({pending_acceptance:'Pendiente de aceptación',accepted:'Aceptada',
     reassignment_required:'Reasignación requerida'})[row.assignment_status] || row.assignment_status || 'Sin asignación actual';
   const date = row.scheduled_start_at ? new Date(row.scheduled_start_at) : null;
@@ -5835,7 +5836,7 @@ function adaptOperationalService(row) {
     date:date && Number.isFinite(date.getTime()) ? new Intl.DateTimeFormat('es-ES', {
       dateStyle:'short',timeStyle:'short',timeZone:'Europe/Madrid'}).format(date) : 'Fecha no disponible',
     type:({transfer:'Traslado',hourly:'Por horas',airport:'Aeropuerto'})[row.service_type] || row.service_type || 'Tipo no disponible',
-    customer:row.customer_display_name || 'Cliente no disponible', state:state[0], tone:state[1], assignment,
+    customer:row.customer_display_name || 'Cliente no disponible', state:state[0], tone:state[1], assignment, action:presentation.action,
     driver:row.driver_display_name || 'Conductor no disponible',
     vehicle:row.plate_normalized || row.vehicle_human_code || 'Vehículo no disponible',
     origin:row.presentation_route?.origin || 'Origen no disponible',
@@ -5849,9 +5850,11 @@ function adaptOperationalService(row) {
   };
 }
 async function loadOperationalServices(op, isCurrent, identityReady) {
-  const rows = await op.readAll('v_admin_service_overview','service_id');
+  const overview = await op.readAll('v_admin_service_overview','service_id');
   await identityReady;
   if (!isCurrent()) return [];
+  const rows=await op.servicePresentationRows(overview,isCurrent);
+  if(!isCurrent())return [];
   op.indexRecords({loaded:rows});
   const operational = rows.filter(op.isOperationalRecord);
   const ids = [...new Set(operational.map(r=>r.service_id))];
@@ -5917,9 +5920,9 @@ function operationalServicesLayout({filters,notice}) {
     <div data-operational-detail-content aria-live="polite"></div>`;
 }
 function renderOperationalServicesSummary(rows, caption = '') {
-  const count = (...states)=>rows.filter(r=>states.includes(r.operational_status)).length;
-  return [['Total filtrado',rows.length,'neutral'],['Pendientes',count('pending'),'warning'],
-    ['Confirmados',count('confirmed'),'success'],['En curso',count('in_progress'),'info'],
+  const count = (...states)=>rows.filter(r=>states.includes(window.ElaraOperationalData.servicePresentation(r).key)).length;
+  return [['Total filtrado',rows.length,'neutral'],['Por asignar',count('unassigned'),'warning'],['Por aceptar',count('pending_acceptance'),'warning'],
+    ['Confirmados',count('accepted'),'success'],['Revisar asignación',count('rejected','expired','reassignment_required','review'),'warning'],['En curso',count('in_progress'),'info'],
     ['Completados',count('completed'),'success'],['Cancelados / sin realizar',count('cancelled','no_show','not_performed'),'neutral']]
     .map(([label,value,tone])=>`<article class="summary-card summary-card--${tone}"><span>${label}</span><strong>${value}</strong></article>`).join('') +
     `<p class="services-summary-caption">Resultados del filtro: ${rows.length}. ${serviceAdminEscape(caption)}</p>`;
@@ -5934,7 +5937,7 @@ function renderOperationalServiceCards(rows) {
       <time class="operation-card__time operation-card__payment operation-card__payment--financial"><strong>${esc(s.code)}</strong><small>${esc(s.date)}</small></time>
       <span class="operation-card__type">${esc(s.type)}</span><strong class="operation-card__client">${esc(s.customer)}</strong>
       <p class="operation-card__route">${esc(s.origin)} → ${esc(s.destination)}${s.stops?.length?` <span class="operation-card__stops">(+${s.stops.length} paradas)</span>`:""}</p>
-      <div class="operation-card__collaborator operation-card__payment operation-card__payment--financial"><strong>Estado operativo: ${esc(s.state)}</strong><small>Asignación: ${esc(s.assignment)}</small><small>${esc(s.driver)}</small><small>${esc(s.vehicle)}</small></div>
+      <div class="operation-card__collaborator operation-card__payment operation-card__payment--financial"><strong>Estado: ${esc(s.state)}</strong>${s.action?`<small>${esc(s.action)}</small>`:''}<small>Asignación: ${esc(s.assignment)}</small><small>${esc(s.driver)}</small><small>${esc(s.vehicle)}</small></div>
       <div class="operation-card__payment operation-card__payment--financial"><strong>${esc(s.price)}</strong>${s.paid!==null?`<small>Pagado: ${esc(s.paid)}</small><small>Pendiente: ${esc(s.pending)}</small>`:''}<small>${esc(s.close)}</small>${s.receivable?`<small>${esc(s.receivable)}</small>`:''}</div>
       <div class="operation-card__actions"><button type="button" class="button button--compact button--muted" data-operational-detail="${index}">Ver</button>
         ${editable?`<button type="button" class="button button--compact" data-service-admin-action="${action}" data-service-id="${esc(s.id)}">${action==='assign'?'Asignar':'Reasignar'}</button>`:''}
@@ -5980,7 +5983,7 @@ presentation:{panelClassName:'panel services-panel services-visual-panel',layout
   summary:renderOperationalServicesSummary,rows:renderOperationalServiceCards,
   ready:(rows,guard)=>prepareOperationalServicesHistory(rows,guard,history)},
 defaultFilters:false,
-filters:[{label:'Estado operativo',value:r=>r.operational_status,text:r=>adaptOperationalService(r).state},
+filters:[{label:'Estado visible',value:r=>op.servicePresentation(r).key,text:r=>op.servicePresentation(r).label},
   {label:'Cierre financiero',value:r=>r.financial_close==='pending'?'Cierre financiero pendiente':r.financial_close==='resolved'?'Cierre financiero resuelto':r.financial_close_label||''},
   {label:'Conductor',value:r=>r.driver_id||'',text:r=>r.driver_display_name||r.driver_id},
   {label:'Cliente',value:r=>r.customer_id||'',text:r=>r.customer_display_name||r.customer_id}],
@@ -6061,6 +6064,9 @@ function renderOperationalServicesHistory() {
 }
 function bindOperationalServicesHistory() {
   if(operationalServicesHistoryBound)return;operationalServicesHistoryBound=true;
+  window.addEventListener('elara:services-updated',()=>{
+    if(operationalServicesHistory?.valid())void showOperationalServices({history:operationalServicesHistory.mode});
+  });
   document.getElementById('services-history-action').addEventListener('click',()=>{
     if(operationalServicesHistory?.valid())setOperationalServicesHistory(!operationalServicesHistory.mode);
   });
@@ -6191,14 +6197,15 @@ async function openOperationalServiceDetail(id,isCurrent=()=>true,viewId='servic
     const assignment=current.length===1?current[0]:null;
     const driver=op.getCollection('drivers').find(r=>r.id===assignment?.driver_id),vehicle=op.getCollection('vehicles').find(r=>r.id===assignment?.vehicle_id);
     const person=driver?op.personName(driver.person_id):null;
-    const assignmentLabels={pending_acceptance:'Pendiente de aceptación',accepted:'Aceptada',reassignment_required:'Reasignación requerida'};
+    const assignmentLabels={pending_acceptance:'Pendiente de aceptación',accepted:'Aceptada',reassignment_required:'Reasignación requerida',rejected:'Rechazada',expired:'Caducada',ended:'Finalizada',cancelled:'Cancelada'};
+    const lastAssignment=assignments.slice().sort((a,b)=>Date.parse(b.assigned_at||b.created_at||0)-Date.parse(a.assigned_at||a.created_at||0))[0];
     const types={transfer:'Punto a punto',airport:'Aeropuerto',full_day:'Full Day',pets:'Mascotas',long_distance:'Larga distancia',hourly:'Por horas'};
     const fields={number:service.human_code,uuid:id,type:types[service.service_type]||service.service_type,
       date:date&&Number.isFinite(date.getTime())?operationalServiceDetailDate.format(date):null,
       time:date&&Number.isFinite(date.getTime())?operationalServiceDetailTime.format(date):null,
       client:customer?op.customerName(customer):'Cliente no disponible',status:operationalServiceStates[service.operational_status]?.[0]||service.operational_status,
       collaborator:assignment?(person&&person!=='No disponible'?`${driver.human_code||assignment.driver_id} · ${person}`:assignment.driver_id):'Sin asignación actual',
-      'assignment-status':assignment?assignmentLabels[assignment.assignment_status]:current.length>1?'Asignación actual ambigua; revisar':'Sin asignación actual',
+      'assignment-status':assignment?assignmentLabels[assignment.assignment_status]:current.length>1?'Asignación actual ambigua; revisar':lastAssignment?`Sin asignación actual · Último registro: ${assignmentLabels[lastAssignment.assignment_status]||lastAssignment.assignment_status} (${lastAssignment.id})`:'Sin asignación actual',
       vehicle:assignment?(vehicle?[vehicle.human_code,vehicle.plate_normalized,vehicle.brand,vehicle.model].filter(Boolean).join(' · '):assignment.vehicle_id):'Sin asignación actual',
       notes:service.notes||'Sin observaciones',passenger:passengers.length?passengers.sort((a,b)=>Number(b.is_primary)-Number(a.is_primary)||String(a.id).localeCompare(String(b.id))).map(p=>[p.display_name,p.phone,p.email,p.notes?`Notas del pasajero: ${p.notes}`:null].filter(Boolean).join(' · ')).join(' / '):'Sin pasajeros registrados'};
     for(const kind of ['origin','destination']){
@@ -6207,6 +6214,7 @@ async function openOperationalServiceDetail(id,isCurrent=()=>true,viewId='servic
       fields[kind+'-address']=values.length===1?values[0].address||'Sin dirección registrada':'No disponible';
     }
     for(const [name,value]of Object.entries(fields))operationalServiceDetailText(name,value);
+    document.getElementById('summary-service-status').parentElement.querySelector('dt').textContent='Estado operativo';
     const stops=op.orderedServiceStops(locations),stopView=document.getElementById('summary-service-stops');
     stopView.innerHTML=stops.length?`<ol>${stops.map(l=>`<li>${serviceAdminEscape(op.serviceLocationText(l))}</li>`).join('')}</ol>`:'Sin paradas intermedias';
     for(const kind of ['origin','destination']){

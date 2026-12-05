@@ -22,6 +22,20 @@ function setup({price={},row={},failure=false,rows,stops=[]}={}){
  return {ctx,document,calls,load:async()=>{const rows=await ctx.fetchDriverServiceOverview();return rows.map(ctx.adaptDriverServiceOverviewRow);},render:service=>{ctx.renderActiveService(service);return document.getElementById('driver-active-service');}};
 }
 const text=node=>node.textContent.replace(/\u00a0|\u202f/g,' ');
+
+test('visible operation takes precedence over obsolete assignments without changing persisted states',()=>{
+ const p=setup();
+ for(const [operation,status,label]of [['completed','finalizado','Completado'],['cancelled','cancelado','Cancelado'],['no_show','no_show','No presentado'],['not_performed','no_realizado','No realizado']]){
+  for(const assignment_status of [null,'pending_acceptance','rejected','accepted']){
+   const row={operational_status:operation,assignment_status},before=JSON.stringify(row);
+   assert.equal(p.ctx.getDriverStatusFromServiceOverview(row),status);
+   assert.equal(p.ctx.getDriverDisplayStatusFromServiceOverview(row,status),label);
+   assert.equal(JSON.stringify(row),before);
+  }
+ }
+ assert.equal(p.ctx.getDriverDisplayStatusFromServiceOverview({operational_status:'confirmed',assignment_status:'pending_acceptance'},'asignado'),'Por aceptar');
+ assert.equal(p.ctx.getDriverDisplayStatusFromServiceOverview({operational_status:'confirmed',assignment_status:'accepted'},'aceptado'),'Confirmado');
+});
 test('real overview -> 0050 context -> adapter -> active render shows finalized 20,00 EUR as currency',async()=>{
  const p=setup(),[service]=await p.load(),node=p.render(service);
  assert.deepEqual(JSON.parse(JSON.stringify(service.finalPrice)),{totalAmount:20,currencyCode:'EUR'});

@@ -4,10 +4,11 @@ const deferred=()=>{let resolve;const promise=new Promise(r=>resolve=r);return {
 const shown=h=>h.panel().querySelectorAll('[data-operational-service-id]').length;
 const resources=h=>h.calls.map(c=>c.table);
 
-test('Services reads only its six QA ancestors, overview and batched routes',async()=>{
+test('Services reads its six QA ancestors, overview, scoped assignments and batched routes',async()=>{
  const h=setup();await h.show();assert.equal(shown(h),25);
  for(const table of ['persons','companies','customers','drivers','vehicles','services','v_admin_service_overview','service_locations'])assert.equal(resources(h).filter(t=>t===table).length,1,table);
- for(const table of ['cash_accounts','cash_counts','cash_discrepancies','service_assignments'])assert.ok(!resources(h).includes(table),table);
+ for(const table of ['cash_accounts','cash_counts','cash_discrepancies'])assert.ok(!resources(h).includes(table),table);
+ const assignments=h.calls.filter(c=>c.table==='service_assignments');assert.equal(assignments.length,1);assert.equal(assignments[0].column,'service_id');assert.equal(assignments[0].ids.length,32);
 });
 test('overview overlaps fresh QA; routes and financial contexts overlap only after QA is ready',async()=>{
  const identity=deferred(),identityStarted=deferred(),route=deferred(),routeStarted=deferred();let overview=false,finances=0;

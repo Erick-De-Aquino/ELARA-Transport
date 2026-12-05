@@ -29,9 +29,9 @@ function panels(options={}) {
 }
 
 test('alerts separate no assignment, pending acceptance, and time exceeded with a rolling 24h limit',()=>{
- const h=panels(),rows=fixtureRows(7).map(r=>({...r,operational_status:'pending',current_assignment_id:null,scheduled_start_at:'2026-11-11T09:00:00Z'}));
+ const h=panels(),rows=fixtureRows(7).map(r=>({...r,operational_status:'pending',current_assignment_id:null,driver_id:null,assignment_status:null,scheduled_start_at:'2026-11-11T09:00:00Z'}));
  rows[1].scheduled_start_at='2026-11-11T09:00:00.001Z';rows[2].scheduled_start_at='2026-11-10T08:59:00Z';
- Object.assign(rows[3],{current_assignment_id:uuid(20),assignment_status:'pending_acceptance'});rows[4].operational_status='in_progress';rows[5].scheduled_start_at='bad';rows[6].operational_status='cancelled';
+ Object.assign(rows[3],{current_assignment_id:uuid(20),driver_id:uuid(600),assignment_status:'pending_acceptance'});rows[4].operational_status='in_progress';rows[5].scheduled_start_at='bad';rows[6].operational_status='cancelled';
  const before=JSON.stringify(rows),a=h.alerts(rows,'2026-11-10T09:00:00Z');assert.deepEqual(Array.from(a,x=>x.kind),['not_started','unassigned','acceptance']);assert.equal(JSON.stringify(rows),before);
  // 24 elapsed hours across the Madrid spring DST boundary, independent of host timezone.
  rows[0].scheduled_start_at='2026-03-29T12:00:00Z';assert.equal(h.alerts([rows[0]],'2026-03-28T12:00:00Z').length,1);

@@ -512,9 +512,50 @@ window.ElaraOperationalData = (() => {
     for(const [id,locations]of result)result.set(id,orderedServiceStops(locations));
     return result;
   }
+  // Derived labels only: terminal/started operation always wins over assignment history.
+  function servicePresentation(row) {
+    const operation = {in_progress:['En curso','info'],completed:['Completado','success'],
+      cancelled:['Cancelado','danger'],no_show:['No presentado','neutral'],not_performed:['No realizado','neutral']};
+    const make=(key,label,tone,action='')=>({key,label,tone,action});
+    if(operation[row.operational_status])return make(row.operational_status,...operation[row.operational_status]);
+    if(!['pending','confirmed'].includes(row.operational_status))return make('review','Revisión necesaria','danger','Revisar el estado operativo');
+    const status=row.presentation_assignment_status || row.assignment_status;
+    if(row.presentation_assignment_conflict)return make('review','Revisión necesaria','danger','Actualizar y revisar las asignaciones');
+    if(['rejected','expired','reassignment_required'].includes(status))return make(status,
+      {rejected:'Asignación rechazada',expired:'Asignación caducada',reassignment_required:'Reasignación requerida'}[status],
+      'warning','Revisar y reasignar el servicio');
+    if(!row.current_assignment_id&&!row.driver_id)return make('unassigned','Por asignar','warning');
+    if(!row.current_assignment_id||!row.driver_id)return make('review','Revisión necesaria','danger','Revisar la asignación incompleta');
+    if(status==='pending_acceptance')return make('pending_acceptance','Por aceptar','warning');
+    if(status==='accepted')return make('accepted','Confirmado','success');
+    return make('review','Revisión necesaria','danger','Revisar el estado de la asignación');
+  }
+  async function servicePresentationRows(rows,isCurrent=()=>true) {
+    const ids=[...new Set(rows.filter(isOperationalRecord).map(r=>r.service_id))], assignments=[];
+    for(let i=0;i<ids.length;i+=100){
+      assignments.push(...await readAll('service_assignments','id',{column:'service_id',values:ids.slice(i,i+100)}));
+      if(!isCurrent())return [];
+    }
+    indexRecords({presentationAssignments:assignments});
+    const byService=new Map();
+    for(const a of assignments){if(!byService.has(a.service_id))byService.set(a.service_id,[]);byService.get(a.service_id).push(a);}
+    return rows.map(row=>{
+      const source=byService.get(row.service_id)||[],history=source.filter(isOperationalRecord);
+      const active=history.filter(a=>!a.ended_at&&['pending_acceptance','accepted','reassignment_required'].includes(a.assignment_status));
+      const current=active.find(a=>a.id===row.current_assignment_id);
+      // If a concurrent read disagrees with the overview, never claim acceptance.
+      const conflict=source.some(a=>a.id===row.current_assignment_id&&!isOperationalRecord(a)) || active.length>1 || (history.length>0 && (active.length>0
+        ? !current || current.assignment_status!==row.assignment_status || current.driver_id!==row.driver_id
+        : Boolean(row.current_assignment_id)));
+      const latest=history.slice().sort((a,b)=>Date.parse(b.assigned_at||b.created_at||0)-Date.parse(a.assigned_at||a.created_at||0));
+      const tied=latest.length>1&&String(latest[0].assigned_at||latest[0].created_at)===String(latest[1].assigned_at||latest[1].created_at);
+      return {...row,presentation_assignment_conflict:conflict||(!row.current_assignment_id&&tied),
+        presentation_assignment_status:!row.current_assignment_id&&!tied&&['rejected','expired'].includes(latest[0]?.assignment_status)?latest[0].assignment_status:row.assignment_status};
+    });
+  }
   // Auth remains owned by auth.js; discard data when its caller ends a session.
   return Object.freeze({isQaRecord, isLegacyQaRecord, isOperationalRecord, indexRecords, reset,
     readAll, readRpc, shareRead, loadIdentity, getCollection, blocked, unavailableView, show, fields, pageHeader, setPageHeader,
-    serviceLocationText, orderedServiceStops, readServiceItineraries, vehicleOccupancy,
+    serviceLocationText, orderedServiceStops, readServiceItineraries, vehicleOccupancy, servicePresentation, servicePresentationRows,
     related, serviceDetail, readDetail, checkDriverScope, personName, customerName, money, display, tableHtml});
 })();

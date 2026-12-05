@@ -4439,6 +4439,19 @@ body.driver-active-mode:has(#mis-servicios:not([hidden]) #driver-active-service:
   border-bottom: 0;
 }
 
+/* Dashboard panels are narrow even on desktop: keep the complete status readable. */
+.dashboard-operational-panel .service-item {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.dashboard-operational-panel .service-item > .status-pill {
+  min-width: 0;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  justify-self: start;
+}
+
 .service-item__time {
   color: var(--color-muted);
   font-size: 0.88rem;

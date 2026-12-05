@@ -29,7 +29,7 @@ test('rich cards use real fields, scoped batched routes, summary of all filtered
 test('pagination and search operate over the complete collection; filters reset page',async()=>{
  const h=setup();await h.show();h.panel().querySelector('[data-operational-next]').onclick();assert.equal(cards(h).length,7);assert.equal(cards(h)[0].dataset.operationalServiceId,uuid(26));
  search(h,'SRV-000032');assert.equal(cards(h).length,1);assert.equal(cards(h)[0].dataset.operationalServiceId,uuid(32));assert.match(h.panel().querySelector('[data-operational-page]').textContent,/1 de 1/);
- search(h,'');filter(h,0,'pending');assert.equal(cards(h).length,5);assert.ok(cards(h).every(c=>c.textContent.includes('Pendiente')));
+ search(h,'');filter(h,0,'unassigned');assert.equal(cards(h).length,3);assert.ok(cards(h).every(c=>c.textContent.includes('Por asignar')));
  filter(h,0,'');filter(h,1,'Cierre financiero pendiente');assert.equal(cards(h).length,1);assert.equal(cards(h)[0].dataset.operationalServiceId,uuid(4));
 });
 test('QA rows and their routes are excluded before presentation reads',async()=>{

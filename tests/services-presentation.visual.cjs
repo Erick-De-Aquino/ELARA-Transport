@@ -45,7 +45,7 @@ const {fixtureRows,fixtureTables,readClient,uuid}=require('./services-presentati
   results.push({editWidth:width,assignmentState,...edit});
  }
  await send('Emulation.setTimezoneOverride',{timezoneId:'Europe/Madrid'});
- for(const width of [390,640,768,1024,1440]){
+ for(const width of [320,390,640,768,1024,1440]){
  await send('Emulation.setDeviceMetricsOverride',{width,height:900,deviceScaleFactor:1,mobile:false});await send('Page.navigate',{url:`http://127.0.0.1:${server.address().port}/`});for(let i=0;i<100;i++){if(await evaluate('Boolean(window.ready)'))break;await new Promise(r=>setTimeout(r,50));}
  const actions=await evaluate(`(()=>{const create=document.querySelector('.header__actions > [data-service-admin-action="create"]'),history=document.getElementById('services-history-action'),refresh=document.querySelector('[data-operational-retry]'),header=document.querySelector('.header__actions');const r=create.getBoundingClientRect(),h=header.getBoundingClientRect();return {unique:document.querySelectorAll('[data-service-admin-action="create"]').length===1,historyInside:history.parentElement===refresh.parentElement,headerHistory:!!header.querySelector('#services-history-action'),right:Math.abs(r.right-h.right)<2,visible:!create.hidden&&r.width>0,overflow:document.documentElement.scrollWidth>innerWidth,summary:document.getElementById('page-summary').textContent}})()`);
  if(!actions.unique||!actions.historyInside||actions.headerHistory||!actions.right||!actions.visible||actions.overflow||actions.summary!=='Gestiona los servicios operativos de ELARA.')throw Error('Toolbar layout '+JSON.stringify({width,actions}));
@@ -140,6 +140,14 @@ const {fixtureRows,fixtureTables,readClient,uuid}=require('./services-presentati
  await evaluate("document.querySelector('#service-summary-modal [data-modal-close]').click();document.getElementById('services-history-action').click()");
  if(!await evaluate("document.getElementById('services-history-panel').hidden&&!document.querySelector('[data-operational-panel]').hidden"))throw Error('Archive return failed');
  results[results.length-1].archive={...archive,pagination:archiveBottom,detail:archiveDetail};
+ // Render the actual cards with each presentation state, without RPC writes.
+ await evaluate(`window.statusRows=['unassigned','pending_acceptance','accepted','rejected','reassignment_required','completed'].map((status,i)=>({...tables.v_admin_service_overview[1],service_id:'local-'+i,human_code:'Estado '+i,operational_status:status==='completed'?'completed':'confirmed',current_assignment_id:status==='unassigned'||status==='completed'?null:'assignment-'+i,driver_id:status==='unassigned'||status==='completed'?null:'driver',assignment_status:status==='unassigned'||status==='completed'?null:status}));document.querySelector('[data-operational-results]').innerHTML=renderOperationalServiceCards(window.statusRows);document.querySelector('[data-operational-results] .operation-card').scrollIntoView({block:'start'});`);
+ const presentation=await evaluate(`(()=>{const cards=[...document.querySelectorAll('[data-operational-results] .operation-card')];return {labels:cards.map(c=>c.querySelector('.operation-card__collaborator strong').textContent),overflow:cards.some(c=>c.scrollWidth>c.clientWidth+1),buttons:cards.every(c=>!!c.querySelector('button:not([disabled])'))};})()`);
+ if(JSON.stringify(presentation.labels)!==JSON.stringify(['Estado: Por asignar','Estado: Por aceptar','Estado: Confirmado','Estado: Asignación rechazada','Estado: Reasignación requerida','Estado: Completado'])||presentation.overflow||!presentation.buttons)throw Error('Presentation status layout '+JSON.stringify({width,presentation}));
+ await evaluate(`document.querySelector('[data-operational-results] .operation-card button').focus()`);await send('Input.dispatchKeyEvent',{type:'keyDown',key:'Tab',code:'Tab',windowsVirtualKeyCode:9});await send('Input.dispatchKeyEvent',{type:'keyUp',key:'Tab',code:'Tab',windowsVirtualKeyCode:9});
+ if(!await evaluate(`document.activeElement.matches('.operation-card button')`))throw Error('Card keyboard navigation '+width);
+ results[results.length-1].presentation=presentation;
+ const statusShot=await send('Page.captureScreenshot',{format:'png'});fs.writeFileSync(path.join(out,width+'-presentation-states.png'),Buffer.from(statusShot.data,'base64'));
 
  }
  fs.writeFileSync(path.join(out,'metrics.json'),JSON.stringify(results,null,2));console.log(JSON.stringify({out,results},null,2));

@@ -91,7 +91,7 @@ test('session reset prevents a late Dashboard response from mounting original no
  let release,started;const ready=new Promise(r=>started=r);const h=dashboard({beforeRead:async table=>{if(table==='v_admin_service_overview'){started();await new Promise(r=>release=r);}}});const old=h.dash();await ready;h.op.reset();release();await old;assert.equal(h.dp().textContent,'');h.click(h.document.getElementById('primary-action'));assert.equal(h.actions.length,0);
 });
 test('real remote text is escaped; Dashboard adds no financial calls or legacy reconciliation',async()=>{
- const rows=fixtureRows(2);rows[0].human_code='<script>bad()</script>';rows[0].customer_display_name='<img src=x onerror=bad()>';const h=dashboard({rows});let finance=0;h.window.ElaraFinancialClose.context=()=>{finance++;throw Error('Unexpected finance');};await h.dash();assert.equal(h.dp().querySelector('img,script'),null);assert.match(h.dp().textContent,/<img/);assert.equal(finance,0);assert.equal(h.calls.length,11);assert.equal(h.calls.filter(c=>c.table==='v_admin_service_overview').length,1);
+ const rows=fixtureRows(2);rows[0].human_code='<script>bad()</script>';rows[0].customer_display_name='<img src=x onerror=bad()>';const h=dashboard({rows});let finance=0;h.window.ElaraFinancialClose.context=()=>{finance++;throw Error('Unexpected finance');};await h.dash();assert.equal(h.dp().querySelector('img,script'),null);assert.match(h.dp().textContent,/<img/);assert.equal(finance,0);assert.equal(h.calls.length,12);assert.equal(h.calls.filter(c=>c.table==='service_assignments').length,1);assert.equal(h.calls.filter(c=>c.table==='v_admin_service_overview').length,1);
 });
 
 test('greeting resolves the authenticated person before profile metadata without changing Auth',async()=>{

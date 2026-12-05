@@ -3,6 +3,7 @@
 const {fixtureRows,fixtureTables,readClient,uuid}=require('./services-presentation-harness.cjs');
 (async()=>{
  const out=fs.mkdtempSync(path.join(os.tmpdir(),'elara-dashboard-')),tables=fixtureTables(fixtureRows()); for(const [i,row] of tables.v_admin_service_overview.entries()){row.scheduled_start_at=new Date(Date.now()+3600000+i*60000).toISOString();}
+ for(const [i,status]of [[0,null],[1,'pending_acceptance'],[7,'accepted'],[8,'reassignment_required']])Object.assign(tables.v_admin_service_overview[i],{assignment_status:status,current_assignment_id:status?uuid(3000+i):null,driver_id:status?uuid(600):null});
  tables.incident_categories=[{id:uuid(801),name_es:'Operativa',requires_resolution:true}];
  tables.incidents=[{id:uuid(800),human_code:'INC-000001',category_id:uuid(801),title:'Revisar servicio',description:'Incidencia de prueba aislada para comprobar lectura y acciones administrativas.',severity:'high',status:'open',reported_at:new Date().toISOString(),service_id:uuid(1),driver_id:uuid(600),reported_by_user_id:uuid(900)},
  {id:uuid(810),human_code:'INC-000002',category_id:uuid(801),title:'Incidencia resuelta',severity:'medium',status:'resolved',reported_at:new Date().toISOString(),resolved_at:new Date().toISOString()}];
@@ -22,8 +23,12 @@ const {fixtureRows,fixtureTables,readClient,uuid}=require('./services-presentati
  const evaluate=async expression=>{const r=await send('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.exceptionDetails)throw Error(JSON.stringify(r.exceptionDetails));return r.result.value;};
  try{
  await send('Page.enable');const results=[];
- for(const width of [390,640,768,1024,1440]){
+ for(const width of [320,390,640,768,1024,1440]){
  await send('Emulation.setDeviceMetricsOverride',{width,height:900,deviceScaleFactor:1,mobile:false});await send('Page.navigate',{url:`http://127.0.0.1:${server.address().port}/`});for(let i=0;i<100;i++){if(await evaluate('Boolean(window.ready)'))break;await new Promise(r=>setTimeout(r,50));}
+ const states=await evaluate(`[...document.querySelectorAll('#upcoming-services .status-pill')].map(e=>e.textContent)`);
+ if(JSON.stringify(states)!==JSON.stringify(['Por asignar','Por aceptar','Confirmado','Reasignación requerida']))throw Error('Dashboard status precedence '+JSON.stringify(states));
+ const statusBounds=await evaluate(`(()=>{const list=document.getElementById('upcoming-services'),box=list.getBoundingClientRect();return [...list.querySelectorAll('.status-pill')].every(e=>{const r=e.getBoundingClientRect();return r.left>=box.left&&r.right<=box.right+1&&e.scrollWidth<=e.clientWidth+1;});})()`);
+ if(!statusBounds)throw Error('Clipped dashboard status '+width);
 
  const metrics=await evaluate(`(()=>{const p=document.querySelector('#dashboard [data-operational-panel]'),card=p.querySelector('.service-item'),grid=p.querySelector('.dashboard-grid'),view=document.getElementById('dashboard');const bounds=e=>{const r=e.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height,right:r.right,bottom:r.bottom,scrollWidth:e.scrollWidth,clientWidth:e.clientWidth,scrollHeight:e.scrollHeight,clientHeight:e.clientHeight,overflowY:getComputedStyle(e).overflowY}};return {viewport:innerWidth,panel:bounds(p),view:bounds(view),grid:bounds(grid),card:bounds(card),bodyWidth:document.documentElement.scrollWidth,metrics:p.querySelectorAll('.summary-card').length,upcoming:p.querySelectorAll('.service-item').length,idsUnique:['summary-cards','alerts-list','upcoming-services','incidents-list','recent-activity-list'].every(id=>document.querySelectorAll('#'+id).length===1)}})()`);if(metrics.panel.scrollWidth>metrics.panel.clientWidth+1||metrics.card.scrollWidth>metrics.card.clientWidth+1||!metrics.idsUnique||metrics.metrics!==5||metrics.upcoming!==4||metrics.view.overflowY==='hidden')throw Error('Dashboard responsive/layout failure '+width);results.push({width,...metrics});
  const shot=await send('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});fs.writeFileSync(path.join(out,width+'.png'),Buffer.from(shot.data,'base64'));
