@@ -117,7 +117,7 @@ window.ElaraFinancialClose = (() => {
     const keyboard=event=>{
       if(event.key==='Escape'){event.preventDefault();dismiss();}
       if(event.key!=='Tab')return;
-      const nodes=[...element.querySelectorAll('button,input,textarea,select')].filter(n=>!n.disabled&&!n.hidden&&!n.closest('[hidden]'));
+      const nodes=[...element.querySelectorAll('button,input,textarea,select,summary')].filter(n=>!n.disabled&&!n.hidden&&!n.closest('[hidden]')&&(!n.closest('details:not([open])')||n.matches('summary'))&&(typeof n.getClientRects!=='function'||n.getClientRects().length>0));
       const first=nodes[0],last=nodes[nodes.length-1];
       if(event.shiftKey&&document.activeElement===first){event.preventDefault();last?.focus();}
       else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first?.focus();}
@@ -206,6 +206,7 @@ window.ElaraFinancialClose = (() => {
       }
       if(kind==='driver'&&(c.financial_close==='resolved'||Number(c.pending_amount)===0)&&c.pricing_status==='finalized'&&!c.no_charge&&!a.sent){body.innerHTML=driverSummary(c)+'<p>Sin cobro pendiente para el conductor. Los cobros posteriores corresponden a Administración.</p>';return;}
       if(c.pricing_status!=='finalized'){
+        if(kind==='driver'&&window.ElaraDriverPricing){await window.ElaraDriverPricing.render(body,id,a,()=>open('driver',id,null,false,isCurrent),()=>{try{check(a);return element.isConnected;}catch{return false;}});return;}
         body.textContent=`${c.operational_status==='completed'?'Servicio completado; cierre financiero pendiente. ':''}Precio draft: Administración debe finalizar el precio. No se registrará ningún cobro.`;
         if(kind==='driver'&&c.operational_status!=='completed'){
           const finish=document.createElement('button');finish.type='button';finish.textContent='Completar servicio; dejar cierre financiero pendiente';body.append(finish);

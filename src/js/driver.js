@@ -5509,8 +5509,9 @@ function renderHistoryServiceCard(service) {
         <div class="driver-history-card__meta" aria-label="Resumen del servicio cerrado">
           <span><i class="fa-regular fa-calendar" aria-hidden="true"></i>${escapeHtml(formatShortDate(service.date))}</span>
           <span><i class="fa-regular fa-clock" aria-hidden="true"></i>${escapeHtml(service.time)}</span>
-          <span><i class="fa-solid fa-euro-sign" aria-hidden="true"></i>${escapeHtml(service.isRealDriverService&&!service.finalPrice?'Precio no disponible':service.estimatedPrice || "Sin importe")}</span>
+          <span><i class="fa-solid fa-euro-sign" aria-hidden="true"></i>${escapeHtml(service.isRealDriverService&&!service.finalPrice&&!service.plannedPrice?'Precio no disponible':service.estimatedPrice || "Sin importe")}</span>
         </div>
+        ${renderDriverPlannedPrice(service)}
       </div>
       ${isExpanded ? renderHistoryExpandedDetail(service) : ""}
     </article>
@@ -5803,6 +5804,7 @@ function renderServiceCard(service, variant) {
 }
 
 function renderDriverCollectionBlock(service) {
+  if(service?.isRealDriverService)return renderDriverPlannedPrice(service);
   const collectionInfo = getDriverServiceCollectionInfo(service);
 
   if (!collectionInfo.visible) {
@@ -5817,12 +5819,19 @@ function renderDriverCollectionBlock(service) {
   `;
 }
 
+function renderDriverPlannedPrice(service){
+  if(!service?.isRealDriverService)return '';
+  const p=service.plannedPrice;
+  const text=p?.notEstablished?'Precio previsto no establecido':p&&p.totalAmount!==null?'Precio previsto: '+formatDriverFinalPrice(p)+' · IVA incluido':'Precio previsto no disponible; consulta pendiente';
+  return `<section class="driver-collection-card" aria-label="Precio previsto"><p>${escapeHtml(text)}</p></section>`;
+}
+
 function getDriverServiceCollectionInfo(service) {
   if (service?.isRealDriverService) {
     return {
       visible: false,
-      statAmount: service.finalPrice ? formatDriverFinalPrice(service.finalPrice) : "Sin precio",
-      statLabel: service.finalPrice ? "Precio definitivo" : "Administraci\u00f3n",
+      statAmount: service.finalPrice ? formatDriverFinalPrice(service.finalPrice) : service.plannedPrice&&!service.plannedPrice.notEstablished ? formatDriverFinalPrice(service.plannedPrice) : "Sin precio",
+      statLabel: service.finalPrice ? "Precio definitivo" : service.plannedPrice ? "Precio previsto" : "Sin precio previsto",
       lines: [],
     };
   }
@@ -9895,7 +9904,19 @@ async function fetchDriverServiceOverview() {
     ...row,
     itineraryStops:(itineraries.get(row.service_id)||[]).map(window.ElaraOperationalData.serviceLocationText),
     finalPrice: await fetchDriverServiceFinalPrice(row),
+    plannedPrice: await fetchDriverServicePlannedPrice(row),
   })));
+}
+
+async function fetchDriverServicePlannedPrice(row){
+  if(!window.ElaraDriverPricing?.context)return null;
+  try{
+    const c=await window.ElaraDriverPricing.context(row.service_id),raw=c.planned_total;
+    if(c.service_id!==row.service_id||!/^[A-Z]{3}$/.test(c.currency_code||''))return null;
+    if(raw===null)return {totalAmount:null,currencyCode:c.currency_code,notEstablished:true};
+    if(raw===undefined||String(raw).trim()===''||!Number.isFinite(Number(raw))||Number(raw)<0)return null;
+    return {totalAmount:Number(raw),currencyCode:c.currency_code};
+  }catch{return null;}
 }
 
 async function fetchDriverServiceFinalPrice(row) {
@@ -9963,8 +9984,9 @@ function adaptDriverServiceOverviewRow(row) {
     plate: row?.plate_normalized || "",
     status,
     displayStatus,
-    estimatedPrice: row?.finalPrice ? formatDriverFinalPrice(row.finalPrice) : "Sin importe",
+    estimatedPrice: row?.finalPrice ? formatDriverFinalPrice(row.finalPrice) : row?.plannedPrice&&!row.plannedPrice.notEstablished ? formatDriverFinalPrice(row.plannedPrice)+' · previsto' : row?.plannedPrice?.notEstablished ? "Precio previsto no establecido" : "Sin importe",
     finalPrice: row?.finalPrice || null,
+    plannedPrice: row?.plannedPrice || null,
     isNewAssignment: status === "asignado",
     changeLog: [],
     closedAt: row?.closed_at || row?.ended_at || "",

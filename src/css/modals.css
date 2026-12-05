@@ -24,6 +24,7 @@
 .financial-close-modal form,
 .financial-close-modal label {
   display: grid;
+  min-width: 0;
   gap: 10px;
 }
 
@@ -31,8 +32,12 @@
 .financial-close-modal select,
 .financial-close-modal textarea {
   width: 100%;
+  min-width: 0;
   max-width: 100%;
 }
+
+.financial-close-modal fieldset { min-width: 0; margin: 0; padding: 12px; }
+.financial-close-modal [data-driver-price] button, .financial-close-modal details button { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
 
 .cash-close-summary {
   display: grid;

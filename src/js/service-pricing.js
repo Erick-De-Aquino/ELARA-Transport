@@ -96,3 +96,75 @@ window.ElaraServicePricing=(()=>{
  }
  return Object.freeze({decimal,total,quote,money,open,renderSettings});
 })();
+
+// 0067: pricing and cash are distinct operations. Only the new driver contract is used here.
+window.ElaraDriverPricing=(()=>{
+ const auth=()=>window.ElaraAuth,owner=()=>JSON.stringify([auth()?.getCurrentUser?.()?.supabaseUserId||auth()?.getCurrentUser?.()?.id,auth()?.getActiveContext?.()]);
+ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const rpc=async(name,args)=>{const r=await window.ElaraSupabase.client.rpc(name,args);if(r.error)throw Object.assign(Error(r.error.message),{code:r.error.code});if(!r.data)throw Error('Respuesta de precio no confirmada.');return r.data;};
+ const context=id=>rpc('get_service_price_lifecycle',{p_service_id:id});
+ const money=(n,currency)=>new Intl.NumberFormat('es-ES',{style:'currency',currency}).format(Number(n));
+ const storageKey=id=>'elara.0067.price/'+owner()+'/'+id;
+ let busy=false;
+ function read(id){const raw=window.sessionStorage.getItem(storageKey(id));if(!raw)return null;try{const p=JSON.parse(raw);if(p.p_service_id!==id||!/^[a-f0-9-]{36}$/i.test(p.p_request_key))throw Error();return p;}catch{throw Error('Intento de precio ambiguo. Conserva la sesión y solicita revisión; no se permite otro intento.');}}
+ async function execute(id,values,valid=()=>true){
+  if(busy)throw Error('Ya hay una confirmación de precio en curso.');busy=true;const scope=owner(),check=()=>{if(scope!==owner()||auth()?.getActiveContext?.()!=='conductor'||!valid())throw Error('La sesión o la vista cambió. Revisa el precio antes de continuar.');};
+  try{
+   check();let sent=read(id);const c=await context(id);check();if(c.service_id!==id)throw Error('Servicio de precio incompatible.');
+   if(!sent){
+    if(c.pricing_status==='finalized')return c;
+    if(c.blocked_reason)throw Error(c.blocked_reason);
+    const changed=values.changed===true,point=new Date(values.point),evidence=String(values.evidence||'').trim(),reason=String(values.reason||'').trim();
+    if(!values.point||!Number.isFinite(point.getTime())||point.getTime()>Date.now()||!values.ordinary||evidence.length<10||changed&&reason.length<10)throw Error('Confirma la fecha efectiva, su evidencia y el tratamiento ordinario; indica el motivo de los cambios.');
+    const expected=values.expected??null;
+    if(expected===null&&!changed)throw Error('No hay precio previsto. Indica el precio definitivo y su motivo.');
+    sent={p_request_key:window.crypto.randomUUID(),p_service_id:id,p_changed:changed,p_total:changed?window.ElaraServicePricing.total(values.total):null,p_reason:changed?reason:null,p_expected_planned:expected,p_tax_point_at:point.toISOString(),p_evidence:evidence,p_ordinary_no_advance:true};
+    window.sessionStorage.setItem(storageKey(id),JSON.stringify(sent));
+   }
+   // A late/lost operational reply is recovered through the authoritative status.
+   if(c.operational_status!=='completed'){
+    if(c.operational_status!=='in_progress')throw Error('Inicia y realiza el servicio antes de confirmar su precio.');
+    try{await rpc('advance_driver_service_progress',{p_service_id:id,p_target_stage:'finished'});}catch(e){const latest=await context(id);check();if(latest.operational_status!=='completed')throw e;}
+    check();await window.ElaraDriver?.refreshFinancialClose?.();
+   }
+   check();const result=await rpc('driver_finalize_service_price',sent);check();
+   const expectedTotal=Number(sent.p_changed?sent.p_total:sent.p_expected_planned);
+   if(result.service_id!==id||result.pricing_status!=='finalized'||Number(result.final_total)!==expectedTotal)throw Error('Respuesta de precio incierta. Reintenta únicamente esta misma confirmación.');
+   return result;
+  }finally{busy=false;}
+ }
+ async function render(body,id,attempt,reopen,valid=()=>true){
+  const c=await context(id);if(!body.isConnected||!valid())return;
+  if(c.service_id!==id)throw Error('Servicio de precio incompatible.');
+  if(c.pricing_status==='finalized'){await reopen();return;}
+  let frozen;try{frozen=read(id);}catch(e){body.textContent=e.message;return;}
+  const planned=c.planned_total,hasPlanned=planned!==null&&planned!==undefined;
+  const heading=body.closest('.modal')?.querySelector('h2');if(heading)heading.textContent='Confirmar precio del servicio';
+  body.innerHTML=`<h3>Finalizar servicio y confirmar precio</h3><p>${hasPlanned?'Precio previsto: ':''}<strong>${hasPlanned?esc(money(planned,c.currency_code))+' · IVA incluido':'Precio previsto no establecido'}</strong></p><p>El precio definitivo y el efectivo recibido se confirman por separado.</p>
+   ${c.blocked_reason?`<p role="alert">${esc(c.blocked_reason)}</p>`:''}
+   <form data-driver-price><label>Condiciones del servicio<select name="changed"><option value="no" ${!hasPlanned?'disabled':''}>Servicio sin cambios — usar precio previsto</option><option value="yes">Servicio con cambios — indicar precio definitivo</option></select></label>
+   <div data-price-change hidden><label>Nuevo precio definitivo, IVA incluido (€)<input name="total" inputmode="decimal"></label><label>Motivo del precio definitivo<input name="reason" minlength="10" maxlength="2000"></label></div>
+   <fieldset><legend>Prestación efectiva</legend><p>Indica cuándo terminó realmente el transporte y una referencia que lo acredite. La programación y el registro administrativo no sustituyen esa evidencia.</p>
+   <label>Fecha y hora efectiva (zona de este navegador)<input type="datetime-local" name="point" required></label><label>Referencia de la evidencia de prestación<input name="evidence" minlength="10" maxlength="2000" required></label>
+   <label class="cash-close-confirm"><input type="checkbox" name="ordinary" required>Confirmo que el transporte ordinario se ha realizado, la fecha y evidencia son correctas y no hay anticipos, cobros externos ni tratamiento fiscal especial.</label></fieldset>
+   <p role="status" aria-live="polite"></p><button class="button button--primary" type="submit">Confirmar precio y continuar con el efectivo</button></form>`;
+  const form=body.querySelector('form'),fields=form.elements,status=form.querySelector('[role=status]'),submit=form.querySelector('[type=submit]');
+  fields.changed.value=frozen?(frozen.p_changed?'yes':'no'):hasPlanned?'no':'yes';
+  const update=()=>{const changed=fields.changed.value==='yes';form.querySelector('[data-price-change]').hidden=!changed;fields.total.required=changed;fields.reason.required=changed;};fields.changed.onchange=update;update();
+  if(frozen){fields.total.value=frozen.p_total??'';fields.reason.value=frozen.p_reason??'';fields.evidence.value=frozen.p_evidence;fields.ordinary.checked=true;form.querySelectorAll('input,select').forEach(n=>n.disabled=true);status.textContent='Confirmación anterior sin respuesta segura. El mismo intento conserva fecha, importe y evidencia.';submit.textContent='Comprobar / reintentar el mismo precio';}
+  if(c.blocked_reason&&!frozen)submit.disabled=true;
+  if(c.operational_status==='in_progress'){
+   const special=document.createElement('details');special.innerHTML='<summary>Falta evidencia o el caso requiere revisión fiscal</summary><p>Los anticipos, cobros externos y tratamientos especiales bloquean el precio, pero no la finalización operativa.</p>';body.append(special);
+   const finish=document.createElement('button');finish.type='button';finish.className='button button--secondary';finish.textContent='Finalizar solo la operación; dejar precio pendiente';special.append(finish);
+   finish.onclick=async()=>{if(busy||attempt.busy)return;attempt.busy=true;finish.disabled=true;try{if(!valid())throw Error('La sesión o la vista cambió.');try{await rpc('advance_driver_service_progress',{p_service_id:id,p_target_stage:'finished'});}catch(e){if((await context(id)).operational_status!=='completed')throw e;}if(!valid())throw Error('La sesión o la vista cambió.');await window.ElaraDriver?.refreshFinancialClose?.();status.textContent='Servicio completado. '+(c.blocked_reason||'Precio pendiente de evidencia o revisión fiscal. No se ha registrado efectivo.');special.remove();if(!submit.disabled)submit.focus();else{status.tabIndex=-1;status.focus();}}catch(e){status.textContent=e.message;finish.disabled=false;}finally{attempt.busy=false;}};
+  }
+  form.onsubmit=async e=>{
+   e.preventDefault();if(busy||attempt.busy||submit.disabled)return;if(!frozen&&!form.reportValidity())return;
+   attempt.busy=true;const controls=[...body.closest('.modal').querySelectorAll('button,input,select')];controls.forEach(n=>n.disabled=true);status.textContent='Confirmando precio… No se está registrando efectivo.';
+   try{await execute(id,{changed:fields.changed.value==='yes',total:fields.total.value,reason:fields.reason.value,point:fields.point.value,evidence:fields.evidence.value,ordinary:fields.ordinary.checked,expected:planned},valid);attempt.busy=false;await reopen();}
+   catch(error){status.textContent=error.message+' Si el resultado es incierto, reintenta esta misma confirmación; no crees otro intento.';frozen=read(id);if(frozen)form.querySelectorAll('input,select').forEach(n=>n.disabled=true);else form.querySelectorAll('input,select').forEach(n=>n.disabled=false);submit.textContent=frozen?'Reintentar el mismo precio':'Revisar y confirmar precio';}
+   finally{attempt.busy=false;submit.disabled=false;const dismiss=body.closest('.modal')?.querySelector('[data-financial-dismiss]');if(dismiss)dismiss.disabled=false;}
+  };fields.changed.focus();
+ }
+ return Object.freeze({context,execute,render});
+})();
