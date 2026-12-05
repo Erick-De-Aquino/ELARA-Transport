@@ -1109,9 +1109,12 @@
 }
 
 #service-assignment-modal[data-assignment-presentation] select,
+#service-assignment-modal[data-assignment-presentation] input:not([type="checkbox"]),
 #service-assignment-modal[data-assignment-presentation] textarea {
   width: 100%;
   max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
 }
 
 #service-assignment-modal[data-assignment-presentation] .service-assignment-priority {

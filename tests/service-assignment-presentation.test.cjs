@@ -13,7 +13,7 @@ function setup(handler){
  proto.reportValidity=function(){return [...this.querySelectorAll('[required]')].every(e=>e.checkValidity());};
  proto.focus=function(){Object.defineProperty(this.ownerDocument,'activeElement',{configurable:true,value:this});};
  context.FormData=class{constructor(f){this.rows=[...f.querySelectorAll('[name]')].filter(e=>!e.disabled&&(!['radio','checkbox'].includes(e.type)||e.checked)).map(e=>[e.name,e.value]);}[Symbol.iterator](){return this.rows[Symbol.iterator]();}};
- window.ElaraSupabase.client.rpc=async(name,args)=>{if(name==='get_vehicle_occupancy')return {data:args.p_vehicle_ids.map(vehicle_id=>({vehicle_id,occupied:false,service_id:null}))};writes.push({name,args:JSON.parse(JSON.stringify(args))});return handler?handler(name,args,h):{data:uuid(830)};};
+ window.ElaraSupabase.client.rpc=async(name,args)=>{if(name==='get_service_edit_context'){const s=tables.services.find(s=>s.id===args.p_service_id);return {data:{version:'local-version',scheduled_start_at:s.scheduled_start_at,notes:s.notes,internal_notes:s.internal_notes}};}if(name==='get_vehicle_occupancy')return {data:args.p_vehicle_ids.map(vehicle_id=>({vehicle_id,occupied:false,service_id:null}))};writes.push({name,args:JSON.parse(JSON.stringify(args))});return handler?handler(name,args,h):{data:name==='admin_edit_service_versioned'?{service_id:args.p_service_id}:uuid(830)};};
  const source=fs.readFileSync('src/js/services.js','utf8');vm.runInContext(source.slice(source.indexOf('async function serviceAdminOpen('),source.indexOf('async function serviceAdminSubmit(')),context);
  const modal=document.getElementById('service-assignment-modal');
  const open=(id=uuid(1))=>window.ElaraServiceAdmin.open('assign',id);
@@ -22,6 +22,34 @@ function setup(handler){
  const close=()=>h.click(modal.querySelector('[data-service-admin-close]'));
  return {...h,modal,open,fill,submit,close,writes};
 }
+
+test('editing pending assignment uses separate Madrid fields, guarded focus and the existing update RPC',async()=>{
+ const h=setup();h.tables.services[0].scheduled_start_at='2026-12-05T22:45:12.123Z';
+ await h.window.ElaraServiceAdmin.open('update',uuid(1));
+ const f=h.modal.querySelector('form');assert.equal(f.elements.serviceDate.value,'05/12/2026');assert.equal(f.elements.serviceTime.value,'23:45');
+ assert.equal(f.querySelector('[type=submit]').textContent,'Guardar cambios');assert.ok(h.modal.onkeydown);
+ f.elements.notes.value='Nota actualizada';await h.context.serviceAdminSubmit(f,'update',uuid(1),h.modal);
+ assert.equal(h.writes.length,1);assert.equal(h.writes[0].name,'admin_edit_service_versioned');assert.equal(h.writes[0].args.p_scheduled_start_at,null);
+});
+
+test('accepted assignment permits explicit renewal while internal notes remain editable',async()=>{
+ const h=setup();h.tables.services[0].operational_status='confirmed';
+ h.tables.service_assignments=[{id:uuid(999),service_id:uuid(1),assignment_status:'accepted',ended_at:null}];
+ await h.window.ElaraServiceAdmin.open('update',uuid(1));const f=h.modal.querySelector('form');
+ assert.ok(!f.elements.serviceDate.disabled);assert.ok(!f.elements.serviceTime.disabled);assert.ok(!f.elements.internalNotes.disabled);
+ f.elements.internalNotes.value='Nota interna';await h.context.serviceAdminSubmit(f,'update',uuid(1),h.modal);
+ assert.equal(h.writes[0].args.p_scheduled_start_at,null);assert.equal(h.writes[0].args.p_internal_notes,'Nota interna');
+});
+
+test('editing discards a late snapshot after context changes and cannot submit an earlier session form',async()=>{
+ const h=setup();const rpc=h.window.ElaraSupabase.client.rpc;let release;
+ h.window.ElaraSupabase.client.rpc=async(name,args)=>{if(name==='get_service_edit_context')await new Promise(r=>release=r);return rpc(name,args);};
+ const pending=h.window.ElaraServiceAdmin.open('update',uuid(1));await settle();
+ h.window.ElaraAuth.getActiveContext=()=> 'conductor';release();await pending;assert.equal(h.modal.hidden,true);assert.equal(h.modal.querySelector('form'),null);assert.equal(h.writes.length,0);
+ h.window.ElaraAuth.getActiveContext=()=> 'administrativo';h.window.ElaraSupabase.client.rpc=rpc;await h.window.ElaraServiceAdmin.open('update',uuid(1));
+ const form=h.modal.querySelector('form');h.window.ElaraAuth.getCurrentUser=()=>({id:uuid(999)});
+ await h.context.serviceAdminSubmit(form,'update',uuid(1),h.modal);assert.equal(h.modal.hidden,true);assert.equal(h.writes.length,0);
+});
 test('list and detail actions open the same rich form with the selected service UUID; opening never writes',async()=>{
  const h=setup();await h.show();
  h.click(h.panel().querySelector('[data-service-admin-action="assign"]'));await settle();await settle();

@@ -145,11 +145,14 @@ test('transport ambiguity and malformed success responses require review before 
 });
 
 test('forms expose optional agreed draft, supported edits and distinct actions',()=>{
-  const {api}=setup();const context={customers:[],service:{notes:'<unsafe>',internal_notes:''},initialSchedule:'',assignments:[]};
+  const {api}=setup();const context={customers:[],service:{scheduled_start_at:'2026-12-05T22:45:00Z',notes:'<unsafe>',internal_notes:''},initialSchedule:'',assignments:[]};
   const create=api.fields('create',context),update=api.fields('update',context);
   assert.match(create,/name="agreedTotal"/);assert.doesNotMatch(create,/name="(?:base|tax)"/);assert.match(create,/Crear primero y asignar después/);
   assert.match(update,/name="internalNotes"/);assert.match(update,/&lt;unsafe&gt;/);
-  assert.match(update,/Fuera del contrato de edición/);
+  assert.match(update,/contrato actual no permite editarlos/);
+  assert.match(update,/name="serviceDate"[^>]*value="05\/12\/2026"/);
+  assert.match(update,/name="serviceTime"[^>]*value="23:45"/);
+  assert.doesNotMatch(update,/datetime-local|0\.001/);
   const actions=api.actions({service_id:ids.service,operational_status:'pending'});
   for(const name of ['update','assign','reassign','cancel'])assert.ok(actions.includes(`data-service-admin-action="${name}"`));
   assert.match(actions,/<button type="button" disabled>Cobro no disponible/);

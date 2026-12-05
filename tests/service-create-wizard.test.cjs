@@ -66,12 +66,12 @@ test('confirmation formats Madrid winter/summer time without changing the input 
  assert.equal(args.p_scheduled_start_at,new Date(value).toISOString());assert.equal(schedule.value,value);
 });
 
-test('creation keeps a native blank datetime-local with minute precision, without altering edit precision',async()=>{
+test('creation retains its native control while editing shows separate Madrid date and minute controls',async()=>{
  const h=setup(),f=await h.open(),schedule=f.querySelector('[name="schedule"]');
  assert.equal(schedule.type,'datetime-local');assert.equal(schedule.getAttribute('step'),'60');assert.equal(schedule.value,'');
  assert.ok(schedule.hasAttribute('required'));
- const edit=h.window.ElaraServiceAdmin.fields('update',{service:{operational_status:'pending'},assignments:[],initialSchedule:'2026-11-14T15:39:45.566'});
- assert.match(edit,/step="0.001"/);assert.match(edit,/2026-11-14T15:39:45.566/);
+ const edit=h.window.ElaraServiceAdmin.fields('update',{service:{operational_status:'pending',scheduled_start_at:'2026-11-14T14:39:45.566Z'},assignments:[]});
+ assert.match(edit,/name="serviceDate"[^>]*value="14\/11\/2026"/);assert.match(edit,/name="serviceTime"[^>]*value="15:39"/);assert.match(edit,/HH:mm/);assert.doesNotMatch(edit,/0\.001/);
 });
 
 test('Cancelar and Cerrar close the same modal without writes; session failure prevents form loading',async()=>{

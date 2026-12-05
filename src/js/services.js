@@ -5934,7 +5934,7 @@ function renderOperationalServiceCards(rows) {
       <time class="operation-card__time operation-card__payment operation-card__payment--financial"><strong>${esc(s.code)}</strong><small>${esc(s.date)}</small></time>
       <span class="operation-card__type">${esc(s.type)}</span><strong class="operation-card__client">${esc(s.customer)}</strong>
       <p class="operation-card__route">${esc(s.origin)} → ${esc(s.destination)}${s.stops?.length?` <span class="operation-card__stops">(+${s.stops.length} paradas)</span>`:""}</p>
-      <div class="operation-card__collaborator operation-card__payment operation-card__payment--financial"><strong>${esc(s.state)}</strong><small>Asignación: ${esc(s.assignment)}</small><small>${esc(s.driver)}</small><small>${esc(s.vehicle)}</small></div>
+      <div class="operation-card__collaborator operation-card__payment operation-card__payment--financial"><strong>Estado operativo: ${esc(s.state)}</strong><small>Asignación: ${esc(s.assignment)}</small><small>${esc(s.driver)}</small><small>${esc(s.vehicle)}</small></div>
       <div class="operation-card__payment operation-card__payment--financial"><strong>${esc(s.price)}</strong>${s.paid!==null?`<small>Pagado: ${esc(s.paid)}</small><small>Pendiente: ${esc(s.pending)}</small>`:''}<small>${esc(s.close)}</small>${s.receivable?`<small>${esc(s.receivable)}</small>`:''}</div>
       <div class="operation-card__actions"><button type="button" class="button button--compact button--muted" data-operational-detail="${index}">Ver</button>
         ${editable?`<button type="button" class="button button--compact" data-service-admin-action="${action}" data-service-id="${esc(s.id)}">${action==='assign'?'Asignar':'Reasignar'}</button>`:''}
@@ -6326,6 +6326,36 @@ function serviceAdminLocalDate(value) {
   return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}.${pad(d.getMilliseconds(),3)}`;
 }
 
+// Administrative editing always uses Madrid wall time, independently of the device zone.
+function serviceAdminMadridParts(value) {
+  const date = new Date(value);
+  if (!Number.isFinite(date.getTime())) throw Error('Fecha del servicio no válida.');
+  return Object.fromEntries(new Intl.DateTimeFormat('en-GB', {
+    timeZone:'Europe/Madrid',year:'numeric',month:'2-digit',day:'2-digit',
+    hour:'2-digit',minute:'2-digit',hourCycle:'h23',
+  }).formatToParts(date).map(p=>[p.type,p.value]));
+}
+
+function serviceAdminMadridInstant(day, time, original) {
+  if(/^\d{2}\/\d{2}\/\d{4}$/.test(day||''))day=day.slice(6)+'-'+day.slice(3,5)+'-'+day.slice(0,2);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day||'') || !/^\d{2}:\d{2}$/.test(time||'')) throw Error('Completa fecha y hora (HH:mm).');
+  const matches = value => {
+    const p=serviceAdminMadridParts(value);
+    return `${p.year}-${p.month}-${p.day}`===day && `${p.hour}:${p.minute}`===time;
+  };
+  // An untouched field preserves the exact stored instant, including sub-minute precision.
+  if (original && matches(original)) return new Date(original).toISOString();
+  const wall=Date.parse(`${day}T${time}:00Z`), candidates=[];
+  if (!Number.isFinite(wall)) throw Error('Fecha no válida.');
+  for (const offset of [60,120]) {
+    const candidate=wall-offset*60000;
+    if(matches(candidate))candidates.push(new Date(candidate).toISOString());
+  }
+  if (!candidates.length) throw Error('La fecha u hora no existe en Europe/Madrid. Revisa el cambio de horario.');
+  if (candidates.length!==1) throw Error('Esta hora se repite por el cambio de horario en Europe/Madrid. Selecciona una hora inequívoca.');
+  return candidates[0];
+}
+
 async function serviceAdminContext(action, serviceId) {
   const op = window.ElaraOperationalData;
   if (!SERVICE_ADMIN_RPCS[action]) throw new Error('Acción no autorizada.');
@@ -6379,13 +6409,21 @@ function serviceAdminArgs(action, values, context) {
   const service = context.service;
   if (!service || !op.isOperationalRecord(service) || !['pending','confirmed'].includes(service.operational_status)) throw new Error('Servicio no operativo o estado incompatible.');
   if (action === 'update') {
-    const reschedule = Boolean(values.schedule && values.schedule !== context.initialSchedule);
-    if (reschedule && service.operational_status === 'confirmed' && context.assignments.some(r => r.assignment_status === 'accepted' && !r.ended_at)) {
+    if (values.serviceDate !== undefined || values.serviceTime !== undefined) {
+      values = {...values, schedule:serviceAdminMadridInstant(values.serviceDate,values.serviceTime,service.scheduled_start_at)};
+    }
+    const reschedule = Boolean(values.schedule && Date.parse(values.schedule) !== Date.parse(service.scheduled_start_at));
+    if (!values.editVersion && reschedule && service.operational_status === 'confirmed' && context.assignments.some(r => r.assignment_status === 'accepted' && !r.ended_at)) {
       throw new Error('El servicio confirmado y aceptado no admite cambio de fecha.');
     }
-    return {p_service_id: service.id, p_scheduled_start_at: reschedule ? date(values.schedule) : null,
+    const args = {p_service_id: service.id, p_scheduled_start_at: reschedule ? date(values.schedule) : null,
       p_notes: values.notes === undefined ? null : String(values.notes),
       p_internal_notes: values.internalNotes === undefined ? null : String(values.internalNotes)};
+    if(values.serviceDate!==undefined || values.editVersion){
+      if(!values.editVersion || !values.requestKey)throw Error('Recarga el formulario antes de guardar.');
+      return {...args,p_request_id:values.requestKey,p_expected_version:values.editVersion,p_reason:optional('reason')};
+    }
+    return args;
   }
   if (action === 'cancel') {
     if (!text('reasonCode')) throw new Error('Selecciona un motivo de cancelación.');
@@ -6406,10 +6444,12 @@ async function serviceAdminExecute(action, values, serviceId = '') {
   if (serviceAdminBusy) throw new Error('Ya hay una escritura en curso.');
   serviceAdminBusy = true;
   try {
+    const scope=operationalServiceScope(),client=window.ElaraSupabase?.client;
     const context = await serviceAdminContext(action, serviceId);
+    if(scope!==operationalServiceScope()||client!==window.ElaraSupabase?.client)throw Error('La sesión o el contexto han cambiado. Reabre el formulario.');
     const args = serviceAdminArgs(action, values, context);
     let response;
-    try { response = await window.ElaraSupabase.client.rpc(action==='create'&&args.p_agreed_total!==undefined?'admin_create_service_with_agreed_price':SERVICE_ADMIN_RPCS[action], args); }
+    try { response = await window.ElaraSupabase.client.rpc(action==='update'&&args.p_request_id?'admin_edit_service_versioned':action==='create'&&args.p_agreed_total!==undefined?'admin_create_service_with_agreed_price':SERVICE_ADMIN_RPCS[action], args); }
     catch (error) {
       const failure = new Error(error?.message || 'Transporte interrumpido.');
       failure.remoteCommitted = true;
@@ -6424,7 +6464,7 @@ async function serviceAdminExecute(action, values, serviceId = '') {
       throw failure;
     }
     const created = action === 'create' ? (Array.isArray(data) ? data[0] : data) : null;
-    if (action === 'create' ? !created?.service_id || !created?.human_code : typeof data !== 'string' || !data) {
+    if (action === 'create' ? !created?.service_id || !created?.human_code : args.p_request_id ? data?.service_id!==serviceId : typeof data !== 'string' || !data) {
       const failure = new Error('Respuesta remota inesperada. Comprueba el listado antes de reintentar; la operación podría haberse confirmado.');
       failure.remoteCommitted = true;
       throw failure;
@@ -6582,11 +6622,18 @@ function serviceAdminFields(action, context) {
     area('notes','Observaciones del trayecto'),
     input('passenger','Nombre de pasajero') + input('phone','Teléfono de pasajero','tel'));
   if (action === 'update') {
-    const locked = context.service.operational_status === 'confirmed' && context.assignments.some(r => r.assignment_status === 'accepted' && !r.ended_at);
-    return input('schedule','Fecha y hora (zona horaria de este navegador)','datetime-local',context.initialSchedule,false,locked) +
-      (locked ? '<p>La asignación aceptada impide reprogramar. Se pueden editar las notas.</p>' : '') +
-      area('notes','Notas',context.service.notes) + area('internalNotes','Notas internas',context.service.internal_notes) +
-      '<fieldset disabled><legend>Fuera del contrato de edición</legend><label>Cliente, tipo, ruta, pasajero y precio<input placeholder="No editables mediante update_service"></label></fieldset>';
+    const locked = !context.editVersion && context.service.operational_status === 'confirmed' && context.assignments.some(r => r.assignment_status === 'accepted' && !r.ended_at);
+    const p=serviceAdminMadridParts(context.service.scheduled_start_at);
+    const field=(name,label,type,value,disabled=false)=>`<label class="field"><span>${label}</span><input name="${name}" type="text" inputmode="text" autocomplete="off" value="${esc(value)}" ${disabled?'disabled':'required'} placeholder="${type==='time'?'HH:mm':'DD/MM/AAAA'}" pattern="${type==='time'?'(?:[01][0-9]|2[0-3]):[0-5][0-9]':'[0-9]{2}/[0-9]{2}/[0-9]{4}'}" maxlength="${type==='time'?5:10}"></label>`;
+    return `<section class="service-assignment__section"><h3 class="modal__section-title">${esc(context.service.human_code||'Servicio')} · Programación</h3><p class="modal__hint">Europe/Madrid. Fecha DD/MM/AAAA y hora de 24 horas. No se modifican precios ni cobros.</p><div class="modal__grid">`+
+      field('serviceDate','Fecha del servicio','date',`${p.day}/${p.month}/${p.year}`,locked)+
+      field('serviceTime','Hora del servicio','time',`${p.hour}:${p.minute}`,locked)+'</div>'+
+      (locked ? '<p role="note">La asignación aceptada impide reprogramar mediante el contrato actual. Las notas no renuevan la aceptación. No uses las notas para cambiar las condiciones del servicio.</p>' : '<p class="modal__hint">La fecha se valida de nuevo en el servidor antes de guardar.</p>')+
+      (context.editVersion?'<p class="modal__hint">Cambiar fecha, hora o notas del servicio renueva la asignación y requiere que el conductor vuelva a aceptar. Las notas internas no renuevan la asignación.</p><label class="field"><span>Motivo del cambio relevante (obligatorio con asignación)</span><textarea name="reason" rows="2" minlength="10"></textarea></label>':'')+
+      '</section><section class="service-assignment__section"><h3 class="modal__section-title">Notas</h3>'+
+      `<label class="field"><span>Notas del servicio</span><textarea name="notes" rows="3">${esc(context.service.notes)}</textarea></label>`+
+      `<label class="field"><span>Notas internas</span><textarea name="internalNotes" rows="3">${esc(context.service.internal_notes)}</textarea></label>`+
+      '</section><p class="modal__hint">Cliente, pasajero, tipo, itinerario y precio previsto requieren un procedimiento específico; el contrato actual no permite editarlos.</p>';
   }
   if (action === 'cancel') return select('reasonCode','Motivo',SERVICE_CANCELLATION_REASONS.map(r => [r.code,r.label])) + area('reason','Detalles de la cancelación');
   const drivers = context.drivers.filter(d => context.links.some(l => l.driver_id === d.id && context.vehicles.some(v => v.id === l.vehicle_id)));
@@ -6661,26 +6708,43 @@ async function serviceAdminOpen(action, serviceId = '') {
   if (serviceAdminBusy || serviceAdminSubmitting) return;
   if(document.querySelector('#service-admin-form[data-customer-flow]'))return;
   const ticket = ++serviceAdminDialogRequest;
+  const scope=operationalServiceScope(),client=window.ElaraSupabase?.client,route=window.location?.hash;
   const modal = document.getElementById(action === 'create' ? 'new-service-modal' : 'service-assignment-modal');
   const titleId = action === 'create' ? 'new-service-modal-title' : 'service-assignment-title';
   const titles = {create:'Nuevo servicio',update:'Editar fecha y notas',assign:'Asignar servicio',reassign:'Reasignar servicio',cancel:'Confirmar cancelación'};
   if (!modal || !titles[action]) return;
   serviceAdminAssignmentCleanup?.();
-  modal.toggleAttribute('data-assignment-presentation',action === 'assign');
+  modal.toggleAttribute('data-assignment-presentation',['assign','update'].includes(action));
   modal.hidden = false;
   modal.innerHTML = `<section class="modal${action === 'create' ? ' modal--wizard' : action === 'assign' ? ' modal--summary' : ''}"><header class="modal__header"><div>${action === 'create' ? '<p class="panel__eyebrow">Módulo Servicios</p>' : ''}<h2 id="${titleId}">${titles[action]}</h2>${action === 'create' ? '<p>Registra una reserva de transporte de forma guiada y sin saturar la pantalla.</p>' : action === 'assign' ? '<p>Selecciona el conductor y el vehículo para este servicio.</p>' : ''}</div><button class="button button--compact button--muted" type="button" data-service-admin-close>Cerrar</button></header><div class="modal__body" role="status">Cargando opciones operativas…</div></section>`;
-  if (action === 'assign') { serviceAdminBindAssignmentPresentation(modal); modal.querySelector('[data-service-admin-close]').focus(); }
+  if (['assign','update'].includes(action)) { serviceAdminBindAssignmentPresentation(modal); modal.querySelector('[data-service-admin-close]').focus(); }
   modal.onclick = event => {
     if ((event.target.closest('[data-service-admin-close]') || (action === 'create' && event.target === modal)) && !serviceAdminBusy && !serviceAdminSubmitting) { ++serviceAdminDialogRequest; modal.hidden = true; serviceAdminAssignmentCleanup?.(); }
   };
   try {
     const context = await serviceAdminContext(action,serviceId);
+    if(action==='update'){
+      const {data,error}=await window.ElaraSupabase.client.rpc('get_service_edit_context',{p_service_id:serviceId});
+      if(error||!data?.version)throw Error('No se pudo consultar la versión vigente del servicio. No se guardarán cambios.');
+      context.editVersion=data.version;
+      // The form must show the exact snapshot protected by its version.
+      context.service={...context.service,scheduled_start_at:data.scheduled_start_at,notes:data.notes,internal_notes:data.internal_notes};
+    }
     if(action==='assign')context.vehicleOccupancies=await window.ElaraOperationalData.vehicleOccupancy(context.vehicles.map(v=>v.id));
     if (ticket !== serviceAdminDialogRequest || modal.hidden) return;
+    if(scope!==operationalServiceScope()||client!==window.ElaraSupabase?.client||route!==window.location?.hash){modal.hidden=true;serviceAdminAssignmentCleanup?.();return;}
     const body = modal.querySelector('.modal__body');
     body.removeAttribute('role');
     body.innerHTML = `<form id="service-admin-form"${action === 'assign' ? ' class="service-assignment"' : ''}>${serviceAdminFields(action,context)}${['create','assign'].includes(action) ? '' : '<p>Solo se guardan los campos de este formulario. Cobros y finalizaci\u00f3n administrativa deshabilitados.</p>'}<p data-service-admin-result role="status" aria-live="polite"></p>${action === 'create' ? '' : action === 'assign' ? `<div class="modal__actions"><button type="button" class="button button--muted" data-service-admin-close>Cancelar</button><button class="button button--primary" type="submit">${titles[action]}</button></div>` : `<div class="modal__actions"><button class="button button--primary" type="submit">${titles[action]}</button><button type="button" data-service-admin-close>Volver sin guardar</button></div>`}</form>`;
     const form = body.querySelector('form');
+    form.dataset.authScope=scope;
+    if(action==='update') {
+      form.classList.add('service-assignment');
+      form.dataset.editVersion=context.editVersion;
+      form.dataset.requestKey=serviceAdminRequestKey();
+      const buttons=form.querySelector('.modal__actions');
+      buttons.innerHTML='<button type="button" class="button button--muted" data-service-admin-close>Cancelar</button><button type="submit" class="button button--primary">Guardar cambios</button>';
+    }
     if(action==='create')form.dataset.requestKey=serviceAdminRequestKey();
     if (action === 'create') serviceAdminBindCreateWizard(form,context);
     if (action === 'create' && !context.customers.length) {
@@ -6694,14 +6758,17 @@ async function serviceAdminOpen(action, serviceId = '') {
     form.onsubmit = event => { event.preventDefault(); void serviceAdminSubmit(form,action,serviceId,modal); };
     form.querySelector('input,select,textarea')?.focus();
   } catch (error) {
+    if(ticket===serviceAdminDialogRequest&&(scope!==operationalServiceScope()||client!==window.ElaraSupabase?.client)){modal.hidden=true;serviceAdminAssignmentCleanup?.();return;}
     if (ticket === serviceAdminDialogRequest) modal.querySelector('.modal__body').textContent = error.message;
   }
 }
 
 async function serviceAdminSubmit(form, action, serviceId, modal) {
+  if(form.dataset.authScope&&form.dataset.authScope!==operationalServiceScope()){modal.hidden=true;serviceAdminAssignmentCleanup?.();return;}
   if (serviceAdminBusy || serviceAdminSubmitting || form.hasAttribute('data-customer-flow') || !form.reportValidity()) return;
   serviceAdminSubmitting = true;
   const values = Object.fromEntries(new FormData(form));
+  if(action==='update'){values.editVersion=form.dataset.editVersion;values.requestKey=form.dataset.requestKey;}
   if(action==='create'){values.requestKey=form.dataset.requestKey;values.stops=[...form.querySelectorAll('[data-create-stop]')].map(row=>({address:row.querySelector('[data-stop-address]').value,label:row.querySelector('[data-stop-label]').value}));}
   values.priorityException = form.elements.priorityException?.checked === true;
   const result = form.querySelector('[data-service-admin-result]');

@@ -9653,8 +9653,11 @@ async function acceptRealDriverService(service) {
   renderDriverServices();
 
   try {
-    const { error } = await window.ElaraSupabase.client.rpc("accept_driver_service", {
+    if(!service.acceptanceVersion)throw {code:'40001',message:'Conditions changed; refresh and review.'};
+    const { error } = await window.ElaraSupabase.client.rpc("accept_driver_service_versioned", {
       p_service_id: serviceUuid,
+      p_assignment_id:service.assignmentId,
+      p_expected_version:service.acceptanceVersion,
     });
 
     if (error) {
@@ -9673,7 +9676,15 @@ async function acceptRealDriverService(service) {
       serviceId: service.id,
       serviceUuid,
     });
-    window.ElaraNotifications.showToast(getAcceptDriverServiceErrorMessage(error), "error");
+    if(error?.code==='40001'){
+      try{
+        driverServices = await loadDriverServices({force:true});
+        window.ElaraNotifications.showToast('Las condiciones han cambiado. Revisa los datos actualizados antes de aceptar.', 'warning');
+      }catch(_){
+        driverServices=[];
+        window.ElaraNotifications.showToast('No se pudieron consultar las condiciones actuales. Actualiza el portal antes de aceptar.', 'error');
+      }
+    }else window.ElaraNotifications.showToast(getAcceptDriverServiceErrorMessage(error), "error");
     renderDriverServices();
   } finally {
     acceptingRealDriverServiceIds.delete(service.id);
@@ -9900,12 +9911,28 @@ async function fetchDriverServiceOverview() {
 
   const rows = (Array.isArray(data) ? data : []).filter(window.ElaraOperationalData.isOperationalRecord);
   const itineraries=await window.ElaraOperationalData.readServiceItineraries(rows.map(row=>row.service_id));
-  return Promise.all(rows.map(async (row) => ({
+  return Promise.all(rows.map(async (row) => {
+    const version=await fetchDriverAcceptanceVersion(row);
+    const result={
     ...row,
     itineraryStops:(itineraries.get(row.service_id)||[]).map(window.ElaraOperationalData.serviceLocationText),
     finalPrice: await fetchDriverServiceFinalPrice(row),
     plannedPrice: await fetchDriverServicePlannedPrice(row),
-  })));
+    };
+    const after=await fetchDriverAcceptanceVersion(row);
+    result.acceptanceVersion=version&&version.version===after?.version?version.version:null;
+    result.serviceNotes=version?.notes||'';
+    return result;
+  }));
+}
+
+async function fetchDriverAcceptanceVersion(row){
+  if(row.assignment_status!=='pending_acceptance')return null;
+  try{
+    const {data,error}=await window.ElaraSupabase.client.rpc('get_service_edit_context',{p_service_id:row.service_id});
+    if(error||!data?.version||data.assignment_id!==row.assignment_id||data.assignment_status!=='pending_acceptance'||Date.parse(data.scheduled_start_at)!==Date.parse(row.scheduled_start_at))return null;
+    return data;
+  }catch(_){return null;}
 }
 
 async function fetchDriverServicePlannedPrice(row){
@@ -9967,6 +9994,7 @@ function adaptDriverServiceOverviewRow(row) {
     humanCode: row?.human_code || "",
     centralServiceId: row?.service_id || "",
     assignmentId: row?.assignment_id || "",
+    acceptanceVersion:row?.acceptanceVersion||null,
     date: schedule.date,
     time: schedule.time,
     type: getDriverServiceTypeLabel(row?.service_type),
@@ -9979,7 +10007,7 @@ function adaptDriverServiceOverviewRow(row) {
     customerName,
     passengers: "-",
     luggage: "-",
-    notes: "",
+    notes: row?.serviceNotes || "",
     assignedVehicle: vehicleLabel || row?.vehicle_human_code || "Vehiculo pendiente",
     plate: row?.plate_normalized || "",
     status,

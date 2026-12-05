@@ -12,6 +12,7 @@ function setup({price={},row={},failure=false,rows,stops=[]}={}){
  window.ElaraServices={calculateServiceFinancialSummary:()=>{throw Error('Real price must not use demo/admin summary');}};
  window.ElaraSupabase={client:{rpc:async(name,args)=>{calls.push({name,args});
   if(name==='get_driver_service_overview')return {data:rows||[{...overview,...row}]};
+  if(name==='get_service_edit_context')return {data:{version:'local-version',assignment_id:overview.assignment_id,assignment_status:'pending_acceptance',scheduled_start_at:overview.scheduled_start_at,notes:'Local instructions'}};
   assert.equal(name,'get_service_financial_close_context');assert.deepEqual(JSON.parse(JSON.stringify(args)),{p_service_id:id});
   if(failure)throw Error('read unavailable');
   return {data:{service_id:id,pricing_status:'finalized',total_amount:20,currency_code:'EUR',paid_amount:0,pending_amount:20,
@@ -52,7 +53,9 @@ test('failed, malformed, foreign or missing final-price responses never invent a
 });
 test('only operational accepted assignments request financial context; QA rows stay excluded',async()=>{
  for(const row of [{assignment_status:'pending_acceptance'},{assignment_status:'ended',operational_status:'cancelled'},{ended_at:'2026-11-07T10:00:00Z'}]){
-  const p=setup({row}),[service]=await p.load();assert.equal(service.finalPrice,null);assert.equal(p.calls.length,1);
+  const p=setup({row}),[service]=await p.load();assert.equal(service.finalPrice,null);assert.equal(p.calls.filter(c=>c.name==='get_service_financial_close_context').length,0);
+  assert.equal(p.calls.length,row.assignment_status==='pending_acceptance'?3:1);
+  if(row.assignment_status==='pending_acceptance'){assert.equal(service.acceptanceVersion,'local-version');assert.equal(service.notes,'Local instructions');}
  }
  const p=setup({rows:[{...overview,excluded:true}]});assert.equal((await p.load()).length,0);assert.equal(p.calls.length,1);
 });
