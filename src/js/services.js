@@ -6767,13 +6767,32 @@ async function serviceAdminOpen(action, serviceId = '') {
     form.querySelector('input,select,textarea')?.focus();
   } catch (error) {
     if(ticket===serviceAdminDialogRequest&&(scope!==operationalServiceScope()||client!==window.ElaraSupabase?.client)){modal.hidden=true;serviceAdminAssignmentCleanup?.();return;}
-    if (ticket === serviceAdminDialogRequest) modal.querySelector('.modal__body').textContent = error.message;
+    if (ticket === serviceAdminDialogRequest) modal.querySelector('.modal__body').textContent = action==='update'?serviceAdminErrorMessage(error,{loading:true}):error.message;
   }
+}
+
+function serviceAdminErrorMessage(error, {committed=false,loading=false}={}) {
+  if(committed)return 'El cambio se ha guardado, pero no se ha podido actualizar la vista. Actualiza la lista para comprobarlo. No repitas el envío.';
+  if(error?.remoteCommitted)return 'No se puede confirmar si el cambio se ha guardado. No vuelvas a enviarlo. Actualiza la lista y revisa el servicio antes de continuar.';
+  if(loading)return 'No se pudo consultar la información actual del servicio. Vuelve a abrir el formulario.';
+  const code=String(error?.code||''),message=String(error?.message||'');
+  if(code==='23514') {
+    if(/accepted assignment before confirmation/i.test(message))return 'No se ha podido guardar el cambio porque el estado de la asignación necesita actualizarse. No se han aplicado modificaciones.';
+    if(/cannot be edited|cannot be rescheduled|does not allow/i.test(message))return 'El estado actual del servicio no permite este cambio. No se han aplicado modificaciones. Actualiza la lista y revisa el servicio.';
+    return 'No se ha podido guardar el cambio porque no se cumplen las condiciones operativas del servicio o de su asignación. No se han aplicado modificaciones.';
+  }
+  if(code==='40001'||code==='40P01')return 'Los datos del servicio han cambiado o hay otra operación en curso. No se han aplicado modificaciones. Actualiza y revisa las condiciones antes de guardar.';
+  if(code==='22023')return 'Revisa la fecha, la hora y el motivo del cambio. Los cambios relevantes con conductor asignado requieren un motivo de al menos diez caracteres. No se han aplicado modificaciones.';
+  if(code==='42501'||code==='28000')return 'Tu sesión o tus permisos no permiten realizar este cambio. No se han aplicado modificaciones. Vuelve a entrar y comprueba tu contexto de trabajo.';
+  if(code==='23503')return 'El servicio o alguno de sus datos relacionados ya no está disponible. No se han aplicado modificaciones. Actualiza la lista.';
+  if(code==='23505')return 'La solicitud entra en conflicto con una operación anterior. No se han aplicado modificaciones. Actualiza y vuelve a abrir el formulario.';
+  if(code)return 'No se ha podido completar la operación. Actualiza la lista y revisa el servicio antes de continuar.';
+  return message||'No se ha podido completar la operación. Actualiza la lista y revisa el servicio.';
 }
 
 async function serviceAdminSubmit(form, action, serviceId, modal) {
   if(form.dataset.authScope&&form.dataset.authScope!==operationalServiceScope()){modal.hidden=true;serviceAdminAssignmentCleanup?.();return;}
-  if (serviceAdminBusy || serviceAdminSubmitting || form.hasAttribute('data-customer-flow') || !form.reportValidity()) return;
+  if (serviceAdminBusy || serviceAdminSubmitting || form.querySelector('[type="submit"]')?.dataset.keepDisabled==='true' || form.hasAttribute('data-customer-flow') || !form.reportValidity()) return;
   serviceAdminSubmitting = true;
   const values = Object.fromEntries(new FormData(form));
   if(action==='update'){values.editVersion=form.dataset.editVersion;values.requestKey=form.dataset.requestKey;}
@@ -6802,7 +6821,7 @@ async function serviceAdminSubmit(form, action, serviceId, modal) {
     window.ElaraNotifications?.showToast(`Operación remota confirmada: ${written.humanCode}`, 'success');
   } catch (error) {
     const uncertain = committed || error.remoteCommitted;
-    result.textContent = uncertain ? `No reintentes la escritura: puede estar confirmada. Actualiza y revisa el servicio. ${error.message}` : `${error.code ? error.code + ': ' : ''}${error.message}`;
+    result.textContent = serviceAdminErrorMessage(error,{committed});
     if (uncertain) form.querySelector('[type="submit"]').dataset.keepDisabled = 'true';
   } finally {
     serviceAdminSubmitting = false;
