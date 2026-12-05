@@ -5500,6 +5500,7 @@ function renderHistoryServiceCard(service) {
         <div class="driver-history-card__top">
           <div>
             <p class="panel__eyebrow">${escapeHtml(serviceLabel || service.type)}</p>
+            <p class="driver-history-card__customer">Cliente: ${escapeHtml(String(service.customerName || '').trim() || 'Cliente sin identificar')}</p>
             <h3>${escapeHtml(routeSummary)}</h3>
           </div>
           ${renderStatusPill(service.status, service.displayStatus)}
@@ -5529,11 +5530,14 @@ function renderHistoryExpandedDetail(service) {
   const isReporting = reportingHistoryServiceId === service.id;
   const reasonsLabel = getClosingReasonsLabel(service);
   const cashIncidentFields = getDriverHistoryCashIncidentFields(service);
+  const passenger = String(service.passengerName || '').trim();
+  const customer = String(service.customerName || '').trim();
+  const separatePassenger = passenger && passenger.toLocaleLowerCase('es-ES') !== customer.toLocaleLowerCase('es-ES');
 
   return `
     <div class="driver-history-card__detail" aria-label="Detalle del servicio cerrado">
       <dl class="driver-history-detail-grid">
-        ${renderHistoryDetailField("Pasajero / cliente", getPassengerCustomerLabel(service))}
+        ${separatePassenger ? renderHistoryDetailField("Pasajero", passenger) : ''}
         ${renderHistoryDetailField("Pasajeros", `${service.passengers || "-"} - Maletas: ${service.luggage || "0"}`)}
         ${reasonsLabel !== "-" && !cashIncidentFields.length ? renderHistoryDetailField("Motivos", reasonsLabel) : ""}
         ${cashIncidentFields.map((field) => renderHistoryDetailField(field.label, field.value)).join("")}
