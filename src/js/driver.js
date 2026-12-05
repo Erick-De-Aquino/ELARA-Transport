@@ -5511,7 +5511,6 @@ function renderHistoryServiceCard(service) {
           <span><i class="fa-regular fa-clock" aria-hidden="true"></i>${escapeHtml(service.time)}</span>
           <span><i class="fa-solid fa-euro-sign" aria-hidden="true"></i>${escapeHtml(service.isRealDriverService&&!service.finalPrice?'Precio no disponible':service.estimatedPrice || "Sin importe")}</span>
         </div>
-        ${service.isRealDriverService?renderDriverHistoryFinance(service):''}
       </div>
       ${isExpanded ? renderHistoryExpandedDetail(service) : ""}
     </article>
@@ -5536,6 +5535,7 @@ function renderHistoryExpandedDetail(service) {
 
   return `
     <div class="driver-history-card__detail" aria-label="Detalle del servicio cerrado">
+      ${service.isRealDriverService?renderDriverHistoryFinance(service):''}
       <dl class="driver-history-detail-grid">
         ${separatePassenger ? renderHistoryDetailField("Pasajero", passenger) : ''}
         ${renderHistoryDetailField("Pasajeros", `${service.passengers || "-"} - Maletas: ${service.luggage || "0"}`)}

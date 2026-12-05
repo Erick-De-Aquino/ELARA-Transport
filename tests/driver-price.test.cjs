@@ -68,13 +68,14 @@ test('driver renders complete persisted itinerary in order and keeps a stop equa
 test('completed history uses authorized aggregate for 20 unpaid, partial and paid; never stores private context',async()=>{
  for(const [paid,pending,close]of [[0,20,'pending'],[15,5,'resolved'],[20,0,'resolved'],[0,20,'resolved']]){
   const p=setup({row:{operational_status:'completed',assignment_status:'ended',ended_at:'2026-11-07T13:00:00Z'},price:{paid_amount:paid,pending_amount:pending,financial_close:close}}),[s]=await p.load();
-  const card=p.ctx.renderHistoryServiceCard(s).replace(/\u00a0|\u202f/g,' ');assert.match(card,/Precio definitivo: 20,00/);assert.match(card,new RegExp('Recibido: '+paid+',00'));assert.match(card,new RegExp('Pendiente: '+pending+',00'));assert.match(card,/Consultado:/);assert.doesNotMatch(card,/Sin importe|PRIVATE_/);assert.doesNotMatch(JSON.stringify(s),/PRIVATE_/);
+  const preview=p.ctx.renderHistoryServiceCard(s);assert.doesNotMatch(preview,/Recibido:|Pendiente:|Consultado:/);
+  const card=p.ctx.renderHistoryExpandedDetail(s).replace(/\u00a0|\u202f/g,' ');assert.match(card,/Precio definitivo: 20,00/);assert.match(card,new RegExp('Recibido: '+paid+',00'));assert.match(card,new RegExp('Pendiente: '+pending+',00'));assert.match(card,/Consultado:/);assert.doesNotMatch(card,/Sin importe|PRIVATE_/);assert.doesNotMatch(JSON.stringify(s),/PRIVATE_/);
  }
 });
 
 test('completed history read failure or malformed aggregate never shows invented or cached finance',async()=>{
  for(const opts of [{failure:true},{price:{pending_amount:null}},{price:{pending_amount:5}},{price:{financial_close:'unknown'}}]){
-  const p=setup({...opts,row:{operational_status:'completed',assignment_status:'ended'}}),[s]=await p.load();const card=p.ctx.renderHistoryServiceCard(s);assert.match(card,/Información financiera no disponible/);assert.doesNotMatch(card,/Recibido:|Pendiente:/);
+  const p=setup({...opts,row:{operational_status:'completed',assignment_status:'ended'}}),[s]=await p.load();const card=p.ctx.renderHistoryExpandedDetail(s);assert.match(card,/Información financiera no disponible/);assert.doesNotMatch(card,/Recibido:|Pendiente:/);
  }
  assert.match(source,/showDriverRealHistory[\s\S]*?loadDriverServices\(\{ force: true \}\)/);
 });
