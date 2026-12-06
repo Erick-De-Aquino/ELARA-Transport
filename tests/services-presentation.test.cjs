@@ -3,6 +3,32 @@ const {setup,uuid,fixtureRows,settle}=require('./services-presentation-harness.c
 const cards=h=>[...h.panel().querySelectorAll('[data-operational-service-id]')];
 const search=(h,value)=>h.panel().querySelector('[data-operational-search]').oninput({target:{value}});
 
+test('one principal price follows the operational stage without converting an estimate into cash',()=>{
+ const h=setup(),adapt=row=>{h.context.priceRow=row;return vm.runInContext('adaptOperationalService(priceRow)',h.context);};
+ for(const status of ['pending','confirmed','in_progress']){
+  const p=adapt({...fixtureRows(1)[0],operational_status:status,pricing_status:'draft',agreed_total_amount:'20.00'});
+  assert.match(p.price,/20,00/);assert.match(p.priceHint,/previsto/);assert.equal(p.paid,null);assert.equal(p.pending,null);
+ }
+ assert.equal(adapt({...fixtureRows(1)[0],agreed_total_amount:null}).price,'Sin precio');
+ assert.equal(adapt({...fixtureRows(1)[0],operational_status:'completed',pricing_status:'draft',agreed_total_amount:20}).price,'Sin precio definitivo');
+ for(const status of ['cancelled','no_show','not_performed']){
+  const p=adapt({...fixtureRows(1)[0],operational_status:status,agreed_total_amount:20});assert.match(p.price,/20,00/);assert.match(p.priceHint,/no implica deuda/);assert.equal(p.paid,null);assert.equal(p.pending,null);
+ }
+});
+
+test('planned prices are read in scoped batches and failed reads never invent an amount',async()=>{
+ const h=setup({rows:fixtureRows(205)});await h.show();assert.deepEqual(h.calls.filter(c=>c.table==='service_financials').map(c=>c.ids.length),[100,100,5]);
+ const denied=setup({rows:fixtureRows(1),beforeRead:async table=>{if(table==='service_financials')throw Error('Read denied');}});await denied.show();assert.match(cards(denied)[0].textContent,/Precio no disponible/);
+});
+
+test('detail handoff releases its focus/scroll lock before the existing financial handler receives the action',async()=>{
+ const h=setup({rows:fixtureRows(4)});await h.show();await h.context.openOperationalServiceDetail(uuid(4));
+ assert.equal(h.document.querySelector('.app-shell').hasAttribute('inert'),true);
+ const button=h.document.getElementById('service-detail-payment-register');assert.equal(button.dataset.financialKind,'admin');h.click(button);
+ assert.equal(h.document.getElementById('service-summary-modal').hidden,true);assert.equal(h.document.querySelector('.app-shell').hasAttribute('inert'),false);assert.notEqual(h.document.body.style.overflow,'hidden');
+ assert.equal(button.dataset.financialKind,'admin');assert.equal(button.dataset.financialId,uuid(4));
+});
+
 test('ordered stops appear in admin cards and detail without duplicated label/address or inline HTML',async()=>{
  const h=setup({rows:fixtureRows(1)}),id=uuid(1);
  h.tables.service_locations.push({id:uuid(9001),service_id:id,location_type:'stop',sort_order:2,label:'Second',address:'Second'},
@@ -22,7 +48,7 @@ test('SQL adapter is pure, preserves zero and separates operational, assignment 
  h.context.row={...row,pricing_status:'draft',total_amount:20};assert.equal(vm.runInContext('adaptOperationalService(row).price',h.context),'Sin precio definitivo');
 });
 test('rich cards use real fields, scoped batched routes, summary of all filtered rows and no mock source',async()=>{
- const h=setup();await h.show();assert.equal(cards(h).length,25);assert.match(h.panel().textContent,/32/);assert.match(cards(h)[1].textContent,/SRV-000002/);assert.match(cards(h)[1].textContent,/Cliente 1/);assert.match(cards(h)[1].textContent,/Conductor de prueba/);assert.match(cards(h)[1].textContent,/1234-BCD/);assert.match(cards(h)[1].textContent,/Confirmado/);assert.match(cards(h)[1].textContent,/20,00/);assert.match(cards(h)[1].textContent,/Pagado:/);assert.match(cards(h)[1].textContent,/Pendiente:/);assert.match(cards(h)[0].textContent,/Origen 0/);
+ const h=setup();await h.show();assert.equal(cards(h).length,25);assert.match(h.panel().textContent,/32/);assert.match(cards(h)[1].textContent,/SRV-000002/);assert.match(cards(h)[1].textContent,/Cliente 1/);assert.match(cards(h)[1].textContent,/Conductor de prueba/);assert.match(cards(h)[1].textContent,/1234-BCD/);assert.match(cards(h)[1].textContent,/Confirmado/);assert.match(cards(h)[1].textContent,/20,00/);assert.doesNotMatch(cards(h)[1].textContent,/Pagado:|Pendiente:/);assert.match(cards(h)[0].textContent,/Origen 0/);
  const calls=h.calls.filter(c=>c.table==='service_locations');assert.equal(calls.length,1);assert.equal(calls[0].column,'service_id');assert.equal(calls[0].ids.length,32);
  assert.match(cards(h)[3].textContent,/Cierre financiero pendiente/);assert.match(cards(h)[10].textContent,/Cierre financiero resuelto/);
 });

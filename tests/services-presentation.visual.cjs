@@ -16,7 +16,7 @@ const {fixtureRows,fixtureTables,readClient,uuid}=require('./services-presentati
  let html=fs.readFileSync('src/index.html','utf8').replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'').replace(/<link[^>]+(?:https:|manifest)[^>]*>/gi,'');
  const bootstrap=`document.body.className='';document.querySelector('.app-shell').hidden=false;for(const e of document.body.children)if(!e.classList.contains('app-shell')&&e.tagName!=='SCRIPT')e.hidden=true;for(const v of document.querySelectorAll('.view'))v.hidden=v.id!=='servicios';window.ElaraAuth={getCurrentUser:()=>({id:'visual'}),getActiveContext:()=> 'administrativo'};const tables=${JSON.stringify(tables)};window.ElaraSupabase={client:(${readClient.toString()})(tables,[])};window.ElaraFinancialClose={context:async()=>({financial_close:'pending'})};window.ElaraServicesMock={};Object.defineProperty(window.ElaraServicesMock,'services',{get(){throw Error('Mock accessed')}});`;
  html=html.replace('</body>',`<script>${bootstrap}</script><script src="js/operational-data.js"></script><script src="js/catalog-admin.js"></script><script src="js/services.js"></script><script>showOperationalServices().then(()=>window.ready=true)</script></body>`);
- html=html.replace('<script src="js/operational-data.js">',`<script>window.ElaraSupabase.client.rpc=async(name,args)=>{if(name==='get_service_edit_context'){const s=tables.services.find(s=>s.id===args.p_service_id);return {data:{version:'local-version',scheduled_start_at:s.scheduled_start_at,notes:s.notes,internal_notes:s.internal_notes}};}if(name==='get_vehicle_occupancy')return {data:args.p_vehicle_ids.map(vehicle_id=>({vehicle_id,occupied:false}))};throw Error('Unexpected local RPC '+name);};</script><script src="js/operational-data.js">`);
+ html=html.replace('<script src="js/operational-data.js">',`<script>window.ElaraSupabase.client.rpc=async(name,args)=>{if(name==='get_service_edit_context'){const s=tables.services.find(s=>s.id===args.p_service_id);return {data:{version:'local-version',assignment_id:tables.service_assignments.find(a=>a.service_id===s.id&&!a.ended_at)?.id,assignment_status:tables.service_assignments.find(a=>a.service_id===s.id&&!a.ended_at)?.assignment_status,scheduled_start_at:s.scheduled_start_at,notes:s.notes,internal_notes:s.internal_notes}};}if(name==='get_service_assignment_options')return {data:tables.driver_vehicle_assignments.map(l=>({driver_id:l.driver_id,vehicle_id:l.vehicle_id}))};if(name==='get_vehicle_occupancy')return {data:args.p_vehicle_ids.map(vehicle_id=>({vehicle_id,occupied:false}))};throw Error('Unexpected local RPC '+name);};</script><script src="js/operational-data.js">`);
  const server=http.createServer((req,res)=>{const p=new URL(req.url,'http://localhost').pathname;if(p==='/'){res.setHeader('Content-Type','text/html; charset=utf-8');res.end(html);return;}const f=path.join(process.cwd(),'src',p);if(!f.startsWith(path.join(process.cwd(),'src'))||!fs.existsSync(f)){res.statusCode=404;res.end();return;}res.setHeader('Content-Type',p.endsWith('.css')?'text/css':p.endsWith('.js')?'text/javascript':'image/svg+xml');res.end(fs.readFileSync(f));});await new Promise(r=>server.listen(0,'127.0.0.1',r));
 
  const chrome=spawn('C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',['--headless=new','--disable-gpu','--no-sandbox','--remote-debugging-pipe',`--user-data-dir=${path.join(out,'profile')}`,'--no-first-run','--no-default-browser-check','about:blank'],{windowsHide:true,stdio:['ignore','ignore','pipe','pipe','pipe']});
@@ -43,6 +43,23 @@ const {fixtureRows,fixtureTables,readClient,uuid}=require('./services-presentati
   await send('Input.dispatchKeyEvent',{type:'keyDown',key:'Escape',code:'Escape',windowsVirtualKeyCode:27});await send('Input.dispatchKeyEvent',{type:'keyUp',key:'Escape',code:'Escape',windowsVirtualKeyCode:27});
   if(!await evaluate(`document.getElementById('service-assignment-modal').hidden&&!document.querySelector('.app-shell').inert`))throw Error('Edit close cleanup '+width);
   results.push({editWidth:width,assignmentState,...edit});
+ if(assignmentState!=='unassigned')for(const action of ['reassign','unassign']){
+  await evaluate(`window.ElaraServiceAdmin.open('${action}','${uuid(1)}')`);
+  const layout=await evaluate(`(()=>{const m=document.getElementById('service-assignment-modal'),f=m.querySelector('form'),r=m.querySelector('.modal').getBoundingClientRect();return {bounds:r.left>=0&&r.right<=innerWidth+1&&r.top>=0&&r.bottom<=innerHeight+1,overflow:f.scrollWidth>f.clientWidth+1,rich:m.hasAttribute('data-assignment-presentation'),reason:!!f.elements.reason,acceptedWarning:m.textContent.includes('ya ha aceptado'),label:f.querySelector('[type=submit]').textContent};})()`);
+  if(!layout.bounds||layout.overflow||!layout.rich||!layout.reason||(action==='unassign'&&assignmentState==='accepted'&&!layout.acceptedWarning))throw Error('Management layout '+JSON.stringify({width,action,assignmentState,layout}));
+  if(action==='reassign'){
+   const auto=await evaluate(`(()=>{const f=document.querySelector('#service-assignment-modal form');f.elements.driverId.value='${uuid(600)}';f.elements.driverId.dispatchEvent(new Event('change'));return f.elements.vehicleId.value;})()`);
+   if(auto!==uuid(700))throw Error('Unique vehicle not proposed');
+  }
+  await evaluate(`document.querySelector('#service-assignment-modal [type=submit]').focus();document.querySelector('#service-assignment-modal .modal__body').scrollTop=0`);
+  await send('Input.dispatchKeyEvent',{type:'keyDown',key:'Tab',code:'Tab',windowsVirtualKeyCode:9});await send('Input.dispatchKeyEvent',{type:'keyUp',key:'Tab',code:'Tab',windowsVirtualKeyCode:9});
+  if(!await evaluate(`document.activeElement===document.querySelector('#service-assignment-modal [data-service-admin-close]')`))throw Error('Management focus '+action);
+  const shot=await send('Page.captureScreenshot',{format:'png'});fs.writeFileSync(path.join(out,width+'-'+action+'-'+assignmentState+'.png'),Buffer.from(shot.data,'base64'));
+  await send('Input.dispatchKeyEvent',{type:'keyDown',key:'Escape',code:'Escape',windowsVirtualKeyCode:27});await send('Input.dispatchKeyEvent',{type:'keyUp',key:'Escape',code:'Escape',windowsVirtualKeyCode:27});
+  if(!await evaluate(`document.getElementById('service-assignment-modal').hidden&&!document.querySelector('.app-shell').inert`))throw Error('Management cleanup');
+  results.push({width,action,assignmentState,...layout});
+ }
+
  }
  await send('Emulation.setTimezoneOverride',{timezoneId:'Europe/Madrid'});
  for(const width of [320,390,640,768,1024,1440]){
@@ -66,7 +83,7 @@ const {fixtureRows,fixtureTables,readClient,uuid}=require('./services-presentati
  await send('Emulation.setDeviceMetricsOverride',{width,height:900,deviceScaleFactor:1,mobile:false});
  await evaluate(`document.querySelector('[data-operational-detail]').click()`);
  for(let i=0;i<100;i++){if(await evaluate(`Boolean(operationalServiceDetail?.loaded)`))break;await new Promise(r=>setTimeout(r,30));}
- await evaluate(`document.getElementById('service-detail-assign').click()`);
+ await evaluate(`document.getElementById('service-detail-reassign').click()`);
  for(let i=0;i<100;i++){if(await evaluate(`Boolean(document.querySelector('#service-assignment-modal form'))`))break;await new Promise(r=>setTimeout(r,30));}
  if(!await evaluate(`!document.getElementById('service-assignment-modal').hidden&&document.getElementById('service-summary-modal').hidden&&document.querySelector('#service-assignment-modal form').textContent.includes('SRV-000001')`))throw Error('Assignment detail entry '+width);
  await evaluate(`document.querySelector('#service-assignment-modal .modal__actions [data-service-admin-close]').click()`);

@@ -42,19 +42,22 @@ test('ambiguous assignments and locations are not guessed',async()=>{
  const h=summary();h.tables.service_assignments.push({...h.tables.service_assignments[0],id:uuid(810)});h.tables.service_locations.push({...h.tables.service_locations[0],id:uuid(811)});await h.show();await h.open();assert.match(h.text('assignment-status'),/ambigua/);assert.match(h.text('origin'),/ambigua/);assert.doesNotMatch(h.text('collaborator'),/Conductor Real/);
 });
 test('administrative buttons reuse ElaraServiceAdmin and close the detail before opening a form',async()=>{
- const h=summary();await h.show();for(const [button,action]of [['edit','update'],['assign','assign'],['reassign','reassign'],['cancel-service','cancel']]){await h.open();h.click(h.document.getElementById('service-detail-'+button));assert.deepEqual(h.actions.at(-1),[action,uuid(1)]);assert.equal(h.modal.hidden,true);}
+ const h=summary();await h.show();const assignments=h.tables.service_assignments.slice();
+ for(const [button,action]of [['edit','update'],['assign','assign'],['reassign','reassign'],['unassign','unassign'],['cancel-service','cancel']]){
+  h.tables.service_assignments=action==='assign'?[]:assignments;await h.open();h.click(h.document.getElementById('service-detail-'+button));assert.deepEqual(h.actions.at(-1),[action,uuid(1)]);assert.equal(h.modal.hidden,true);
+ }
 });
 test('administrative visibility follows every operational state and resets when switching services',async()=>{
  const h=summary();await h.show();
- const buttons=()=>['edit','assign','reassign','cancel-service'].map(key=>h.document.getElementById('service-detail-'+key));
+ const buttons=()=>['edit','assign','reassign','unassign','cancel-service'].map(key=>h.document.getElementById('service-detail-'+key));
  for(const state of ['pending','confirmed','in_progress','completed','cancelled','no_show','not_performed','pending','completed','confirmed']){
   h.tables.services[0].operational_status=state;await h.open();
   const allowed=['pending','confirmed'].includes(state);
-  for(const button of buttons()){assert.equal(button.hidden,!allowed,`${state}: ${button.id}`);assert.equal(button.disabled,!allowed);}
+  for(const button of buttons()){const available=allowed&&button.id!=='service-detail-assign';assert.equal(button.hidden,!available,`${state}: ${button.id}`);assert.equal(button.disabled,!available);}
   assert.equal(h.modal.querySelector('[data-modal-close]').hidden,false);
  }
  h.tables.services[1].operational_status='completed';await h.open(uuid(2));assert.ok(buttons().every(b=>b.hidden));
- await h.open(uuid(1));assert.ok(buttons().every(b=>!b.hidden&&!b.disabled));
+ await h.open(uuid(1));assert.ok(buttons().filter(b=>b.id!=='service-detail-assign').every(b=>!b.hidden&&!b.disabled));
  h.context.closeOperationalServiceDetail();assert.ok(buttons().every(b=>b.hidden&&b.disabled));
 });
 test('close button, backdrop, Escape and repeat opening retain unique DOM and one handler',async()=>{

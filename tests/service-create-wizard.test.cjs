@@ -36,7 +36,7 @@ test('repeated open/close has unique ids and fresh fields; backdrop closes, cont
  const ids=[...h.document.querySelectorAll('[id]')].map(e=>e.id);assert.equal(new Set(ids).size,ids.length);h.click(h.modal);assert.equal(h.modal.hidden,true);}
  await h.open();h.click(h.modal.querySelector('[data-service-admin-close]'));assert.equal(h.modal.hidden,true);
 });
-test('non administrative context cannot load a create form',async()=>{const h=setup('conductor');await h.open();assert.equal(h.modal.querySelector('form'),null);assert.match(h.modal.textContent,/contexto administrativo/);});
+test('non administrative context cannot load a create form',async()=>{const h=setup('conductor');await h.open();assert.equal(h.modal.querySelector('form'),null);assert.match(h.modal.textContent,/No se pudo consultar la información actual/);});
 
 test('draft stops append, edit, delete and renumber without losing values across five steps',async()=>{
  const h=setup(),f=await h.open(),add=()=>h.click(f.querySelector('[data-create-add-stop]'));
@@ -77,7 +77,7 @@ test('creation retains its native control while editing shows separate Madrid da
 test('Cancelar and Cerrar close the same modal without writes; session failure prevents form loading',async()=>{
  const h=setup();await h.open();h.click(h.modal.querySelector('[data-create-step="5"] [data-service-admin-close]'));assert.equal(h.modal.hidden,true);
  await h.open();h.click(h.modal.querySelector('header [data-service-admin-close]'));assert.equal(h.modal.hidden,true);
- h.window.ElaraOperationalData.loadIdentity=async()=>{throw Error('Sesión no válida');};await h.open();assert.equal(h.modal.querySelector('form'),null);assert.match(h.modal.textContent,/Sesión no válida/);
+ h.window.ElaraOperationalData.loadIdentity=async()=>{throw Error('Sesión no válida');};await h.open();assert.equal(h.modal.querySelector('form'),null);assert.match(h.modal.textContent,/No se pudo consultar la información actual/);
 });
 
 test('Dashboard and Services entry controls open the identical operational wizard once per click',async()=>{

@@ -2098,7 +2098,7 @@ function bindOperationalDashboard() {
     const button = event.target.closest('[data-dashboard-operational-action]');
     if (!button || !allowed()) return;
     if (button.dataset.dashboardOperationalAction==='all') window.ElaraRouter.navigateTo('servicios');
-    else window.ElaraServices.navigateOperationalService(button.dataset.serviceId);
+    else void window.ElaraServices.openOperationalDetail(button.dataset.serviceId,{viewId:'dashboard',isCurrent:allowed});
   });
   window.addEventListener('elara:service-admin-confirmed',()=>{
     if (allowed()) void showOperationalDashboard();

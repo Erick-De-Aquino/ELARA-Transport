@@ -154,7 +154,11 @@ test('forms expose optional agreed draft, supported edits and distinct actions',
   assert.match(update,/name="serviceTime"[^>]*value="23:45"/);
   assert.doesNotMatch(update,/datetime-local|0\.001/);
   const actions=api.actions({service_id:ids.service,operational_status:'pending'});
-  for(const name of ['update','assign','reassign','cancel'])assert.ok(actions.includes(`data-service-admin-action="${name}"`));
+  for(const name of ['update','assign','cancel'])assert.ok(actions.includes(`data-service-admin-action="${name}"`));
+  assert.ok(!actions.includes('data-service-admin-action="reassign"'));
+  const assigned=api.actions({service_id:ids.service,operational_status:'confirmed',current_assignment_id:ids.assignment});
+  for(const name of ['reassign','unassign'])assert.ok(assigned.includes(`data-service-admin-action="${name}"`));
+  assert.ok(!assigned.includes('data-service-admin-action="assign"'));
   assert.match(actions,/<button type="button" disabled>Cobro no disponible/);
   assert.match(actions,/disabled>Finalización/);
 });

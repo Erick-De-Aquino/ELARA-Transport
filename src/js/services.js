@@ -5830,7 +5830,11 @@ function adaptOperationalService(row) {
   const assignment = ({pending_acceptance:'Pendiente de aceptación',accepted:'Aceptada',
     reassignment_required:'Reasignación requerida'})[row.assignment_status] || row.assignment_status || 'Sin asignación actual';
   const date = row.scheduled_start_at ? new Date(row.scheduled_start_at) : null;
-  const price = row.pricing_status === 'finalized' ? operationalServiceMoney(row.total_amount,row.currency_code) : null;
+  const completed=row.operational_status==='completed';
+  const informational=['cancelled','no_show','not_performed'].includes(row.operational_status);
+  const amount=completed ? (row.pricing_status==='finalized'?row.total_amount:null)
+    : informational&&row.pricing_status==='finalized'?row.total_amount:row.agreed_total_amount;
+  const price=amount!==null&&amount!==undefined?operationalServiceMoney(amount,row.currency_code):null;
   return {
     id:row.service_id, code:row.human_code || 'Código no disponible',
     date:date && Number.isFinite(date.getTime()) ? new Intl.DateTimeFormat('es-ES', {
@@ -5842,9 +5846,10 @@ function adaptOperationalService(row) {
     origin:row.presentation_route?.origin || 'Origen no disponible',
     destination:row.presentation_route?.destination || 'Destino no disponible',
     stops:row.presentation_route?.stops || [],
-    price:price || 'Sin precio definitivo',
-    paid:price ? operationalServiceMoney(row.paid_amount,row.currency_code) : null,
-    pending:price ? operationalServiceMoney(row.pending_amount,row.currency_code) : null,
+    price:price || (completed?'Sin precio definitivo':row.presentation_price_unavailable?'Precio no disponible':'Sin precio'),
+    priceHint:informational?'Referencia informativa; no implica deuda':completed?'Precio definitivo, IVA incluido':'Precio previsto, IVA incluido',
+    paid:completed&&row.pricing_status==='finalized' ? operationalServiceMoney(row.paid_amount,row.currency_code) : null,
+    pending:completed&&row.pricing_status==='finalized' ? operationalServiceMoney(row.pending_amount,row.currency_code) : null,
     close:row.financial_close_label || 'Cierre financiero: servicio no completado',
     receivable:row.active_receivable_id ? (row.active_receivable_code || 'CxC activa') : null,
   };
@@ -5886,9 +5891,20 @@ async function loadOperationalServices(op, isCurrent, identityReady) {
       financial_close_label:c.financial_close==='pending'?'Cierre financiero pendiente':c.no_charge?'Sin importe a cobrar · resuelto':'Cierre financiero resuelto'};}
     catch(_){return {...row,financial_close_label:'Revisión necesaria: lectura no disponible'};}
   }));
-  const [routes, enriched] = await Promise.all([routesReady, financesReady]);
+  const pricesReady=(async()=>{
+    const records=[];
+    try {for(let offset=0;offset<ids.length;offset+=100){
+      records.push(...await op.readAll('service_financials','id',{column:'service_id',values:ids.slice(offset,offset+100)}));
+      if(!isCurrent())return null;
+    }return records.filter(op.isOperationalRecord);}catch{return null;}
+  })();
+  const [routes, enriched, prices] = await Promise.all([routesReady, financesReady, pricesReady]);
   if (!isCurrent()) return [];
-  return enriched.map(row=>({...row,presentation_route:routes.get(row.service_id) || {}}));
+  return enriched.map(row=>{
+    const matches=prices?.filter(f=>f.service_id===row.service_id),f=matches?.length===1?matches[0]:null;
+    return {...row,agreed_total_amount:f?.agreed_total_amount??null,
+      presentation_price_unavailable:prices===null||matches?.length>1,presentation_route:routes.get(row.service_id) || {}};
+  });
 }
 let operationalServiceCreateButton, operationalServiceHistoryButton, operationalServicesActionsObserver;
 function placeOperationalServicesActions(panel) {
@@ -5938,7 +5954,7 @@ function renderOperationalServiceCards(rows) {
       <span class="operation-card__type">${esc(s.type)}</span><strong class="operation-card__client">${esc(s.customer)}</strong>
       <p class="operation-card__route">${esc(s.origin)} → ${esc(s.destination)}${s.stops?.length?` <span class="operation-card__stops">(+${s.stops.length} paradas)</span>`:""}</p>
       <div class="operation-card__collaborator operation-card__payment operation-card__payment--financial"><strong>Estado: ${esc(s.state)}</strong>${s.action?`<small>${esc(s.action)}</small>`:''}<small>Asignación: ${esc(s.assignment)}</small><small>${esc(s.driver)}</small><small>${esc(s.vehicle)}</small></div>
-      <div class="operation-card__payment operation-card__payment--financial"><strong>${esc(s.price)}</strong>${s.paid!==null?`<small>Pagado: ${esc(s.paid)}</small><small>Pendiente: ${esc(s.pending)}</small>`:''}<small>${esc(s.close)}</small>${s.receivable?`<small>${esc(s.receivable)}</small>`:''}</div>
+      <div class="operation-card__payment operation-card__payment--financial"><strong title="${esc(s.priceHint)}">${esc(s.price)}</strong>${s.paid!==null?`<small>Pagado: ${esc(s.paid)}</small><small>Pendiente: ${esc(s.pending)}</small>`:''}${row.operational_status==='completed'?`<small>${esc(s.close)}</small>`:''}${s.priceHint.startsWith('Referencia')?`<small>${esc(s.priceHint)}</small>`:''}${s.receivable?`<small>${esc(s.receivable)}</small>`:''}</div>
       <div class="operation-card__actions"><button type="button" class="button button--compact button--muted" data-operational-detail="${index}">Ver</button>
         ${editable?`<button type="button" class="button button--compact" data-service-admin-action="${action}" data-service-id="${esc(s.id)}">${action==='assign'?'Asignar':'Reasignar'}</button>`:''}
         ${row.operational_status==='completed'?`<button type="button" class="button button--compact" data-financial-kind="admin" data-financial-id="${esc(s.id)}">Revisar cierre</button>`:''}</div>
@@ -6111,11 +6127,12 @@ function closeOperationalServiceDetail({reason='close'}={}) {
   for(const button of modal.querySelectorAll('#service-detail-view-actions button:not([data-modal-close]),.service-financial-panel button')) {
     button.disabled=true;delete button.dataset.financialKind;delete button.dataset.financialId;
   }
-  for(const id of ['service-detail-edit','service-detail-assign','service-detail-reassign','service-detail-cancel-service'])document.getElementById(id).hidden=true;
+  for(const id of ['service-detail-edit','service-detail-assign','service-detail-reassign','service-detail-unassign','service-detail-cancel-service'])document.getElementById(id).hidden=true;
   document.getElementById('summary-service-payment-history').textContent='No consultado.';
   document.getElementById('service-operational-history').open=false;
   const history=document.getElementById('service-operational-history-content');
   history.removeAttribute('aria-busy');history.innerHTML='<p class="modal__hint" role="status">Despliega esta sección para consultar el historial.</p>';
+  previous?.cleanup?.();
   previous?.onClose?.(reason);
 }
 function operationalServiceDetailText(name,value) {
@@ -6124,6 +6141,12 @@ function operationalServiceDetailText(name,value) {
 function bindOperationalServiceDetail() {
   if(operationalServiceDetailBound)return;operationalServiceDetailBound=true;
   const modal=document.getElementById('service-summary-modal');
+  modal.addEventListener('keydown',event=>{
+    if(event.key!=='Tab')return;
+    const controls=[...modal.querySelectorAll('button,input,select,textarea,a[href],[tabindex="0"]')].filter(e=>!e.disabled&&!e.closest('[hidden]'));
+    if(event.shiftKey&&document.activeElement===controls[0]){event.preventDefault();controls.at(-1)?.focus();}
+    else if(!event.shiftKey&&document.activeElement===controls.at(-1)){event.preventDefault();controls[0]?.focus();}
+  });
   modal.addEventListener('click',event=>{
     if(event.target===modal||event.target.closest('[data-modal-close]')){
       event.preventDefault();event.stopPropagation();closeOperationalServiceDetail();return;
@@ -6133,7 +6156,7 @@ function bindOperationalServiceDetail() {
     }
     const button=event.target.closest('button');if(!button||button.disabled)return;
     if(button.hasAttribute('data-service-history-retry')){void loadOperationalServiceHistory(state);return;}
-    const actions={'service-detail-edit':'update','service-detail-assign':'assign','service-detail-reassign':'reassign','service-detail-cancel-service':'cancel'};
+    const actions={'service-detail-edit':'update','service-detail-assign':'assign','service-detail-reassign':'reassign','service-detail-unassign':'unassign','service-detail-cancel-service':'cancel'};
     if(actions[button.id]){const id=state.id;closeOperationalServiceDetail({reason:'handoff'});void window.ElaraServiceAdmin.open(actions[button.id],id);}
     // Financial buttons deliberately bubble to the existing 0050 delegated listener.
     if(button.dataset.financialKind==='pricing'&&window.ElaraServicePricing){
@@ -6148,7 +6171,7 @@ function bindOperationalServiceDetail() {
       }}).catch(error=>{restore();window.ElaraNotifications?.showToast(error.message,'error');});
       return;
     }
-    if(button.dataset.financialKind){modal.hidden=true;++operationalServiceDetailTicket;operationalServiceDetail=null;}
+    if(button.dataset.financialKind){state.cleanup?.();state.cleanup=null;modal.hidden=true;++operationalServiceDetailTicket;operationalServiceDetail=null;}
   });
   document.addEventListener('keydown',event=>{
     if(event.key==='Escape'&&!modal.hidden){event.preventDefault();event.stopImmediatePropagation();closeOperationalServiceDetail();}
@@ -6160,21 +6183,24 @@ function bindOperationalServiceDetail() {
     if(event.target.open&&operationalServiceDetail?.loaded)void loadOperationalServiceHistory(operationalServiceDetail);
   });
   if(window.MutationObserver){const observer=new window.MutationObserver(invalidate);
-    for(const id of ['servicios','clientes'])observer.observe(document.getElementById(id),{attributes:true,childList:true,subtree:true});}
+    for(const id of ['servicios','clientes','dashboard'])observer.observe(document.getElementById(id),{attributes:true,childList:true,subtree:true});}
 }
 function openServiceOperationalDetail(id,{viewId='servicios',isCurrent=()=>true,onClose}={}) {
-  if(!['servicios','clientes'].includes(viewId)||typeof isCurrent!=='function')return Promise.resolve(false);
+  if(!['servicios','clientes','dashboard'].includes(viewId)||typeof isCurrent!=='function')return Promise.resolve(false);
   return openOperationalServiceDetail(id,isCurrent,viewId,onClose);
 }
 async function openOperationalServiceDetail(id,isCurrent=()=>true,viewId='servicios',onClose) {
   const op=window.ElaraOperationalData;
   if(!/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(id||'')||
-    !['servicios','clientes'].includes(viewId)||document.getElementById(viewId)?.hidden!==false||
+    !['servicios','clientes','dashboard'].includes(viewId)||document.getElementById(viewId)?.hidden!==false||
     !window.ElaraAuth?.getCurrentUser?.()||!['administrativo','superadmin'].includes(window.ElaraAuth?.getActiveContext?.())||!isCurrent())return;
   bindOperationalServiceDetail();closeOperationalServiceDetail({reason:'replace'});
   const modal=document.getElementById('service-summary-modal'),scope=operationalServiceScope(),ticket=++operationalServiceDetailTicket;
   const state={id,loaded:false,onClose:typeof onClose==='function'?onClose:null,valid:()=>ticket===operationalServiceDetailTicket&&scope===operationalServiceScope()&&isCurrent()&&
     !document.getElementById(viewId).hidden&&['administrativo','superadmin'].includes(window.ElaraAuth?.getActiveContext?.())};
+  const previousFocus=document.activeElement,overflow=document.body.style.overflow,background=document.querySelector('.app-shell'),wasInert=background?.hasAttribute('inert');
+  document.body.style.overflow='hidden';background?.setAttribute('inert','');
+  state.cleanup=()=>{document.body.style.overflow=overflow;if(!wasInert)background?.removeAttribute('inert');if(previousFocus?.isConnected)previousFocus.focus?.({preventScroll:true});};
   operationalServiceDetail=state;modal.dataset.serviceId=id;modal.hidden=false;
   modal.querySelector('[data-modal-close]').focus?.({preventScroll:true});
   document.getElementById('service-detail-view').hidden=false;
@@ -6222,8 +6248,12 @@ async function openOperationalServiceDetail(id,isCurrent=()=>true,viewId='servic
       document.getElementById('summary-service-'+kind+'-address').closest('.modal__field').hidden=Boolean(location&&String(location.label||'').trim().toLocaleLowerCase()===String(location.address||'').trim().toLocaleLowerCase());
     }
     const editable=['pending','confirmed'].includes(service.operational_status);
-    for(const key of ['service-detail-edit','service-detail-assign','service-detail-reassign','service-detail-cancel-service']){
+    for(const key of ['service-detail-edit','service-detail-assign','service-detail-reassign','service-detail-unassign','service-detail-cancel-service']){
       const button=document.getElementById(key);button.hidden=!editable;button.disabled=!editable;button.title=editable?'':'El estado operativo no permite esta acción';
+    }
+    const ambiguous=current.length>1;
+    for(const [key,allowed] of [['assign',current.length===0],['reassign',current.length===1],['unassign',current.length===1]]){
+      const b=document.getElementById('service-detail-'+key);b.hidden=!editable||!allowed||ambiguous;b.disabled=b.hidden;
     }
     renderOperationalServiceEconomics(service,economics);
     state.loaded=true;status.textContent='Lectura operativa actual · Fechas y horas en Europe/Madrid.';
@@ -6311,7 +6341,7 @@ function renderOperationalServiceEconomics(service,results) {
 
 // Administrative writes are deliberately isolated from the legacy demo handlers.
 const SERVICE_ADMIN_RPCS = Object.freeze({create: 'admin_create_service_with_itinerary', update: 'update_service',
-  assign: 'assign_service', reassign: 'reassign_service', cancel: 'cancel_service'});
+  assign: 'assign_service', reassign: 'reassign_service', unassign: 'admin_change_service_assignment', cancel: 'cancel_service'});
 let serviceAdminBusy = false;
 let serviceAdminSubmitting = false;
 let serviceAdminDialogRequest = 0;
@@ -6321,7 +6351,7 @@ const serviceAdminEscape = value => String(value ?? '').replace(/[&<>"']/g,
 function serviceAdminActions(row) {
   const editable = ['pending', 'confirmed'].includes(row.operational_status);
   const button = (action, text) => `<button type="button" class="button button--secondary" data-service-admin-action="${action}" data-service-id="${serviceAdminEscape(row.service_id)}" ${editable ? '' : 'disabled'}>${text}</button>`;
-  return `<div class="modal__actions">${button('update','Editar fecha/notas')}${button('assign','Asignar')}${button('reassign','Reasignar')}${button('cancel','Cancelar servicio')}
+  return `<div class="modal__actions">${button('update','Editar fecha/notas')}${row.current_assignment_id?button('reassign','Reasignar conductor')+button('unassign','Desasignar conductor'):button('assign','Asignar conductor')}${button('cancel','Cancelar servicio')}
     ${row.operational_status==='completed'?`<button type="button" data-financial-kind="admin" data-financial-id="${serviceAdminEscape(row.service_id)}">Consultar / registrar cierre financiero</button>`:'<button type="button" disabled>Cobro no disponible</button>'}
     ${!['cancelled','no_show','not_performed'].includes(row.operational_status)?`<button type="button" data-financial-kind="pricing" data-financial-id="${serviceAdminEscape(row.service_id)}">Finalizar precio</button>`:''}
     <button type="button" disabled>Finalización: requiere flujo de conductor</button></div>`;
@@ -6455,9 +6485,19 @@ async function serviceAdminExecute(action, values, serviceId = '') {
     const scope=operationalServiceScope(),client=window.ElaraSupabase?.client;
     const context = await serviceAdminContext(action, serviceId);
     if(scope!==operationalServiceScope()||client!==window.ElaraSupabase?.client)throw Error('La sesión o el contexto han cambiado. Reabre el formulario.');
-    const args = serviceAdminArgs(action, values, context);
+    let args;
+    const assignmentAction=['assign','reassign','unassign'].includes(action);
+    if(action==='unassign'){
+      if(!String(values.reason||'').trim()||!values.confirmRemoval)throw Error('Confirma la retirada e indica el motivo.');
+      args={};
+    }else args=serviceAdminArgs(action, values, context);
+    if(assignmentAction&&values.editVersion){
+      args={p_request_id:values.requestKey,p_service_id:serviceId,p_expected_version:values.editVersion,p_action:action,
+        p_driver_id:action==='unassign'?null:values.driverId,p_vehicle_id:action==='unassign'?null:values.vehicleId,
+        p_reason:String(values.reason||'').trim()||null,p_internal_priority_exception:values.priorityException===true};
+    }else if(action==='unassign')throw Error('Actualiza y vuelve a abrir el formulario.');
     let response;
-    try { response = await window.ElaraSupabase.client.rpc(action==='update'&&args.p_request_id?'admin_edit_service_versioned':action==='create'&&args.p_agreed_total!==undefined?'admin_create_service_with_agreed_price':SERVICE_ADMIN_RPCS[action], args); }
+    try { response = await window.ElaraSupabase.client.rpc(assignmentAction&&args.p_request_id?'admin_change_service_assignment':action==='update'&&args.p_request_id?'admin_edit_service_versioned':action==='create'&&args.p_agreed_total!==undefined?'admin_create_service_with_agreed_price':SERVICE_ADMIN_RPCS[action], args); }
     catch (error) {
       const failure = new Error(error?.message || 'Transporte interrumpido.');
       failure.remoteCommitted = true;
@@ -6644,8 +6684,11 @@ function serviceAdminFields(action, context) {
       '</section><p class="modal__hint">Cliente, pasajero, tipo, itinerario y precio previsto requieren un procedimiento específico; el contrato actual no permite editarlos.</p>';
   }
   if (action === 'cancel') return select('reasonCode','Motivo',SERVICE_CANCELLATION_REASONS.map(r => [r.code,r.label])) + area('reason','Detalles de la cancelación');
+  if(action==='unassign')return '<section class="service-assignment__section"><h3 class="modal__section-title">Retirar asignación actual</h3><p>'+esc(context.service.human_code)+'</p><p>'+
+    (context.currentAssignmentStatus==='accepted'?'El conductor ya ha aceptado. Se retirará su asignación y dejará de ver el servicio como activo.':'El servicio dejará de estar asignado al conductor actual.')+
+    '</p><p>El historial, itinerario y precio previsto se conservan.</p><label class="field"><span>Motivo de desasignación</span><textarea name="reason" required rows="3"></textarea></label><label class="service-assignment-priority"><input type="checkbox" name="confirmRemoval" required><span>Confirmo que deseo retirar esta asignación.</span></label></section>';
   const drivers = context.drivers.filter(d => context.links.some(l => l.driver_id === d.id && context.vehicles.some(v => v.id === l.vehicle_id)));
-  if (action === 'assign') {
+  if (['assign','reassign'].includes(action)) {
     const service = context.service;
     return `<section class="service-assignment__section" aria-labelledby="service-assignment-service-title">
       <h3 class="modal__section-title" id="service-assignment-service-title">Servicio seleccionado</h3>
@@ -6656,7 +6699,7 @@ function serviceAdminFields(action, context) {
       </dl>
     </section><section class="service-assignment__section" aria-labelledby="service-assignment-selection-title">
       <h3 class="modal__section-title" id="service-assignment-selection-title">Conductor y vehículo</h3>
-      <p class="modal__hint" id="service-assignment-options-hint">Selecciona un conductor autorizado y uno de sus vehículos con vínculo activo. La ocupación actual no reserva servicios futuros; se comprueba de nuevo al iniciar.</p>
+      <p class="modal__hint" id="service-assignment-options-hint">${drivers.length?'Selecciona un conductor autorizado y uno de sus vehículos con vínculo activo. La ocupación actual no reserva servicios futuros; se comprueba de nuevo al iniciar.':'No hay asociaciones válidas. Configura una asociación activa y autorizada en Conductores o Vehículos.'}</p>
       <div class="modal__grid">
         <label class="field"><span>Conductor operativo</span><select name="driverId" required aria-describedby="service-assignment-options-hint"><option value="">Selecciona…</option>${drivers.map(d => `<option value="${esc(d.id)}">${esc(op.personName(d.person_id))}</option>`).join('')}</select></label>
         <label class="field"><span>Vehículo con vínculo activo</span><select name="vehicleId" required aria-describedby="service-assignment-options-hint"><option value="">Selecciona…</option></select></label>
@@ -6665,7 +6708,7 @@ function serviceAdminFields(action, context) {
       <h3 class="modal__section-title" id="service-assignment-priority-title">Prioridad interna</h3>
       <label class="service-assignment-priority"><input type="checkbox" name="priorityException" aria-describedby="service-assignment-priority-hint"><span>Solicitar excepción de prioridad interna</span></label>
       <p class="modal__hint" id="service-assignment-priority-hint">Utiliza la excepción administrativa solo cuando corresponda. Si la solicitas, debes indicar el motivo; se mantienen las comprobaciones del servidor.</p>
-      <label class="field"><span>Motivo obligatorio si se solicita excepción</span><textarea name="reason" rows="3" aria-describedby="service-assignment-priority-hint"></textarea></label>
+      <label class="field"><span>${action==='reassign'?'Motivo de reasignación (obligatorio)':'Motivo obligatorio si se solicita excepción'}</span><textarea name="reason" rows="3" ${action==='reassign'?'required':''} aria-describedby="service-assignment-priority-hint"></textarea></label>
     </section>`;
   }
   return select('driverId','Conductor operativo',drivers.map(d => [d.id,op.personName(d.person_id)])) +
@@ -6719,31 +6762,36 @@ async function serviceAdminOpen(action, serviceId = '') {
   const scope=operationalServiceScope(),client=window.ElaraSupabase?.client,route=window.location?.hash;
   const modal = document.getElementById(action === 'create' ? 'new-service-modal' : 'service-assignment-modal');
   const titleId = action === 'create' ? 'new-service-modal-title' : 'service-assignment-title';
-  const titles = {create:'Nuevo servicio',update:'Editar fecha y notas',assign:'Asignar servicio',reassign:'Reasignar servicio',cancel:'Confirmar cancelación'};
+  const titles = {create:'Nuevo servicio',update:'Editar fecha y notas',assign:'Asignar servicio',reassign:'Reasignar servicio',unassign:'Desasignar conductor',cancel:'Confirmar cancelación'};
   if (!modal || !titles[action]) return;
   serviceAdminAssignmentCleanup?.();
-  modal.toggleAttribute('data-assignment-presentation',['assign','update'].includes(action));
+  modal.toggleAttribute('data-assignment-presentation',['assign','reassign','unassign','update'].includes(action));
   modal.hidden = false;
-  modal.innerHTML = `<section class="modal${action === 'create' ? ' modal--wizard' : action === 'assign' ? ' modal--summary' : ''}"><header class="modal__header"><div>${action === 'create' ? '<p class="panel__eyebrow">Módulo Servicios</p>' : ''}<h2 id="${titleId}">${titles[action]}</h2>${action === 'create' ? '<p>Registra una reserva de transporte de forma guiada y sin saturar la pantalla.</p>' : action === 'assign' ? '<p>Selecciona el conductor y el vehículo para este servicio.</p>' : ''}</div><button class="button button--compact button--muted" type="button" data-service-admin-close>Cerrar</button></header><div class="modal__body" role="status">Cargando opciones operativas…</div></section>`;
-  if (['assign','update'].includes(action)) { serviceAdminBindAssignmentPresentation(modal); modal.querySelector('[data-service-admin-close]').focus(); }
+  modal.innerHTML = `<section class="modal${action === 'create' ? ' modal--wizard' : ['assign','reassign','unassign'].includes(action) ? ' modal--summary' : ''}"><header class="modal__header"><div>${action === 'create' ? '<p class="panel__eyebrow">Módulo Servicios</p>' : ''}<h2 id="${titleId}">${titles[action]}</h2>${action === 'create' ? '<p>Registra una reserva de transporte de forma guiada y sin saturar la pantalla.</p>' : action === 'assign' ? '<p>Selecciona el conductor y el vehículo para este servicio.</p>' : ''}</div><button class="button button--compact button--muted" type="button" data-service-admin-close>Cerrar</button></header><div class="modal__body" role="status">Cargando opciones operativas…</div></section>`;
+  if (['assign','reassign','unassign','update'].includes(action)) { serviceAdminBindAssignmentPresentation(modal); modal.querySelector('[data-service-admin-close]').focus(); }
   modal.onclick = event => {
     if ((event.target.closest('[data-service-admin-close]') || (action === 'create' && event.target === modal)) && !serviceAdminBusy && !serviceAdminSubmitting) { ++serviceAdminDialogRequest; modal.hidden = true; serviceAdminAssignmentCleanup?.(); }
   };
   try {
     const context = await serviceAdminContext(action,serviceId);
-    if(action==='update'){
+    if(['update','assign','reassign','unassign'].includes(action)){
       const {data,error}=await window.ElaraSupabase.client.rpc('get_service_edit_context',{p_service_id:serviceId});
       if(error||!data?.version)throw Error('No se pudo consultar la versión vigente del servicio. No se guardarán cambios.');
-      context.editVersion=data.version;
+      context.editVersion=data.version;context.currentAssignmentId=data.assignment_id;context.currentAssignmentStatus=data.assignment_status;
       // The form must show the exact snapshot protected by its version.
       context.service={...context.service,scheduled_start_at:data.scheduled_start_at,notes:data.notes,internal_notes:data.internal_notes};
     }
-    if(action==='assign')context.vehicleOccupancies=await window.ElaraOperationalData.vehicleOccupancy(context.vehicles.map(v=>v.id));
+    if(['assign','reassign'].includes(action)){
+      const {data,error}=await client.rpc('get_service_assignment_options',{p_service_id:serviceId});
+      if(error||!Array.isArray(data))throw Error('No se pudieron consultar los vehículos autorizados. Vuelve a abrir el formulario.');
+      context.links=context.links.filter(l=>data.some(o=>o.driver_id===l.driver_id&&o.vehicle_id===l.vehicle_id));
+    }
+    if(['assign','reassign'].includes(action))context.vehicleOccupancies=await window.ElaraOperationalData.vehicleOccupancy(context.vehicles.map(v=>v.id));
     if (ticket !== serviceAdminDialogRequest || modal.hidden) return;
     if(scope!==operationalServiceScope()||client!==window.ElaraSupabase?.client||route!==window.location?.hash){modal.hidden=true;serviceAdminAssignmentCleanup?.();return;}
     const body = modal.querySelector('.modal__body');
     body.removeAttribute('role');
-    body.innerHTML = `<form id="service-admin-form"${action === 'assign' ? ' class="service-assignment"' : ''}>${serviceAdminFields(action,context)}${['create','assign'].includes(action) ? '' : '<p>Solo se guardan los campos de este formulario. Cobros y finalizaci\u00f3n administrativa deshabilitados.</p>'}<p data-service-admin-result role="status" aria-live="polite"></p>${action === 'create' ? '' : action === 'assign' ? `<div class="modal__actions"><button type="button" class="button button--muted" data-service-admin-close>Cancelar</button><button class="button button--primary" type="submit">${titles[action]}</button></div>` : `<div class="modal__actions"><button class="button button--primary" type="submit">${titles[action]}</button><button type="button" data-service-admin-close>Volver sin guardar</button></div>`}</form>`;
+    body.innerHTML = `<form id="service-admin-form"${['assign','reassign','unassign'].includes(action) ? ' class="service-assignment"' : ''}>${serviceAdminFields(action,context)}${['create','assign','reassign','unassign'].includes(action) ? '' : '<p>Solo se guardan los campos de este formulario. Cobros y finalizaci\u00f3n administrativa deshabilitados.</p>'}<p data-service-admin-result role="status" aria-live="polite"></p>${action === 'create' ? '' : ['assign','reassign','unassign'].includes(action) ? `<div class="modal__actions"><button type="button" class="button button--muted" data-service-admin-close>Cancelar</button><button class="button button--primary" type="submit">${action==='assign'?'Confirmar asignación':action==='reassign'?'Confirmar reasignación':'Confirmar desasignación'}</button></div>` : `<div class="modal__actions"><button class="button button--primary" type="submit">${titles[action]}</button><button type="button" data-service-admin-close>Volver sin guardar</button></div>`}</form>`;
     const form = body.querySelector('form');
     form.dataset.authScope=scope;
     if(action==='update') {
@@ -6753,6 +6801,7 @@ async function serviceAdminOpen(action, serviceId = '') {
       const buttons=form.querySelector('.modal__actions');
       buttons.innerHTML='<button type="button" class="button button--muted" data-service-admin-close>Cancelar</button><button type="submit" class="button button--primary">Guardar cambios</button>';
     }
+    if(['assign','reassign','unassign'].includes(action)){form.dataset.editVersion=context.editVersion;form.dataset.requestKey=serviceAdminRequestKey();}
     if(action==='create')form.dataset.requestKey=serviceAdminRequestKey();
     if (action === 'create') serviceAdminBindCreateWizard(form,context);
     if (action === 'create' && !context.customers.length) {
@@ -6762,12 +6811,15 @@ async function serviceAdminOpen(action, serviceId = '') {
     if (['assign','reassign'].includes(action)) form.elements.driverId.onchange = () => {
       const vehicles = context.vehicles.filter(v => context.links.some(l => l.driver_id === form.elements.driverId.value && l.vehicle_id === v.id));
       form.elements.vehicleId.innerHTML = '<option value="">Selecciona…</option>' + vehicles.map(v => `<option value="${serviceAdminEscape(v.id)}">${serviceAdminEscape(v.plate_normalized)} · ${serviceAdminEscape(v.brand)} ${serviceAdminEscape(v.model)} · ${context.vehicleOccupancies?.get(v.id)===true?'Ocupado ahora':context.vehicleOccupancies?.get(v.id)===false?'Sin ocupación activa':'Ocupación sin comprobar'}</option>`).join('');
+      if(vehicles.length===1)form.elements.vehicleId.value=vehicles[0].id;
+      const hint=form.querySelector('#service-assignment-options-hint');
+      if(hint)hint.textContent=vehicles.length===0?'Configura una asociación activa y autorizada en Conductores o Vehículos.':vehicles.length===1?'Vehículo propuesto por su asociación activa. Revisa la selección; el servidor valida disponibilidad y conflictos.':'Hay varias asociaciones válidas. Selecciona el vehículo antes de confirmar.';
     };
     form.onsubmit = event => { event.preventDefault(); void serviceAdminSubmit(form,action,serviceId,modal); };
     form.querySelector('input,select,textarea')?.focus();
   } catch (error) {
     if(ticket===serviceAdminDialogRequest&&(scope!==operationalServiceScope()||client!==window.ElaraSupabase?.client)){modal.hidden=true;serviceAdminAssignmentCleanup?.();return;}
-    if (ticket === serviceAdminDialogRequest) modal.querySelector('.modal__body').textContent = action==='update'?serviceAdminErrorMessage(error,{loading:true}):error.message;
+    if (ticket === serviceAdminDialogRequest) modal.querySelector('.modal__body').textContent = serviceAdminErrorMessage(error,{loading:true});
   }
 }
 
@@ -6795,19 +6847,19 @@ async function serviceAdminSubmit(form, action, serviceId, modal) {
   if (serviceAdminBusy || serviceAdminSubmitting || form.querySelector('[type="submit"]')?.dataset.keepDisabled==='true' || form.hasAttribute('data-customer-flow') || !form.reportValidity()) return;
   serviceAdminSubmitting = true;
   const values = Object.fromEntries(new FormData(form));
-  if(action==='update'){values.editVersion=form.dataset.editVersion;values.requestKey=form.dataset.requestKey;}
+  if(['update','assign','reassign','unassign'].includes(action)){values.editVersion=form.dataset.editVersion;values.requestKey=form.dataset.requestKey;}
   if(action==='create'){values.requestKey=form.dataset.requestKey;values.stops=[...form.querySelectorAll('[data-create-stop]')].map(row=>({address:row.querySelector('[data-stop-address]').value,label:row.querySelector('[data-stop-label]').value}));}
   values.priorityException = form.elements.priorityException?.checked === true;
   const result = form.querySelector('[data-service-admin-result]');
   const controls = [...modal.querySelectorAll('input,select,textarea,button')].map(el => [el,el.disabled]);
   controls.forEach(([el]) => { el.disabled = true; });
   form.setAttribute('aria-busy','true');
-  result.textContent = 'Esperando confirmación remota…';
+  result.textContent = action==='reassign'?'Guardando reasignación…':action==='unassign'?'Retirando asignación…':'Guardando…';
   let committed = false;
   try {
     const written = await serviceAdminExecute(action,values,serviceId);
     committed = true;
-    result.textContent = `Operación confirmada: ${written.humanCode} · ${written.serviceId}. Recargando…`;
+    result.textContent = 'Cambios guardados. Actualizando la vista…';
     // Fresh sources, never optimistic array changes. The next dashboard navigation reloads too.
     const op = window.ElaraOperationalData;
     await op.loadIdentity();
@@ -6818,7 +6870,7 @@ async function serviceAdminSubmit(form, action, serviceId, modal) {
     if (!document.getElementById('servicios')?.hidden && !await showOperationalServices()) throw new Error('No se pudo actualizar el listado remoto.');
     modal.hidden = true;
     window.dispatchEvent(new window.CustomEvent('elara:service-admin-confirmed'));
-    window.ElaraNotifications?.showToast(`Operación remota confirmada: ${written.humanCode}`, 'success');
+    window.ElaraNotifications?.showToast(action==='reassign'?'Reasignación guardada.':action==='unassign'?'Asignación retirada.':'Cambios guardados.', 'success');
   } catch (error) {
     const uncertain = committed || error.remoteCommitted;
     result.textContent = serviceAdminErrorMessage(error,{committed});

@@ -33,7 +33,7 @@ test('0067 driver overview displays planned price to pending assignments without
 test('0067 admin detail separates original estimate, final price, variation and driver without editing them',async()=>{
  const {setup:adminSetup,uuid,fixtureRows}=require('./services-presentation-harness.cjs'),rows=fixtureRows(1),service=uuid(1),h=adminSetup({rows});
  h.window.ElaraDriverPricing={context:async requested=>({service_id:requested,original_planned_total:20,planned_total:20,final_total:25,difference:5,change_reason:'Additional stop requested',confirmed_by_driver:uuid(600),confirmed_at:'2026-01-03T11:00:00Z',tax_point_at:'2026-01-02T10:00:00Z'})};
- h.tables.service_financials.push({id:uuid(810),service_id:service,pricing_status:'finalized',currency_code:'EUR',total_amount:25,paid_amount:15,pending_amount:10,taxable_base_amount:22.73,tax_rate:10,tax_amount:2.27});
+ h.tables.service_financials=[{id:uuid(810),service_id:service,pricing_status:'finalized',currency_code:'EUR',total_amount:25,paid_amount:15,pending_amount:10,taxable_base_amount:22.73,tax_rate:10,tax_amount:2.27}];
  await h.show();await h.context.openOperationalServiceDetail(service);
  const text=key=>h.document.getElementById('summary-service-price-'+key).textContent;
  assert.match(text('original'),/20,00/);assert.match(text('difference'),/5,00/);assert.match(text('reason'),/Additional stop/);assert.equal(text('driver'),uuid(600));assert.match(text('confirmed'),/Devengo/);

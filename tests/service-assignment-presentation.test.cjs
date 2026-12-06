@@ -9,11 +9,11 @@ function setup(handler){
  const proto=window.HTMLElement.prototype;
  Object.defineProperty(proto,'elements',{configurable:true,get(){return Object.fromEntries([...this.querySelectorAll('[name]')].map(e=>[e.name,e]));}});
  Object.defineProperty(window.HTMLSelectElement.prototype,'value',{configurable:true,get(){return this.querySelector('option[selected]')?.value||'';},set(v){for(const o of this.querySelectorAll('option'))o.toggleAttribute('selected',o.value===v);}});
- proto.checkValidity=function(){return !this.hasAttribute('required')||Boolean(this.value);};
+ proto.checkValidity=function(){return !this.hasAttribute('required')||(this.type==='checkbox'?Boolean(this.checked):Boolean(this.value));};
  proto.reportValidity=function(){return [...this.querySelectorAll('[required]')].every(e=>e.checkValidity());};
  proto.focus=function(){Object.defineProperty(this.ownerDocument,'activeElement',{configurable:true,value:this});};
- context.FormData=class{constructor(f){this.rows=[...f.querySelectorAll('[name]')].filter(e=>!e.disabled&&(!['radio','checkbox'].includes(e.type)||e.checked)).map(e=>[e.name,e.value]);}[Symbol.iterator](){return this.rows[Symbol.iterator]();}};
- window.ElaraSupabase.client.rpc=async(name,args)=>{if(name==='get_service_edit_context'){const s=tables.services.find(s=>s.id===args.p_service_id);return {data:{version:'local-version',scheduled_start_at:s.scheduled_start_at,notes:s.notes,internal_notes:s.internal_notes}};}if(name==='get_vehicle_occupancy')return {data:args.p_vehicle_ids.map(vehicle_id=>({vehicle_id,occupied:false,service_id:null}))};writes.push({name,args:JSON.parse(JSON.stringify(args))});return handler?handler(name,args,h):{data:name==='admin_edit_service_versioned'?{service_id:args.p_service_id}:uuid(830)};};
+ context.FormData=class{constructor(f){this.rows=[...f.querySelectorAll('[name]')].filter(e=>!e.disabled&&(!['radio','checkbox'].includes(e.type)||e.checked)).map(e=>[e.name,e.type==='checkbox'?(e.value||'on'):e.value]);}[Symbol.iterator](){return this.rows[Symbol.iterator]();}};
+ window.ElaraSupabase.client.rpc=async(name,args)=>{if(name==='get_service_edit_context'){const s=tables.services.find(s=>s.id===args.p_service_id);return {data:{version:'local-version',scheduled_start_at:s.scheduled_start_at,notes:s.notes,internal_notes:s.internal_notes}};}if(name==='get_service_assignment_options')return {data:tables.driver_vehicle_assignments.filter(l=>l.status==='active').map(l=>({driver_id:l.driver_id,vehicle_id:l.vehicle_id}))};if(name==='get_vehicle_occupancy')return {data:args.p_vehicle_ids.map(vehicle_id=>({vehicle_id,occupied:false,service_id:null}))};writes.push({name,args:JSON.parse(JSON.stringify(args))});return handler?handler(name,args,h):{data:['admin_edit_service_versioned','admin_change_service_assignment'].includes(name)?{service_id:args.p_service_id}:uuid(830)};};
  const source=fs.readFileSync('src/js/services.js','utf8');vm.runInContext(source.slice(source.indexOf('async function serviceAdminOpen('),source.indexOf('async function serviceAdminSubmit(')),context);
  const modal=document.getElementById('service-assignment-modal');
  const open=(id=uuid(1))=>window.ElaraServiceAdmin.open('assign',id);
@@ -69,7 +69,7 @@ test('driver/vehicle options keep active-link eligibility and priority exception
  assert.equal(f.elements.vehicleId.querySelector('option[value="'+uuid(701)+'"]'),null);
  f.elements.priorityException.checked=true;await h.submit();assert.equal(h.writes.length,0);assert.match(h.modal.querySelector('[role=status]').textContent,/motivo/i);
  f.elements.reason.value='Excepción administrativa justificada';await h.submit();assert.equal(h.writes.length,1);
- assert.deepEqual(h.writes[0],{name:'assign_service',args:{p_service_id:uuid(1),p_driver_id:uuid(600),p_vehicle_id:uuid(700),p_internal_priority_exception:true,p_priority_exception_reason:'Excepción administrativa justificada'}});
+ assert.equal(h.writes[0].name,'admin_change_service_assignment');assert.equal(h.writes[0].args.p_action,'assign');assert.equal(h.writes[0].args.p_expected_version,'local-version');assert.equal(h.writes[0].args.p_reason,'Excepción administrativa justificada');
 });
 test('cancel, Escape and repeated openings release background, restore focus and do not duplicate IDs or writes',async()=>{
  const h=setup();await h.show();const trigger=h.panel().querySelector('[data-service-admin-action="assign"]');trigger.focus();
@@ -81,7 +81,7 @@ test('cancel, Escape and repeated openings release background, restore focus and
  assert.equal(h.writes.length,0);
 });
 test('keyboard focus wraps within assignment; no duplicate submits, busy close is blocked, success refreshes from reads',async()=>{
- let release;const h=setup(async()=>{await new Promise(r=>release=r);return {data:uuid(830)};});await h.open();h.fill();
+ let release;const h=setup(async()=>{await new Promise(r=>release=r);return {data:{service_id:uuid(1)}};});await h.open();h.fill();
  const controls=[...h.modal.querySelectorAll('button,input,select,textarea')],first=controls[0],last=controls.at(-1);
  last.focus();h.modal.onkeydown({key:'Tab',preventDefault(){}});assert.equal(h.document.activeElement,first);
  first.focus();h.modal.onkeydown({key:'Tab',shiftKey:true,preventDefault(){}});assert.equal(h.document.activeElement,last);
@@ -101,19 +101,18 @@ test('closed loading request cannot replace a subsequently opened service; autho
  h.window.ElaraOperationalData={...op,loadIdentity:async()=>{if(first){first=false;await new Promise(r=>release=r);}return op.loadIdentity();}};
  const pending=h.open();h.close();h.tables.services.push({...h.tables.services[0],id:uuid(2),human_code:'SRV-LOCAL-SECOND'});
  await h.window.ElaraServiceAdmin.open('assign',uuid(2));release();await pending;assert.match(h.modal.textContent,/SRV-LOCAL-SECOND/);assert.doesNotMatch(h.modal.textContent,/SRV-000001/);h.close();
- h.window.ElaraAuth.getActiveContext=()=> 'conductor';await h.open();assert.equal(h.modal.querySelector('form'),null);assert.match(h.modal.textContent,/administrativo/);h.close();
+ h.window.ElaraAuth.getActiveContext=()=> 'conductor';await h.open();assert.equal(h.modal.querySelector('form'),null);assert.match(h.modal.textContent,/información actual/);h.close();
  h.window.ElaraAuth.getActiveContext=()=> 'administrativo';h.tables.services[0].notes='qa_run=isolated';await h.open();assert.equal(h.modal.querySelector('form'),null);h.close();assert.equal(h.writes.length,0);
 });
-test('isolated REAL assignment commits through the unchanged authenticated RPC and refreshes the form without financial changes',async()=>{
+test('isolated REAL assignment commits through the versioned authenticated RPC and refreshes the form without financial changes',async()=>{
  const path=require('path'),root=process.env.ELARA_PGLITE_ROOT,{PGlite}=require(path.join(root,'@electric-sql/pglite')),{pgcrypto}=require(path.join(root,'@electric-sql/pglite/dist/contrib/pgcrypto.cjs')),{btree_gist}=require(path.join(root,'@electric-sql/pglite/dist/contrib/btree_gist.cjs'));
  const db=new PGlite({extensions:{pgcrypto,btree_gist}});try{
-  const backend=require('./driver-cash-auto-0061-harness.cjs'),r=await backend.setup(db),a=backend.api(db,r);await backend.install(db,a);await db.exec('begin');await a.claims(r.erick);
-  const customer=await a.scalar('select customer_id from services where id=$1',[r.service]);
-  const created=await a.rpc('create_service',[customer,'transfer','2099-01-01T10:00:00Z','Isolated assignment origin',null,'Isolated destination',null]);
-  const link=(await a.rows('select driver_id,vehicle_id from service_assignments where service_id=$1 limit 1',[r.service]))[0];
+  const backend=require('./service-edit-0068-harness.cjs'),r=await backend.setup(db),a=backend.api(db,r);await db.exec(fs.readFileSync('supabase/migrations/20261205182040_0069_service_edit_confirmation_integrity.sql','utf8'));await db.exec(fs.readFileSync('supabase/migrations/20261206084811_0070_service_assignment_management.sql','utf8'));await db.exec('begin');await a.claims(r.erick);
+  const created=await a.create('20',require('crypto').randomUUID(),false);
+  const link={driver_id:r.left.driver,vehicle_id:r.vehicles[0]};
   const protectedTables=['cash_accounts','cash_movements','service_payments','service_financials','receivables','settlements','auth.users','user_roles','user_driver_links'];
   const snapshot=async()=>Object.fromEntries(await Promise.all(protectedTables.map(async t=>[t,await a.rows(`select to_jsonb(t) row from ${t} t order by to_jsonb(t)::text`)])));const before=await snapshot();let assignment;
-  const h=setup(async(name,v)=>{assert.equal(name,'assign_service');await db.exec('set local role authenticated');try{assignment=await a.call(name,[v.p_service_id,v.p_driver_id,v.p_vehicle_id,v.p_internal_priority_exception,v.p_priority_exception_reason]);return {data:assignment};}finally{await db.exec('reset role');}});
+  const h=setup(async(name,v)=>{assert.equal(name,'admin_change_service_assignment');await db.exec('set local role authenticated');try{const result=await a.call(name,[v.p_request_id,v.p_service_id,(await a.editContext(v.p_service_id)).version,v.p_action,v.p_driver_id,v.p_vehicle_id,v.p_reason,v.p_internal_priority_exception]);assignment=result.assignment_id;return {data:result};}finally{await db.exec('reset role');}});
   const op=h.window.ElaraOperationalData;h.window.ElaraOperationalData={...op,loadIdentity:async()=>{
    for(const t of ['persons','companies','customers','drivers','vehicles','services','driver_vehicle_assignments','service_assignments','service_status_history'])h.tables[t]=await a.rows(`select * from elara_scoped.${t}`);
    h.tables.v_admin_service_overview=await a.rows('select * from public.v_admin_service_overview');return op.loadIdentity();
@@ -125,4 +124,30 @@ test('isolated REAL assignment commits through the unchanged authenticated RPC a
   assert.equal(await a.scalar("select origin from elara_private.operation_origin where table_name='service_assignments' and row_id=$1",[assignment]),'real');
   assert.ok(h.calls.some(c=>c.table==='v_admin_service_overview'));assert.deepEqual(await snapshot(),before);await db.exec('rollback');
  }finally{await db.close();}
+});
+
+test('reassignment shares rich layout and proposes exactly one eligible linked vehicle',async()=>{
+ const h=setup();await h.window.ElaraServiceAdmin.open('reassign',uuid(1));const f=h.modal.querySelector('form');
+ assert.ok(h.modal.hasAttribute('data-assignment-presentation'));assert.ok(h.modal.querySelector('.modal--summary'));
+ assert.equal(f.elements.reason.hasAttribute('required'),true);f.elements.driverId.value=uuid(600);f.elements.driverId.onchange();
+ assert.equal(f.elements.vehicleId.value,uuid(700));assert.match(f.querySelector('[type=submit]').textContent,/Confirmar reasignación/);
+ f.elements.reason.value='Cambio por solicitud del cliente';await h.context.serviceAdminSubmit(f,'reassign',uuid(1),h.modal);
+ assert.equal(h.writes.length,1);assert.equal(h.writes[0].name,'admin_change_service_assignment');assert.equal(h.writes[0].args.p_action,'reassign');assert.equal(h.writes[0].args.p_expected_version,'local-version');
+});
+
+test('multiple vehicles require selection, zero vehicles explain association setup and changing driver clears old choice',async()=>{
+ const h=setup();h.tables.driver_vehicle_assignments.push({id:uuid(821),driver_id:uuid(600),vehicle_id:uuid(701),status:'active'});
+ await h.open();let f=h.modal.querySelector('form');f.elements.driverId.value=uuid(600);f.elements.driverId.onchange();assert.equal(f.elements.vehicleId.value,'');assert.match(h.modal.textContent,/varias asociaciones/);
+ f.elements.vehicleId.value=uuid(700);f.elements.driverId.value='';f.elements.driverId.onchange();assert.equal(f.elements.vehicleId.value,'');assert.match(h.modal.textContent,/Configura una asociación/);h.close();
+ h.tables.driver_vehicle_assignments=[];await h.open();assert.equal(h.modal.querySelector('select[name=driverId]').querySelectorAll('option').length,1);
+});
+
+test('removal requires explicit confirmation, passes no vehicle and blocks duplicate or uncertain sends',async()=>{
+ let release;const h=setup(async()=>{await new Promise(r=>release=r);throw Error('Connection interrupted');});
+ const rpc=h.window.ElaraSupabase.client.rpc;h.window.ElaraSupabase.client.rpc=async(name,args)=>name==='get_service_edit_context'?{data:{version:'latest',assignment_id:uuid(888),assignment_status:'accepted',scheduled_start_at:h.tables.services[0].scheduled_start_at}}:rpc(name,args);
+ await h.window.ElaraServiceAdmin.open('unassign',uuid(1));const f=h.modal.querySelector('form');assert.match(h.modal.textContent,/ya ha aceptado/);assert.equal(f.elements.driverId,undefined);
+ f.elements.reason.value='Retirada solicitada';f.elements.confirmRemoval.checked=true;
+ const pending=h.context.serviceAdminSubmit(f,'unassign',uuid(1),h.modal);await settle();await h.context.serviceAdminSubmit(f,'unassign',uuid(1),h.modal);
+ assert.equal(h.writes.length,1);assert.equal(f.querySelector('[type=submit]').disabled,true);assert.doesNotMatch(f.querySelector('[role=status]').textContent,/uuid|RPC|SQLSTATE|admin_change/);
+ release();await pending;assert.match(f.querySelector('[role=status]').textContent,/No vuelvas a enviarlo/);assert.equal(f.querySelector('[type=submit]').disabled,true);assert.equal(h.writes[0].args.p_driver_id,null);assert.equal(h.writes[0].args.p_vehicle_id,null);assert.equal(h.writes[0].args.p_expected_version,'latest');
 });

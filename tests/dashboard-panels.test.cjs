@@ -42,7 +42,8 @@ test('panels reuse the overview once; details are lazy, labels factual, UUID act
  assert.equal(h.calls.filter(c=>['incident_events','incident_comments'].includes(c.table)).length,0);
  assert.match(h.text('incidents-list'),/INC-000001/);assert.match(h.text('incidents-list'),/Alta/);assert.match(h.text('recent-activity-list'),/Pendiente → Confirmado/);
  assert.doesNotMatch(h.text('recent-activity-list'),/aceptó|Creado|Rechazado/);assert.equal(h.text('recent-activity-heading'),'Actividad de servicios');
- const button=h.document.querySelector('#alerts-list [data-service-id]');assert.ok(button);h.click(button);assert.deepEqual(h.routes,['servicios']);
+ const button=h.document.querySelector('#alerts-list [data-service-id]');assert.ok(button);h.click(button);await settle();await settle();assert.deepEqual(h.routes,[]);
+ assert.equal(h.document.getElementById('dashboard').hidden,false);assert.equal(h.document.getElementById('service-summary-modal').dataset.serviceId,button.dataset.serviceId);
 });
 
 test('detail reuses the modal, loads scoped events/comments and offers only actual transitions',async()=>{

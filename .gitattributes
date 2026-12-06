@@ -1,6 +1,9 @@
 # Auto detect text files and perform LF normalization
 * text=auto
 
+# Preserve the locally validated additive assignment-management SQL bytes.
+supabase/migrations/20261206084811_0070_service_assignment_management.sql -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+
 # Preserve the validated local 0069 SQL bytes across checkouts.
 supabase/migrations/20261205182040_0069_service_edit_confirmation_integrity.sql -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
 

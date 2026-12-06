@@ -51,9 +51,13 @@ test('repeated navigation/retry does not duplicate nodes, IDs or header actions'
  for(const id of ['summary-cards','alerts-list','upcoming-services','incidents-list','recent-activity-list'])assert.equal(h.document.querySelectorAll('#'+id).length,1,id);
  assert.equal(h.dp().querySelectorAll('details').length,1);h.click(h.document.getElementById('primary-action'));await settle();assert.deepEqual(h.actions,[['create',undefined]]);
 });
-test('upcoming click navigates with UUID and opens the original Services modal after load',async()=>{
- const h=dashboard();await h.dash();const button=h.dp().querySelector('[data-dashboard-operational-action="service"]'),id=button.dataset.serviceId;h.click(button);assert.deepEqual(h.routes,['servicios']);h.activate('servicios');await h.show();await settle();await settle();
- assert.equal(h.panel().querySelector('[data-operational-search]').value,id);assert.equal(h.panel().querySelectorAll('[data-operational-service-id]').length,1);assert.equal(h.panel().querySelector('[data-operational-service-id]').dataset.operationalServiceId,id);assert.equal(h.document.getElementById('service-summary-modal').hidden,false);assert.equal(h.document.getElementById('service-summary-modal').dataset.serviceId,id);
+test('upcoming detail stays on Dashboard and preserves its mounted panels and Services filters',async()=>{
+ const h=dashboard();await h.dash();const panel=h.dp(),cards=h.document.getElementById('upcoming-services');
+ const button=panel.querySelector('[data-dashboard-operational-action="service"]'),id=button.dataset.serviceId;h.click(button);await settle();await settle();
+ assert.deepEqual(h.routes,[]);assert.equal(h.dp(),panel);assert.equal(h.document.getElementById('upcoming-services'),cards);
+ assert.equal(h.document.getElementById('dashboard').hidden,false);assert.equal(h.document.getElementById('servicios').hidden,true);
+ assert.equal(h.document.getElementById('service-summary-modal').hidden,false);assert.equal(h.document.getElementById('service-summary-modal').dataset.serviceId,id);
+ h.context.closeOperationalServiceDetail();assert.equal(h.document.getElementById('dashboard').hidden,false);assert.deepEqual(h.routes,[]);
 });
 test('full-list control uses the router; header action becomes inert outside Dashboard',async()=>{
  const h=dashboard();await h.dash();h.click(h.dp().querySelector('[data-dashboard-operational-action="all"]'));assert.deepEqual(h.routes,['servicios']);h.activate('servicios');await h.show();h.click(h.document.getElementById('primary-action'));assert.equal(h.actions.length,0);
