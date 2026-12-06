@@ -1,3 +1,8 @@
+.services-state-chips { display:flex; flex-wrap:wrap; gap:8px; margin-block:12px; }
+.services-state-chips .button { width:auto; flex:0 1 auto; max-width:100%; }
+.services-state-chips [aria-pressed="true"] { background:var(--color-brand); color:var(--color-surface); border-color:var(--color-brand); }
+.services-state-chips button:focus-visible { outline:3px solid var(--color-brand-strong); outline-offset:3px; }
+
 /*
   Proyecto Atlas / ELARA Transport
   Archivo: pages.css

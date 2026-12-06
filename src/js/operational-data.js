@@ -347,9 +347,10 @@ window.ElaraOperationalData = (() => {
       else panel.innerHTML = presentation.layout ? presentation.layout({filters: filterControls, notice: escape(spec.notice || unavailable)}) : controls;
       const draw = (preserveDetail = false) => {
         if (!current()) return;
-        const filtered = rows.filter((r) => filters.every((f, i) => !selected.get(i) || f.value(r) === selected.get(i)) &&
+        const filtered = rows.filter((r) => (!spec.grouping || spec.grouping.includes(r)) && filters.every((f, i) => !selected.get(i) || f.value(r) === selected.get(i)) &&
           (spec.searchText ? String(spec.searchText(r)).toLocaleLowerCase("es").includes(query) :
             spec.columns.some(([, key]) => String(typeof key === "function" ? key(r) : r[key] ?? "").toLocaleLowerCase("es").includes(query))));
+        if (spec.grouping) filtered.sort(spec.grouping.compare);
         page = Math.max(1, Math.min(page, Math.ceil(filtered.length / 25) || 1));
         const visible = filtered.slice((page - 1) * 25, page * 25);
         const summary = panel.querySelector("[data-operational-summary]");
@@ -387,6 +388,14 @@ window.ElaraOperationalData = (() => {
         };
       };
       panel.querySelector("[data-operational-search]").oninput = (event) => { query = event.target.value.trim().toLocaleLowerCase("es"); page = 1; draw(); };
+      panel.querySelectorAll('[data-service-group]').forEach(button => {
+        button.onclick = () => {
+          if (!current() || !spec.grouping) return;
+          spec.grouping.select(button.dataset.serviceGroup);
+          panel.querySelectorAll('[data-service-group]').forEach(node => node.setAttribute('aria-pressed', String(spec.grouping.value() === node.dataset.serviceGroup)));
+          page = 1; draw();
+        };
+      });
       panel.querySelectorAll("[data-operational-filter]").forEach((select) => {
         select.onchange = () => { selected.set(Number(select.dataset.operationalFilter), select.value); page = 1; draw(); };
       });

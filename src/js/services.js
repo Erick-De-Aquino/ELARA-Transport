@@ -5929,6 +5929,7 @@ function operationalServicesLayout({filters,notice}) {
         <button type="button" class="button button--secondary" data-operational-retry>Actualizar</button></div>
       <div class="list-toolbar__legend"><label class="field field--search">Buscar servicios<input type="search" data-operational-search placeholder="Código, cliente, ruta o conductor"></label>${filters}</div>
     </div>
+    <div class="services-state-chips" role="group" aria-label="Grupo de servicios">${operationalServiceGroups.map(([key,label])=>`<button type="button" class="button button--compact button--secondary" data-service-group="${key}" aria-pressed="${operationalServiceGroup.value===key}">${label}</button>`).join('')}</div>
     <p>${notice}</p>
     <div class="services-list-wrapper"><div class="services-list-header services-list-grid" aria-hidden="true"><span></span><span>Servicio / fecha</span><span>Tipo</span><span>Cliente</span><span>Ruta</span><span>Operación / asignación</span><span>Finanzas</span><span>Acciones</span></div>
       <div class="services-list" data-operational-results></div></div>
@@ -5964,6 +5965,21 @@ function renderOperationalServiceCards(rows) {
 
 // Operational entry stays authoritative; the original detail modal uses fresh real sources.
 let pendingOperationalService = null;
+const operationalServiceGroups = [['pending','Pendientes'],['completed','Finalizados'],['cancelled','Cancelados'],['all','Todos']];
+let operationalServiceGroup = {scope:null,value:'pending'};
+function operationalServiceGroupIncludes(row, group=operationalServiceGroup.value) {
+  if(group==='pending')return ['pending','confirmed','in_progress'].includes(row.operational_status);
+  if(group==='completed')return row.operational_status==='completed';
+  if(group==='cancelled')return ['cancelled','no_show','not_performed'].includes(row.operational_status);
+  return true;
+}
+function compareOperationalServiceGroup(a,b,group=operationalServiceGroup.value) {
+  const first=Date.parse(a.scheduled_start_at),second=Date.parse(b.scheduled_start_at);
+  const av=typeof a.scheduled_start_at==='string'&&Number.isFinite(first),bv=typeof b.scheduled_start_at==='string'&&Number.isFinite(second);
+  if(av!==bv)return av?-1:1;
+  const direction=group==='pending'?1:-1;
+  return (av&&bv?(first-second)*direction:0)||String(a.service_id).localeCompare(String(b.service_id))*direction;
+}
 function operationalServiceScope() {
   const user=window.ElaraAuth?.getCurrentUser?.();
   return JSON.stringify([user?.id,user?.appSessionId,window.ElaraAuth?.getActiveContext?.()]);
@@ -5979,6 +5995,9 @@ async function showOperationalServices({history=false}={}) {
   const op = window.ElaraOperationalData;
   if (!op) throw new Error('Lectura operativa no disponible.');
   const requestedService=pendingOperationalService;
+  const groupScope=operationalServiceScope();
+  if(operationalServiceGroup.scope!==groupScope)operationalServiceGroup={scope:groupScope,value:'pending'};
+  if(requestedService?.scope===groupScope)operationalServiceGroup.value='all';
   closeOperationalServiceDetail();
   operationalServiceHistoryButton ||= document.getElementById('services-history-action');
   document.getElementById('services-history-refresh').before(operationalServiceHistoryButton);
@@ -5994,6 +6013,8 @@ async function showOperationalServices({history=false}={}) {
     if (button) void serviceAdminOpen(button.dataset.serviceAdminAction, button.dataset.serviceId || '');
   };
   const shown = await op.show('servicios', {title: 'Servicios', parallelLoad:true,
+grouping:{value:()=>operationalServiceGroup.value,includes:operationalServiceGroupIncludes,compare:compareOperationalServiceGroup,
+  select:value=>{if(operationalServiceGroups.some(([key])=>key===value))operationalServiceGroup.value=value;}},
     load: ({isCurrent,identityReady}) => loadOperationalServices(op, isCurrent, identityReady),
 presentation:{panelClassName:'panel services-panel services-visual-panel',layout:operationalServicesLayout,
   summary:renderOperationalServicesSummary,rows:renderOperationalServiceCards,

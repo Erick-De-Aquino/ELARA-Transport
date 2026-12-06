@@ -1,6 +1,7 @@
 const test=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm');
 const {setup,uuid,fixtureRows,settle}=require('./services-presentation-harness.cjs');
 const cards=h=>[...h.panel().querySelectorAll('[data-operational-service-id]')];
+const group=(h,value)=>h.panel().querySelector('[data-service-group="'+value+'"]').onclick();
 const search=(h,value)=>h.panel().querySelector('[data-operational-search]').oninput({target:{value}});
 
 test('one principal price follows the operational stage without converting an estimate into cash',()=>{
@@ -48,12 +49,12 @@ test('SQL adapter is pure, preserves zero and separates operational, assignment 
  h.context.row={...row,pricing_status:'draft',total_amount:20};assert.equal(vm.runInContext('adaptOperationalService(row).price',h.context),'Sin precio definitivo');
 });
 test('rich cards use real fields, scoped batched routes, summary of all filtered rows and no mock source',async()=>{
- const h=setup();await h.show();assert.equal(cards(h).length,25);assert.match(h.panel().textContent,/32/);assert.match(cards(h)[1].textContent,/SRV-000002/);assert.match(cards(h)[1].textContent,/Cliente 1/);assert.match(cards(h)[1].textContent,/Conductor de prueba/);assert.match(cards(h)[1].textContent,/1234-BCD/);assert.match(cards(h)[1].textContent,/Confirmado/);assert.match(cards(h)[1].textContent,/20,00/);assert.doesNotMatch(cards(h)[1].textContent,/Pagado:|Pendiente:/);assert.match(cards(h)[0].textContent,/Origen 0/);
+ const h=setup();await h.show();assert.equal(cards(h).length,15);assert.match(h.panel().querySelector('[data-operational-summary]').textContent,/15/);assert.match(cards(h)[1].textContent,/SRV-000002/);assert.match(cards(h)[1].textContent,/Cliente 1/);assert.match(cards(h)[1].textContent,/Conductor de prueba/);assert.match(cards(h)[1].textContent,/1234-BCD/);assert.match(cards(h)[1].textContent,/Confirmado/);assert.match(cards(h)[1].textContent,/20,00/);assert.doesNotMatch(cards(h)[1].textContent,/Pagado:|Pendiente:/);assert.match(cards(h)[0].textContent,/Origen 0/);
  const calls=h.calls.filter(c=>c.table==='service_locations');assert.equal(calls.length,1);assert.equal(calls[0].column,'service_id');assert.equal(calls[0].ids.length,32);
- assert.match(cards(h)[3].textContent,/Cierre financiero pendiente/);assert.match(cards(h)[10].textContent,/Cierre financiero resuelto/);
+ group(h,'completed');assert.match(cards(h).find(c=>c.dataset.operationalServiceId===uuid(4)).textContent,/Cierre financiero pendiente/);assert.match(cards(h).find(c=>c.dataset.operationalServiceId===uuid(11)).textContent,/Cierre financiero resuelto/);
 });
 test('pagination and search operate over the complete collection; filters reset page',async()=>{
- const h=setup();await h.show();h.panel().querySelector('[data-operational-next]').onclick();assert.equal(cards(h).length,7);assert.equal(cards(h)[0].dataset.operationalServiceId,uuid(26));
+ const h=setup();await h.show();group(h,'all');h.panel().querySelector('[data-operational-next]').onclick();assert.equal(cards(h).length,7);assert.equal(cards(h)[0].dataset.operationalServiceId,uuid(7));
  search(h,'SRV-000032');assert.equal(cards(h).length,1);assert.equal(cards(h)[0].dataset.operationalServiceId,uuid(32));assert.match(h.panel().querySelector('[data-operational-page]').textContent,/1 de 1/);
  search(h,'');filter(h,0,'unassigned');assert.equal(cards(h).length,3);assert.ok(cards(h).every(c=>c.textContent.includes('Por asignar')));
  filter(h,0,'');filter(h,1,'Cierre financiero pendiente');assert.equal(cards(h).length,1);assert.equal(cards(h)[0].dataset.operationalServiceId,uuid(4));
@@ -62,8 +63,8 @@ test('QA rows and their routes are excluded before presentation reads',async()=>
  const rows=fixtureRows(3);rows[0].metadata={qa_fixture:true};const h=setup({rows});await h.show();assert.equal(cards(h).length,2);assert.ok(!h.calls.find(c=>c.table==='service_locations').ids.includes(uuid(1)));
 });
 test('route batches remain bounded for collections larger than one page',async()=>{
- const h=setup({rows:fixtureRows(205)});await h.show();const reads=h.calls.filter(c=>c.table==='service_locations');assert.deepEqual(reads.map(c=>c.ids.length),[100,100,5]);assert.equal(cards(h).length,25);assert.match(h.panel().querySelector('[data-operational-summary]').textContent,/205/);
- filter(h,2,uuid(600));assert.ok(cards(h).every(c=>c.textContent.includes('Conductor de prueba')));filter(h,2,'');filter(h,3,uuid(500));assert.match(h.panel().querySelector('[data-operational-summary]').textContent,/205/);
+ const h=setup({rows:fixtureRows(205)});await h.show();const reads=h.calls.filter(c=>c.table==='service_locations');assert.deepEqual(reads.map(c=>c.ids.length),[100,100,5]);assert.equal(cards(h).length,25);assert.match(h.panel().querySelector('[data-operational-summary]').textContent,/89/);
+ filter(h,2,uuid(600));assert.ok(cards(h).every(c=>c.textContent.includes('Conductor de prueba')));filter(h,2,'');filter(h,3,uuid(500));assert.match(h.panel().querySelector('[data-operational-summary]').textContent,/89/);
 });
 test('session generation reset discards a pending presentation response',async()=>{
  let release,started;const ready=new Promise(r=>started=r);const h=setup({beforeRead:async table=>{if(table==='v_admin_service_overview'){started();await new Promise(r=>release=r);}}});const pending=h.show();await ready;h.op.reset();release();await pending;assert.equal(h.panel().textContent,'');assert.equal(cards(h).length,0);
@@ -75,7 +76,7 @@ test('actions preserve current delegated handler and UUID contracts across repea
  const h=setup();await h.show();await h.show();assert.equal(h.document.querySelectorAll('[data-service-admin-action="create"]').length,1);assert.equal(h.panel().querySelectorAll('[data-service-admin-action="create"]').length,0);
  const button=h.panel().querySelector('[data-service-admin-action="assign"]');h.click(button);assert.equal(h.actions.length,1);assert.deepEqual(h.actions[0],['assign',uuid(1)]);
  for(const b of h.panel().querySelectorAll('[data-service-id],[data-financial-id]'))assert.match(b.dataset.serviceId||b.dataset.financialId,/^10000000-0000-4000-8000-\d{12}$/);
- const close=h.panel().querySelector('[data-financial-kind="admin"]');assert.equal(close.dataset.financialId,uuid(4));
+ group(h,'completed');const close=h.panel().querySelector('[data-financial-id="'+uuid(4)+'"]');assert.equal(close.dataset.financialId,uuid(4));
 });
 test('create moves to the main header and history shares the refresh toolbar with the original handlers',async()=>{
  const h=setup();const history=h.document.getElementById('services-history-action');await h.show();

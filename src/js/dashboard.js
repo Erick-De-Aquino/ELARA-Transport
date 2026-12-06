@@ -2207,7 +2207,8 @@ function operationalDashboardAlerts(rows, now=new Date()) {
     const state=window.ElaraOperationalData.servicePresentation(row);
     if(state.action)add('assignment_review',state.label+' · '+state.action,'medium');
   }
-  return result.sort((a,b)=>a.time-b.time||String(a.row.service_id).localeCompare(String(b.row.service_id))||a.kind.localeCompare(b.kind));
+  const severityPriority={critical:0,medium:1};
+  return result.sort((a,b)=>(severityPriority[a.level]??2)-(severityPriority[b.level]??2)||a.time-b.time||String(a.row.service_id).localeCompare(String(b.row.service_id))||a.kind.localeCompare(b.kind));
 }
 function operationalDashboardMessage(id,text,error=false) {
   const target=document.getElementById(id),item=document.createElement(target.tagName==='OL'?'li':'p');

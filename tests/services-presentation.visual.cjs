@@ -2,6 +2,7 @@
 const {fixtureRows,fixtureTables,readClient,uuid}=require('./services-presentation-harness.cjs');
 (async()=>{
  const out=fs.mkdtempSync(path.join(os.tmpdir(),'elara-phase1a-')),tables=fixtureTables(fixtureRows());
+ tables.v_admin_service_overview.forEach((r,i)=>{r.scheduled_start_at=new Date(Date.parse(r.scheduled_start_at)-i*60000).toISOString();tables.services[i].scheduled_start_at=r.scheduled_start_at;});
  tables.service_passengers=[{id:uuid(800),service_id:uuid(1),display_name:'Pasajero de prueba',phone:'+34000000000',is_primary:true}];
  tables.service_locations[0].address='Dirección de origen de prueba larga, avenida principal 123';tables.service_locations[1].address='Dirección de destino de prueba larga, calle secundaria 456';
  tables.service_assignments=[{id:uuid(801),service_id:uuid(1),driver_id:uuid(600),vehicle_id:uuid(700),assignment_status:'accepted'}];
@@ -31,6 +32,15 @@ const {fixtureRows,fixtureTables,readClient,uuid}=require('./services-presentati
   await send('Emulation.setTimezoneOverride',{timezoneId:'America/New_York'});
   await send('Page.navigate',{url:`http://127.0.0.1:${server.address().port}/`});
   for(let i=0;i<100;i++){if(await evaluate('Boolean(window.ready)'))break;await new Promise(r=>setTimeout(r,30));}
+  const chips=await evaluate(`(()=>{const buttons=[...document.querySelectorAll('[data-service-group]')];buttons[0].focus();return {count:buttons.length,active:buttons.find(b=>b.getAttribute('aria-pressed')==='true')?.dataset.serviceGroup,overflow:buttons.some(b=>{const r=b.getBoundingClientRect();return r.left<0||r.right>innerWidth;}),focused:document.activeElement===buttons[0]};})()`);
+  if(chips.count!==4||chips.active!=='pending'||chips.overflow||!chips.focused)throw Error('Chips layout '+JSON.stringify({width,chips}));
+  await send('Input.dispatchKeyEvent',{type:'keyDown',key:'Tab',code:'Tab',windowsVirtualKeyCode:9});await send('Input.dispatchKeyEvent',{type:'keyUp',key:'Tab',code:'Tab',windowsVirtualKeyCode:9});
+  if(!await evaluate(`document.activeElement.dataset.serviceGroup==='completed'`))throw Error('Chips keyboard focus '+width);
+  await send('Input.dispatchKeyEvent',{type:'keyDown',key:'Enter',code:'Enter',text:'\r',windowsVirtualKeyCode:13});await send('Input.dispatchKeyEvent',{type:'keyUp',key:'Enter',code:'Enter',windowsVirtualKeyCode:13});
+  if(!await evaluate(`document.querySelector('[data-service-group="completed"]').getAttribute('aria-pressed')==='true'`))throw Error('Chips keyboard activation '+width);
+  await evaluate(`document.querySelector('[data-service-group="pending"]').click();document.querySelector('.services-state-chips').scrollIntoView({block:'center'})`);
+  fs.writeFileSync(path.join(out,width+'-chips.png'),Buffer.from((await send('Page.captureScreenshot',{format:'png'})).data,'base64'));
+  await evaluate(`document.querySelector('[data-service-group="all"]').click()`);
   await evaluate(`tables.services[0].operational_status='confirmed';tables.service_assignments=${assignmentState==='unassigned'?'[]':JSON.stringify([{id:uuid(801),service_id:uuid(1),driver_id:uuid(600),vehicle_id:uuid(700),assignment_status:assignmentState,ended_at:null}])};`);
   await evaluate(`window.ElaraServiceAdmin.open('update','${uuid(1)}')`);
   const edit=await evaluate(`(()=>{const m=document.getElementById('service-assignment-modal'),f=m.querySelector('form'),b=m.querySelector('.modal').getBoundingClientRect();return {bounds:b.left>=0&&b.right<=innerWidth+1&&b.top>=0&&b.bottom<=innerHeight+1,overflow:f.scrollWidth>f.clientWidth+1||document.documentElement.scrollWidth>innerWidth,date:f.elements.serviceDate.value,time:f.elements.serviceTime.value,seconds:!!f.querySelector('[type="datetime-local"]'),save:f.querySelector('[type=submit]').textContent};})()`);
@@ -64,6 +74,7 @@ const {fixtureRows,fixtureTables,readClient,uuid}=require('./services-presentati
  await send('Emulation.setTimezoneOverride',{timezoneId:'Europe/Madrid'});
  for(const width of [320,390,640,768,1024,1440]){
  await send('Emulation.setDeviceMetricsOverride',{width,height:900,deviceScaleFactor:1,mobile:false});await send('Page.navigate',{url:`http://127.0.0.1:${server.address().port}/`});for(let i=0;i<100;i++){if(await evaluate('Boolean(window.ready)'))break;await new Promise(r=>setTimeout(r,50));}
+ await evaluate(`document.querySelector('[data-service-group="all"]').click()`);
  const actions=await evaluate(`(()=>{const create=document.querySelector('.header__actions > [data-service-admin-action="create"]'),history=document.getElementById('services-history-action'),refresh=document.querySelector('[data-operational-retry]'),header=document.querySelector('.header__actions');const r=create.getBoundingClientRect(),h=header.getBoundingClientRect();return {unique:document.querySelectorAll('[data-service-admin-action="create"]').length===1,historyInside:history.parentElement===refresh.parentElement,headerHistory:!!header.querySelector('#services-history-action'),right:Math.abs(r.right-h.right)<2,visible:!create.hidden&&r.width>0,overflow:document.documentElement.scrollWidth>innerWidth,summary:document.getElementById('page-summary').textContent}})()`);
  if(!actions.unique||!actions.historyInside||actions.headerHistory||!actions.right||!actions.visible||actions.overflow||actions.summary!=='Gestiona los servicios operativos de ELARA.')throw Error('Toolbar layout '+JSON.stringify({width,actions}));
  await evaluate(`document.querySelector('[data-service-admin-action="assign"]').click()`);

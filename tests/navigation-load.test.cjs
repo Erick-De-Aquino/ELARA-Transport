@@ -5,7 +5,7 @@ const shown=h=>h.panel().querySelectorAll('[data-operational-service-id]').lengt
 const resources=h=>h.calls.map(c=>c.table);
 
 test('Services reads its six QA ancestors, overview, scoped assignments and batched routes',async()=>{
- const h=setup();await h.show();assert.equal(shown(h),25);
+ const h=setup();await h.show();assert.equal(shown(h),15);
  for(const table of ['persons','companies','customers','drivers','vehicles','services','v_admin_service_overview','service_locations'])assert.equal(resources(h).filter(t=>t===table).length,1,table);
  for(const table of ['cash_accounts','cash_counts','cash_discrepancies'])assert.ok(!resources(h).includes(table),table);
  const assignments=h.calls.filter(c=>c.table==='service_assignments');assert.equal(assignments.length,1);assert.equal(assignments[0].column,'service_id');assert.equal(assignments[0].ids.length,32);
@@ -15,7 +15,7 @@ test('overview overlaps fresh QA; routes and financial contexts overlap only aft
  const h=setup({beforeRead:async table=>{if(table==='persons'){identityStarted.resolve();await identity.promise;}if(table==='v_admin_service_overview')overview=true;if(table==='service_locations'){routeStarted.resolve();await route.promise;}}});
  h.window.ElaraFinancialClose.context=async()=>{finances++;return {financial_close:'pending'};};
  const running=h.show();await identityStarted.promise;await settle();assert.equal(overview,true);assert.equal(finances,0);assert.ok(!resources(h).includes('service_locations'));
- identity.resolve();await routeStarted.promise;await settle();assert.equal(finances,5);assert.equal(shown(h),0);route.resolve();await running;assert.equal(shown(h),25);
+ identity.resolve();await routeStarted.promise;await settle();assert.equal(finances,5);assert.equal(shown(h),0);route.resolve();await running;assert.equal(shown(h),15);
 });
 for(const parent of ['persons','companies','customers','drivers','vehicles','services'])test(`fresh ${parent} QA still excludes its descendant service before routes/finance`,async()=>{
  const rows=[{...fixtureRows(2)[1],operational_status:'completed'}],h=setup({rows});
