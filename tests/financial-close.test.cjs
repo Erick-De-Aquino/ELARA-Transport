@@ -104,7 +104,7 @@ test('0050 UI: acknowledged receipt across Services/CxC permits exactly one expl
   if(name==='get_financial_close_receipt')return {data:{status:'applied',result}};
   if(name==='collect_receivable_cash'){c.paid_amount=35;c.pending_amount=65;return {data:{...result,amount_received:10,paid_amount:35,pending_amount:65}};}
  },storage);s.role('administrativo');s.ctx.operational_status='completed';s.ctx.paid_amount=25;s.ctx.pending_amount=75;s.ctx.financial_close='resolved';
- s.window.ElaraOperationalData={readAll:async()=>[{id:account,status:'active',account_type:'central',currency_code:'EUR',name:'Local central'}],indexRecords(){},getCollection:()=>[{id:account,status:'active',account_type:'central',currency_code:'EUR',name:'Local central'}],readRpc:async()=>[]};
+ s.window.ElaraOperationalData={readAll:async()=>[{id:account,status:'active',account_type:'central',currency_code:'EUR',name:'Local central'}],indexRecords(){},isOperationalRecord:()=>true,getCollection:()=>[{id:account,status:'active',account_type:'central',currency_code:'EUR',name:'Local central'}],readRpc:async()=>[]};
  const ui=dom(s);await s.api.open('admin',id);await s.api.open('receivable',id,pid);assert.equal(ui.form,null);
  await ui.appended.at(-1).onclick();assert.ok(ui.form);ui.form.elements.result.value='partial';ui.form.elements.amount.value='10';ui.form.elements.reason.value='additional';ui.form.elements.account.value=account;
  await ui.form.onsubmit({preventDefault(){}});const writes=s.calls.filter(c=>c.name==='collect_receivable_cash');assert.equal(writes.length,1);assert.equal(writes[0].args.p_receivable_id,pid);assert.notEqual(writes[0].args.p_request_key,oldKey);assert.equal(s.calls.some(c=>c.name==='close_admin_service_financial'),false);

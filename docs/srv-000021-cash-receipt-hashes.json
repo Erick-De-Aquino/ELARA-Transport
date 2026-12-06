@@ -1,0 +1,38 @@
+{
+  "scope": "0073 local validation; no installation or real payment authorized by this package",
+  "base_commit": "ab79abe0bd0dfca5af4cdd136fe4133f0009d786",
+  "sql_sha256": "a04ba57ff370914fed17374f2838e4999a0b1a05ed328ac41cd55d2fb2ae0119",
+  "excluded": "This inventory excludes itself; private evidence, credentials, backups and temp are not package files.",
+  "files": [
+    {
+      "file": "src/js/financial-close.js",
+      "bytes": 39590,
+      "sha256": "1f31287a38aa2510492b217c52bd00f8ea95609529204999d300d597fc10dd45"
+    },
+    {
+      "file": "tests/financial-close.test.cjs",
+      "bytes": 25835,
+      "sha256": "7d016c61587f6d56ad180fa58a050d16025333d74b01871426894d522128ac88"
+    },
+    {
+      "file": "tests/financial-account-selection.test.cjs",
+      "bytes": 5334,
+      "sha256": "fb42b3188b03361f2d85837c34c595220f00e7079f96e4fb1e2d3f320f26bb52"
+    },
+    {
+      "file": "tests/driver-cash-retrospective-audit.local.cjs",
+      "bytes": 27647,
+      "sha256": "83f2e788aaaeb4ddcfff56a6cec1744a600da88797636476758317b3628a0961"
+    },
+    {
+      "file": "supabase/migrations/20261206161014_0073_driver_cash_receipt_recording.sql",
+      "bytes": 5587,
+      "sha256": "a04ba57ff370914fed17374f2838e4999a0b1a05ed328ac41cd55d2fb2ae0119"
+    },
+    {
+      "file": "docs/srv-000021-cash-receipt-local.md",
+      "bytes": 16080,
+      "sha256": "369dfe3ffabab5a5f4571c7f0a6410b44a4b2c3261c9d29bbf096247be752f24"
+    }
+  ]
+}

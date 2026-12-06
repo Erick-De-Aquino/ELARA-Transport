@@ -219,18 +219,19 @@ window.ElaraFinancialClose = (() => {
         resolve.onclick=async()=>{if(writing||a.busy)return;resolve.disabled=true;try{await execute(a,{},()=>reload(a),()=>window.ElaraDriver?.refreshFinancialClose?.());body.textContent='Sin importe a cobrar. Cierre financiero resuelto.';}catch(e){body.textContent=e.message;resolve.disabled=false;body.append(resolve);}};return;
       }
       if(kind==='driver'){driverCashForm(element,body,a,c,isCurrent);return;}
-      let accounts=[];if(kind!=='driver'){const op=window.ElaraOperationalData;op.indexRecords({cash_accounts:await op.readAll('cash_accounts')});accounts=op.getCollection('cash_accounts').filter(r=>r.status==='active'&&['central','administrative'].includes(r.account_type)&&r.currency_code===c.currency_code);}
+      let accounts=[];if(kind!=='driver'){const op=window.ElaraOperationalData,rows=await op.readAll('cash_accounts');op.indexRecords({cash_accounts:rows});accounts=rows.filter(r=>op.isOperationalRecord(r)&&r.status==='active'&&['central','administrative'].includes(r.account_type)&&r.currency_code===c.currency_code);}
       check(a);if(!element.isConnected)return;
       const frozen=a.sent?JSON.parse(a.sent):null;
       body.innerHTML=`<p data-financial-summary>Precio final: ${esc(c.total_amount)} ${esc(c.currency_code)} · Ya pagado: ${esc(c.paid_amount)} · Pendiente: ${esc(c.pending_amount)}</p>
        <p data-financial-payments>Pagos registrados: ${esc((c.payments||[]).map(p=>`${p.payment_id}: ${p.amount} (${p.status})`).join(' · ')||'Ninguno')}</p>
-       <p>${kind==='driver'?'El efectivo queda en tu cuenta de conductor; no entra en central.':'Cobro administrativo en la cuenta central/administrativa receptora.'}</p>
+       <p>${kind==='driver'?'El efectivo queda en tu cuenta de conductor; no entra en central.':'Cobro administrativo en la cuenta central/administrativa receptora. No utilices este flujo para efectivo bajo custodia de un conductor.'}</p>
        ${kind==='driver'&&!c.cash_account_ready?'<p>Administración debe preparar tu cuenta driver antes de registrar efectivo. No cobrado no requiere cuenta.</p>':''}
        <form data-financial-form><label>Resultado del cobro<select name="result"><option value="full">Cobrado completo</option><option value="partial">Cobrado parcialmente</option><option value="unpaid">No cobrado</option></select></label>
        ${field('amount','Importe recibido si parcial','number',frozen?.p_amount_received??'')}
        <p data-financial-pending></p>${field('reason','Motivo obligatorio si parcial/no cobrado','text',frozen?.p_reason_code||'')}
        <label>Observaciones<textarea name="notes" maxlength="2000">${esc(frozen?.p_notes||'')}</textarea></label>
        ${kind==='driver'?'':`<label>Cuenta receptora<select name="account"><option value="">Selecciona…</option>${accounts.map(r=>`<option value="${esc(r.id)}">${esc(r.name)} · ${esc(r.account_type)}</option>`).join('')}</select></label>`}
+       ${kind!=='driver'&&!accounts.length?'<p role="status">No hay cuentas centrales o administrativas admisibles en esta lectura. No registres el cobro en otra caja; revisa disponibilidad y permisos con Administración.</p>':''}
        <p data-financial-status role="status" aria-live="polite">${a.operationalDone?(c.financial_close==='resolved'?'Cierre inicial registrado; cobro adicional sobre el saldo.':'Servicio completado; cierre financiero pendiente.'):''}</p>
        <button type="submit">${c.operational_status==='completed'?'Registrar / reintentar cierre financiero':'Finalizar servicio y registrar cierre'}</button></form>`;
       const form=body.querySelector('form'),status=form.querySelector('[data-financial-status]');
