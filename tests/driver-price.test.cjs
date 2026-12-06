@@ -36,25 +36,25 @@ test('visible operation takes precedence over obsolete assignments without chang
  assert.equal(p.ctx.getDriverDisplayStatusFromServiceOverview({operational_status:'confirmed',assignment_status:'pending_acceptance'},'asignado'),'Por aceptar');
  assert.equal(p.ctx.getDriverDisplayStatusFromServiceOverview({operational_status:'confirmed',assignment_status:'accepted'},'aceptado'),'Confirmado');
 });
-test('real overview -> 0050 context -> adapter -> active render shows finalized 20,00 EUR as currency',async()=>{
+test('real overview preserves authorized final price; active render reserves one planned-price block',async()=>{
  const p=setup(),[service]=await p.load(),node=p.render(service);
  assert.deepEqual(JSON.parse(JSON.stringify(service.finalPrice)),{totalAmount:20,currencyCode:'EUR'});
  assert.equal(service.estimatedPrice.replace(/\u00a0/g,' '),'20,00 \u20ac');
- assert.match(text(node.querySelector('.driver-active-stats')),/20,00 \u20acPrecio definitivo/);assert.doesNotMatch(text(node),/Sin precio/);
+ assert.equal(node.querySelector('.driver-active-stats'),null);assert.match(text(node.querySelector('[aria-label="Precio previsto"]')),/Precio previsto no disponible/);
  assert.deepEqual(p.calls.map(c=>c.name),['get_driver_service_overview','get_service_financial_close_context']);
 });
 test('draft amount is never presented as finalized price',async()=>{
  const p=setup({price:{pricing_status:'draft',total_amount:20}}),[service]=await p.load();assert.equal(service.finalPrice,null);
- assert.match(text(p.render(service).querySelector('.driver-active-stats')),/Sin precio/);
+ assert.match(text(p.render(service)),/Precio previsto no disponible/);assert.doesNotMatch(text(p.render(service)),/Precio definitivo/);
 });
-test('zero finalized total is a real price; currency is used rather than assumed',async()=>{
+test('zero and foreign-currency finalized prices remain in the model without replacing the planned-price block',async()=>{
  for(const [amount,currency]of [[0,'EUR'],[20,'USD']]){const p=setup({price:{total_amount:amount,currency_code:currency}}),[service]=await p.load();
   assert.equal(service.finalPrice.totalAmount,amount);assert.equal(service.finalPrice.currencyCode,currency);
   const expected=new Intl.NumberFormat('es-ES',{style:'currency',currency}).format(amount).replace(/\u00a0|\u202f/g,' ');
-  assert.ok(text(p.render(service)).includes(expected));}
+  assert.ok(!text(p.render(service)).includes(expected));assert.match(text(p.render(service)),/Precio previsto no disponible/);}
 });
 test('price is display-only and context fields outside total/currency are discarded',async()=>{
- const p=setup(),[service]=await p.load(),node=p.render(service),stats=node.querySelector('.driver-active-stats');
+ const p=setup(),[service]=await p.load(),node=p.render(service),stats=node.querySelector('[aria-label="Precio previsto"]');
  assert.equal(stats.querySelector('input,select,textarea,button,[contenteditable]'),null);
  assert.doesNotMatch(node.innerHTML,/PRIVATE_|finalize_service_pricing|data-financial-kind="pricing"/);
  assert.doesNotMatch(JSON.stringify(service),/PRIVATE_|internal_margin|internal_cost|settlements|last_receipt|paid_amount|pending_amount/);
@@ -62,7 +62,7 @@ test('price is display-only and context fields outside total/currency are discar
 });
 test('failed, malformed, foreign or missing final-price responses never invent an amount or hide the service',async()=>{
  for(const options of [{failure:true},{price:{service_id:'foreign'}},{price:{total_amount:null}},{price:{total_amount:''}},{price:{total_amount:-1}},{price:{currency_code:null}},{price:{pricing_status:null}}]){
-  const p=setup(options),[service]=await p.load();assert.equal(service.finalPrice,null);assert.match(text(p.render(service)),/Sin precio/);
+  const p=setup(options),[service]=await p.load();assert.equal(service.finalPrice,null);assert.match(text(p.render(service)),/Precio previsto no disponible/);
  }
 });
 test('only operational accepted assignments request financial context; QA rows stay excluded',async()=>{

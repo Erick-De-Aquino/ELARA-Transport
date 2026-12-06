@@ -1314,3 +1314,19 @@
 .service-pricing-modal input { max-width: 100%; box-sizing: border-box; }
 .service-pricing-modal .modal__field { overflow-wrap: anywhere; }
 #service-detail-financial-edit:disabled { opacity: .45; cursor: not-allowed; filter: grayscale(1); }
+/* Compact live completion; fiscal exceptions stay explicit and cash is never assumed. */
+.driver-quick-close { width: min(100%, 440px); max-height: calc(var(--quick-viewport-height, 100dvh) - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); display: flex; flex-direction: column; }
+.driver-quick-close .modal__header { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; }
+.driver-quick-close .modal__header h2 { font-size: 1.1rem; }
+.driver-quick-close .modal__header button { width: auto; }
+.driver-quick-close .modal__body { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 16px; }
+.driver-quick-close form, .driver-quick-close [data-quick-change], .driver-quick-close [data-quick-exception-fields] { display: grid; gap: 12px; }
+.driver-quick-close [hidden] { display: none !important; }
+.driver-quick-close button, .driver-quick-close input, .driver-quick-close select { min-height: 44px; }
+.driver-quick-close input, .driver-quick-close textarea, .driver-quick-close select { width: 100%; min-width: 0; font: inherit; }
+.driver-quick-close textarea { min-height: 64px; }
+.driver-quick-close button { white-space: normal; overflow-wrap: anywhere; }
+.driver-quick-reference { color: var(--color-muted); overflow-wrap: anywhere; }
+.driver-quick-amount { margin: 8px 0; font-size: clamp(1.7rem, 8vw, 2.8rem); font-weight: 900; line-height: 1.15; overflow-wrap: anywhere; }
+.driver-quick-attestation { font-size: .88rem; line-height: 1.45; }
+.quick-close-backdrop { top: var(--quick-viewport-top, 0px); bottom: auto; height: var(--quick-viewport-height, 100dvh); padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); }

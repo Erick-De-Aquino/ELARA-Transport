@@ -6208,7 +6208,7 @@ async function advanceRealDriverServiceProgress(serviceId, targetStage) {
   }
 
   if (expectedStage === "finished") {
-    return window.ElaraFinancialClose.open("driver", serviceUuid);
+    return window.ElaraDriverQuickClose.open(serviceUuid);
   }
 
   advancingRealDriverServiceIds.add(service.id);
@@ -6655,7 +6655,6 @@ function renderActiveService(service) {
   const passengerPhone = service.passengerPhone || "";
   const passengerPhoneLabel = passengerPhone || "Telefono no informado";
   const passengerPhoneHref = formatPhoneHref(passengerPhone);
-  const collectionInfo = getDriverServiceCollectionInfo(service);
   const isRealProgressUpdating = Boolean(service.isRealDriverService && advancingRealDriverServiceIds.has(service.id));
   const sliderText = isRealProgressUpdating ? "Actualizando..." : activeState.sliderText;
 
@@ -6666,7 +6665,7 @@ function renderActiveService(service) {
       <section class="driver-active-hero driver-active-top">
         <div class="driver-active-hero__status">
           <h2>SERVICIO ACTIVO</h2>
-          <p>Iniciado a las ${escapeHtml(service.time)} &middot; ${escapeHtml(driverStatusLabels[getOperationalStatus(service)])}</p>
+          <p>Programado a las ${escapeHtml(service.time)} &middot; ${escapeHtml(driverStatusLabels[getOperationalStatus(service)])}</p>
         </div>
       </section>
 
@@ -6702,18 +6701,12 @@ function renderActiveService(service) {
             </div>
           </div>
 
-          <div class="driver-active-info driver-notes">
+          ${service.notes ? `<div class="driver-active-info driver-notes">
             <div>
               <span>Observaciones importantes</span>
-              <p>${escapeHtml(service.notes || "Sin observaciones.")}</p>
+              <p>${escapeHtml(service.notes)}</p>
             </div>
-          </div>
-
-          <div class="driver-active-stats" aria-label="Metricas del servicio">
-            <span><strong>${escapeHtml(service.passengers || "-")}</strong>Pasajeros</span>
-            <span><strong>${escapeHtml(service.luggage || "0")}</strong>Maletas</span>
-            <span><strong>${escapeHtml(collectionInfo.statAmount)}</strong>${escapeHtml(collectionInfo.statLabel)}</span>
-          </div>
+          </div>` : ""}
 
           ${renderDriverCollectionBlock(service)}
 

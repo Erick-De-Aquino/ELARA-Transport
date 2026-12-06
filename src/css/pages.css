@@ -2378,9 +2378,10 @@ body.driver-active-mode:has(#mis-servicios:not([hidden]) #driver-active-service:
   display: flex;
   flex-direction: column;
   gap: 0;
-  min-height: 100svh;
-  min-height: 100dvh;
-  padding: 0 0 max(22px, env(safe-area-inset-bottom));
+  height: 100svh;
+  height: 100dvh;
+  min-height: 0;
+  padding: env(safe-area-inset-top) 0 0;
   overflow-x: hidden;
   overflow-y: auto;
   border-radius: 0;
@@ -2406,9 +2407,11 @@ body.driver-active-mode:has(#mis-servicios:not([hidden]) #driver-active-service:
   flex: 1 1 auto;
   flex-direction: column;
   align-items: center;
-  justify-content: space-around;
+  justify-content: flex-start;
   gap: clamp(14px, 3dvh, 34px);
   min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   padding: clamp(10px, 2dvh, 24px) 0 clamp(12px, 2dvh, 24px);
 }
 
@@ -2941,8 +2944,9 @@ body.driver-active-mode:has(#mis-servicios:not([hidden]) #driver-active-service:
 }
 
 .driver-active-radar {
-  --driver-active-radar-size: 214px;
-  --driver-active-arrow-size: 120px;
+  --driver-active-radar-size: 64px;
+  --driver-active-arrow-size: 44px;
+  flex: 0 0 auto;
   position: relative;
   z-index: 1;
   display: grid;
@@ -3371,7 +3375,7 @@ body.driver-active-mode:has(#mis-servicios:not([hidden]) #driver-active-service:
   width: min(calc(100% - 44px), 398px);
   flex: 0 0 auto;
   margin: 0 auto;
-  padding: clamp(18px, 3dvh, 34px) 0 0;
+  padding: 10px 0 max(12px, env(safe-area-inset-bottom));
 }
 
 .driver-active-finish-slider {
@@ -3577,6 +3581,7 @@ body.driver-active-mode:has(#mis-servicios:not([hidden]) #driver-active-service:
 
 .driver-active-passenger__phone {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
   width: fit-content;
@@ -3587,8 +3592,8 @@ body.driver-active-mode:has(#mis-servicios:not([hidden]) #driver-active-service:
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 20px;
-  min-height: 24px;
+  min-width: 44px;
+  min-height: 44px;
   padding: 0;
   border: 0;
   background: transparent;

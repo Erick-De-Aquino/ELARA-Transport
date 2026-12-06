@@ -1,0 +1,98 @@
+{
+  "base_commit": "bbe588eaf3e7a2603cdac9fb0f5f066c41c65555",
+  "migration": "20261206101131_0071_driver_quick_close",
+  "sql_sha256": "9a2f6849337c6962aed87272bd0f0d32fa11918ec91d077afcffb1b702f72dfd",
+  "files": [
+    {
+      "file": "src/js/driver.js",
+      "sha256": "f08ac1b67e4747c455cf860990297483d3eba1e0d07f55267e2477a6df047293"
+    },
+    {
+      "file": "src/js/service-pricing.js",
+      "sha256": "b0a6ab1c210f9b7e46489199673da00cf3eb2e60ba42c0362d93dda8be85f42e"
+    },
+    {
+      "file": "src/css/pages.css",
+      "sha256": "c73bbd8d281241f6b2b030e37d29aef37d29461b4c88fbf88d72d7898f823687"
+    },
+    {
+      "file": "src/css/responsive.css",
+      "sha256": "5a1aa390c3c14ce60f62bea3eac36df187f4cbc793bafc21572768c3045a5339"
+    },
+    {
+      "file": "src/css/modals.css",
+      "sha256": "35cd2d77728f4e0c23110562af25bc7f012b73fde81fe17246186a44d76df5af"
+    },
+    {
+      "file": "supabase/migrations/20261206101131_0071_driver_quick_close.sql",
+      "sha256": "9a2f6849337c6962aed87272bd0f0d32fa11918ec91d077afcffb1b702f72dfd"
+    },
+    {
+      "file": "tests/driver-quick-close.test.cjs",
+      "sha256": "68bbb24314ab992b6447b4e6a303dfa415121090cd614947b2b5a148cef1f5ae"
+    },
+    {
+      "file": "tests/driver-quick-close.local.cjs",
+      "sha256": "9f8a8bc71801823d2e4c5e1a5791e35d326f7888bcdfeda4fc1ada8e2c3e58b1"
+    },
+    {
+      "file": "tests/driver-quick-close.visual.cjs",
+      "sha256": "bf2a5a6d08a10bfbcce62b33c20e5360aa0779c4de179d86712232c83d6e6d1f"
+    },
+    {
+      "file": "tests/driver-price.test.cjs",
+      "sha256": "152533529b0f1e97d7312e3019108d36a00f031b062f2b182028da4d2cc64070"
+    },
+    {
+      "file": "tests/financial-close.test.cjs",
+      "sha256": "afc01471122472c2c6bee884da710489c82e7aa06a84cd5f3ae5e7f9894983ff"
+    },
+    {
+      "file": "tests/pages-package.test.cjs",
+      "sha256": "c90c179ef0b083a2c04c099df703a96c08c0e8fc83656e1cbc7153174ae2a358"
+    },
+    {
+      "file": "docs/driver-quick-close-local.md",
+      "sha256": "1420f8f9950d0b874fc492d4a68d04e25c8c0501dc932352549d57ef31037043"
+    }
+  ],
+  "package": {
+    "pass": true,
+    "output": "dist/driver-quick-close-reviewed",
+    "files": 58,
+    "artifact_sha256": "93fe1916aaf7d01d529eaad66aeccf7eaf06313db46d0294ecd9303d067f4bff",
+    "source_commit": "bbe588eaf3e7a2603cdac9fb0f5f066c41c65555",
+    "untracked_required": []
+  },
+  "global": {
+    "tests": 1141,
+    "pass": 1141,
+    "fail": 0
+  },
+  "specific": {
+    "tests": 68,
+    "pass": 68,
+    "fail": 0
+  },
+  "native": {
+    "pass": true,
+    "native_cases": 27,
+    "production_connections": 0,
+    "version": "17.12"
+  },
+  "visual": {
+    "dimensions": 8,
+    "scenarios": 12,
+    "out": "C:\\Users\\erick\\AppData\\Local\\Temp\\elara-quick-close-visual-WRfHTe"
+  },
+  "protected": {
+    "references": 85,
+    "preexisting_untracked": 14,
+    "unchanged": true
+  },
+  "production_connections": 0,
+  "production_writes": 0,
+  "commits": 0,
+  "pushes": 0,
+  "deploys": 0
+}

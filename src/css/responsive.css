@@ -1086,8 +1086,8 @@
   }
 
   .driver-active-main {
-    gap: clamp(12px, 2dvh, 24px);
-    padding: clamp(8px, 1.5dvh, 16px) 0 clamp(10px, 2dvh, 18px);
+    gap: 8px;
+    padding: 8px 0;
   }
 
   .driver-active-card {
@@ -1096,8 +1096,8 @@
   }
 
   .driver-active-radar {
-    --driver-active-radar-size: 196px;
-    --driver-active-arrow-size: 112px;
+    --driver-active-radar-size: 56px;
+    --driver-active-arrow-size: 40px;
   }
 
   .driver-meta,

@@ -61,7 +61,7 @@ test('0050 UI: malformed financial response never confirms success',async()=>{
 test('0050 UI: static production wiring keeps completion legacy blocked and offers recovery from history',()=>{
  const html=fs.readFileSync('src/index.html','utf8');assert.ok(html.indexOf('js/financial-close.js')<html.indexOf('js/driver.js'));
  const driver=fs.readFileSync('src/js/driver.js','utf8'),module=fs.readFileSync('src/js/financial-close.js','utf8');
- assert.match(driver,/expectedStage === "finished"[\s\S]{0,120}ElaraFinancialClose.open/);assert.match(driver,/Consultar \/ reintentar cierre financiero/);
+ assert.match(driver,/expectedStage === "finished"[\s\S]{0,120}ElaraDriverQuickClose.open/);assert.match(driver,/Consultar \/ reintentar cierre financiero/);
  assert.doesNotMatch(module,/localStorage\s*[.\[]|complete_service|\.from\([^)]*\)\.(insert|update)|\balert\s*\(|\bconfirm\s*\(/);
 });
 

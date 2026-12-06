@@ -168,3 +168,90 @@ window.ElaraDriverPricing=(()=>{
  }
  return Object.freeze({context,execute,render});
 })();
+
+// 0071: one atomic server operation; persisted envelopes are retry instructions, not proof of cash.
+window.ElaraDriverQuickClose=(()=>{
+ const auth=()=>window.ElaraAuth,scope=()=>JSON.stringify([auth()?.getCurrentUser?.()?.supabaseUserId||auth()?.getCurrentUser?.()?.id,auth()?.getCurrentUser?.()?.appSessionId,auth()?.getActiveContext?.()]);
+ const key=id=>'elara.0071.close/'+scope()+'/'+id;
+ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const rpc=async(name,args)=>{const r=await window.ElaraSupabase.client.rpc(name,args);if(r.error)throw Object.assign(Error('Solicitud rechazada.'),{code:r.error.code});if(!r.data)throw Error('Resultado incierto.');return r.data;};
+ const read=id=>{const raw=window.sessionStorage.getItem(key(id));if(!raw)return null;try{const p=JSON.parse(raw);if(p.p_service_id!==id||!/^[a-f0-9-]{36}$/i.test(p.p_request_key))throw Error();return p;}catch{throw Error('Hay un intento pendiente de revisión. No registres otro cobro.');}};
+ let writing=false,dialog=null;
+ const rejected=e=>['22023','23514','23503','23505','40001','42501','28000','0A000','P0001'].includes(e?.code);
+ const message=e=>e.code==='40001'?'Los datos o la hora de confirmación han cambiado. Actualiza antes de continuar.':e.code==='42501'||e.code==='28000'?'La sesión no permite cerrar este servicio. Vuelve a entrar.':rejected(e)?'No se ha aplicado el cierre. Revisa el precio, la asignación y los requisitos fiscales.':'No se conoce el resultado. Consulta el estado antes de reintentar; no vuelvas a cobrar al cliente.';
+ function verified(r,id,k,p){if(r?.service_id!==id||r?.request_key!==k||r?.operational_status!=='completed'||!r.financial_pending&&(!r.price||!r.cash||r.cash.service_id!==id||Number(r.cash.total_amount)!==Number(r.price.final_total)))throw Error('Resultado incierto.');if(p&&(r.financial_pending!==(p.p_mode==='defer')||!r.financial_pending&&(Number(r.price.final_total)!==Number(p.p_changed?p.p_total:p.p_expected_planned)||Number(r.cash.amount_received)!==Number(p.p_received)||Number(r.cash.pending_amount)!==Number(r.price.final_total)-Number(p.p_received))))throw Error('Resultado incierto.');return r;}
+ async function execute(id,values,valid=()=>true){
+  if(writing)throw Error('Ya se está procesando el cierre.');writing=true;const owner=scope(),check=()=>{if(owner!==scope()||auth()?.getActiveContext?.()!=='conductor'||!valid())throw Error('La sesión o vista cambió.');};
+  try{
+   check();let p=read(id);
+   if(p){const receipt=await rpc('get_driver_quick_close_receipt',{p_service_id:id,p_request_key:p.p_request_key});check();if(receipt.status==='confirmed')return verified(receipt.result,id,p.p_request_key,p);if(receipt.status!=='not_found')throw Error('Resultado incierto.');}
+   if(!p){
+    const [c,v]=await Promise.all([rpc('get_service_price_lifecycle',{p_service_id:id}),rpc('get_service_edit_context',{p_service_id:id})]);check();
+    if(c.service_id!==id||c.operational_status!=='in_progress'||v.assignment_status!=='accepted')throw Error('Actualiza el servicio antes de cerrar.');
+    if(c.planned_total!==values.expected||v.version!==values.version||v.assignment_id!==values.assignment)throw Error('El servicio cambió. Actualiza antes de cerrar.');
+    const mode=values.mode||'full',changed=values.changed===true,reason=String(values.reason||'').trim();
+    if(mode!=='defer'&&(c.blocked_reason||c.pricing_status!=='draft'))throw Error('El cierre fiscal requiere revisión. Puedes finalizar dejando el cierre financiero pendiente.');
+    const total=mode==='defer'?null:window.ElaraServicePricing.total(changed?values.total:c.planned_total);
+    if(mode!=='defer'&&changed&&reason.length<10)throw Error('Indica un motivo de al menos 10 caracteres.');
+    const received=mode==='full'?total:mode==='partial'?window.ElaraServicePricing.total(values.received):'0.00';
+    if(mode!=='defer'&&(!['full','partial','unpaid','no_charge'].includes(mode)||mode==='full'&&Number(total)<=0||mode==='partial'&&!(Number(received)>0&&Number(received)<Number(total))||['partial','unpaid'].includes(mode)&&!values.paymentReason))throw Error('Revisa el importe recibido y su motivo.');
+    p={p_request_key:window.crypto.randomUUID(),p_service_id:id,p_expected_assignment:v.assignment_id,p_expected_version:v.version,p_expected_planned:c.planned_total,p_changed:changed,p_total:changed?total:null,p_reason:changed?reason:null,p_mode:mode,p_received:received,p_payment_reason:values.paymentReason||null,p_action_at:new Date().toISOString(),p_ordinary_no_advance:mode!=='defer'};
+    window.sessionStorage.setItem(key(id),JSON.stringify(p));
+   }
+   check();const r=await rpc('driver_quick_close_service',p);check();return verified(r,id,p.p_request_key,p);
+  }finally{writing=false;}
+ }
+ async function open(id,opener=document.activeElement){
+  if(writing||dialog)return;
+  const owner=scope(),route=window.location?.hash,valid=()=>owner===scope()&&auth()?.getActiveContext?.()==='conductor'&&window.location?.hash===route;
+  const element=document.createElement('div');element.className='modal-backdrop quick-close-backdrop';
+  element.innerHTML='<section class="modal driver-quick-close" role="dialog" aria-modal="true" aria-labelledby="quick-close-title"><header class="modal__header"><h2 id="quick-close-title">Finalizar servicio</h2><button class="button button--secondary" type="button" data-quick-close>Cerrar</button></header><div class="modal__body" data-quick-body><p role="status">Consultando servicio…</p></div></section>';
+  const previousOverflow=document.body.style.overflow;document.body.style.overflow='hidden';document.body.append(element);dialog=element;
+  const viewport=window.visualViewport,resize=()=>{element.style.setProperty('--quick-viewport-height',`${viewport?.height||window.innerHeight}px`);element.style.setProperty('--quick-viewport-top',`${viewport?.offsetTop||0}px`);};resize();viewport?.addEventListener('resize',resize);viewport?.addEventListener('scroll',resize);window.addEventListener('resize',resize);
+  const close=()=>{if(writing)return;viewport?.removeEventListener('resize',resize);viewport?.removeEventListener('scroll',resize);window.removeEventListener('resize',resize);window.removeEventListener('hashchange',invalidate);window.removeEventListener('elara:auth-session-updated',invalidate);element.remove();document.body.style.overflow=previousOverflow;dialog=null;if(opener?.isConnected)opener.focus?.();};
+  const invalidate=()=>{if(!valid()&&!writing)close();};window.addEventListener('hashchange',invalidate);window.addEventListener('elara:auth-session-updated',invalidate);
+  element.querySelector('[data-quick-close]').onclick=close;
+  element.querySelector('[data-quick-close]').focus();
+  element.onclick=e=>{if(e.target===element)close();};
+  element.onkeydown=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close();}if(e.key==='Tab'){const controls=[...element.querySelectorAll('button,input,textarea,select')].filter(n=>!n.disabled&&!n.closest('[hidden]')),first=controls[0],last=controls.at(-1);if(!controls.length){e.preventDefault();element.querySelector('[data-quick-status]')?.focus();}else if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}};
+  const body=element.querySelector('[data-quick-body]');
+  try{
+   let frozen=read(id);const [c,v]=await Promise.all([rpc('get_service_price_lifecycle',{p_service_id:id}),rpc('get_service_edit_context',{p_service_id:id})]);if(!valid()){close();return;}
+   if(!frozen&&(c.operational_status!=='in_progress'||c.pricing_status==='finalized')){body.innerHTML='<p>Este servicio requiere consultar su cierre existente.</p><button class="button button--secondary" type="button" data-existing>Consultar cierre</button>';body.querySelector('[data-existing]').onclick=()=>{close();void window.ElaraFinancialClose.open('driver',id);};return;}
+   const identity=window.ElaraDriver?.financialServiceIdentity?.(id)||{},money=n=>new Intl.NumberFormat('es-ES',{style:'currency',currency:c.currency_code||'EUR'}).format(Number(n));
+   const missing=c.planned_total===null||c.planned_total===undefined;
+   body.innerHTML=`<p class="driver-quick-reference">${esc(identity.number||'Servicio')} · ${esc(identity.customer||'')}</p><p class="driver-quick-amount">${missing?'Precio previsto no establecido':esc(money(c.planned_total))}</p><p>IVA incluido · efectivo</p>
+    <form novalidate><div data-quick-change hidden><label class="field">Nuevo precio final, IVA incluido<input name="total" inputmode="decimal" maxlength="18" autocomplete="off"></label><label class="field">Motivo del cambio<textarea name="reason" minlength="10" maxlength="2000"></textarea></label><button class="button button--secondary" type="button" data-quick-back>Volver sin guardar</button></div>
+    <p class="driver-quick-attestation">«Cobrado»: confirmo que recibí este efectivo y termino ahora un transporte ordinario sin anticipos.</p>
+    <p role="status" tabindex="-1" aria-live="polite" data-quick-status>${c.blocked_reason?'El registro definitivo requiere revisión fiscal. El precio previsto se conserva.':''}</p>
+    <button class="button button--primary" type="submit" data-quick-paid ${missing||c.blocked_reason||Number(c.planned_total)<=0?'disabled':''}>Cobrado</button>
+    <button class="button button--secondary" class="button button--secondary" type="button" data-quick-edit>Modificar precio</button>
+    <button class="button button--secondary" class="button button--secondary" type="button" data-quick-exception>Otro cobro / no cobrado</button>
+    <div data-quick-exception-fields hidden><p>Si no es un transporte terminado ahora, hay anticipos, otro medio de pago o dudas fiscales, deja el cierre financiero pendiente.</p><label class="field">Efectivo realmente recibido<input name="received" inputmode="decimal" autocomplete="off"></label><label class="field">Motivo<select name="paymentReason"><option value="customer_shortfall">Cliente no abona el total</option><option value="other">Otro motivo</option></select></label><button class="button button--secondary" type="button" data-quick-different>Confirmar este efectivo</button><button class="button button--secondary" type="button" data-quick-defer>Finalizar sin registrar efectivo; revisión pendiente</button></div></form>`;
+   const form=body.querySelector('form'),status=body.querySelector('[data-quick-status]'),change=form.querySelector('[data-quick-change]'),paid=form.querySelector('[data-quick-paid]');let changed=false;
+   const controls=()=>[...element.querySelectorAll('button,input,textarea,select')];
+   const preview=()=>{const n=changed?form.elements.total.value:c.planned_total;try{body.querySelector('.driver-quick-amount').textContent=money(window.ElaraServicePricing.total(n));paid.disabled=Boolean(c.blocked_reason)||Number(window.ElaraServicePricing.total(n))<=0; }catch{paid.disabled=true;}};
+   form.elements.total.oninput=preview;
+   form.querySelector('[data-quick-edit]').onclick=()=>{changed=true;change.hidden=false;form.elements.total.value=missing?'':String(c.planned_total);form.elements.reason.required=true;preview();form.elements.total.focus();};
+   form.querySelector('[data-quick-back]').onclick=()=>{changed=false;change.hidden=true;form.elements.reason.required=false;body.querySelector('.driver-quick-amount').textContent=missing?'Precio previsto no establecido':money(c.planned_total);paid.disabled=missing||Boolean(c.blocked_reason)||Number(c.planned_total)<=0;paid.focus();};
+   form.querySelector('[data-quick-exception]').onclick=()=>{form.querySelector('[data-quick-exception-fields]').hidden=false;form.querySelector('.driver-quick-attestation').textContent='Al confirmar el efectivo recibido, declaro ese importe y que termino ahora un transporte ordinario sin anticipos.';form.elements.received.focus();};
+   const send=async mode=>{
+    if(writing||!valid())return;controls().forEach(b=>b.disabled=true);status.textContent='Esperando confirmación del servidor…';status.focus();
+    try{
+     const r=await execute(id,{expected:c.planned_total,version:v.version,assignment:v.assignment_id,changed,total:form.elements.total.value,reason:form.elements.reason.value,mode,received:form.elements.received.value,paymentReason:form.elements.paymentReason.value},valid);
+     if(!valid()){close();return;}
+     body.innerHTML=`<h3 tabindex="-1">Cierre confirmado</h3><p role="status">${r.financial_pending?'Servicio finalizado. Cierre financiero pendiente; no se ha registrado efectivo.':`Efectivo registrado: ${esc(money(r.cash.amount_received))}. Pendiente: ${esc(money(r.cash.pending_amount))}.`}</p>`;
+     body.querySelector('h3').focus();
+     window.dispatchEvent(new window.CustomEvent('elara:service-admin-confirmed'));
+     try{await window.ElaraDriver?.refreshFinancialClose?.();}catch{body.insertAdjacentHTML('beforeend','<p>Actualización de la vista pendiente. El cierre ya está confirmado.</p>');}
+    }catch(e){if(valid()){frozen=read(id);status.textContent=frozen?message(e):(e.code?message(e):e.message)+' No se ha enviado ningún cierre.';if(rejected(e)&&frozen){const receipt=await rpc('get_driver_quick_close_receipt',{p_service_id:id,p_request_key:frozen.p_request_key}).catch(()=>null);if(receipt?.status==='not_found'){window.sessionStorage.removeItem(key(id));frozen=null;}}if(frozen){for(const b of form.querySelectorAll('button'))b.hidden=true;const retry=document.createElement('button');retry.type='button';retry.className='button button--secondary';retry.textContent='Consultar resultado / reintentar el mismo cierre';retry.onclick=()=>void send(mode);form.append(retry);}}}
+    finally{element.querySelector('[data-quick-close]').disabled=false;if(!read(id)){controls().forEach(b=>b.disabled=false);if(changed)preview();else paid.disabled=missing||Boolean(c.blocked_reason)||Number(c.planned_total)<=0;}else for(const b of form.querySelectorAll('button'))if(!b.hidden)b.disabled=false;if(!valid())close();}
+   };
+   form.onsubmit=e=>{e.preventDefault();void send('full');};
+   form.querySelector('[data-quick-different]').onclick=()=>{const n=Number(String(form.elements.received.value).replace(',','.')),total=Number(changed?String(form.elements.total.value).replace(',','.'):c.planned_total);if(form.elements.received.value.trim()===''){status.textContent='Indica el efectivo realmente recibido.';return;}void send(n===0?(total===0?'no_charge':'unpaid'):n===total?'full':'partial');};
+   form.querySelector('[data-quick-defer]').onclick=()=>void send('defer');
+   if(frozen){for(const b of form.querySelectorAll('button'))b.hidden=true;const retry=document.createElement('button');retry.type='button';retry.className='button button--secondary';retry.textContent='Consultar resultado / reintentar el mismo cierre';retry.onclick=()=>void send(frozen.p_mode);form.append(retry);status.textContent='Existe un cierre enviado. Consulta su resultado; no registres un nuevo cobro.';retry.focus();}else paid.focus();
+  }catch(e){body.textContent=message(e);element.querySelector('[data-quick-close]').focus();}
+ }
+ return Object.freeze({open,execute,message});
+})();
