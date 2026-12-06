@@ -953,7 +953,7 @@ function bindDriverEvents() {
     const serviceId = action.dataset.serviceId;
 
     if (action.dataset.driverAction === "accept") {
-      void acceptDriverAssignment(serviceId);
+      void acceptDriverAssignment(serviceId, action.dataset.assignmentId, action.dataset.acceptanceVersion);
       return;
     }
 
@@ -6002,7 +6002,7 @@ function getRealDriverServicePrimaryAction(service) {
     const isAccepting = acceptingRealDriverServiceIds.has(service.id);
     const label = isAccepting ? "Aceptando..." : "Aceptar servicio";
 
-    return `<button class="button button--primary driver-button" type="button" data-driver-action="accept" data-service-id="${escapeHtml(service.id)}" ${isAccepting ? 'disabled aria-disabled="true" aria-busy="true"' : ""}>${escapeHtml(label)}</button>`;
+    return `<button class="button button--primary driver-button" type="button" data-driver-action="accept" data-service-id="${escapeHtml(service.id)}" data-assignment-id="${escapeHtml(service.assignmentId || '')}" data-acceptance-version="${escapeHtml(service.acceptanceVersion || '')}" ${isAccepting ? 'disabled aria-disabled="true" aria-busy="true"' : ""}>${escapeHtml(label)}</button>`;
   }
 
   if (canRealDriverServiceStart(service)) {
@@ -9592,10 +9592,18 @@ function canAdvanceCentralDriverStage(currentStage, nextStage) {
   return currentIndex >= 0 && nextIndex === currentIndex + 1;
 }
 
-async function acceptDriverAssignment(serviceId) {
+async function acceptDriverAssignment(serviceId, assignmentId, acceptanceVersion) {
   const driverService = getServiceById(serviceId);
 
+  if ((assignmentId !== undefined || acceptanceVersion !== undefined) && !driverService?.isRealDriverService) {
+    window.ElaraNotifications.showToast('La asignación mostrada ha cambiado. Actualiza y revisa el servicio antes de aceptar.', 'warning');
+    return;
+  }
   if (driverService?.isRealDriverService) {
+    if (assignmentId !== driverService.assignmentId || acceptanceVersion !== driverService.acceptanceVersion) {
+      window.ElaraNotifications.showToast('La asignación mostrada ha cambiado. Actualiza y revisa el servicio antes de aceptar.', 'warning');
+      return;
+    }
     await acceptRealDriverService(driverService);
     return;
   }
@@ -9633,8 +9641,8 @@ async function acceptRealDriverService(service) {
     return;
   }
 
-  if (service.status !== "asignado" || normalizeDriverCode(service.assignmentStatus) !== "pending_acceptance") {
-    window.ElaraNotifications.showToast("Este servicio ya no esta pendiente de aceptacion.", "warning");
+  if (service.endedAt || service.status !== "asignado" || normalizeDriverCode(service.assignmentStatus) !== "pending_acceptance") {
+    window.ElaraNotifications.showToast('La asignación mostrada no está vigente para aceptar. Actualiza y revisa el servicio.', 'warning');
     return;
   }
 
@@ -9653,7 +9661,7 @@ async function acceptRealDriverService(service) {
   renderDriverServices();
 
   try {
-    if(!service.acceptanceVersion)throw {code:'40001',message:'Conditions changed; refresh and review.'};
+    if(!service.assignmentId || !service.acceptanceVersion)throw {code:'40001',message:'Conditions changed; refresh and review.'};
     const { error } = await window.ElaraSupabase.client.rpc("accept_driver_service_versioned", {
       p_service_id: serviceUuid,
       p_assignment_id:service.assignmentId,
@@ -9676,7 +9684,7 @@ async function acceptRealDriverService(service) {
       serviceId: service.id,
       serviceUuid,
     });
-    if(error?.code==='40001'){
+    if(error?.code==='40001' || (error?.code==='42501' && /Own current assignment required/i.test(error?.message||''))){
       try{
         driverServices = await loadDriverServices({force:true});
         window.ElaraNotifications.showToast('Las condiciones han cambiado. Revisa los datos actualizados antes de aceptar.', 'warning');
@@ -9720,7 +9728,7 @@ function getAcceptDriverServiceErrorMessage(error) {
     return "No se encontro el servicio seleccionado.";
   }
 
-  return "No se pudo aceptar el servicio. Intentalo de nuevo.";
+  return "No se puede confirmar la aceptación. Actualiza el portal y consulta el estado antes de volver a intentarlo.";
 }
 function requestDriverAssignmentRejection(serviceId) {
   if (!isDriverUsingCentralServices) {
@@ -9909,7 +9917,7 @@ async function fetchDriverServiceOverview() {
     throw error;
   }
 
-  const rows = (Array.isArray(data) ? data : []).filter(window.ElaraOperationalData.isOperationalRecord);
+  const rows = selectDriverServiceOverviewRows((Array.isArray(data) ? data : []).filter(window.ElaraOperationalData.isOperationalRecord));
   const itineraries=await window.ElaraOperationalData.readServiceItineraries(rows.map(row=>row.service_id));
   return Promise.all(rows.map(async (row) => {
     const version=await fetchDriverAcceptanceVersion(row);
@@ -9926,8 +9934,25 @@ async function fetchDriverServiceOverview() {
   }));
 }
 
+function selectDriverServiceOverviewRows(rows) {
+  const groups = new Map();
+  for (const row of rows) {
+    if (!groups.has(row.service_id)) groups.set(row.service_id, []);
+    groups.get(row.service_id).push(row);
+  }
+  return [...groups.values()].flatMap(group => {
+    const current = group.filter(row => !row.ended_at && ['pending_acceptance', 'accepted'].includes(row.assignment_status));
+    if (current.length > 1) throw new Error('No se pudo identificar una asignación vigente única. Actualiza el portal; si persiste, solicita revisión administrativa.');
+    if (current.length === 1) return current;
+    // The RPC also returns previously accepted assignments. They are history,
+    // never an alternative assignment for operating a service still in progress.
+    const history = group.filter(row => ['completed', 'cancelled', 'no_show', 'not_performed'].includes(row.operational_status));
+    return history.sort((a,b) => String(b.ended_at || b.assigned_at || '').localeCompare(String(a.ended_at || a.assigned_at || '')) || String(b.assignment_id).localeCompare(String(a.assignment_id))).slice(0,1);
+  });
+}
+
 async function fetchDriverAcceptanceVersion(row){
-  if(row.assignment_status!=='pending_acceptance')return null;
+  if(row.ended_at || row.assignment_status!=='pending_acceptance')return null;
   try{
     const {data,error}=await window.ElaraSupabase.client.rpc('get_service_edit_context',{p_service_id:row.service_id});
     if(error||!data?.version||data.assignment_id!==row.assignment_id||data.assignment_status!=='pending_acceptance'||Date.parse(data.scheduled_start_at)!==Date.parse(row.scheduled_start_at))return null;

@@ -4,9 +4,9 @@ const {parseHTML}=require(path.join(process.env.ELARA_PGLITE_ROOT,'linkedom'));
 const source=fs.readFileSync('src/js/driver.js','utf8'),html=fs.readFileSync('src/index.html','utf8');
 const id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
 const overview={service_id:id,human_code:'SRV-TEST',service_type:'transfer',operational_status:'in_progress',assignment_status:'accepted',assignment_id:'assignment',scheduled_start_at:'2026-11-07T12:00:00Z',driver_stage:'on_way',origin_address:'Origin',destination_address:'Destination',primary_passenger_name:'Passenger'};
-function setup({price={},row={},failure=false,rows,stops=[]}={}){
+function setup({price={},row={},failure=false,rows,stops=[],expectedIds=[id]}={}){
  const {window,document}=parseHTML(html),calls=[];
- window.ElaraOperationalData={isOperationalRecord:r=>!r.excluded,readServiceItineraries:async ids=>{assert.deepEqual(Array.from(ids),rows?.every(r=>r.excluded)?[]:[id]);return new Map([[id,stops.map(address=>({address}))]]);},serviceLocationText:p=>p.address||p.label};
+ window.ElaraOperationalData={isOperationalRecord:r=>!r.excluded,readServiceItineraries:async ids=>{assert.deepEqual(Array.from(ids),rows?.every(r=>r.excluded)?[]:expectedIds);return new Map([[id,stops.map(address=>({address}))]]);},serviceLocationText:p=>p.address||p.label};
  // Administrative/demo data must never override the real service's price.
  window.ElaraServicesMock={services:[{serviceId:id,financial:{totalPrice:99999}}]};
  window.ElaraServices={calculateServiceFinancialSummary:()=>{throw Error('Real price must not use demo/admin summary');}};
@@ -66,11 +66,12 @@ test('failed, malformed, foreign or missing final-price responses never invent a
  }
 });
 test('only operational accepted assignments request financial context; QA rows stay excluded',async()=>{
- for(const row of [{assignment_status:'pending_acceptance'},{assignment_status:'ended',operational_status:'cancelled'},{ended_at:'2026-11-07T10:00:00Z'}]){
+ for(const row of [{assignment_status:'pending_acceptance'},{assignment_status:'ended',operational_status:'cancelled'}]){
   const p=setup({row}),[service]=await p.load();assert.equal(service.finalPrice,null);assert.equal(p.calls.filter(c=>c.name==='get_service_financial_close_context').length,0);
   assert.equal(p.calls.length,row.assignment_status==='pending_acceptance'?3:1);
   if(row.assignment_status==='pending_acceptance'){assert.equal(service.acceptanceVersion,'local-version');assert.equal(service.notes,'Local instructions');}
  }
+ const ended=setup({row:{ended_at:'2026-11-07T10:00:00Z'},expectedIds:[]});assert.equal((await ended.load()).length,0);assert.deepEqual(ended.calls.map(c=>c.name),['get_driver_service_overview']);
  const p=setup({rows:[{...overview,excluded:true}]});assert.equal((await p.load()).length,0);assert.equal(p.calls.length,1);
 });
 
