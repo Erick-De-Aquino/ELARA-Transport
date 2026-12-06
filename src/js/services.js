@@ -5948,8 +5948,8 @@ function operationalServicesLayout({filters,notice}) {
       <div class="list-toolbar__actions">${operationalServiceCreateButton?'':'<button type="button" class="button button--primary" data-service-admin-action="create">Nuevo servicio</button>'}
         <button type="button" class="button button--secondary" data-operational-retry>Actualizar</button></div>
     </div>
-    <div class="services-search-toolbar"><div class="services-state-chips" role="group" aria-label="Grupo de servicios">${operationalServiceGroups.map(([key,label])=>`<button type="button" class="button button--compact button--secondary" data-service-group="${key}" aria-pressed="${operationalServiceGroup.value===key}">${label}</button>`).join('')}</div>
-      <label class="field field--search services-general-search">Buscar servicios<input type="search" data-operational-search placeholder="Número, cliente, conductor, origen o destino"></label></div>
+    <div class="services-search-toolbar"><label class="field field--search services-general-search"><span class="services-search-label">Buscar servicios</span><input type="search" data-operational-search placeholder="Número, cliente, conductor, origen o destino"></label>
+      <div class="services-state-chips" role="group" aria-label="Grupo de servicios">${operationalServiceGroups.map(([key,label])=>`<button type="button" class="button button--compact button--secondary" data-service-group="${key}" aria-pressed="${operationalServiceGroup.value===key}">${label}</button>`).join('')}</div></div>
     <div class="services-list-wrapper"><div class="services-list-header services-list-grid" aria-hidden="true"><span></span><span>Servicio / fecha</span><span>Tipo</span><span>Cliente</span><span>Ruta</span><span>Operación / asignación</span><span>Finanzas</span><span>Acciones</span></div>
       <div class="services-list" data-operational-results></div></div>
     <div class="cash-pagination"><p data-operational-page aria-live="polite"></p><button type="button" class="button button--secondary" data-operational-prev>Anterior</button><button type="button" class="button button--secondary" data-operational-next>Siguiente</button></div>
