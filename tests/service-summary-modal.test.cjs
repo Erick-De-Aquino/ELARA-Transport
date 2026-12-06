@@ -21,7 +21,7 @@ test('original modal renders fresh identity, passenger, separate addresses, curr
 });
 test('financial, assignment and operational states remain separate; financial amounts use only stored fields',async()=>{
  const h=summary();Object.assign(h.tables.services[0],{operational_status:'completed'});await h.show();await h.open();
- assert.equal(h.text('status'),'Completado');assert.equal(h.text('assignment-status'),'Aceptada');assert.match(h.text('financial-total'),/20,00/);assert.match(h.text('financial-paid'),/0,00/);assert.equal(h.text('financial-status'),'Pendiente');assert.equal(h.text('financial-close'),'Cierre financiero pendiente');
+ assert.equal(h.text('status'),'Completado');assert.match(h.text('assignment-status'),/No determinado/);assert.match(h.text('financial-total'),/20,00/);assert.match(h.text('financial-paid'),/0,00/);assert.equal(h.text('financial-status'),'Pendiente');assert.equal(h.text('financial-close'),'Cierre financiero pendiente');
  const price=h.document.getElementById('service-detail-financial-edit'),close=h.document.getElementById('service-detail-payment-register');assert.equal(price.dataset.financialKind,'pricing');assert.equal(close.dataset.financialKind,'admin');assert.equal(close.dataset.financialId,uuid(1));assert.equal(h.document.getElementById('service-detail-writeoff').disabled,true);
  assert.equal(h.document.getElementById('service-detail-edit').disabled,true);
 });

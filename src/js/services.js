@@ -6208,6 +6208,7 @@ async function openOperationalServiceDetail(id,isCurrent=()=>true,viewId='servic
   for(const key of ['summary-service-assignment-status-field','summary-service-passenger-field','summary-service-financial-section','service-detail-view-actions'])document.getElementById(key).hidden=false;
   const status=document.getElementById('service-detail-operational-status');status.setAttribute('role','status');status.textContent='Cargando detalle real…';
   operationalServiceDetailText('uuid',id);
+  const executionTrace=document.getElementById('summary-service-execution-trace');if(executionTrace){executionTrace.textContent='Pendiente de consulta';executionTrace.closest('details').open=false;}
   try {
     await op.loadIdentity();if(!state.valid())return;
     const service=op.getCollection('services').find(r=>r.id===id&&op.isOperationalRecord(r)&&!r.deleted_at);
@@ -6215,12 +6216,13 @@ async function openOperationalServiceDetail(id,isCurrent=()=>true,viewId='servic
     const related=async table=>(await op.readAll(table,'id',{column:'service_id',values:[id]})).filter(r=>r.service_id===id&&op.isOperationalRecord(r));
     const financial=Promise.allSettled([related('service_financials'),related('service_payments'),service.operational_status==='completed'?
       op.shareRead('financial-close-context',{serviceId:id},()=>window.ElaraFinancialClose.context(id)):Promise.resolve(null),window.ElaraDriverPricing?window.ElaraDriverPricing.context(id):Promise.resolve(null)]);
-    const [passengers,locations,assignments,economics]=await Promise.all([related('service_passengers'),related('service_locations'),related('service_assignments'),financial]);
+    const [passengers,locations,assignments,economics,closures]=await Promise.all([related('service_passengers'),related('service_locations'),related('service_assignments'),financial,service.operational_status==='completed'?related('service_closures').catch(()=>null):Promise.resolve([])]);
     if(!state.valid())return;
     const date=service.scheduled_start_at?new Date(service.scheduled_start_at):null;
     const customer=op.getCollection('customers').find(r=>r.id===service.customer_id);
     const current=assignments.filter(a=>!a.ended_at&&['pending_acceptance','accepted','reassignment_required'].includes(a.assignment_status));
-    const assignment=current.length===1?current[0]:null;
+    const execution=getOperationalServiceExecution(service,assignments,closures);
+    const assignment=execution.assignment;
     const driver=op.getCollection('drivers').find(r=>r.id===assignment?.driver_id),vehicle=op.getCollection('vehicles').find(r=>r.id===assignment?.vehicle_id);
     const person=driver?op.personName(driver.person_id):null;
     const assignmentLabels={pending_acceptance:'Pendiente de aceptación',accepted:'Aceptada',reassignment_required:'Reasignación requerida',rejected:'Rechazada',expired:'Caducada',ended:'Finalizada',cancelled:'Cancelada'};
@@ -6230,9 +6232,9 @@ async function openOperationalServiceDetail(id,isCurrent=()=>true,viewId='servic
       date:date&&Number.isFinite(date.getTime())?operationalServiceDetailDate.format(date):null,
       time:date&&Number.isFinite(date.getTime())?operationalServiceDetailTime.format(date):null,
       client:customer?op.customerName(customer):'Cliente no disponible',status:operationalServiceStates[service.operational_status]?.[0]||service.operational_status,
-      collaborator:assignment?(person&&person!=='No disponible'?`${driver.human_code||assignment.driver_id} · ${person}`:assignment.driver_id):'Sin asignación actual',
-      'assignment-status':assignment?assignmentLabels[assignment.assignment_status]:current.length>1?'Asignación actual ambigua; revisar':lastAssignment?`Sin asignación actual · Último registro: ${assignmentLabels[lastAssignment.assignment_status]||lastAssignment.assignment_status} (${lastAssignment.id})`:'Sin asignación actual',
-      vehicle:assignment?(vehicle?[vehicle.human_code,vehicle.plate_normalized,vehicle.brand,vehicle.model].filter(Boolean).join(' · '):assignment.vehicle_id):'Sin asignación actual',
+      collaborator:assignment?(person&&person!=='No disponible'?person:'No determinado'):execution.historical?'No determinado':'Sin asignación actual',
+      'assignment-status':assignment?(execution.historical?'Finalizada · Sin asignación vigente':assignmentLabels[assignment.assignment_status]):execution.historical?'No determinado · Sin evidencia de ejecución inequívoca':current.length>1?'Asignación actual ambigua; revisar':lastAssignment?`Sin asignación actual · Último registro: ${assignmentLabels[lastAssignment.assignment_status]||lastAssignment.assignment_status}`:'Sin asignación actual',
+      vehicle:assignment?(vehicle?[vehicle.plate_normalized,vehicle.brand,vehicle.model].filter(Boolean).join(' · '):'No determinado'):execution.historical?'No determinado':'Sin asignación actual',
       notes:service.notes||'Sin observaciones',passenger:passengers.length?passengers.sort((a,b)=>Number(b.is_primary)-Number(a.is_primary)||String(a.id).localeCompare(String(b.id))).map(p=>[p.display_name,p.phone,p.email,p.notes?`Notas del pasajero: ${p.notes}`:null].filter(Boolean).join(' · ')).join(' / '):'Sin pasajeros registrados'};
     for(const kind of ['origin','destination']){
       const values=locations.filter(l=>l.location_type===kind);
@@ -6241,6 +6243,17 @@ async function openOperationalServiceDetail(id,isCurrent=()=>true,viewId='servic
     }
     for(const [name,value]of Object.entries(fields))operationalServiceDetailText(name,value);
     document.getElementById('summary-service-status').parentElement.querySelector('dt').textContent='Estado operativo';
+    const responsible=document.getElementById('summary-service-collaborator');
+    responsible.parentElement.querySelector('dt').textContent=driver?.driver_type==='external_collaborator'?'Colaborador externo':execution.historical?'Conductor que realizó el servicio':'Conductor';
+    const trace=document.getElementById('summary-service-execution-trace');
+    if(trace){
+      const evidence=assignment?['Asignación: '+assignment.id,'Conductor: '+assignment.driver_id,'Vehículo: '+assignment.vehicle_id,execution.closure?'Cierre: '+execution.closure.id+' · '+execution.closure.closed_at:null].filter(Boolean).join(' · '):'No hay evidencia inequívoca para identificar la ejecución.';
+      const history=assignments.slice().sort((a,b)=>String(a.assigned_at||a.created_at||'').localeCompare(String(b.assigned_at||b.created_at||''))).map(a=>{
+       const d=op.getCollection('drivers').find(d=>d.id===a.driver_id),v=op.getCollection('vehicles').find(v=>v.id===a.vehicle_id),name=d&&op.personName(d.person_id);
+       return [a.id===assignment?.id?(execution.historical?'Ejecución acreditada':'Asignación vigente'):'Registro anterior',a.id,name&&name!=='No disponible'?name:a.driver_id,v?.plate_normalized||a.vehicle_id,assignmentLabels[a.assignment_status]||a.assignment_status,'Asignada: '+(a.assigned_at||'No registrada'),'Aceptada: '+(a.accepted_at||'No registrada'),'Finalizada: '+(a.ended_at||'No registrada')].join(' · ');
+      });trace.textContent=evidence+(history.length?' · Historial de asignaciones: '+history.join(' / '):'');
+    }
+
     const stops=op.orderedServiceStops(locations),stopView=document.getElementById('summary-service-stops');
     stopView.innerHTML=stops.length?`<ol>${stops.map(l=>`<li>${serviceAdminEscape(op.serviceLocationText(l))}</li>`).join('')}</ol>`:'Sin paradas intermedias';
     for(const kind of ['origin','destination']){
@@ -6259,9 +6272,19 @@ async function openOperationalServiceDetail(id,isCurrent=()=>true,viewId='servic
     state.loaded=true;status.textContent='Lectura operativa actual · Fechas y horas en Europe/Madrid.';
     if(document.getElementById('service-operational-history').open)void loadOperationalServiceHistory(state);
   }catch(error){if(state.valid()){
-    for(const node of modal.querySelectorAll('dd'))node.textContent='No disponible';operationalServiceDetailText('uuid',id);
+    for(const node of modal.querySelectorAll('dd'))node.textContent='No disponible';operationalServiceDetailText('uuid',id);if(executionTrace)executionTrace.textContent='No disponible';
     status.setAttribute('role','alert');status.textContent='No se pudo cargar el detalle. Cierra y vuelve a abrir para reintentar.';
   }}
+}
+function getOperationalServiceExecution(service, assignments, closures) {
+ const current=assignments.filter(a=>a.service_id===service.id&&!a.ended_at&&['pending_acceptance','accepted','reassignment_required'].includes(a.assignment_status));
+ if(service.operational_status!=='completed')return {assignment:current.length===1?current[0]:null,historical:false,ambiguous:current.length>1};
+ const completed=(closures||[]).filter(c=>c.service_id===service.id&&c.closure_type==='completed');
+ if(completed.length!==1)return {assignment:null,historical:true};
+ const closure=completed[0],linked=assignments.filter(a=>a.service_id===service.id&&a.id===closure.assignment_id);
+ const a=linked.length===1?linked[0]:null;
+ const reliable=a&&a.driver_id&&a.vehicle_id&&a.assignment_status==='ended'&&Number.isFinite(Date.parse(a.accepted_at))&&Number.isFinite(Date.parse(a.ended_at))&&Number.isFinite(Date.parse(closure.closed_at))&&Date.parse(a.accepted_at)<=Date.parse(closure.closed_at)&&(!closure.closed_by_driver_id||closure.closed_by_driver_id===a.driver_id);
+ return {assignment:reliable?a:null,historical:true,closure:reliable?closure:null};
 }
 async function loadOperationalServiceHistory(state) {
   if(!state?.loaded||!state.valid()||operationalServiceDetail!==state||state.historyPending||state.historyStatus==='loaded')return;

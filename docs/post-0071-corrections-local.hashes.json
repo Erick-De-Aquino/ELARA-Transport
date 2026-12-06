@@ -1,0 +1,118 @@
+{
+  "base_commit": "f168163a6d99c4c5f3275403892585e349354216",
+  "migration": "20261206124517_0072_driver_service_contact",
+  "sql_sha256": "bc26b28fe180991dc11bea01ebc7c6353bb954996189341000596b5e8d9b11f0",
+  "files": [
+    {
+      "file": "src/css/pages.css",
+      "sha256": "cac68a2f49634f226f2a9087ef9b9d69f410e4231e11761d15c32ec6325f20f8"
+    },
+    {
+      "file": "src/index.html",
+      "sha256": "e65df462a0d5504000368ea08233b7eb7fb5c62899e450316a2e7bc35911b5ae"
+    },
+    {
+      "file": "src/js/driver.js",
+      "sha256": "6709bc2f212b6176afe02409bf4d153b0d47fa4e781c186403810fd093d23d14"
+    },
+    {
+      "file": "src/js/service-pricing.js",
+      "sha256": "32f50f9ecc8931056817132e0891b5f9b7b2706b2ae2b670291dff3625b1900c"
+    },
+    {
+      "file": "src/js/services.js",
+      "sha256": "5a7755eebfc3ac8f53c10ae620deed16db781a4502a2d9a8a274d9650daf2a72"
+    },
+    {
+      "file": "tests/driver-price.test.cjs",
+      "sha256": "7eaa041a62188fdc0a54a077d651ff907d84890f4188d30342cd8aa78e0e2d91"
+    },
+    {
+      "file": "tests/driver-quick-close.test.cjs",
+      "sha256": "f9e2d860c5a7b209fbe4f013381a87a895454326af70e15d931e424fcaf363d6"
+    },
+    {
+      "file": "tests/driver-quick-close.visual.cjs",
+      "sha256": "57611170400e3f60c390d71afd0e14e129d6d528a5a355d5faac09e3f1f16c9b"
+    },
+    {
+      "file": "tests/service-summary-modal.test.cjs",
+      "sha256": "932e48496e0d4ac09d15210b7efb4539f50e3cb20ce537858f17168f26043b3d"
+    },
+    {
+      "file": "tests/services-presentation.visual.cjs",
+      "sha256": "2b298b70a32259a9dabbe70b68e24c9a00a1ba5d2f9283e729ed8fa443b493ae"
+    },
+    {
+      "file": "supabase/migrations/20261206124517_0072_driver_service_contact.sql",
+      "sha256": "bc26b28fe180991dc11bea01ebc7c6353bb954996189341000596b5e8d9b11f0"
+    },
+    {
+      "file": "tests/post0071-contact.local.cjs",
+      "sha256": "35f6d284cd3cf8d82a29bfd49bdfad00470a837420a52620fe93bcd88df73d2c"
+    },
+    {
+      "file": "tests/post0071-presentation.test.cjs",
+      "sha256": "39312c845bf91dbc01e8e4078ed8fe44f2e8da65eec05225edd92ca853a352da"
+    },
+    {
+      "file": "docs/post-0071-corrections-local.md",
+      "sha256": "8b89ed625fdcfdf320f7f6b2522f02709c9cb7ea6400b0bddc50d7920089f9b9"
+    }
+  ],
+  "package": {
+    "pass": true,
+    "output": "dist/post0071-reviewed",
+    "files": 58,
+    "artifact_sha256": "368d8a309a41415ba2eb6fe09d06c45137f6ce7ece6e74571c9b6b9a2e11f37d",
+    "source_commit": "f168163a6d99c4c5f3275403892585e349354216",
+    "untracked_required": []
+  },
+  "global": {
+    "tests": 1158,
+    "pass": 1158,
+    "fail": 0
+  },
+  "specific": {
+    "tests": 117,
+    "pass": 117,
+    "fail": 0
+  },
+  "native": {
+    "contact": {
+      "pass": true,
+      "native_cases": 10,
+      "production_connections": 0,
+      "version": "17.12"
+    },
+    "quick": {
+      "pass": true,
+      "native_cases": 27,
+      "production_connections": 0,
+      "version": "17.12"
+    }
+  },
+  "visual": {
+    "driver_dimensions": 8,
+    "driver_scenarios": 12,
+    "driver_out": "C:\\Users\\erick\\AppData\\Local\\Temp\\elara-quick-close-visual-JQMCzM",
+    "admin_scenarios": 34,
+    "historical_execution_scenarios": 6,
+    "admin_out": "C:\\Users\\erick\\AppData\\Local\\Temp\\elara-phase1a-A5Zsbs"
+  },
+  "protected": {
+    "tracked_unchanged": 451,
+    "untracked_unchanged": 14
+  },
+  "future_git_filters": {
+    "files_requiring_byte_preservation": [
+      "tests/service-summary-modal.test.cjs",
+      "tests/services-presentation.visual.cjs"
+    ]
+  },
+  "production_connections": 0,
+  "production_business_writes": 0,
+  "commits": 0,
+  "pushes": 0,
+  "deploys": 0
+}

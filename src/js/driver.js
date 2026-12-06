@@ -5803,8 +5803,8 @@ function renderServiceCard(service, variant) {
   `;
 }
 
-function renderDriverCollectionBlock(service) {
-  if(service?.isRealDriverService)return renderDriverPlannedPrice(service);
+function renderDriverCollectionBlock(service, compact = false) {
+  if(service?.isRealDriverService)return renderDriverPlannedPrice(service, compact);
   const collectionInfo = getDriverServiceCollectionInfo(service);
 
   if (!collectionInfo.visible) {
@@ -5819,11 +5819,11 @@ function renderDriverCollectionBlock(service) {
   `;
 }
 
-function renderDriverPlannedPrice(service){
+function renderDriverPlannedPrice(service, compact = false){
   if(!service?.isRealDriverService)return '';
   const p=service.plannedPrice;
-  const text=p?.notEstablished?'Precio previsto no establecido':p&&p.totalAmount!==null?'Precio previsto: '+formatDriverFinalPrice(p)+' · IVA incluido':'Precio previsto no disponible; consulta pendiente';
-  return `<section class="driver-collection-card" aria-label="Precio previsto"><p>${escapeHtml(text)}</p></section>`;
+  const text=p?.notEstablished?'Precio previsto no establecido':p&&p.totalAmount!==null?'Precio previsto: '+formatDriverFinalPrice(p)+(compact?'':' · IVA incluido'):'Precio previsto no disponible; consulta pendiente';
+  return `<section class="driver-collection-card${compact?' driver-collection-card--compact':''}" aria-label="Precio previsto"><p>${escapeHtml(text)}</p></section>`;
 }
 
 function getDriverServiceCollectionInfo(service) {
@@ -6652,7 +6652,7 @@ function renderActiveService(service) {
 
   const activeState = getActiveServiceState(service);
   const pendingItinerary = getActiveItineraryItems(service, activeState);
-  const passengerPhone = service.passengerPhone || "";
+  const passengerPhone = formatPhoneHref(service.passengerPhone) ? service.passengerPhone : "";
   const passengerPhoneLabel = passengerPhone || "Telefono no informado";
   const passengerPhoneHref = formatPhoneHref(passengerPhone);
   const isRealProgressUpdating = Boolean(service.isRealDriverService && advancingRealDriverServiceIds.has(service.id));
@@ -6691,13 +6691,11 @@ function renderActiveService(service) {
             </div>
 
             <div class="driver-active-passenger__phone">
-              <span class="driver-active-passenger__phone-number">${escapeHtml(passengerPhoneLabel)}</span>
+              <span class="driver-active-passenger__phone-number">${escapeHtml(passengerPhoneLabel)}${passengerPhone&&service.contactSource==='customer'?' · Contacto del cliente':''}</span>
               <button class="driver-active-phone-action" type="button" data-driver-action="copy-phone" data-phone="${escapeHtml(passengerPhone)}" aria-label="Copiar telefono" ${passengerPhone ? "" : "disabled"}>
                 ${renderDriverIcon("copy")}
               </button>
-              <a class="driver-active-phone-action" href="${escapeHtml(passengerPhoneHref)}" aria-label="Llamar pasajero" ${passengerPhone ? "" : 'aria-disabled="true" tabindex="-1"'}>
-                ${renderDriverIcon("phone")}
-              </a>
+              ${passengerPhoneHref ? `<a class="driver-active-phone-action" href="${escapeHtml(passengerPhoneHref)}" aria-label="Llamar contacto del servicio">${renderDriverIcon("phone")}</a>` : `<button class="driver-active-phone-action" type="button" disabled aria-label="Teléfono no disponible">${renderDriverIcon("phone")}</button>`}
             </div>
           </div>
 
@@ -6708,7 +6706,7 @@ function renderActiveService(service) {
             </div>
           </div>` : ""}
 
-          ${renderDriverCollectionBlock(service)}
+          ${renderDriverCollectionBlock(service, true)}
 
           ${renderActiveContextAction(service, activeState)}
 
@@ -9902,6 +9900,12 @@ async function loadDriverServices(options = {}) {
   }
 }
 
+async function fetchDriverServiceContact(row) {
+  if(row.ended_at||row.assignment_status!=='accepted'||!['pending','confirmed','in_progress'].includes(row.operational_status))return null;
+  try {const response=await window.ElaraSupabase.client.rpc('get_driver_service_contact',{p_service_id:row.service_id,p_assignment_id:row.assignment_id});
+    const c=response?.data;return !response?.error&&c?.assignment_id===row.assignment_id&&formatPhoneHref(c.phone)&&['passenger','customer'].includes(c.source)?c:null;
+  }catch{return null;}
+}
 async function fetchDriverServiceOverview() {
   const { data, error } = await window.ElaraSupabase.client
     .rpc("get_driver_service_overview");
@@ -9922,6 +9926,7 @@ async function fetchDriverServiceOverview() {
     };
     const after=await fetchDriverAcceptanceVersion(row);
     result.acceptanceVersion=version&&version.version===after?.version?version.version:null;
+    result.serviceContact=await fetchDriverServiceContact(row);
     result.serviceNotes=version?.notes||'';
     return result;
   }));
@@ -10020,7 +10025,8 @@ function adaptDriverServiceOverviewRow(row) {
     destination: getDriverLocationLabel(row, "destination"),
     stops: row.itineraryStops || [],
     passengerName,
-    passengerPhone: row?.primary_passenger_phone || "",
+    passengerPhone: row?.serviceContact?.phone || "",
+    contactSource: row?.serviceContact?.source || "",
     passengerEmail: "",
     customerName,
     passengers: "-",
@@ -10827,7 +10833,7 @@ function formatDriverPhoneForDisplay(phone) {
 
 function formatPhoneHref(phone) {
   const compactPhone = String(phone || "").replace(/[^\d+]/g, "");
-  return compactPhone ? `tel:${compactPhone}` : "#";
+  return /^\+?\d{7,15}$/.test(compactPhone) && /^[+\d ()\-.]+$/.test(String(phone||"")) ? `tel:${compactPhone}` : "";
 }
 
 function copyPassengerPhone(phone) {

@@ -11,6 +11,7 @@ function setup({price={},row={},failure=false,rows,stops=[],expectedIds=[id]}={}
  window.ElaraServicesMock={services:[{serviceId:id,financial:{totalPrice:99999}}]};
  window.ElaraServices={calculateServiceFinancialSummary:()=>{throw Error('Real price must not use demo/admin summary');}};
  window.ElaraSupabase={client:{rpc:async(name,args)=>{calls.push({name,args});
+  if(name==='get_driver_service_contact')return {data:{assignment_id:args.p_assignment_id,phone:null,source:null}};
   if(name==='get_driver_service_overview')return {data:rows||[{...overview,...row}]};
   if(name==='get_service_edit_context')return {data:{version:'local-version',assignment_id:overview.assignment_id,assignment_status:'pending_acceptance',scheduled_start_at:overview.scheduled_start_at,notes:'Local instructions'}};
   assert.equal(name,'get_service_financial_close_context');assert.deepEqual(JSON.parse(JSON.stringify(args)),{p_service_id:id});
@@ -41,7 +42,7 @@ test('real overview preserves authorized final price; active render reserves one
  assert.deepEqual(JSON.parse(JSON.stringify(service.finalPrice)),{totalAmount:20,currencyCode:'EUR'});
  assert.equal(service.estimatedPrice.replace(/\u00a0/g,' '),'20,00 \u20ac');
  assert.equal(node.querySelector('.driver-active-stats'),null);assert.match(text(node.querySelector('[aria-label="Precio previsto"]')),/Precio previsto no disponible/);
- assert.deepEqual(p.calls.map(c=>c.name),['get_driver_service_overview','get_service_financial_close_context']);
+ assert.deepEqual(p.calls.map(c=>c.name),['get_driver_service_overview','get_service_financial_close_context','get_driver_service_contact']);
 });
 test('draft amount is never presented as finalized price',async()=>{
  const p=setup({price:{pricing_status:'draft',total_amount:20}}),[service]=await p.load();assert.equal(service.finalPrice,null);
@@ -58,7 +59,7 @@ test('price is display-only and context fields outside total/currency are discar
  assert.equal(stats.querySelector('input,select,textarea,button,[contenteditable]'),null);
  assert.doesNotMatch(node.innerHTML,/PRIVATE_|finalize_service_pricing|data-financial-kind="pricing"/);
  assert.doesNotMatch(JSON.stringify(service),/PRIVATE_|internal_margin|internal_cost|settlements|last_receipt|paid_amount|pending_amount/);
- assert.equal(p.calls.every(c=>['get_driver_service_overview','get_service_financial_close_context'].includes(c.name)),true);
+ assert.equal(p.calls.every(c=>['get_driver_service_overview','get_driver_service_contact','get_service_financial_close_context'].includes(c.name)),true);
 });
 test('failed, malformed, foreign or missing final-price responses never invent an amount or hide the service',async()=>{
  for(const options of [{failure:true},{price:{service_id:'foreign'}},{price:{total_amount:null}},{price:{total_amount:''}},{price:{total_amount:-1}},{price:{currency_code:null}},{price:{pricing_status:null}}]){
