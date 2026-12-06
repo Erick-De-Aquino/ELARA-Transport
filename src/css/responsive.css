@@ -39,7 +39,7 @@
 }
 .services-visual-panel .services-toolbar {
   grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas: "heading actions" "legend legend";
+  grid-template-areas: "heading actions";
 }
 .services-visual-panel .cash-pagination { flex-wrap: wrap; }
 .services-visual-panel .field,

@@ -8,7 +8,7 @@ test('Services reads its six QA ancestors, overview, scoped assignments and batc
  const h=setup();await h.show();assert.equal(shown(h),15);
  for(const table of ['persons','companies','customers','drivers','vehicles','services','v_admin_service_overview','service_locations'])assert.equal(resources(h).filter(t=>t===table).length,1,table);
  for(const table of ['cash_accounts','cash_counts','cash_discrepancies'])assert.ok(!resources(h).includes(table),table);
- const assignments=h.calls.filter(c=>c.table==='service_assignments');assert.equal(assignments.length,1);assert.equal(assignments[0].column,'service_id');assert.equal(assignments[0].ids.length,32);
+ const assignments=h.calls.filter(c=>c.table==='service_assignments');assert.equal(assignments.length,2);assert.equal(assignments[0].column,'service_id');assert.equal(assignments[0].ids.length,32);assert.equal(assignments[1].ids.length,5);assert.equal(h.calls.find(c=>c.table==='service_closures').ids.length,5);
 });
 test('overview overlaps fresh QA; routes and financial contexts overlap only after QA is ready',async()=>{
  const identity=deferred(),identityStarted=deferred(),route=deferred(),routeStarted=deferred();let overview=false,finances=0;
@@ -59,7 +59,7 @@ test('reset stops obsolete pagination before issuing another HTTP page',async()=
 });
 test('financial contexts are not retained across navigations and use the existing wrapper',async()=>{
  const rows=[{...fixtureRows(1)[0],operational_status:'completed'}],h=setup({rows});let count=0;
- h.window.ElaraFinancialClose.context=async id=>{assert.equal(id,rows[0].service_id);return {financial_close:++count===1?'pending':'resolved'};};await h.show();assert.match(h.panel().textContent,/Cierre financiero pendiente/);await h.show();assert.match(h.panel().textContent,/Cierre financiero resuelto/);assert.equal(count,2);
+ h.window.ElaraFinancialClose.context=async id=>{assert.equal(id,rows[0].service_id);return {financial_close:++count===1?'pending':'resolved'};};await h.show();h.panel().querySelector('[data-service-group="completed"]').onclick();assert.match(h.panel().textContent,/Cierre financiero pendiente/);await h.show();assert.match(h.panel().textContent,/Cierre financiero resuelto/);assert.equal(count,2);
 });
 test('production loader adds neither persisted data cache nor legacy initialization',()=>{
  const op=fs.readFileSync('src/js/operational-data.js','utf8');assert.doesNotMatch(op,/localStorage|sessionStorage/);

@@ -5841,7 +5841,7 @@ function adaptOperationalService(row) {
       dateStyle:'short',timeStyle:'short',timeZone:'Europe/Madrid'}).format(date) : 'Fecha no disponible',
     type:({transfer:'Traslado',hourly:'Por horas',airport:'Aeropuerto'})[row.service_type] || row.service_type || 'Tipo no disponible',
     customer:row.customer_display_name || 'Cliente no disponible', state:state[0], tone:state[1], assignment, action:presentation.action,
-    driver:row.driver_display_name || 'Conductor no disponible',
+    driver:completed ? row.presentation_historical_driver || 'No determinado' : row.driver_display_name || 'Conductor no disponible',
     vehicle:row.plate_normalized || row.vehicle_human_code || 'Vehículo no disponible',
     origin:row.presentation_route?.origin || 'Origen no disponible',
     destination:row.presentation_route?.destination || 'Destino no disponible',
@@ -5898,13 +5898,33 @@ async function loadOperationalServices(op, isCurrent, identityReady) {
       if(!isCurrent())return null;
     }return records.filter(op.isOperationalRecord);}catch{return null;}
   })();
-  const [routes, enriched, prices] = await Promise.all([routesReady, financesReady, pricesReady]);
+  const historicalDriversReady=loadOperationalHistoricalDrivers(operational,op,isCurrent);
+  const [routes, enriched, prices, historicalDrivers] = await Promise.all([routesReady, financesReady, pricesReady,historicalDriversReady]);
   if (!isCurrent()) return [];
   return enriched.map(row=>{
     const matches=prices?.filter(f=>f.service_id===row.service_id),f=matches?.length===1?matches[0]:null;
-    return {...row,agreed_total_amount:f?.agreed_total_amount??null,
+    return {...row,presentation_historical_driver:historicalDrivers.get(row.service_id)||null,agreed_total_amount:f?.agreed_total_amount??null,
       presentation_price_unavailable:prices===null||matches?.length>1,presentation_route:routes.get(row.service_id) || {}};
   });
+}
+async function loadOperationalHistoricalDrivers(rows,op,isCurrent) {
+  const ids=rows.filter(r=>r.operational_status==='completed').map(r=>r.service_id),assignments=[],closures=[],names=new Map();
+  try {
+    for(let offset=0;offset<ids.length;offset+=100){
+      const scope={column:'service_id',values:ids.slice(offset,offset+100)};
+      const [a,c]=await Promise.all([op.readAll('service_assignments','id',scope),op.readAll('service_closures','id',scope)]);
+      if(!isCurrent())return names;
+      assignments.push(...a);closures.push(...c);
+    }
+    op.indexRecords({historicalAssignments:assignments,historicalClosures:closures});
+    const drivers=op.getCollection('drivers'),validAssignments=assignments.filter(op.isOperationalRecord),validClosures=closures.filter(op.isOperationalRecord);
+    for(const id of ids){
+      const execution=getOperationalServiceExecution({id,operational_status:'completed'},validAssignments,validClosures);
+      const driver=drivers.find(d=>d.id===execution.assignment?.driver_id),name=driver&&op.personName(driver.person_id);
+      if(name&&name!=='No disponible')names.set(id,name);
+    }
+  }catch(_){ /* No historical identity is inferred when evidence cannot be read. */ }
+  return names;
 }
 let operationalServiceCreateButton, operationalServiceHistoryButton, operationalServicesActionsObserver;
 function placeOperationalServicesActions(panel) {
@@ -5927,10 +5947,9 @@ function operationalServicesLayout({filters,notice}) {
       <div class="list-toolbar__heading"><p class="panel__eyebrow">Operación real</p><h2>Servicios</h2></div>
       <div class="list-toolbar__actions">${operationalServiceCreateButton?'':'<button type="button" class="button button--primary" data-service-admin-action="create">Nuevo servicio</button>'}
         <button type="button" class="button button--secondary" data-operational-retry>Actualizar</button></div>
-      <div class="list-toolbar__legend"><label class="field field--search">Buscar servicios<input type="search" data-operational-search placeholder="Código, cliente, ruta o conductor"></label>${filters}</div>
     </div>
-    <div class="services-state-chips" role="group" aria-label="Grupo de servicios">${operationalServiceGroups.map(([key,label])=>`<button type="button" class="button button--compact button--secondary" data-service-group="${key}" aria-pressed="${operationalServiceGroup.value===key}">${label}</button>`).join('')}</div>
-    <p>${notice}</p>
+    <div class="services-search-toolbar"><div class="services-state-chips" role="group" aria-label="Grupo de servicios">${operationalServiceGroups.map(([key,label])=>`<button type="button" class="button button--compact button--secondary" data-service-group="${key}" aria-pressed="${operationalServiceGroup.value===key}">${label}</button>`).join('')}</div>
+      <label class="field field--search services-general-search">Buscar servicios<input type="search" data-operational-search placeholder="Número, cliente, conductor, origen o destino"></label></div>
     <div class="services-list-wrapper"><div class="services-list-header services-list-grid" aria-hidden="true"><span></span><span>Servicio / fecha</span><span>Tipo</span><span>Cliente</span><span>Ruta</span><span>Operación / asignación</span><span>Finanzas</span><span>Acciones</span></div>
       <div class="services-list" data-operational-results></div></div>
     <div class="cash-pagination"><p data-operational-page aria-live="polite"></p><button type="button" class="button button--secondary" data-operational-prev>Anterior</button><button type="button" class="button button--secondary" data-operational-next>Siguiente</button></div>
@@ -6020,14 +6039,11 @@ presentation:{panelClassName:'panel services-panel services-visual-panel',layout
   summary:renderOperationalServicesSummary,rows:renderOperationalServiceCards,
   ready:(rows,guard)=>prepareOperationalServicesHistory(rows,guard,history)},
 defaultFilters:false,
-filters:[{label:'Estado visible',value:r=>op.servicePresentation(r).key,text:r=>op.servicePresentation(r).label},
-  {label:'Cierre financiero',value:r=>r.financial_close==='pending'?'Cierre financiero pendiente':r.financial_close==='resolved'?'Cierre financiero resuelto':r.financial_close_label||''},
-  {label:'Conductor',value:r=>r.driver_id||'',text:r=>r.driver_display_name||r.driver_id},
-  {label:'Cliente',value:r=>r.customer_id||'',text:r=>r.customer_display_name||r.customer_id}],
+filters:[],
 searchText:r=>Object.values(adaptOperationalService(r)).join(' '),
 pageSummary:'Gestiona los servicios operativos de ELARA.',
 rowActions:r=>r.operational_status==='completed'?`<button type="button" class="button button--secondary" data-financial-kind="admin" data-financial-id="${serviceAdminEscape(r.service_id)}">Revisar cierre</button>`:'',
-notice: 'Contratos remotos. Cierre financiero en efectivo para servicios completados; finalización operativa a cargo del conductor.',
+notice: '',
 columns: [['Servicio','human_code'],['Fecha','scheduled_start_at'],['Cliente','customer_display_name'],['Estado','operational_status'],['Cierre financiero',r=>r.financial_close_label||'No completado'],['Conductor',r=>op.display(r.driver_display_name)],['Matrícula',r=>op.display(r.plate_normalized)],['Pendiente','pending_amount'],['Moneda','currency_code']],
 summary: rows=>'Pendiente global del filtro: '+op.money(rows,'pending_amount'),
 openDetail: (row,guard)=>openOperationalServiceDetail(row.service_id,guard.isCurrent)});

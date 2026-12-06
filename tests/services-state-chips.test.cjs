@@ -18,7 +18,7 @@ test('chips, search, driver and state filters apply before pagination and keep e
  const rows=fixtureRows(62).map(r=>({...r,operational_status:'confirmed',driver_id:uuid(600),current_assignment_id:uuid(1001),assignment_status:'accepted'}));
  const h=setup({rows});await h.show();assert.equal(ids(h).length,25);h.panel().querySelector('[data-operational-next]').onclick();assert.equal(ids(h)[0],uuid(26));
  group(h,'all');assert.equal(ids(h)[0],uuid(62));assert.match(h.panel().querySelector('[data-operational-page]').textContent,/1 de 3/);
- const select=Array.from(h.panel().querySelectorAll('label')).find(n=>n.textContent.startsWith('Conductor ')).querySelector('select');Object.defineProperty(select,'value',{value:uuid(600),configurable:true});select.onchange();
+ assert.equal(h.panel().querySelectorAll('[data-operational-filter]').length,0);
  h.panel().querySelector('[data-operational-search]').oninput({target:{value:'SRV-000062'}});assert.deepEqual(ids(h),[uuid(62)]);
  group(h,'completed');assert.equal(ids(h).length,0);assert.match(h.panel().textContent,/No hay registros operativos para este filtro/);group(h,'pending');assert.deepEqual(ids(h),[uuid(62)]);
 });

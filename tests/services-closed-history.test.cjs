@@ -19,7 +19,7 @@ test('history sorts scheduled dates descending and breaks ties deterministically
  const h=history({rows});await h.show();h.toggle();assert.deepEqual(h.cards().map(c=>c.dataset.historicalServiceId),[uuid(5),uuid(4),uuid(1),uuid(3),uuid(2)]);
 });
 test('search works on real code, client, route and conductor; pagination is 25 and search resets it',async()=>{
- const h=history({rows:fixtureRows(62).map(r=>({...r,operational_status:'completed'}))});await h.show();h.toggle();assert.equal(h.cards().length,25);
+ const h=history({rows:fixtureRows(62).map(r=>({...r,operational_status:'completed'}))});h.tables.persons=[{id:uuid(9000),first_name:'Conductor',last_name:'de prueba'}];h.tables.drivers[0].person_id=uuid(9000);h.tables.service_assignments=h.tables.services.map((r,i)=>({id:uuid(5000+i),service_id:r.id,driver_id:uuid(600),vehicle_id:uuid(700),assignment_status:'ended',accepted_at:'2026-11-10T09:00:00Z',ended_at:'2026-11-10T11:00:00Z'}));h.tables.service_closures=h.tables.service_assignments.map((a,i)=>({id:uuid(6000+i),service_id:a.service_id,assignment_id:a.id,closure_type:'completed',closed_at:'2026-11-10T11:00:00Z',closed_by_driver_id:a.driver_id}));await h.show();h.toggle();assert.equal(h.cards().length,25);
  h.click(h.document.getElementById('services-history-next'));assert.match(h.document.getElementById('services-history-page').textContent,/Página 2 de 3/);
  h.search('SRV-000001');assert.equal(h.cards().length,1);assert.equal(h.cards()[0].dataset.historicalServiceId,uuid(1));assert.match(h.document.getElementById('services-history-page').textContent,/Página 1 de 1/);
  for(const query of ['Cliente 2','Origen 2','Conductor de prueba']){h.search(query);assert.ok(h.cards().length>0,query);}

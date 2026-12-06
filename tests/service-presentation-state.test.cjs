@@ -17,8 +17,8 @@ test('22 pending and 23 accepted use the same visible labels in Services, filter
  const rows=[{...base(),service_id:uuid(22),human_code:'SRV-000022',assignment_status:'pending_acceptance'}, {...base(),service_id:uuid(23),human_code:'SRV-000023'}];
  const h=setup({rows});await h.show();const cards=[...h.panel().querySelectorAll('.operation-card')];
  assert.match(cards[0].textContent,/Estado: Por aceptar/);assert.match(cards[1].textContent,/Estado: Confirmado/);
- const filter=h.panel().querySelector('[data-operational-filter="0"]');assert.match(filter.textContent,/Por aceptar/);assert.match(filter.textContent,/Confirmado/);
- Object.defineProperty(filter,'value',{value:'pending_acceptance',configurable:true});filter.onchange();assert.equal(h.panel().querySelectorAll('.operation-card').length,1);
+ assert.equal(h.panel().querySelectorAll('[data-operational-filter]').length,0);
+ h.panel().querySelector('[data-operational-search]').oninput({target:{value:'SRV-000022'}});assert.equal(h.panel().querySelectorAll('.operation-card').length,1);
  assert.match(h.panel().querySelector('[data-operational-summary]').textContent,/Por aceptar1/);
 });
 test('acceptance, renewal, rejection and reassignment refresh from authorized rows',async()=>{

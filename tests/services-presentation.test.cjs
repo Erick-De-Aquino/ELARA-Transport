@@ -56,15 +56,15 @@ test('rich cards use real fields, scoped batched routes, summary of all filtered
 test('pagination and search operate over the complete collection; filters reset page',async()=>{
  const h=setup();await h.show();group(h,'all');h.panel().querySelector('[data-operational-next]').onclick();assert.equal(cards(h).length,7);assert.equal(cards(h)[0].dataset.operationalServiceId,uuid(7));
  search(h,'SRV-000032');assert.equal(cards(h).length,1);assert.equal(cards(h)[0].dataset.operationalServiceId,uuid(32));assert.match(h.panel().querySelector('[data-operational-page]').textContent,/1 de 1/);
- search(h,'');filter(h,0,'unassigned');assert.equal(cards(h).length,3);assert.ok(cards(h).every(c=>c.textContent.includes('Por asignar')));
- filter(h,0,'');filter(h,1,'Cierre financiero pendiente');assert.equal(cards(h).length,1);assert.equal(cards(h)[0].dataset.operationalServiceId,uuid(4));
+ search(h,'Por asignar');assert.equal(cards(h).length,3);assert.ok(cards(h).every(c=>c.textContent.includes('Por asignar')));
+ search(h,'Cierre financiero pendiente');assert.equal(cards(h).length,1);assert.equal(cards(h)[0].dataset.operationalServiceId,uuid(4));
 });
 test('QA rows and their routes are excluded before presentation reads',async()=>{
  const rows=fixtureRows(3);rows[0].metadata={qa_fixture:true};const h=setup({rows});await h.show();assert.equal(cards(h).length,2);assert.ok(!h.calls.find(c=>c.table==='service_locations').ids.includes(uuid(1)));
 });
 test('route batches remain bounded for collections larger than one page',async()=>{
  const h=setup({rows:fixtureRows(205)});await h.show();const reads=h.calls.filter(c=>c.table==='service_locations');assert.deepEqual(reads.map(c=>c.ids.length),[100,100,5]);assert.equal(cards(h).length,25);assert.match(h.panel().querySelector('[data-operational-summary]').textContent,/89/);
- filter(h,2,uuid(600));assert.ok(cards(h).every(c=>c.textContent.includes('Conductor de prueba')));filter(h,2,'');filter(h,3,uuid(500));assert.match(h.panel().querySelector('[data-operational-summary]').textContent,/89/);
+ search(h,'Conductor de prueba');assert.ok(cards(h).every(c=>c.textContent.includes('Conductor de prueba')));search(h,'');assert.match(h.panel().querySelector('[data-operational-summary]').textContent,/89/);
 });
 test('session generation reset discards a pending presentation response',async()=>{
  let release,started;const ready=new Promise(r=>started=r);const h=setup({beforeRead:async table=>{if(table==='v_admin_service_overview'){started();await new Promise(r=>release=r);}}});const pending=h.show();await ready;h.op.reset();release();await pending;assert.equal(h.panel().textContent,'');assert.equal(cards(h).length,0);
