@@ -15,7 +15,7 @@ function setup(role='administrativo') {
 test('wizard uses one form, original five sections and only supported named controls',async()=>{
  const h=setup(),f=await h.open();assert.equal(h.document.querySelectorAll('#service-admin-form').length,1);assert.equal(f.querySelectorAll('[data-create-step]').length,5);
  assert.ok(h.modal.querySelector('.modal--wizard'));assert.equal(f.querySelector('option[value="blocked"]'),null);
- assert.deepEqual([...f.querySelectorAll('[name]')].map(e=>e.name).sort(),['customerId','serviceType','schedule','origin','originAddress','destination','destinationAddress','passenger','phone','agreedTotal','notes'].sort());
+ assert.deepEqual([...f.querySelectorAll('[name]')].map(e=>e.name).sort(),['customerId','serviceType','schedule','origin','originAddress','destination','destinationAddress','passenger','phone','agreedTotal','notes','driverId','vehicleId'].sort());
  assert.equal(f.querySelector('[name="agreedTotal"]').hasAttribute('required'),false);assert.equal(f.querySelectorAll('[type="submit"]').length,1);
 });
 test('steps validate previous fields and preserve values on forward/back navigation',async()=>{

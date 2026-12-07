@@ -6502,6 +6502,7 @@ function serviceAdminArgs(action, values, context) {
     return {p_request_key:values.requestKey,p_customer_id: values.customerId, p_service_type: text('serviceType'),
       p_scheduled_start_at: date(values.schedule),p_itinerary:itinerary,
       p_passenger_display_name: optional('passenger'), p_passenger_phone: optional('phone'), p_notes: optional('notes'),
+      ...(values.initialAssignment?{p_driver_id:optional('driverId'),p_vehicle_id:optional('vehicleId')}:{}),
       ...(text('agreedTotal')?{p_agreed_total:window.ElaraServicePricing.total(text('agreedTotal'))}:{})};
   }
   const service = context.service;
@@ -6557,7 +6558,7 @@ async function serviceAdminExecute(action, values, serviceId = '') {
         p_reason:String(values.reason||'').trim()||null,p_internal_priority_exception:values.priorityException===true};
     }else if(action==='unassign')throw Error('Actualiza y vuelve a abrir el formulario.');
     let response;
-    try { response = await window.ElaraSupabase.client.rpc(assignmentAction&&args.p_request_id?'admin_change_service_assignment':action==='update'&&args.p_request_id?'admin_edit_service_versioned':action==='create'&&args.p_agreed_total!==undefined?'admin_create_service_with_agreed_price':SERVICE_ADMIN_RPCS[action], args); }
+    try { response = action==='create'&&values.initialAssignment ? await serviceAdminCreateAtomic(args,scope,client) : await window.ElaraSupabase.client.rpc(assignmentAction&&args.p_request_id?'admin_change_service_assignment':action==='update'&&args.p_request_id?'admin_edit_service_versioned':action==='create'&&args.p_agreed_total!==undefined?'admin_create_service_with_agreed_price':SERVICE_ADMIN_RPCS[action], args); }
     catch (error) {
       const failure = new Error(error?.message || 'Transporte interrumpido.');
       failure.remoteCommitted = true;
@@ -6567,6 +6568,7 @@ async function serviceAdminExecute(action, values, serviceId = '') {
     if (error) {
       const failure = new Error([error.message, error.details, error.hint].filter(Boolean).join(' · ') || 'La operación remota falló.');
       failure.code = error.code;
+      failure.operation=action;
       // An interrupted transport does not prove that the server rolled back.
       failure.remoteCommitted = !error.code;
       throw failure;
@@ -6577,7 +6579,8 @@ async function serviceAdminExecute(action, values, serviceId = '') {
       failure.remoteCommitted = true;
       throw failure;
     }
-    return {serviceId: created?.service_id || serviceId, humanCode: created?.human_code || context.service?.human_code,
+    if(action==='create'&&values.initialAssignment)serviceAdminCreationJournal(scope,null);
+    return {assignmentStatus:created?.assignment_status,serviceId: created?.service_id || serviceId, humanCode: created?.human_code || context.service?.human_code,
       returnedId: action === 'create' ? created.service_id : data};
   } finally { serviceAdminBusy = false; }
 }
@@ -6590,9 +6593,75 @@ function serviceAdminRequestKey() {
   const h=[...bytes].map(b=>b.toString(16).padStart(2,'0')).join('');
   return `${h.slice(0,8)}-${h.slice(8,12)}-${h.slice(12,16)}-${h.slice(16,20)}-${h.slice(20)}`;
 }
+// Initial creation and existing assignment screens share vehicle proposal and agenda warnings.
+function serviceAdminAssignmentSection(optional=false) {
+  return `<section class="service-assignment__section"><h3 class="modal__section-title">${optional?'Asignación inicial (opcional)':'Conductor y vehículo'}</h3><div class="modal__grid"><label class="field"><span>Conductor</span><select name="driverId" ${optional?'':'required'}><option value="">${optional?'Sin asignar — asignar más tarde':'Selecciona…'}</option></select></label><label class="field"><span>Vehículo</span><select name="vehicleId" disabled><option value="">Selecciona conductor</option></select></label></div><p id="${optional?'service-create-assignment-options-hint':'service-assignment-options-hint'}" class="modal__hint" aria-live="polite">Cargando conductores internos habilitados…</p><div data-assignment-warning class="service-assignment-warning" role="status" aria-live="polite" hidden></div></section>`;
+}
+function serviceAdminWarningText(rows) {
+  if(!rows.length)return '';
+  return 'Posible solapamiento: este conductor tiene otro servicio programado con menos de 30 minutos de diferencia. Comprueba su disponibilidad antes de continuar. '+rows.map(r=>`${r.human_code||'Servicio'} · ${serviceAdminSummarySchedule(r.scheduled_start_at)} · separación ${Number(r.separation_minutes).toLocaleString('es-ES',{maximumFractionDigits:2})} min`).join('; ');
+}
+function serviceAdminBindAssignmentSelection(form,context,{initial=false,serviceId='',current=()=>true,onChange=()=>{}}={}) {
+  const driver=form.querySelector('[name="driverId"]'),vehicle=form.querySelector('[name="vehicleId"]'),hint=form.querySelector('#service-assignment-options-hint, #service-create-assignment-options-hint'),warning=form.querySelector('[data-assignment-warning]');
+  const scope=operationalServiceScope(),client=window.ElaraSupabase?.client;let sequence=0;
+  const valid=()=>current()&&scope===operationalServiceScope()&&client===window.ElaraSupabase?.client;
+  const warn=async()=>{
+    const ticket=++sequence;warning.hidden=true;warning.textContent='';
+    const id=driver.value,date=initial?form.querySelector('[name="schedule"]').value:context.service?.scheduled_start_at,instant=new Date(date);
+    if(!id||!Number.isFinite(instant.getTime()))return;
+    try {const response=await client.rpc('get_service_assignment_warnings',{p_driver_id:id,p_scheduled_start_at:instant.toISOString(),p_excluded_service_id:serviceId||null});
+      if(!valid()||ticket!==sequence)return;
+      if(response.error||!Array.isArray(response.data))throw Error('Read failed');
+      const text=serviceAdminWarningText(response.data);warning.textContent=text;warning.hidden=!text;
+    }catch{if(valid()&&ticket===sequence){warning.textContent='No se pudo consultar la proximidad de otros servicios. Comprueba la agenda antes de continuar. Esta consulta no reserva el vehículo.';warning.hidden=false;}}
+  };
+  const change=()=>{
+    const vehicles=context.vehicles.filter(v=>context.links.some(l=>l.driver_id===driver.value&&l.vehicle_id===v.id));
+    vehicle.innerHTML='<option value="">Selecciona…</option>'+vehicles.map(v=>`<option value="${serviceAdminEscape(v.id)}">${serviceAdminEscape(v.plate_normalized||v.human_code||'Vehículo')} · ${serviceAdminEscape(v.brand||'')} ${serviceAdminEscape(v.model||'')}${context.vehicleOccupancies?.get(v.id)===true?' · Ocupado ahora':''}</option>`).join('');
+    vehicle.disabled=!driver.value;vehicle.required=Boolean(driver.value);
+    if(vehicles.length===1)vehicle.value=vehicles[0].id;
+    if(hint)hint.textContent=!driver.value?(initial?'Sin conductor: el servicio quedará Por asignar.':'Configura una asociación activa y autorizada y selecciona conductor.'):!vehicles.length?'No hay un vehículo válido. Configura una asociación activa y autorizada o retira la selección.':vehicles.length===1?'Vehículo propuesto por su asociación activa. La asignación queda pendiente de aceptación.':'Hay varias asociaciones válidas. Selecciona el vehículo antes de confirmar.';
+    void warn();onChange();
+  };
+  driver.onchange=change;vehicle.onchange=onChange;
+  if(initial)form.querySelector('[name="schedule"]').addEventListener('input',()=>{void warn();onChange();});
+  change();return {change,warn};
+}
+async function serviceAdminRecoverCreation(pending,form){
+  if(serviceAdminBusy)throw Error('Ya hay una escritura en curso.');serviceAdminBusy=true;
+  try {const scope=operationalServiceScope(),client=window.ElaraSupabase?.client,response=await serviceAdminCreateAtomic(pending.args,scope,client);
+    if(response.error){const e=Error('No se pudo recuperar la creaci\u00f3n.');e.code=response.error.code;e.remoteCommitted=!e.code;throw e;}
+    const data=response.data;if(!data?.service_id||!data?.human_code){const e=Error('Resultado sin confirmar.');e.remoteCommitted=true;throw e;}
+    serviceAdminCreationJournal(scope,null);return {serviceId:data.service_id,humanCode:data.human_code,assignmentStatus:data.assignment_status};
+  }finally{serviceAdminBusy=false;}
+}
+const serviceAdminCreationMemory=new Map();
+function serviceAdminCreationJournal(scope,value) {
+  const key='elara.initial-creation.v1:'+scope;
+  if(value!==undefined){if(value===null){serviceAdminCreationMemory.delete(key);window.sessionStorage?.removeItem(key);}else{serviceAdminCreationMemory.set(key,value);window.sessionStorage?.setItem(key,JSON.stringify(value));}return value;}
+  const stored=window.sessionStorage?.getItem(key);return stored?JSON.parse(stored):serviceAdminCreationMemory.get(key);
+}
+async function serviceAdminCreateAtomic(args,scope,client) {
+  let pending=serviceAdminCreationJournal(scope),response;
+  if(pending){
+    let receipt;
+    try {receipt=await client.rpc('get_initial_service_creation_receipt',{p_request_key:pending.args.p_request_key});}
+    catch {const e=Error('No se pudo comprobar el resultado anterior. Vuelve a comprobarlo sin crear otra solicitud.');e.remoteCommitted=true;throw e;}
+    if(scope!==operationalServiceScope()||client!==window.ElaraSupabase?.client)throw Error('La sesión ha cambiado.');
+    if(receipt.error){const e=Error('No se pudo comprobar el resultado anterior.');e.remoteCommitted=true;throw e;}
+    if(receipt.data)return {data:receipt.data,error:null};
+  }else{pending={args:JSON.parse(JSON.stringify(args))};serviceAdminCreationJournal(scope,pending);}
+  if(scope!==operationalServiceScope()||client!==window.ElaraSupabase?.client)throw Error('La sesión ha cambiado.');
+  try {response=await client.rpc('admin_create_service_with_optional_assignment',pending.args);}
+  catch{const e=Error('No se pudo confirmar la creación.');e.remoteCommitted=true;throw e;}
+  if(scope!==operationalServiceScope()||client!==window.ElaraSupabase?.client){const e=Error('La sesión ha cambiado. Comprueba el resultado en la sesión original.');e.remoteCommitted=true;throw e;}
+  if(response.error?.code)serviceAdminCreationJournal(scope,null);
+  return response;
+}
+
 function serviceAdminCreateWizard(customer, route, passenger) {
   const step = (number, title, content) => `<section class="wizard-step wizard-step--${number === 1 ? 'active' : 'pending'}" data-create-step="${number}"><button class="wizard-step__summary" type="button" data-create-toggle="${number}" aria-expanded="${number === 1}"><span>Paso ${number}</span><strong>${title}</strong></button><div class="wizard-step__body" ${number === 1 ? '' : 'hidden'}><div class="wizard-step__content">${content.replaceAll('class="form-field"','class="field"')}</div><div class="wizard-step__actions">${number > 1 ? `<button class="button button--compact button--muted" type="button" data-create-toggle="${number-1}">Anterior</button>` : ''}${number < 5 ? `<button class="button button--compact" type="button" data-create-toggle="${number+1}">Continuar</button>` : '<button class="button button--primary" type="submit">Crear servicio</button><button class="button button--compact button--muted" type="button" data-service-admin-close>Cancelar</button>'}</div></div></section>`;
-  return `<div class="modal__body--wizard wizard" data-create-wizard>${step(1,'Servicio y trayecto',`<div class="wizard-field-group form-grid">${route}</div><p>Puedes añadir hasta 20 paradas, en orden de recorrido.</p>`)}${step(2,'Cliente y pasajero',`<label class="field"><span>Buscar cliente existente</span><input type="search" data-create-customer-search placeholder="Buscar entre clientes autorizados" autocomplete="off"></label><div class="form-grid">${customer}</div><div class="service-customer-results" data-create-customer-results hidden></div><div class="service-customer-selected" data-create-customer-selected hidden></div><button class="button button--compact button--muted" type="button" data-create-customer>Crear cliente</button><p>Al terminar el alta volverás a este paso conservando el servicio.</p><div class="form-grid form-grid--passenger">${passenger}</div>`)}${step(3,'Asignación','<section class="service-assignment__section"><h3 class="modal__section-title">Asignación posterior</h3><p>Crear primero y asignar después</p><p>El servicio se crea sin conductor asignado. La asignación se realiza después mediante la operación vigente.</p></section>')}${step(4,'Precio previsto','<label class="field"><span>Precio previsto (€) — opcional</span><input name="agreedTotal" type="text" inputmode="decimal" autocomplete="off"></label><p>IVA incluido. El conductor ve el precio previsto al recibir el servicio y lo confirma al terminar, o justifica un cambio. El precio definitivo y el efectivo recibido se registran por separado.</p>')}${step(5,'Confirmación','<dl class="modal__grid summary-list" data-create-summary></dl>')}</div>`;
+  return `<div class="modal__body--wizard wizard" data-create-wizard>${step(1,'Servicio y trayecto',`<div class="wizard-field-group form-grid">${route}</div><p>Puedes añadir hasta 20 paradas, en orden de recorrido.</p>`)}${step(2,'Cliente y pasajero',`<label class="field"><span>Buscar cliente existente</span><input type="search" data-create-customer-search placeholder="Buscar entre clientes autorizados" autocomplete="off"></label><div class="form-grid">${customer}</div><div class="service-customer-results" data-create-customer-results hidden></div><div class="service-customer-selected" data-create-customer-selected hidden></div><button class="button button--compact button--muted" type="button" data-create-customer>Crear cliente</button><p>Al terminar el alta volverás a este paso conservando el servicio.</p><div class="form-grid form-grid--passenger">${passenger}</div>`)}${step(3,'Asignaci\u00f3n',serviceAdminAssignmentSection(true))}${step(4,'Precio previsto','<label class="field"><span>Precio previsto (€) — opcional</span><input name="agreedTotal" type="text" inputmode="decimal" autocomplete="off"></label><p>IVA incluido. El conductor ve el precio previsto al recibir el servicio y lo confirma al terminar, o justifica un cambio. El precio definitivo y el efectivo recibido se registran por separado.</p>')}${step(5,'Confirmación','<dl class="modal__grid summary-list" data-create-summary></dl>')}</div>`;
 }
 
 function serviceAdminSummarySchedule(value) {
@@ -6643,7 +6712,7 @@ function serviceAdminBindCreateWizard(form, context) {
     }catch(error){release();if(current())status.textContent=error.message;}
   };
   const summary = () => {
-    const labels = [['serviceType','Tipo de servicio'],['schedule','Fecha y hora (Europe/Madrid)'],['customerId','Cliente'],['originAddress','Origen'],['destinationAddress','Destino'],['passenger','Persona que viaja'],['phone','Teléfono'],['agreedTotal','Precio acordado (IVA incluido)'],['notes','Observaciones']];
+    const labels = [['serviceType','Tipo de servicio'],['schedule','Fecha y hora (Europe/Madrid)'],['customerId','Cliente'],['originAddress','Origen'],['destinationAddress','Destino'],['passenger','Persona que viaja'],['phone','Teléfono'],['driverId','Conductor inicial'],['vehicleId','Veh\u00edculo inicial'],['agreedTotal','Precio acordado (IVA incluido)'],['notes','Observaciones']];
     form.querySelector('[data-create-summary]').innerHTML = labels.map(([name,label]) => {
       const el = field(name), value = el.tagName === 'SELECT' ? el.querySelector('option:checked')?.textContent || el.value : el.value;
       const alias=name==='originAddress'?field('origin').value:name==='destinationAddress'?field('destination').value:'';
@@ -6652,7 +6721,7 @@ function serviceAdminBindCreateWizard(form, context) {
     }).join('') + '<div class="modal__field"><dt class="modal__field-label">Paradas intermedias</dt><dd class="modal__field-value"><ol>'+[...form.querySelectorAll('[data-create-stop]')].map(row=>{
       const address=row.querySelector('[data-stop-address]').value,label=row.querySelector('[data-stop-label]').value;
       return '<li>'+serviceAdminEscape(label&&label.trim().toLocaleLowerCase()!==address.trim().toLocaleLowerCase()?label+' · '+address:address||'Dirección pendiente')+'</li>';
-    }).join('')+'</ol></dd></div><div class="modal__field"><dt class="modal__field-label">Asignación, precio definitivo y cobro</dt><dd class="modal__field-value">Se gestionan después de crear</dd></div>';
+    }).join('')+'</ol></dd></div><div class="modal__field"><dt class="modal__field-label">Asignación inicial</dt><dd class="modal__field-value">'+(field('driverId').value?'Pendiente de aceptación':'Por asignar')+'</dd></div><div class="modal__field"><dt class="modal__field-label">Precio definitivo y cobro</dt><dd class="modal__field-value">Se gestionan después de crear</dd></div>';
   };
   const show = number => {
     form.querySelectorAll('[data-create-step]').forEach(step => {
@@ -6863,18 +6932,33 @@ async function serviceAdminOpen(action, serviceId = '') {
     }
     if(['assign','reassign','unassign'].includes(action)){form.dataset.editVersion=context.editVersion;form.dataset.requestKey=serviceAdminRequestKey();}
     if(action==='create')form.dataset.requestKey=serviceAdminRequestKey();
+    form.onsubmit = event => { event.preventDefault(); void serviceAdminSubmit(form,action,serviceId,modal); };
     if (action === 'create') serviceAdminBindCreateWizard(form,context);
+    if(action==='create'){
+      const selector=form.querySelector('[name="driverId"]');selector.disabled=true;
+      try{const response=await client.rpc('get_initial_service_assignment_options',{});
+        if(ticket!==serviceAdminDialogRequest||modal.hidden||scope!==operationalServiceScope()||client!==window.ElaraSupabase?.client)return;
+        if(response.error||!Array.isArray(response.data))throw Error('Options unavailable');
+        context.links=response.data;const eligible=context.drivers.filter(d=>context.links.some(l=>l.driver_id===d.id));
+        selector.innerHTML='<option value="">Sin asignar \u2014 asignar m\u00e1s tarde</option>'+eligible.map(d=>'<option value="'+serviceAdminEscape(d.id)+'">'+serviceAdminEscape(window.ElaraOperationalData.personName(d.person_id))+'</option>').join('');selector.disabled=false;
+      }catch{context.links=[];context.initialOptionsError=true;form.querySelector('#service-assignment-options-hint, #service-create-assignment-options-hint').textContent='No se pudieron consultar conductores habilitados. Puedes crear sin asignar.';}
+      if(ticket!==serviceAdminDialogRequest||modal.hidden||scope!==operationalServiceScope()||client!==window.ElaraSupabase?.client)return;
+      serviceAdminBindAssignmentSelection(form,context,{initial:true,current:()=>ticket===serviceAdminDialogRequest&&!modal.hidden,onChange:()=>form.oninput({target:selector})});
+      if(context.initialOptionsError)form.querySelector('#service-create-assignment-options-hint').textContent='No se pudieron consultar conductores habilitados. Puedes crear sin asignar.';
+      else if(!context.links.length)form.querySelector('#service-create-assignment-options-hint').textContent='No hay conductores internos con un vehículo válido. Puedes crear sin asignar.';
+      const recover=document.createElement('button');recover.type='button';recover.className='button button--secondary';recover.dataset.createRecover='';recover.textContent='Comprobar creaci\u00f3n anterior';recover.hidden=!serviceAdminCreationJournal(scope);form.append(recover);
+      if(!recover.hidden){form.querySelector('[type=submit]').dataset.keepDisabled='true';form.querySelector('[type=submit]').disabled=true;form.querySelector('[data-service-admin-result]').textContent='Hay una creaci\u00f3n pendiente de confirmar. Comprueba su resultado antes de crear otra.';}
+      recover.onclick=()=>{void serviceAdminSubmit(form,'create','',modal,true);};
+    }
+
     if (action === 'create' && !context.customers.length) {
       form.querySelector('[type="submit"]').disabled = true;
       form.querySelector('[data-service-admin-result]').textContent = 'No hay clientes operativos activos. Puedes crear uno desde el Paso 2.';
     }
-    if (['assign','reassign'].includes(action)) form.elements.driverId.onchange = () => {
-      const vehicles = context.vehicles.filter(v => context.links.some(l => l.driver_id === form.elements.driverId.value && l.vehicle_id === v.id));
-      form.elements.vehicleId.innerHTML = '<option value="">Selecciona…</option>' + vehicles.map(v => `<option value="${serviceAdminEscape(v.id)}">${serviceAdminEscape(v.plate_normalized)} · ${serviceAdminEscape(v.brand)} ${serviceAdminEscape(v.model)} · ${context.vehicleOccupancies?.get(v.id)===true?'Ocupado ahora':context.vehicleOccupancies?.get(v.id)===false?'Sin ocupación activa':'Ocupación sin comprobar'}</option>`).join('');
-      if(vehicles.length===1)form.elements.vehicleId.value=vehicles[0].id;
-      const hint=form.querySelector('#service-assignment-options-hint');
-      if(hint)hint.textContent=vehicles.length===0?'Configura una asociación activa y autorizada en Conductores o Vehículos.':vehicles.length===1?'Vehículo propuesto por su asociación activa. Revisa la selección; el servidor valida disponibilidad y conflictos.':'Hay varias asociaciones válidas. Selecciona el vehículo antes de confirmar.';
-    };
+    if(['assign','reassign'].includes(action)){
+      const warning=document.createElement('div');warning.dataset.assignmentWarning='';warning.className='service-assignment-warning';warning.setAttribute('role','status');warning.setAttribute('aria-live','polite');warning.hidden=true;form.querySelector('#service-assignment-options-hint, #service-create-assignment-options-hint').after(warning);
+      serviceAdminBindAssignmentSelection(form,context,{serviceId,current:()=>ticket===serviceAdminDialogRequest&&!modal.hidden});
+    }
     form.onsubmit = event => { event.preventDefault(); void serviceAdminSubmit(form,action,serviceId,modal); };
     form.querySelector('input,select,textarea')?.focus();
   } catch (error) {
@@ -6888,7 +6972,9 @@ function serviceAdminErrorMessage(error, {committed=false,loading=false}={}) {
   if(error?.remoteCommitted)return 'No se puede confirmar si el cambio se ha guardado. No vuelvas a enviarlo. Actualiza la lista y revisa el servicio antes de continuar.';
   if(loading)return 'No se pudo consultar la información actual del servicio. Vuelve a abrir el formulario.';
   const code=String(error?.code||''),message=String(error?.message||'');
+  if(error?.operation==='create'&&code==='22023')return 'Revisa los datos del servicio, el importe y la selección de conductor y vehículo. No se ha creado el servicio.';
   if(code==='23514') {
+    if(/Eligible internal driver and vehicle/i.test(message))return 'El conductor o el veh\u00edculo ya no est\u00e1 habilitado. Actualiza la selecci\u00f3n. No se ha creado el servicio.';
     if(/accepted assignment before confirmation/i.test(message))return 'No se ha podido guardar el cambio porque el estado de la asignación necesita actualizarse. No se han aplicado modificaciones.';
     if(/cannot be edited|cannot be rescheduled|does not allow/i.test(message))return 'El estado actual del servicio no permite este cambio. No se han aplicado modificaciones. Actualiza la lista y revisa el servicio.';
     return 'No se ha podido guardar el cambio porque no se cumplen las condiciones operativas del servicio o de su asignación. No se han aplicado modificaciones.';
@@ -6902,13 +6988,13 @@ function serviceAdminErrorMessage(error, {committed=false,loading=false}={}) {
   return message||'No se ha podido completar la operación. Actualiza la lista y revisa el servicio.';
 }
 
-async function serviceAdminSubmit(form, action, serviceId, modal) {
+async function serviceAdminSubmit(form, action, serviceId, modal, recovering=false) {
   if(form.dataset.authScope&&form.dataset.authScope!==operationalServiceScope()){modal.hidden=true;serviceAdminAssignmentCleanup?.();return;}
-  if (serviceAdminBusy || serviceAdminSubmitting || form.querySelector('[type="submit"]')?.dataset.keepDisabled==='true' || form.hasAttribute('data-customer-flow') || !form.reportValidity()) return;
+  if (serviceAdminBusy || serviceAdminSubmitting || (!recovering&&form.querySelector('[type="submit"]')?.dataset.keepDisabled==='true') || form.hasAttribute('data-customer-flow') || (!recovering&&!form.reportValidity())) return;
   serviceAdminSubmitting = true;
   const values = Object.fromEntries(new FormData(form));
   if(['update','assign','reassign','unassign'].includes(action)){values.editVersion=form.dataset.editVersion;values.requestKey=form.dataset.requestKey;}
-  if(action==='create'){values.requestKey=form.dataset.requestKey;values.stops=[...form.querySelectorAll('[data-create-stop]')].map(row=>({address:row.querySelector('[data-stop-address]').value,label:row.querySelector('[data-stop-label]').value}));}
+  if(action==='create'){values.initialAssignment=true;values.requestKey=form.dataset.requestKey;values.stops=[...form.querySelectorAll('[data-create-stop]')].map(row=>({address:row.querySelector('[data-stop-address]').value,label:row.querySelector('[data-stop-label]').value}));}
   values.priorityException = form.elements.priorityException?.checked === true;
   const result = form.querySelector('[data-service-admin-result]');
   const controls = [...modal.querySelectorAll('input,select,textarea,button')].map(el => [el,el.disabled]);
@@ -6917,7 +7003,8 @@ async function serviceAdminSubmit(form, action, serviceId, modal) {
   result.textContent = action==='reassign'?'Guardando reasignación…':action==='unassign'?'Retirando asignación…':'Guardando…';
   let committed = false;
   try {
-    const written = await serviceAdminExecute(action,values,serviceId);
+    const pending=action==='create'&&recovering?serviceAdminCreationJournal(operationalServiceScope()):null;
+    const written = pending ? await serviceAdminRecoverCreation(pending,form) : await serviceAdminExecute(action,values,serviceId);
     committed = true;
     result.textContent = 'Cambios guardados. Actualizando la vista…';
     // Fresh sources, never optimistic array changes. The next dashboard navigation reloads too.
@@ -6930,11 +7017,11 @@ async function serviceAdminSubmit(form, action, serviceId, modal) {
     if (!document.getElementById('servicios')?.hidden && !await showOperationalServices()) throw new Error('No se pudo actualizar el listado remoto.');
     modal.hidden = true;
     window.dispatchEvent(new window.CustomEvent('elara:service-admin-confirmed'));
-    window.ElaraNotifications?.showToast(action==='reassign'?'Reasignación guardada.':action==='unassign'?'Asignación retirada.':'Cambios guardados.', 'success');
+    window.ElaraNotifications?.showToast(action==='create'?(written.assignmentStatus==='pending_acceptance'?'Servicio creado. Pendiente de aceptaci\u00f3n.':'Servicio creado. Por asignar.'):action==='reassign'?'Reasignación guardada.':action==='unassign'?'Asignación retirada.':'Cambios guardados.', 'success');
   } catch (error) {
     const uncertain = committed || error.remoteCommitted;
     result.textContent = serviceAdminErrorMessage(error,{committed});
-    if (uncertain) form.querySelector('[type="submit"]').dataset.keepDisabled = 'true';
+    if (uncertain) {form.querySelector('[type="submit"]').dataset.keepDisabled = 'true';const recover=form.querySelector('[data-create-recover]');if(recover){recover.hidden=false;recover.disabled=false;}}
   } finally {
     serviceAdminSubmitting = false;
     form.removeAttribute('aria-busy');

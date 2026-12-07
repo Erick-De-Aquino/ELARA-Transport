@@ -11,7 +11,7 @@ function setup({handler,empty=false,view='servicios'}={}){
  proto.checkValidity=function(){return !this.hasAttribute('required')||Boolean(this.value);};proto.reportValidity=proto.checkValidity;
  proto.focus=function(){Object.defineProperty(this.ownerDocument,'activeElement',{configurable:true,value:this});};
  context.FormData=class{constructor(f){this.rows=[...f.querySelectorAll('[name]')].filter(e=>!e.disabled&&(!['radio','checkbox'].includes(e.type)||e.checked)).map(e=>[e.name,e.value]);}[Symbol.iterator](){return this.rows[Symbol.iterator]();}};
- window.ElaraSupabase.client.rpc=async(name,args)=>{calls.push({name,args:JSON.parse(JSON.stringify(args))});if(handler)return handler(name,args,h);assert.equal(name,'admin_create_individual_customer');
+ window.ElaraSupabase.client.rpc=async(name,args)=>{if(['get_initial_service_assignment_options','get_service_assignment_warnings'].includes(name))return {data:[]};calls.push({name,args:JSON.parse(JSON.stringify(args))});if(handler)return handler(name,args,h);assert.equal(name,'admin_create_individual_customer');
  const customer_id=uuid(990),person_id=uuid(991);h.tables.persons.push({id:person_id,first_name:args.p_first_name,last_name:args.p_last_name,status:'active'});h.tables.customers.push({id:customer_id,person_id,customer_type:'individual',status:'new',human_code:'CL-LOCAL'});
  return {data:[{person_id,customer_id,customer_human_code:'CL-LOCAL',status:'new'}]};};
  if(empty)h.tables.customers=[];

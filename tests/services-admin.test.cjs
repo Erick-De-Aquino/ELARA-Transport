@@ -147,7 +147,7 @@ test('transport ambiguity and malformed success responses require review before 
 test('forms expose optional agreed draft, supported edits and distinct actions',()=>{
   const {api}=setup();const context={customers:[],service:{scheduled_start_at:'2026-12-05T22:45:00Z',notes:'<unsafe>',internal_notes:''},initialSchedule:'',assignments:[]};
   const create=api.fields('create',context),update=api.fields('update',context);
-  assert.match(create,/name="agreedTotal"/);assert.doesNotMatch(create,/name="(?:base|tax)"/);assert.match(create,/Crear primero y asignar después/);
+  assert.match(create,/name="agreedTotal"/);assert.doesNotMatch(create,/name="(?:base|tax)"/);assert.match(create,/Asignaci\u00f3n inicial \(opcional\)/);assert.match(create,/name="driverId"/);assert.match(create,/name="vehicleId"/);
   assert.match(update,/name="internalNotes"/);assert.match(update,/&lt;unsafe&gt;/);
   assert.match(update,/contrato actual no permite editarlos/);
   assert.match(update,/name="serviceDate"[^>]*value="05\/12\/2026"/);
