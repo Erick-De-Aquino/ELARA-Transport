@@ -2802,6 +2802,7 @@ function closeOperationalCustomerDetail(restoreFocus = true) {
   delete state.modal.dataset.customerId;
   state.modal.querySelector('#customer-detail-content').replaceChildren();
   state.modal.querySelector('#customer-detail-operational-actions').replaceChildren();
+  state.modal.querySelector('#customer-detail-operational-actions').hidden=false;
   state.modal.querySelector('#customer-detail-modal-title').textContent = 'Cliente';
   state.modal.querySelector('#customer-detail-description').textContent = '';
   if (restoreFocus && state.previous?.isConnected) state.previous.focus?.({preventScroll:true});
@@ -2828,6 +2829,8 @@ async function openOperationalCustomerDetail(row, {isCurrent}) {
   // Assignment replaces handlers on every opening; no legacy initializer is enabled.
   modal.onclick = event => {
     if(modal.hidden)return;
+    if(state.editor){event.stopPropagation();if(event.target===modal||event.target.closest('[data-modal-close]'))customerProfileClose(state,()=>closeOperationalCustomerDetail());return;}
+    if(event.target.closest('[data-customer-profile-edit]')){event.stopPropagation();if(current()&&customerProfileEditAllowed(state))void openCustomerProfileEdit(state,current);return;}
     if (event.target.closest('[data-customer-operational-history]')) { event.stopPropagation(); void openOperationalCustomerHistory(state); return; }
     if (event.target.closest('[data-customer-detail-retry]')) { event.stopPropagation(); void openOperationalCustomerDetail(row, {isCurrent}); return; }
     if (event.target.closest('[data-customer-contacts]')) {
@@ -2864,9 +2867,9 @@ async function openOperationalCustomerDetail(row, {isCurrent}) {
   };
   modal.onkeydown = event => {
     if(modal.hidden)return;
-    if (event.key === 'Escape') { event.stopPropagation(); closeOperationalCustomerDetail(); }
+    if (event.key === 'Escape') { event.stopPropagation(); if(state.editor)customerProfileClose(state,()=>closeOperationalCustomerDetail());else closeOperationalCustomerDetail(); }
     if (event.key === 'Tab') {
-      const buttons = [...modal.querySelectorAll('button:not([hidden]):not([disabled])')]
+      const buttons = [...modal.querySelectorAll('button:not([hidden]):not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled])')]
         .filter(button => !button.closest('[hidden]'));
       const first = buttons[0], last = buttons[buttons.length - 1];
       if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
@@ -2894,6 +2897,7 @@ async function openOperationalCustomerDetail(row, {isCurrent}) {
     const source = document.createElement('div'); source.innerHTML = actionHtml;
     actions.replaceChildren(...source.querySelectorAll('[data-catalog-action]'));
     actions.insertAdjacentHTML('beforeend', '<button class="button button--compact button--muted" type="button" data-customer-operational-history>Historial de servicios</button>');
+    if(['administrativo','superadmin'].includes(window.ElaraAuth?.getActiveContext?.()))actions.insertAdjacentHTML('beforeend','<button class="button button--secondary" type="button" data-customer-profile-edit disabled aria-describedby="customer-profile-capability">Editar</button>');
     const company = customer.customer_type === 'company';
     if(company||customer.status==='blocked')actions.insertAdjacentHTML('beforeend',`<p class="text-muted" role="note">${company?'El contrato actual no permite activar o inactivar clientes empresa.':'El contrato actual no permite cambiar el estado de clientes bloqueados.'}</p>`);
     if(company&&['new','active'].includes(customer.status)&&entity.status==='active'&&['administrativo','superadmin'].includes(window.ElaraAuth?.getActiveContext?.()))actions.insertAdjacentHTML('beforeend','<button class="button button--secondary" type="button" data-customer-contacts>Gestionar contactos</button>');
@@ -2908,6 +2912,10 @@ async function openOperationalCustomerDetail(row, {isCurrent}) {
       (company ? '<h3 class="modal__section-title">Contactos autorizados</h3>' + (contacts.length ?
         renderCustomerAuthorizedContacts(contacts, op) : '<p role="status">No hay contactos empresariales accesibles.</p>') : '');
     modal.querySelector('#customer-detail-description').textContent = op.customerName(customer);
+    if(actions.querySelector('[data-customer-profile-edit]')){
+      body.insertAdjacentHTML('afterbegin','<p id="customer-profile-capability" role="status" data-customer-profile-capability>Comprobando disponibilidad de edición…</p>');
+      await confirmCustomerProfileEdit(state,current,customer);
+    }
   } catch (_) {
     if (current()) { actions.replaceChildren(); body.innerHTML = '<p role="alert">No se pudo cargar el detalle.</p><button type="button" class="button button--secondary" data-customer-detail-retry>Reintentar lectura</button>'; }
   } finally {
@@ -2998,8 +3006,125 @@ presentation: {panelClassName:'customers-operational-panel',mount:mountOperation
 defaultFilters:false,
 filters:[{label:'Tipo de cliente',value:r=>r.customer_type,text:r=>adaptOperationalCustomer(r).type}, {label:'Estado',value:r=>r.status,text:r=>adaptOperationalCustomer(r).state}],
 searchText:r=>{const c=adaptOperationalCustomer(r);return [c.code,c.name,c.searchNames,c.phone,c.email].join(' ');},
-notice: 'Alta individual y activar/inactivar mediante contratos administrativos. Edición general y bloqueo no disponibles.',
+notice: 'Alta y edición limitada mediante contratos administrativos. El bloqueo y los datos fiscales no se editan aquí.',
 columns: [['Código','human_code'],['Cliente',r=>op.customerName(r)],['Tipo','customer_type'],['Estado','status']],
 openDetail: openOperationalCustomerDetail});
   return window.ElaraCatalogAdmin.attach('customers', showOperationalCustomers);
 }
+
+// 0075: reuse the operational detail shell; the legacy mock editor stays blocked.
+const customerProfileFields=['first_name','last_name','phone','email','observations'];
+const customerProfileMemory=new Map();
+function customerProfileJournal(scope,value){
+  const key='elara.customer-profile.0075:'+scope;
+  if(value!==undefined){
+    if(value===null){window.sessionStorage?.removeItem(key);customerProfileMemory.delete(key);}
+    else {window.sessionStorage?.setItem(key,JSON.stringify(value));customerProfileMemory.set(key,value);}
+    return value;
+  }
+  const stored=window.sessionStorage?.getItem(key);return stored?JSON.parse(stored):customerProfileMemory.get(key);
+}
+function customerProfileValues(form){return Object.fromEntries(customerProfileFields.map(key=>{let v=String(form.querySelector(`[name="${key}"]`).value).trim();if(key==='email')v=v.toLowerCase();return [key,v||null];}));}
+function customerProfileMessage(error){
+  return ({'PGRST202':'La edición todavía no está habilitada en este entorno. La ficha se conserva.','42883':'La edición todavía no está habilitada en este entorno. La ficha se conserva.',
+    '40001':'La ficha ha cambiado. Cancela y vuelve a abrir Editar para revisar los datos actuales.',
+    '42501':'No tienes autorización para editar esta ficha.','28000':'La sesión ya no es válida. Vuelve a entrar.',
+    '23503':'El cliente ya no está disponible. Actualiza la lista.','23505':'Existe un conflicto de duplicidad o de solicitud. Revisa los datos antes de continuar.',
+    '23514':'Esta ficha comparte su identidad con otro perfil o no admite esta edición. No se han aplicado cambios.',
+    '22023':'Revisa los nombres, teléfono, correo y longitud de las observaciones. No se han aplicado cambios.'})[error?.code]||'No se pudo confirmar el resultado. Comprueba el cambio anterior antes de enviar otro.';
+}
+function customerProfileClose(state,close){
+  const edit=state.editor;if(!edit)return close();if(edit.busy)return;
+  if(!edit.form||edit.pending||edit.confirmed||!edit.dirty())return close();
+  const box=edit.form.querySelector('[data-profile-discard]');box.hidden=false;
+  box.querySelector('[data-profile-keep]').focus?.();
+  box.querySelector('[data-profile-keep]').onclick=()=>{box.hidden=true;edit.form.querySelector('[name]').focus?.();};
+  box.querySelector('[data-profile-discard-confirm]').onclick=close;
+}
+function customerProfileEditAllowed(state){
+  const proof=state?.profileCapability,client=window.ElaraSupabase?.client;
+  return Boolean(proof&&operationalCustomerDialog===state&&!state.modal.hidden&&state.isCurrent()&&proof.client===client&&proof.scope===operationalCustomerScope()+'|'+(client?.supabaseUrl||window.ElaraConfig?.supabase?.url||'')&&window.ElaraOperationalData?.customerProfileProjectionAvailable?.()&&['administrativo','superadmin'].includes(window.ElaraAuth?.getActiveContext?.())&&proof.context.customer_id===state.row.id&&proof.allowed);
+}
+async function confirmCustomerProfileEdit(state,isCurrent,customer){
+  state.profileCapability=null;
+  const button=state.modal.querySelector('[data-customer-profile-edit]'),note=state.modal.querySelector('[data-customer-profile-capability]');
+  const unavailable=message=>{button.disabled=true;note.textContent=message;};
+  if(customer.customer_type==='company'){unavailable('Esta edición de nombre y apellido corresponde a particulares. Los datos de empresa y fiscales se conservan.');return;}
+  const op=window.ElaraOperationalData,client=window.ElaraSupabase?.client,scope=operationalCustomerScope()+'|'+(client?.supabaseUrl||window.ElaraConfig?.supabase?.url||'');
+  if(!op.customerProfileProjectionAvailable?.()||!['administrativo','superadmin'].includes(window.ElaraAuth?.getActiveContext?.())){unavailable('La edición todavía no está habilitada. Puedes consultar y navegar por Clientes.');return;}
+  try{
+    const context=await op.shareRead('customer-profile-edit-context',{customerId:customer.id,endpoint:client?.supabaseUrl},async()=>{
+      const response=await client.rpc('get_customer_profile_edit_context',{p_customer_id:customer.id});
+      if(response?.error)throw response.error;return response?.data;
+    });
+    if(!isCurrent()||client!==window.ElaraSupabase?.client||scope!==operationalCustomerScope()+'|'+(client?.supabaseUrl||window.ElaraConfig?.supabase?.url||'')||!op.customerProfileProjectionAvailable?.())return;
+    if(context?.customer_id!==customer.id||typeof context.editable!=='boolean')throw Error('Incomplete capability');
+    if(!context.editable&&!context.values){unavailable(context.restriction==='company'?'Esta edición de nombre y apellido corresponde a particulares. Los datos de empresa y fiscales se conservan.':'Esta identidad está compartida con otro perfil. Requiere revisión específica para no modificar datos ajenos.');return;}
+    if(!context.version||!context.values)throw Error('Incomplete capability');
+    const pending=customerProfileJournal(scope),recoverOnly=!context.editable&&pending?.args.p_customer_id===customer.id;
+    state.profileCapability={client,scope,context,allowed:context.editable||recoverOnly};
+    button.disabled=!customerProfileEditAllowed(state);
+    button.textContent=recoverOnly?'Comprobar cambio anterior':'Editar';
+    note.textContent=context.editable?'Edición disponible para esta ficha.':recoverOnly?'Solo puedes comprobar el cambio anterior; esta identidad no admite nuevas ediciones.':'Esta identidad está compartida con otro perfil. Requiere revisión específica para no modificar datos ajenos.';
+  }catch(_){if(isCurrent()){state.profileCapability=null;unavailable('No se pudo confirmar la autorización para editar. Puedes consultar la ficha y actualizarla para volver a comprobar.');}}
+}
+async function openCustomerProfileEdit(state,isCurrent){
+  const client=window.ElaraSupabase?.client,endpoint=client?.supabaseUrl||window.ElaraConfig?.supabase?.url||'',scope=operationalCustomerScope()+'|'+endpoint;
+  if(!isCurrent()||!customerProfileEditAllowed(state))return;
+  const body=state.modal.querySelector('#customer-detail-content'),actions=state.modal.querySelector('#customer-detail-operational-actions');
+  const edit={busy:false};state.editor=edit;actions.hidden=true;body.innerHTML='<p role="status">Cargando los datos actuales para editar…</p>';
+  const current=()=>state.editor===edit&&isCurrent()&&client===window.ElaraSupabase?.client&&scope===operationalCustomerScope()+'|'+(client?.supabaseUrl||window.ElaraConfig?.supabase?.url||'');
+  const back=()=>{if(current()){actions.hidden=false;state.editor=null;void openOperationalCustomerDetail(state.row,{isCurrent:state.isCurrent});}};
+  const read=async(name,args)=>{const response=await client.rpc(name,args);if(!current())throw Error('Context invalidated');if(response?.error)throw {...response.error,editRejected:name==='admin_update_customer_profile'};return response?.data;};
+  const restriction=message=>{body.innerHTML=`<p role="status">${escapeHtml(message)}</p><button type="button" class="button button--secondary" data-profile-back>Volver a la ficha</button>`;body.querySelector('[data-profile-back]').onclick=back;};
+  try{
+    const previousAttempt=customerProfileJournal(scope);
+    const context=state.profileCapability.context;if(!current())return;
+    if(context?.customer_id!==state.row.id)throw Error('Invalid context');
+    if(!context.editable&&!(previousAttempt?.args.p_customer_id===state.row.id&&context.values)){restriction(context.restriction==='company'?'Esta edición de nombre y apellido corresponde a particulares. Los datos de empresa y fiscales se conservan.':'Esta identidad está compartida con otro perfil. Requiere revisión específica para no modificar datos ajenos.');return;}
+    if(!context.version||!context.values)throw Error('Incomplete context');
+    const fields=[['first_name','Nombre',200,'text'],['last_name','Apellido',200,'text'],['phone','Teléfono',50,'tel'],['email','Correo electrónico',254,'email'],['observations','Observaciones internas del cliente',10000,'textarea']];
+    const initial=Object.fromEntries(customerProfileFields.map(k=>[k,context.values[k]??null]));
+    body.innerHTML=`<form class="new-customer-form" data-customer-profile-form novalidate><h3 class="modal__section-title">Editar ficha vigente</h3><div class="modal__grid">${fields.map(([name,label,max,type])=>`<label class="field"><span>${label}</span>${type==='textarea'?`<textarea name="${name}" maxlength="${max}" rows="4">${escapeHtml(initial[name]||'')}</textarea>`:`<input name="${name}" type="${type}" maxlength="${max}" ${name==='first_name'||name==='last_name'?'required':''} value="${escapeHtml(initial[name]||'')}">`}</label>`).join('')}</div><p>Solo se actualiza la ficha vigente. Las notas de persona y de facturación son conceptos distintos y se conservan.</p><p role="status" aria-live="polite" data-profile-status></p><div data-profile-discard hidden role="group" aria-label="Cambios sin guardar"><p>Hay cambios sin guardar. ¿Quieres descartarlos?</p><button type="button" class="button button--secondary" data-profile-keep>Seguir editando</button><button type="button" class="button button--secondary" data-profile-discard-confirm>Descartar cambios</button></div><div class="modal__actions"><button type="submit" class="button button--primary">Guardar cambios</button><button type="button" class="button button--secondary" data-profile-cancel>Cancelar</button><button type="button" class="button button--secondary" data-profile-recover hidden>Comprobar cambio anterior</button></div></form>`;
+    const form=body.querySelector('form'),status=form.querySelector('[data-profile-status]'),save=form.querySelector('[type=submit]'),recover=form.querySelector('[data-profile-recover]');edit.form=form;
+    const patch=()=>Object.fromEntries(Object.entries(customerProfileValues(form)).filter(([k,v])=>form.querySelector(`[name="${k}"]`).value!==String(initial[k]??'')&&v!==initial[k]));
+    edit.dirty=()=>Object.keys(patch()).length>0;
+    edit.pending=previousAttempt;
+    const sync=()=>{save.disabled=edit.busy||Boolean(edit.pending);recover.hidden=!edit.pending;recover.disabled=edit.busy;form.setAttribute('aria-busy',String(edit.busy));for(const e of form.querySelectorAll('input,textarea'))e.disabled=edit.busy||Boolean(edit.pending);form.querySelector('[data-profile-cancel]').disabled=edit.busy;};
+    const refresh=async()=>{
+      if(!current())return;await operationalCustomersRefreshRows(current);if(!current())return;
+      const fresh=window.ElaraOperationalData.getCollection('customers').find(c=>c.id===state.row.id);if(!fresh)throw Error('Refresh missing');
+      actions.hidden=false;state.editor=null;await openOperationalCustomerDetail(fresh,{isCurrent:state.isCurrent});
+      if(operationalCustomerDialog?.row.id===fresh.id){const nextBody=operationalCustomerDialog.modal.querySelector('#customer-detail-content'),note=document.createElement('p');note.setAttribute('role','status');note.textContent=nextBody.querySelector('[role="alert"]')?'Cambio guardado; no se pudo consultar la ficha. Reintenta solo la lectura.':'Cambios guardados. Ficha y listado actualizados.';nextBody.prepend(note);}
+    };
+    const submit=async(retrying=false)=>{
+      if(!current()||edit.busy||(!retrying&&edit.pending))return;
+      if(edit.confirmed){try{await refresh();}catch{status.textContent='Cambio guardado; no se pudo actualizar la ficha. Reintenta solo la lectura.';}return;}
+      if(!edit.pending){
+        const values=customerProfileValues(form),p=patch();if(!Object.keys(p).length){status.textContent='No hay cambios para guardar.';return;}
+        let invalid=customerProfileFields.find(k=>{if(!Object.hasOwn(p,k))return false;const el=form.querySelector(`[name="${k}"]`);return el.value.length>Number(el.getAttribute('maxlength'))||(['first_name','last_name'].includes(k)&&!values[k])||(k==='email'&&values[k]&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values[k]))||(k==='phone'&&values[k]&&(!/^\+?[0-9 ()/.-]+$/.test(values[k])||values[k].replace(/\D/g,'').length<3));});
+        if(invalid){status.textContent='Revisa el campo indicado y su longitud.';form.querySelector(`[name="${invalid}"]`).focus?.();return;}
+        const request=window.crypto?.randomUUID?.();if(!request){status.textContent='No se pudo preparar una solicitud segura. Vuelve a abrir la ficha.';return;}
+        edit.pending={args:{p_request_id:request,p_customer_id:state.row.id,p_expected_version:context.version,p_patch:p}};
+        try{customerProfileJournal(scope,edit.pending);}catch{edit.pending=null;status.textContent='No se pudo conservar la solicitud en esta pestaña. No se ha enviado el cambio.';return;}
+      }
+      if(edit.pending.args.p_customer_id!==state.row.id){status.textContent='Hay una edición sin confirmar en otra ficha. Abre esa ficha para comprobarla antes de guardar.';return;}
+      edit.busy=true;sync();status.textContent='Comprobando y guardando…';
+      try{
+        let result=await read('get_customer_profile_edit_receipt',{p_request_id:edit.pending.args.p_request_id});
+        if(!result)result=await read('admin_update_customer_profile',edit.pending.args);
+        if(!result||result.customer_id!==state.row.id||!Array.isArray(result.changed_fields)||typeof result.version!=='string')throw Error('Uncertain response');
+        edit.confirmed=true;customerProfileJournal(scope,null);edit.pending=null;
+        try{await refresh();}catch{if(current()){status.textContent='Cambio guardado; no se pudo actualizar la ficha. Pulsa Actualizar ficha; no se repetirá la escritura.';save.textContent='Actualizar ficha';}}
+      }catch(error){if(current()){
+        status.textContent=customerProfileMessage(error);
+        if(error?.code&&error.editRejected){customerProfileJournal(scope,null);edit.pending=null;if(['40001','23514','42501','28000'].includes(error.code)){save.dataset.blocked='true';}}
+      }}finally{edit.busy=false;if(current()){sync();if(save.dataset.blocked)save.disabled=true;}}
+    };
+    form.onsubmit=e=>{e.preventDefault();void submit();};recover.onclick=()=>void submit(true);
+    form.querySelector('[data-profile-cancel]').onclick=()=>customerProfileClose(state,back);
+    if(edit.pending)status.textContent='Hay un cambio anterior sin confirmar. Compruébalo antes de enviar otro.';
+    sync();form.querySelector('[name]')?.focus?.();
+  }catch(error){if(current())restriction(error?.code?customerProfileMessage(error):'No se pudo cargar la edición. No se ha enviado ningún cambio. Vuelve a abrir la ficha.');}
+}
+window.addEventListener('beforeunload',event=>{const e=operationalCustomerDialog?.editor;if(e?.form&&(e.pending||e.dirty())){event.preventDefault();event.returnValue='';}});

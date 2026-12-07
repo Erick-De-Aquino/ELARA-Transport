@@ -30,6 +30,11 @@ window.ElaraOperationalData = (() => {
   const pendingReads = new Map();
   let readScope = null;
   let serverRealScope = false;
+  let customerProfileProjection = null;
+  function customerProfileProjectionAvailable() {
+    const proof=customerProfileProjection;
+    return Boolean(proof?.available&&proof.client===window.ElaraSupabase?.client&&proof.endpoint===(proof.client?.supabaseUrl||window.ElaraConfig?.supabase?.url||'')&&proof.scope===scopeIdentity()&&proof.generation===generation&&proof.request===request);
+  }
   async function confirmOperationScope() {
     const scope = scopeIdentity(), token = generation;
     const load = window.ElaraSupabase?.getOperationScope;
@@ -136,9 +141,11 @@ window.ElaraOperationalData = (() => {
     pendingReads.clear();
     readScope = null;
     serverRealScope = false;
+    customerProfileProjection = null;
     document.querySelectorAll("[data-operational-panel]").forEach((panel) => panel.replaceChildren());
   }
   function readAll(table, key = "id", scope = null) {
+    if(table==='customers')customerProfileProjection=null;
     const filter = scope ? {column: scope.column, values: [...new Set(scope.values)].sort()} : null;
     return shareRead("table", {table, key, filter, pageSize: 500}, () => readAllPages(table, key, filter));
   }
@@ -146,14 +153,28 @@ window.ElaraOperationalData = (() => {
     await confirmOperationScope();
     if (scope && !scope.values.length) return [];
     const readGeneration = generation, readRequest = request, actor = scopeIdentity();
+    const profileProof=table==='customers'?{available:false,client:client(),endpoint:client().supabaseUrl||window.ElaraConfig?.supabase?.url||'',scope:actor,generation:readGeneration,request:readRequest}:null;
+    if(profileProof)customerProfileProjection=profileProof;
+    let profileViewOnly=true;
     const rows = [], seen = new Set();
     let expected;
     for (let offset = 0; offset <= 10000;) {
       // Do not start another page after navigation/session invalidated the read.
       if (readGeneration !== generation || readRequest !== request || actor !== scopeIdentity()) throw new Error("Lectura obsoleta.");
-      let query = client().from(table).select("*", {count: "exact"});
-      if (scope) query = query.in(scope.column, scope.values);
-      const {data, error, count} = await query.order(key).range(offset, offset + 499);
+      // 0075 masks only customer-internal observations; base-table column access
+      // is denied even when a conductor can legitimately read the customer row.
+      const source=table === 'customers' ? 'v_customer_profiles' : table;
+      const pageFrom=resource=>{
+        // A staged frontend-first rollout may precede 0075. The old-table
+        // fallback explicitly omits observations and is ONLY for a missing view.
+        const columns=table==='customers'&&resource==='customers'?'id,human_code,customer_type,person_id,company_id,status,billing_notes,preferences,created_at,updated_at,blocked_at,blocked_by,blocked_reason,inactive_at,created_by,updated_by,inactive_by':'*';
+        let query=client().from(resource).select(columns,{count:'exact'});
+        if(scope)query=query.in(scope.column,scope.values);
+        return query.order(key).range(offset,offset+499);
+      };
+      let response=await pageFrom(source);
+      if(table==='customers'&&['PGRST205','42P01'].includes(response.error?.code)){profileViewOnly=false;response=await pageFrom('customers');}
+      const {data,error,count}=response;
       if (error) throw new Error(`No se pudo leer ${table}.`);
       if (!Array.isArray(data) || count === null || count === undefined) throw new Error(`Lectura incompleta: ${table}.`);
       if (expected !== undefined && expected !== count) throw new Error("Los datos cambiaron durante la lectura. Reintenta.");
@@ -163,7 +184,10 @@ window.ElaraOperationalData = (() => {
         seen.add(row[key]);
       }
       rows.push(...data);
-      if (rows.length === expected) return rows;
+      if (rows.length === expected) {
+        if(profileProof&&customerProfileProjection===profileProof&&readGeneration===generation&&readRequest===request&&actor===scopeIdentity())profileProof.available=profileViewOnly;
+        return rows;
+      }
       if (!data.length || rows.length > expected) throw new Error(`Lectura incompleta: ${table}.`);
       offset += data.length;
     }
@@ -564,7 +588,7 @@ window.ElaraOperationalData = (() => {
   }
   // Auth remains owned by auth.js; discard data when its caller ends a session.
   return Object.freeze({isQaRecord, isLegacyQaRecord, isOperationalRecord, indexRecords, reset,
-    readAll, readRpc, shareRead, loadIdentity, getCollection, blocked, unavailableView, show, fields, pageHeader, setPageHeader,
+    readAll, readRpc, shareRead, loadIdentity, getCollection, customerProfileProjectionAvailable, blocked, unavailableView, show, fields, pageHeader, setPageHeader,
     serviceLocationText, orderedServiceStops, readServiceItineraries, vehicleOccupancy, servicePresentation, servicePresentationRows,
     related, serviceDetail, readDetail, checkDriverScope, personName, customerName, money, display, tableHtml});
 })();

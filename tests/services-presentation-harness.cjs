@@ -6,7 +6,7 @@ function fixtureTables(rows=fixtureRows()){
  return {persons:[],companies:[],customers:[{id:uuid(500),status:'active'}],drivers:[{id:uuid(600),administrative_status:'active'}],vehicles:[{id:uuid(700),plate_normalized:'1234-BCD'}],cash_accounts:[],services:rows.map(r=>({id:r.service_id,...r})),service_assignments:[],cash_counts:[],cash_discrepancies:[],v_admin_service_overview:rows,
  service_locations:rows.flatMap((r,i)=>[{id:uuid(2000+i*2),service_id:r.service_id,location_type:'origin',label:'Origen '+i+' con direcci\u00f3n larga de prueba, avenida y referencia del pasajero'},{id:uuid(2001+i*2),service_id:r.service_id,location_type:'destination',label:'Destino '+i+' con una direcci\u00f3n extensa que debe poder leerse sin cortar la vista'}]),service_driver_progress:[],service_closures:[],service_status_history:[],service_financials:rows.map((r,i)=>({id:uuid(12000+i),service_id:r.service_id,agreed_total_amount:20,currency_code:'EUR',pricing_status:r.pricing_status}))};
 }
-function readClient(tables,calls,beforeRead){return {from(table){let ids=null,column=null;return {select(){return this;},in(c,v){column=c;ids=v;return this;},order(){return this;},async range(start,end){
+function readClient(tables,calls,beforeRead){return {from(table){if(table==='v_customer_profiles')table='customers';let ids=null,column=null;return {select(){return this;},in(c,v){column=c;ids=v;return this;},order(){return this;},async range(start,end){
  let rows=(tables[table]||[]).filter(r=>!ids||ids.includes(r[column]));const count=rows.length;rows=rows.slice(start,end+1);
  calls.push({table,column,ids,start,end});if(beforeRead)await beforeRead(table,rows);return {data:rows,count,error:null};
  }};},rpc(){throw Error('Unexpected RPC write/read from presentation');}};}
