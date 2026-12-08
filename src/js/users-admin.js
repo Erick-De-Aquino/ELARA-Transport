@@ -95,7 +95,7 @@ window.ElaraUsersAdmin = (() => {
       if(action==='revoke')fields=select('role_id','Rol a revocar',current.filter(r=>r.role_key!=='conductor'||!context.links.some(l=>l.status==='active')).map(r=>[r.id,labels[r.role_key]||r.role_key]),'')+select('default_context','Contexto alternativo si se revoca el predeterminado',[['','Seleccionar'],...options],'');
       $('users-admin-fields').innerHTML=fields+input('reason','Motivo *');
       $('users-admin-explanation').textContent=action==='invite'?'El rol Conductor y su vinculación se gestionan desde el acceso al portal de Conductores (0051). No se modificará una persona existente.':action==='revoke'?'Los accesos de Conductor vinculados se revocan desde su flujo 0051. Las sesiones que utilicen el rol retirado se cerrarán.':'Los cambios se aplicarán únicamente después de la confirmación del servidor.';
-      e.busy=false;setStatus('');$('users-admin-submit').disabled=false;$('users-admin-submit').textContent=action==='invite'?'Invitar usuario':'Confirmar';
+      lock(false);setStatus('');$('users-admin-submit').textContent=action==='invite'?'Invitar usuario':'Confirmar';
       $('users-admin-fields').querySelector('input,select')?.focus({preventScroll:true});
     }catch(error){if(valid(e)){e.busy=false;setStatus(message(error));$('users-admin-submit').disabled=true;}}
   }
