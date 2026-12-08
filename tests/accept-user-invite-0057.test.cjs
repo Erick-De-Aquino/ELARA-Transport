@@ -95,3 +95,8 @@ test('0057 a used or expired token hash cannot submit a password',async()=>{
  const h=await page({url:'?type=invite&token_hash=used-isolated-hash',invalid:true});
  assert(h.form.hidden);await h.submit();assert.equal(h.writes().length,0);assert.equal(h.rpcs().length,0);assert(!h.sandbox.location.href.includes('token_hash'));
 });
+
+test('0057 access retry cannot be called before password confirmation or after identity change',async()=>{
+ const h=await page();assert(h.retry.hidden);await h.retry.onclick();assert.equal(h.rpcs().length,0);assert.equal(h.writes().length,0);
+ await h.switch();assert(h.retry.hidden);assert(h.form.hidden);await h.retry.onclick();assert.equal(h.rpcs().length,0);assert.equal(h.writes().length,0);
+});

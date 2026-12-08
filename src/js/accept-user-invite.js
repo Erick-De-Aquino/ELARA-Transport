@@ -102,7 +102,7 @@ window.ElaraUserInviteAcceptance=(()=>{
     status.textContent=passwordDone?'Tu contrase\u00f1a est\u00e1 establecida, pero no se ha confirmado el acceso. Puedes comprobarlo de nuevo sin cambiar la contrase\u00f1a. Si persiste, contacta con Administraci\u00f3n.':error.message;retry.hidden=!passwordDone;if(passwordDone)retry.focus();
    }finally{busy=false;if(!passwordDone&&!cancelled)form.querySelector('button').disabled=false;}
   };
-  retry.onclick=async()=>{if(busy||cancelled)return;busy=true;retry.disabled=true;try{await enter();}catch(error){if(!cancelled){if(error.message===changed)cancel();else status.textContent='No se ha confirmado el acceso. No se ha vuelto a enviar la contrase\u00f1a. Comprueba tu conexi\u00f3n o contacta con Administraci\u00f3n.';}}finally{busy=false;retry.disabled=false;}};
+  retry.onclick=async()=>{if(busy||cancelled||!passwordDone||!fixed)return;busy=true;retry.disabled=true;try{await enter();}catch(error){if(!cancelled){if(error.message===changed)cancel();else status.textContent='No se ha confirmado el acceso. No se ha vuelto a enviar la contrase\u00f1a. Comprueba tu conexi\u00f3n o contacta con Administraci\u00f3n.';}}finally{busy=false;retry.disabled=false;}};
  }
  document.addEventListener('DOMContentLoaded',()=>{void start();});
  return Object.freeze({verify:async(client,url)=>(await verify(client,url)).userId,start});
