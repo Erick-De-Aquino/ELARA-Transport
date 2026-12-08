@@ -1,7 +1,39 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),{randomUUID}=require('node:crypto');
 const base=require('./users-presentation-harness.cjs');
-async function setup({available=true,edge=true,manage,invoke,control,operations={metadata:true,status:true,assign:true,revoke:true,invite:true},role='superadmin'}={}){
- const h=base.setup({role}),writes=[],notices=[],probes=[];h.window.ElaraNotifications={showToast:(...v)=>notices.push(v)};
+
+test('Usuarios invitation uncertain result reconciles the identical UUID and payload without a new invitation',async()=>{
+ let attempts=0;
+ const h=await setup({invoke:async()=>++attempts===1?{data:{state:'pending'}}:{data:{state:'applied',user_id:base.uuid(1)}}});
+ await h.open('invite');
+ for(const [name,value]of Object.entries({first_name:'Local',last_name:'Invite',email:'local@example.invalid',reason:'Isolated invitation',default_context:'administrativo',confirm:true}))h.set(name,value);
+ h.document.querySelector('[name=invite-role][value=administrativo]').setAttribute('checked','');
+ h.submit();h.submit();await base.settle();await base.settle();assert.equal(h.writes.length,1);
+ h.click(h.document.getElementById('users-admin-reconcile'));await base.settle();await base.settle();await base.settle();
+ assert.equal(h.writes.length,2);assert.deepEqual(h.writes[0],h.writes[1]);assert.equal(h.notices.length,1);
+});
+
+test('Usuarios invitation cannot be opened by an administrative or driver context',async()=>{
+ for(const role of ['administrativo','conductor']){const h=await setup({role});await h.open('invite');assert.equal(h.writes.length,0);assert(h.document.getElementById('users-admin-modal')?.hidden!==false);}
+});
+
+test('Usuarios reload retains only invitation UUID and blocks a replacement request',async()=>{
+ const storage=new Map(),h=await setup({storage,invoke:async()=>({data:{state:'pending'}})});
+ await h.open('invite');for(const [n,v]of Object.entries({first_name:'Local',last_name:'Invite',email:'private@example.invalid',reason:'Isolated test',default_context:'administrativo',confirm:true}))h.set(n,v);
+ h.document.querySelector('[name=invite-role][value=administrativo]').setAttribute('checked','');h.submit();await base.settle();await base.settle();assert.equal(h.writes.length,1);
+ assert.deepEqual([...storage.values()],[h.writes[0].request_id]);
+ const reloaded=await setup({storage});await reloaded.open('invite');reloaded.submit();assert.equal(reloaded.writes.length,0);
+ reloaded.click(reloaded.document.getElementById('users-admin-reconcile'));await base.settle();await base.settle();assert.equal(reloaded.writes.length,0);
+ assert.match(reloaded.document.getElementById('users-admin-status').textContent,/Tras recargar/);
+ reloaded.receipt={state:'applied'};reloaded.click(reloaded.document.getElementById('users-admin-reconcile'));await base.settle();await base.settle();assert.equal(storage.size,0);assert.equal(reloaded.notices.length,1);
+});
+
+test('Usuarios invitation refuses dispatch if its recovery reference cannot be preserved',async()=>{
+ const h=await setup();h.window.sessionStorage.setItem=()=>{throw Error('Storage unavailable');};await h.open('invite');
+ for(const [n,v]of Object.entries({first_name:'Local',last_name:'Invite',email:'local@example.invalid',reason:'Isolated test',default_context:'administrativo',confirm:true}))h.set(n,v);
+ h.document.querySelector('[name=invite-role][value=administrativo]').setAttribute('checked','');h.submit();await base.settle();assert.equal(h.writes.length,0);assert.match(h.document.getElementById('users-admin-status').textContent,/No se ha enviado/);
+});
+async function setup({available=true,edge=true,manage,invoke,control,operations={metadata:true,status:true,assign:true,revoke:true,invite:true},role='superadmin',storage=new Map()}={}){
+ const h=base.setup({role}),writes=[],notices=[],probes=[];h.window.sessionStorage={getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)};h.window.ElaraNotifications={showToast:(...v)=>notices.push(v)};
  // Existing functional tests explicitly simulate a deployment approved for all actions.
  h.availability={contract:'0057',manage:false,authorized:true,availability_contract:'0057.availability.v1',operations,callback_url:'https://local.example.invalid/accept-user-invite.html'};
  h.edgeAvailability={contract:'0057',availability_contract:'0057.availability.v1',operations:{invite:true},callback_url:h.availability.callback_url};

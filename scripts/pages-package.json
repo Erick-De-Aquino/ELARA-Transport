@@ -3,14 +3,13 @@
   "entrypoints": [
     "index.html",
     "accept-invite.html",
+    "accept-user-invite.html",
     "manifest.webmanifest"
   ],
-  "excluded_pending": [
-    "accept-user-invite.html",
-    "js/accept-user-invite.js"
-  ],
+  "excluded_pending": [],
   "include": [
     "accept-invite.html",
+    "accept-user-invite.html",
     "assets/icons/car-top-view.svg",
     "css/base.css",
     "css/buttons.css",
@@ -26,6 +25,7 @@
     "css/variables.css",
     "index.html",
     "js/accept-invite.js",
+    "js/accept-user-invite.js",
     "js/admin-controls.js",
     "js/app.js",
     "js/auth.js",

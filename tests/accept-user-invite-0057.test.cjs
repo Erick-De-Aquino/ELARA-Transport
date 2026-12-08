@@ -83,3 +83,15 @@ test('0057 page navigation aborts pending write and suppresses its late response
 test('0057 identity verification discrepancy is terminal before password update',async()=>{const h=await page();h.client.auth.getUser=async()=>({data:{user:user(B)}});await h.submit();assert(h.form.hidden);assert.equal(h.writes().length,0);await h.submit();assert.equal(h.writes().length,0);});
 test('0057 password response for a different identity cannot announce success or be retried',async()=>{const h=await page();h.state.putIdentity=B;await h.submit();assert(h.form.hidden);assert.equal(h.destination,undefined);assert.equal(h.rpcs().length,0);assert(h.writes().every(c=>c.subject===A));await h.submit();assert.equal(h.writes().length,1);});
 test('0057 unrelated storage events do not interrupt a valid invitation',async()=>{const h=await page();h.emit('storage',{key:'unrelated-preference'});await h.submit();assert.deepEqual(h.changes,[A]);assert.equal(h.destination,'index.html#dashboard');});
+
+test('0057 operational network failure after password confirmation offers access retry without leaking technical errors',async()=>{
+ const h=await page();h.state.rpcHook=async()=>{throw Error('SQLSTATE isolated internal detail');};
+ await h.submit();assert.deepEqual(h.changes,[A]);assert(!h.retry.hidden);assert.match(h.status(),/contrase\u00f1a est\u00e1 establecida/);assert.doesNotMatch(h.status(),/SQLSTATE|internal detail/);
+ await h.retry.onclick();assert.equal(h.writes().length,1);assert.doesNotMatch(h.status(),/SQLSTATE|internal detail/);
+ h.state.rpcHook=null;await h.retry.onclick();assert.equal(h.destination,'index.html#dashboard');assert.equal(h.writes().length,1);
+});
+
+test('0057 a used or expired token hash cannot submit a password',async()=>{
+ const h=await page({url:'?type=invite&token_hash=used-isolated-hash',invalid:true});
+ assert(h.form.hidden);await h.submit();assert.equal(h.writes().length,0);assert.equal(h.rpcs().length,0);assert(!h.sandbox.location.href.includes('token_hash'));
+});

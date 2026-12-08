@@ -81,7 +81,7 @@ window.ElaraUserInviteAcceptance=(()=>{
    check();subscription=client.auth.onAuthStateChange(authChanged).data.subscription;
    window.addEventListener('storage',storageChanged);window.addEventListener('pagehide',leaving);
    fixed=await verify(client,callback,check,observe);check();
-   form.hidden=false;status.textContent='Invitaci\u00f3n comprobada. Elige una contrase\u00f1a de al menos 12 caracteres.';
+   form.hidden=false;status.textContent='Invitaci\u00f3n comprobada. Elige una contrase\u00f1a de al menos 12 caracteres.';form.elements.password.focus();
   }catch(error){cancel(error.message);return;}
   finally{callback=null;window.history.replaceState(null,'',window.location.pathname);}
   form.onsubmit=async event=>{
@@ -94,15 +94,15 @@ window.ElaraUserInviteAcceptance=(()=>{
     const r=await request('/auth/v1/user','PUT',{password});
     if(!r.ok){if([400,422].includes(r.status)){sent=false;throw Error('La contrase\u00f1a no cumple los requisitos. Revisa e int\u00e9ntalo de nuevo.');}throw Error('No se pudo confirmar el cambio de contrase\u00f1a.');}
     if(r.data?.id!==fixed.userId)throw Error('La respuesta no corresponde a la identidad de la invitaci\u00f3n.');
-    passwordDone=true;form.reset();form.hidden=true;await enter();
+    passwordDone=true;form.reset();form.hidden=true;status.textContent='Contrase\u00f1a establecida. Comprobando tu acceso\u2026';await enter();
    }catch(error){
     if(cancelled)return;
     if(error.message===changed){cancel();return;}
     if(sent&&!passwordDone){cancel('No se pudo confirmar el resultado. No se reenviar\u00e1 el cambio; vuelve al inicio de sesi\u00f3n para comprobar el acceso de la cuenta invitada.');return;}
-    status.textContent=error.message;retry.hidden=!passwordDone;
+    status.textContent=passwordDone?'Tu contrase\u00f1a est\u00e1 establecida, pero no se ha confirmado el acceso. Puedes comprobarlo de nuevo sin cambiar la contrase\u00f1a. Si persiste, contacta con Administraci\u00f3n.':error.message;retry.hidden=!passwordDone;if(passwordDone)retry.focus();
    }finally{busy=false;if(!passwordDone&&!cancelled)form.querySelector('button').disabled=false;}
   };
-  retry.onclick=async()=>{if(busy||cancelled)return;busy=true;retry.disabled=true;try{await enter();}catch(error){if(!cancelled){if(error.message===changed)cancel();else status.textContent=error.message;}}finally{busy=false;retry.disabled=false;}};
+  retry.onclick=async()=>{if(busy||cancelled)return;busy=true;retry.disabled=true;try{await enter();}catch(error){if(!cancelled){if(error.message===changed)cancel();else status.textContent='No se ha confirmado el acceso. No se ha vuelto a enviar la contrase\u00f1a. Comprueba tu conexi\u00f3n o contacta con Administraci\u00f3n.';}}finally{busy=false;retry.disabled=false;}};
  }
  document.addEventListener('DOMContentLoaded',()=>{void start();});
  return Object.freeze({verify:async(client,url)=>(await verify(client,url)).userId,start});

@@ -16,7 +16,13 @@ window.ElaraUsersAdmin = (() => {
     for(const button of document.querySelectorAll('[data-user-admin]')){const action=button.dataset.userAdmin;button.disabled=!ready(action);button.title=ready(action)?'':unavailable(action);}
     const button=$('primary-action');if(button?.dataset.usersAction==='invite'){button.disabled=!ready('invite');button.title=ready('invite')?'Invitar a un usuario':unavailable('invite');}
   }
-  const pending=new Map();
+  const pending=new Map(),pendingKey='elara.users.invite.pending.v1:';
+  function pendingOperation(own){
+    if(pending.has(own))return pending.get(own);
+    try{const id=window.sessionStorage?.getItem(pendingKey+own);if(id){const operation={id,action:'invite',scope:own};pending.set(own,operation);return operation;}}catch{}
+    return null;
+  }
+  function clearPending(own){pending.delete(own);try{window.sessionStorage?.removeItem(pendingKey+own);}catch{}}
   const errors={'55000':'Esta operaci\u00f3n todav\u00eda no est\u00e1 disponible. Actualiza Usuarios antes de continuar.','42501':'No tienes autorización para esta operación.','28000':'La sesión ya no es válida.','40001':'El usuario cambió. Cierra la ficha y actualiza antes de continuar.','23514':'La operación no es compatible con los roles, sesiones o vínculos actuales. Revisa el contexto alternativo y las restricciones de conductor.','23505':'Existe un conflicto de identidad, duplicidad o solicitud. Revisa antes de repetir.','22023':'Revisa los campos y el motivo obligatorio.','23503':'El registro relacionado ya no está disponible.','55P03':'El usuario está siendo modificado. Actualiza antes de continuar.'};
   const message=error=>errors[error?.code]||'No se pudo confirmar la operación. Comprueba su estado antes de iniciar otra.';
   async function rpc(name,args){const response=await client().rpc(name,args);if(response.error)throw response.error;return response.data;}
@@ -68,7 +74,7 @@ window.ElaraUsersAdmin = (() => {
     if(!ready(action)||editor?.busy)return;
     const own=scope(),opening=++serial;await prepare();
     if(opening!==serial||own!==scope()||!ready(action)||editor?.busy)return;
-    const oldPending=pending.get(own);
+    const oldPending=pendingOperation(own);
     // One unresolved request per authenticated scope, across navigation and modal closures.
     editor={action,context,opener,scope:own,ticket:++serial,busy:false,operation:oldPending||null};const e=editor;
     $('user-detail-modal').hidden=true;$('users-admin-modal').hidden=false;
@@ -110,18 +116,22 @@ window.ElaraUsersAdmin = (() => {
       args={p_user_id:e.context.user.id,p_expected_version:e.control.version,p_action:e.action,p_changes:changes,p_reason:v.reason};
     }
     const id=window.crypto?.randomUUID?.();if(!id){setStatus('No se pudo crear un identificador seguro.');return;}
+    if(e.action==='invite'){
+      try{window.sessionStorage.setItem(pendingKey+e.scope,id);if(window.sessionStorage.getItem(pendingKey+e.scope)!==id)throw Error();}
+      catch{setStatus('No se puede conservar la referencia de esta invitaci\u00f3n. No se ha enviado. Habilita el almacenamiento de esta pesta\u00f1a antes de continuar.');return;}
+    }
     e.operation={id,action:e.action,args:args?{...args,p_request_id:id}:null,details,scope:e.scope};pending.set(e.scope,e.operation);lock(true);setStatus('Enviando solicitud…');
     try{
       if(!valid(e))return;
       let result;
-      if(e.action==='invite'){const response=await client().functions.invoke('user-administration',{body:{request_id:id,details}});if(response.error)throw response.error;result=response.data;if(result?.state==='failed'){pending.delete(e.scope);e.operation=null;if(valid(e)){lock(false);setStatus('La invitación fue rechazada antes de completarse. Revisa la identidad y los permisos.');}return;}}
+      if(e.action==='invite'){const response=await client().functions.invoke('user-administration',{body:{request_id:id,details}});if(response.error)throw response.error;result=response.data;if(result?.state==='failed'){clearPending(e.scope);e.operation=null;if(valid(e)){lock(false);setStatus('La invitación fue rechazada antes de completarse. Revisa la identidad y los permisos.');}return;}}
       else result=await rpc('admin_manage_user',e.operation.args);
       if(!valid(e))return;
       if((e.action==='invite'&&result?.state==='applied'&&result.user_id)||(e.action!=='invite'&&result?.user_id===e.context.user.id&&result?.action===e.action))await success(e);
       else uncertain(e);
     }catch(error){
       if(!valid(e))return;
-      if(errors[error?.code]){pending.delete(e.scope);e.operation=null;lock(false);setStatus(message(error));if(error.code==='40001')$('users-admin-submit').disabled=true;}
+      if(errors[error?.code]){clearPending(e.scope);e.operation=null;lock(false);setStatus(message(error));if(error.code==='40001')$('users-admin-submit').disabled=true;}
       else uncertain(e);
     }
   }
@@ -134,6 +144,7 @@ window.ElaraUsersAdmin = (() => {
       await prepare();if(!valid(e))return;
       if(!ready(e.operation.action)){uncertain(e);setStatus(unavailable(e.operation.action)+' La solicitud anterior se conserva sin reenviar.');return;}
       if(e.operation.action==='invite'){
+        if(!e.operation.details){uncertain(e);setStatus('Solicitud '+e.operation.id+' pendiente de revisar. Tras recargar solo se comprueba su recibo; no se enviar\u00e1 otra invitaci\u00f3n. Contacta con Administraci\u00f3n.');return;}
         const reply=await client().functions.invoke('user-administration',{body:{request_id:e.operation.id,details:e.operation.details}});if(!valid(e))return;
         if(!reply.error&&reply.data?.state==='applied')return await success(e);
       }
@@ -145,6 +156,6 @@ window.ElaraUsersAdmin = (() => {
       uncertain(e);if(result.state==='not_found')setStatus('El servidor aún no registra la solicitud. Conserva este intento y vuelve a comprobar; no se ha reenviado.');
     }catch{if(valid(e))uncertain(e);}
   }
-  async function success(e){pending.delete(e.scope);e.operation=null;if(!valid(e))return;lock(true);setStatus('Operación confirmada por el servidor. Actualizando Usuarios…');e.busy=false;close(true);await window.ElaraUsers.showUsers();if(e.scope===scope()&&allowed())window.ElaraNotifications?.showToast?.('Operación de Usuarios confirmada.','success');}
+  async function success(e){clearPending(e.scope);e.operation=null;if(!valid(e))return;lock(true);setStatus('Operación confirmada por el servidor. Actualizando Usuarios…');e.busy=false;close(true);await window.ElaraUsers.showUsers();if(e.scope===scope()&&allowed())window.ElaraNotifications?.showToast?.('Operación de Usuarios confirmada.','success');}
   return {prepare,detail};
 })();
