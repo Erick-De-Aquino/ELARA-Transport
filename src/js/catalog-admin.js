@@ -357,7 +357,6 @@ window.ElaraCatalogAdmin = (() => {
       const toolbar=document.createElement('div'); toolbar.dataset.catalogToolbar='';
       toolbar.innerHTML=button(({customers:'customerCreate',drivers:'driverCreate',vehicles:'vehicleCreate'})[module],({customers:'Nuevo cliente',drivers:'Nuevo conductor',vehicles:'Nuevo vehículo propio'})[module]); panel.prepend(toolbar);
     }
-    if(module==='drivers'&&window.ElaraAuth?.getActiveContext?.()==='superadmin'&&!panel.querySelector('[data-catalog-action="driverExisting"]'))panel.querySelector('[data-catalog-toolbar]').insertAdjacentHTML('beforeend',button('driverExisting','Crear conductor desde usuario existente'));
     view.onclick=event=>{const b=event.target.closest('[data-catalog-action]');if(b) void open(module,b.dataset.catalogAction,b.dataset.catalogId);};
     return true;
   }
@@ -717,7 +716,7 @@ window.ElaraCatalogAdmin = (() => {
     catch(error){if(current())shell(`<p role="alert">${esc(error.message)}</p>`);}
   }
 
-  async function open(module,action,entityId='') {
+  async function open(module,action,entityId='',options={}) {
     if(action==='driverExisting'&&module!=='drivers')return;
     if(action==='customerCreate') return openCustomerCreate();
     if(writing || dialog?.attempt.busy) return;
@@ -726,7 +725,7 @@ window.ElaraCatalogAdmin = (() => {
     closeContacts(false);invalidateCustomer();
     const ticket=++opening, modal=document.getElementById(modals[module]); if(!modal) return;
     const ownerScope=sessionScope(),ownerClient=window.ElaraSupabase?.client;
-    const vehicleCreate=action==='vehicleCreate',linkCreate=action==='assign',documentEdit=action==='document',driverExisting=action==='driverExisting',richDialog=vehicleCreate||linkCreate||documentEdit||driverExisting,returnFocus=richDialog?document.activeElement:null;
+    const vehicleCreate=action==='vehicleCreate',linkCreate=action==='assign',documentEdit=action==='document',driverExisting=action==='driverExisting',driverCreation=module==='drivers'&&['driverCreate','driverExisting'].includes(action),richDialog=vehicleCreate||linkCreate||documentEdit||driverCreation,returnFocus=richDialog?(options.returnFocus||document.activeElement):null;
     modal.hidden=false;
     modal.innerHTML='<section class="modal"><div class="modal__body" role="status">Cargando opciones reales…</div></section>';
     try {
@@ -747,11 +746,21 @@ window.ElaraCatalogAdmin = (() => {
       const form=modal.querySelector('form'), status=form.querySelector('[data-catalog-status]');
       if(documentEdit){modal.querySelector('.modal').classList.add('modal--summary','vehicle-document-modal');form.classList.add('modal__body--summary');status.setAttribute('aria-live','polite');}
       let updateExistingDriver=()=>{};
-      if(driverExisting){
-        modal.querySelector('h2').textContent='Crear conductor desde usuario existente';modal.querySelector('.modal').classList.add('modal--wizard');form.classList.add('modal__body--summary','modal__body--wizard','service-summary');status.setAttribute('aria-live','polite');
+      if(driverCreation){
+        const section=modal.querySelector('.modal'),title=modal.querySelector('h2'),heading=document.createElement('div');
+        section.classList.add('modal--wizard','driver-create-modal');
+        for(const attribute of ['role','aria-modal','aria-labelledby'])section.removeAttribute(attribute);
+        modal.setAttribute('aria-labelledby',titleId);title.textContent='Nuevo conductor';title.replaceWith(heading);heading.appendChild(title);
+        if(window.ElaraAuth?.getActiveContext?.()==='superadmin'){
+          const mode=document.createElement('button');mode.type='button';mode.className='button button--secondary button--compact';mode.dataset.driverMode=driverExisting?'driverCreate':'driverExisting';mode.textContent=driverExisting?'Volver al alta de persona nueva':'Crear conductor desde usuario existente';heading.appendChild(mode);
+        }
+        const description=document.createElement('p');description.textContent=driverExisting?'Conserva una identidad existente. El acceso al portal se gestiona por separado.':'Registra una persona nueva y su ficha profesional. No crea acceso al portal.';heading.appendChild(description);
+        form.classList.add('modal__body--summary','modal__body--wizard','service-summary');status.setAttribute('aria-live','polite');
         const footer=document.createElement('footer');footer.className='modal__actions';
         for(const b of form.querySelectorAll('button')){if(b.type==='button')b.className='button button--secondary';footer.appendChild(b);}form.appendChild(footer);
         modal.querySelector('header [data-catalog-close]').className='button button--compact button--muted';
+      }
+      if(driverExisting){
         form.elements.reason.required=true;form.elements.reason.maxLength=1000;form.elements.observations.maxLength=4000;
         const users=existingDriverCandidates(c);let previousPerson='';
         updateExistingDriver=()=>{
@@ -780,12 +789,16 @@ window.ElaraCatalogAdmin = (() => {
         const observer=window.MutationObserver?new window.MutationObserver(invalidate):null;
         observer?.observe(view,{attributes:true,attributeFilter:['hidden']});observer?.observe(modal,{attributes:true,attributeFilter:['hidden']});
         window.addEventListener('elara:auth-session-updated',invalidate);
-        if(richDialog)form.querySelector(vehicleCreate?'[name="plate"]':documentEdit?'[name="documentType"]':driverExisting?'[name="personId"]':'[name="driverId"]')?.focus?.();
+        if(richDialog)form.querySelector(vehicleCreate?'[name="plate"]':documentEdit?'[name="documentType"]':driverExisting?'[name="personId"]':driverCreation?'[name="firstName"]':'[name="driverId"]')?.focus?.();
         modal.onkeydown=e=>{if(e.key==='Escape'){e.stopPropagation();modal.querySelector('[data-catalog-close]')?.click();}else if(e.key==='Tab'){const controls=[...modal.querySelectorAll('button,input,select,textarea')].filter(el=>!el.disabled&&!el.closest('[hidden]'));const first=controls[0],last=controls[controls.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus();}}};
       }
       const replacement=()=>{const type=form.elements.documentType?.value;if(!type)return;const docs=c.vehicle_documents.filter(d=>d.vehicle_id===row.id&&d.document_type_key===type&&currentDocument(d));const box=form.querySelector('[data-catalog-replacement]');box.textContent=docs.length?`Reemplazo explícito del documento actual ${docs[0].id}. Motivo obligatorio.`:'Nuevo documento: no existe documento actual de este tipo.';};
       form.elements.documentType?.addEventListener('change',replacement); replacement();
-      modal.onclick=event=>{if(event.target.closest('[data-catalog-close]')&&!attempt.busy){if(attempt.sent&&!attempt.result&&!attempt.rejected){status.textContent='Intento enviado: conserva este formulario para reintentar. No cambies los datos ni inicies otra alta hasta revisar el resultado.';return;}++opening;modal.hidden=true;dialog=null;}};
+      modal.onclick=event=>{
+        const mode=event.target.closest('[data-driver-mode]');
+        if(mode){if(!driverCreation||!current()||window.ElaraAuth?.getActiveContext?.()!=='superadmin'||attempt.busy||writing||attempt.sent)return;return open('drivers',mode.dataset.driverMode,'',{returnFocus});}
+        if(event.target.closest('[data-catalog-close]')&&!attempt.busy){if(attempt.sent&&!attempt.result&&!attempt.rejected){status.textContent='Intento enviado: conserva este formulario para reintentar. No cambies los datos ni inicies otra alta hasta revisar el resultado.';return;}++opening;modal.hidden=true;dialog=null;}
+      };
       form.onsubmit=async event=>{
         event.preventDefault(); if(attempt.busy || writing) return;
         if(!current()){modal.hidden=true;return;}
@@ -797,6 +810,7 @@ window.ElaraCatalogAdmin = (() => {
         if(action==='close') values.assignmentId=row.id;
         if(action==='document') values.replaces=c.vehicle_documents.find(d=>d.vehicle_id===row.id&&d.document_type_key===values.documentType&&currentDocument(d))?.id||null;
         attempt.values={...values};
+        const modeButton=modal.querySelector('[data-driver-mode]');if(modeButton)modeButton.disabled=true;
         controls.forEach(el=>el.disabled=true);status.textContent='Enviando…';
         try {
           const result=await execute(attempt,values,r=>refresh(module,r,action,(vehicleCreate||((linkCreate||documentEdit)&&module==='vehicles'))?{beforeDetail:handoffVehicle}:undefined),current);
@@ -818,6 +832,7 @@ window.ElaraCatalogAdmin = (() => {
           if(attempt.sent&&!attempt.result) controls.filter(el=>!['BUTTON'].includes(el.tagName)).forEach(el=>el.disabled=true);
           if(attempt.result) {form.querySelector('[type="submit"]').textContent='Actualizar lectura';controls.filter(el=>el.tagName!=='BUTTON').forEach(el=>el.disabled=true);}}
           if(driverExisting&&!transitioned)updateExistingDriver();
+          if(modeButton)modeButton.disabled=attempt.busy||Boolean(attempt.sent);
         }
       };
     } catch(error) {if(['drivers','vehicles'].includes(module)&&(ownerScope!==sessionScope()||ownerClient!==window.ElaraSupabase?.client||ticket!==opening||document.getElementById(views[module]).hidden)){modal.hidden=true;return;}modal.innerHTML=`<section class="modal"><div class="modal__body"><p role="alert">${esc(error.message)}</p><button type="button" data-catalog-close>Cerrar</button></div></section>`;modal.onclick=e=>{if(e.target.closest('[data-catalog-close]')){modal.hidden=true;dialog=null;}};}

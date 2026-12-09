@@ -1330,3 +1330,20 @@
 .driver-quick-amount { margin: 8px 0; font-size: clamp(1.7rem, 8vw, 2.8rem); font-weight: 900; line-height: 1.15; overflow-wrap: anywhere; }
 .driver-quick-attestation { font-size: .88rem; line-height: 1.45; }
 .quick-close-backdrop { top: var(--quick-viewport-top, 0px); bottom: auto; height: var(--quick-viewport-height, 100dvh); padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); }
+.driver-create-modal .modal__header > div {
+  min-width: 0;
+  flex: 1;
+}
+
+.driver-create-modal .modal__header [data-catalog-close] {
+  width: auto;
+  flex: 0 0 auto;
+}
+
+.driver-create-modal [data-driver-mode] {
+  width: 100%;
+  height: auto;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  margin-top: 8px;
+}
