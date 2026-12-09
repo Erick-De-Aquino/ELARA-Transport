@@ -2429,6 +2429,7 @@ function escapeHtml(value) {
 
 window.ElaraCollaborators = {
   initCollaborators,
+  navigateOperationalDriver,
   hasCollaboratorServiceInProgress,
   reconcileCollaboratorOperationalStatuses,
   getCollaboratorPortalAccessStatus,
@@ -2439,7 +2440,26 @@ window.ElaraCollaborators = {
 
 // Operational presentation: original nodes and styles, authenticated reads only.
 let operationalCollaboratorsElements, operationalCollaboratorDialog, operationalDriverSessionBound=false;
-let operationalDriverCreateButton, operationalDriverCreateObserver;
+let operationalDriverCreateButton, operationalDriverCreateObserver, pendingOperationalDriver, operationalDriverNavigationState, operationalDriverViewRevision=0;
+function bindOperationalDriverSession() {
+  if(operationalDriverSessionBound)return;operationalDriverSessionBound=true;
+  window.addEventListener('elara:auth-session-updated',()=>{pendingOperationalDriver=null;operationalDriverNavigationState=null;operationalDriverViewRevision++;if(operationalCollaboratorDialog?.scope!==operationalDriverScope())closeOperationalCollaboratorDetail(false);});
+}
+function saveOperationalDriverNavigationState() {
+  const panel=document.querySelector('#colaboradores [data-operational-panel]');if(!panel)return;
+  operationalDriverNavigationState={scope:operationalDriverScope(),search:panel.querySelector('[data-operational-search]')?.value||'',filters:[...panel.querySelectorAll('[data-operational-filter]')].map(e=>e.value),page:Number(panel.querySelector('[data-operational-page]')?.textContent.match(/\d+/)?.[0]||1)};
+}
+function restoreOperationalDriverNavigationState() {
+  const saved=operationalDriverNavigationState;if(saved?.scope!==operationalDriverScope())return;
+  const panel=document.querySelector('#colaboradores [data-operational-panel]');if(!panel)return;
+  [...panel.querySelectorAll('[data-operational-filter]')].forEach((e,i)=>{e.value=[...e.options].some(o=>o.value===saved.filters[i])?saved.filters[i]:'';e.onchange();});
+  const search=panel.querySelector('[data-operational-search]');search.value=saved.search;search.oninput({target:search});
+  const next=panel.querySelector('[data-operational-next]');for(let i=1;i<saved.page&&!next.disabled;i++)next.onclick();
+}
+function navigateOperationalDriver(id) {
+  if(!id||!window.ElaraAuth?.getCurrentUser?.()||!(['superadmin','administrativo'].includes(window.ElaraAuth?.getActiveContext?.()))||!window.ElaraRouter?.navigateTo)return false;
+  bindOperationalDriverSession();pendingOperationalDriver={id,scope:operationalDriverScope()};window.ElaraRouter.navigateTo('colaboradores');return true;
+}
 let operationalDriverCreateCurrent=()=>false;
 function placeOperationalDriverCreate(panel,isCurrent) {
   const view=document.getElementById('colaboradores');
@@ -2507,7 +2527,7 @@ async function openOperationalCollaboratorDetail(row,{isCurrent}) {
   body.tabIndex=0;
   modal.tabIndex=-1;modal.focus?.();
   modal.querySelector('#collaborator-detail-modal-title').textContent=row.human_code||'Conductor';modal.querySelector('#collaborator-detail-description').textContent=op.personName(row.person_id);
-  modal.onclick=event=>{const b=event.target.closest('[data-catalog-action]');if(b){event.stopPropagation();if(current()){closeOperationalCollaboratorDetail(false);void window.ElaraCatalogAdmin.open('drivers',b.dataset.catalogAction,b.dataset.catalogId);}}else if(event.target===modal||event.target.closest('[data-modal-close]')){event.stopPropagation();closeOperationalCollaboratorDetail();}};
+  modal.onclick=event=>{if(event.target.closest('[data-linked-user]')){if(current()&&window.ElaraAuth?.getActiveContext?.()==='superadmin'&&state.userId&&window.ElaraUsers?.navigateUser){const id=state.userId;saveOperationalDriverNavigationState();closeOperationalCollaboratorDetail(false);window.ElaraUsers.navigateUser(id);}return;}const b=event.target.closest('[data-catalog-action]');if(b){event.stopPropagation();if(current()){closeOperationalCollaboratorDetail(false);void window.ElaraCatalogAdmin.open('drivers',b.dataset.catalogAction,b.dataset.catalogId);}}else if(event.target===modal||event.target.closest('[data-modal-close]')){event.stopPropagation();closeOperationalCollaboratorDetail();}};
   modal.onkeydown=event=>{if(event.key==='Escape'){event.stopPropagation();closeOperationalCollaboratorDetail();}else if(event.key==='Tab'){const buttons=[...modal.querySelectorAll('button, [tabindex="0"]')].filter(b=>!b.disabled&&!b.closest('[hidden]'));const first=buttons[0],last=buttons[buttons.length-1];if(event.shiftKey&&document.activeElement===first){event.preventDefault();last?.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first?.focus();}}};
   if(window.MutationObserver){state.observer=new window.MutationObserver(()=>{if(operationalCollaboratorDialog===state&&!current())closeOperationalCollaboratorDetail(false);});state.observer.observe(document.getElementById('colaboradores'),{attributes:true,childList:true,subtree:true});}
   modal.querySelector('[data-modal-close]')?.focus?.();
@@ -2515,6 +2535,17 @@ async function openOperationalCollaboratorDetail(row,{isCurrent}) {
     await op.loadIdentity({tables:['persons','drivers']});
     const r=op.getCollection('drivers').find(d=>d.id===row.id);if(!r||!op.isOperationalRecord(r))throw Error('Conductor no accesible');
     const [links,assignments,services,vehicles]=await Promise.all([op.related('driver_vehicle_assignments','driver_id',r.id),op.related('service_assignments','driver_id',r.id),op.readAll('services'),op.readAll('vehicles')]);
+    let userRelationship='';
+    if(window.ElaraAuth?.getActiveContext?.()==='superadmin'){
+      try{
+        const bindings=(await op.readAll('user_driver_links','id',{column:'driver_id',values:[r.id]})).filter(l=>l.driver_id===r.id&&l.status==='active'&&!l.ended_at);
+        if(!current())return;
+        const users=bindings.length===1?await op.readAll('app_users','id',{column:'id',values:[bindings[0].user_id]}):[];
+        const user=users.find(u=>u.id===bindings[0]?.user_id&&u.person_id===r.person_id);
+        state.userId=user?.id;
+        userRelationship=operationalDriverSection('Usuario asociado',[['Usuario funcional',user?user.human_code||'Identificación no disponible':bindings.length?'Relación no disponible':'Sin usuario funcional vinculado']])+(user?'<button type="button" class="button button--compact button--secondary" data-linked-user>Ver ficha de usuario</button>':'');
+      }catch{userRelationship=operationalDriverSection('Usuario asociado',[['Usuario funcional','Relación no disponible. Vuelve a abrir la ficha para consultar.']]);}
+    }
     const html=await window.ElaraCatalogAdmin.detailActions('drivers',r);if(!current())return;
     const source=document.createElement('div');source.innerHTML=html;
     actions.replaceChildren(...source.querySelectorAll('[data-catalog-action], [data-financial-kind="provision"]'));
@@ -2523,7 +2554,7 @@ async function openOperationalCollaboratorDetail(row,{isCurrent}) {
     actions.insertAdjacentHTML('beforeend','<button type="button" class="button button--compact button--muted" data-modal-close>Cerrar</button>');for(const b of actions.querySelectorAll('button'))if(b.dataset.catalogAction==='driverUpdate')b.textContent='Editar estado, licencia y observaciones';
     actions.querySelector('[data-modal-close]')?.focus?.();
     const p=op.getCollection('persons').find(p=>p.id===r.person_id)||{};
-    body.innerHTML=operationalDriverSection('Datos del conductor',[['Código',r.human_code],['Nombre completo',op.personName(r.person_id)],['Tipo de conductor',operationalDriverLabel(r.driver_type)],['Teléfono',p.phone],['Email',p.contact_email],['Estado administrativo',operationalDriverLabel(r.administrative_status)],['Preferencia de disponibilidad',operationalDriverLabel(r.availability_preference)],['Estado operativo','Sin información disponible'],['Vencimiento carnet',r.license_expiration],['Observaciones',r.observations]])+
+    body.innerHTML=userRelationship+operationalDriverSection('Datos del conductor',[['Código',r.human_code],['Nombre completo',op.personName(r.person_id)],['Tipo de conductor',operationalDriverLabel(r.driver_type)],['Teléfono',p.phone],['Email',p.contact_email],['Estado administrativo',operationalDriverLabel(r.administrative_status)],['Preferencia de disponibilidad',operationalDriverLabel(r.availability_preference)],['Estado operativo','Sin información disponible'],['Vencimiento carnet',r.license_expiration],['Observaciones',r.observations]])+
       '<p>Los datos personales no se pueden editar desde esta ficha. No se pueden editar conductores suspendidos.</p><button type="button" class="button button--muted" disabled title="La disponibilidad no se puede cambiar desde esta ficha">Cambiar disponibilidad</button>'+
       operationalDriverSection('Vehículos vinculados',links.filter(l=>l.status==='active'&&!l.ended_at).map(l=>{const v=vehicles.find(v=>v.id===l.vehicle_id&&op.isOperationalRecord(v));return ['Vehículo',v?[v.plate_normalized,v.brand,v.model].filter(Boolean).join(' · '):'Información del vehículo no disponible'];}))+
       '<h3 class="modal__section-title">Servicios asignados</h3>'+ (assignments.length?op.tableHtml(assignments.map(a=>({...a,service_label:services.find(s=>s.id===a.service_id&&op.isOperationalRecord(s))?.human_code||'Información del servicio no disponible'})),[['Servicio','service_label'],['Estado de asignación','assignment_status']]):'<p>No se muestran servicios asignados.</p>');
@@ -2532,7 +2563,7 @@ async function openOperationalCollaboratorDetail(row,{isCurrent}) {
 }
 async function showOperationalCollaborators() {
   closeOperationalCollaboratorDetail(false);
-  if(!operationalDriverSessionBound){operationalDriverSessionBound=true;window.addEventListener('elara:auth-session-updated',()=>{if(operationalCollaboratorDialog?.scope!==operationalDriverScope())closeOperationalCollaboratorDetail(false);});}
+  bindOperationalDriverSession();const viewRevision=++operationalDriverViewRevision,target=pendingOperationalDriver;pendingOperationalDriver=null;
   const op=window.ElaraOperationalData;if(!op)throw Error('Lectura operativa no disponible.');
   await op.show('colaboradores',{title:'Conductores',collection:'drivers',defaultFilters:false,
     load:async({isCurrent})=>{const [links,vehicles]=await Promise.all([op.readAll('driver_vehicle_assignments'),op.readAll('vehicles')]);if(!isCurrent())return [];
@@ -2544,5 +2575,8 @@ async function showOperationalCollaborators() {
     searchText:r=>{const p=op.getCollection('persons').find(p=>p.id===r.person_id)||{};return [r.human_code,op.personName(r.person_id),p.phone,p.contact_email,r.vehicleSummary].join(' ');},columns:[],openDetail:openOperationalCollaboratorDetail});
   const attached=window.ElaraCatalogAdmin.attach('drivers',showOperationalCollaborators);
   if(attached){document.getElementById('page-eyebrow').textContent='Módulo Conductores';document.getElementById('page-summary').textContent='Gestiona el equipo conductor, sus datos y vehículos vinculados.';}
+  if(viewRevision!==operationalDriverViewRevision)return attached;
+  if(target?.scope===operationalDriverScope())restoreOperationalDriverNavigationState();
+  if(target?.scope===operationalDriverScope()){const isCurrent=()=>viewRevision===operationalDriverViewRevision&&target.scope===operationalDriverScope()&&!document.getElementById('colaboradores').hidden;const row=op.getCollection('drivers').find(d=>d.id===target.id);if(row&&isCurrent()){document.querySelector('#colaboradores [data-operational-search]')?.focus();await openOperationalCollaboratorDetail(row,{isCurrent});}}
   return attached;
 }

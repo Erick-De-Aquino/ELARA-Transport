@@ -8,7 +8,7 @@ window.ElaraUsers = (() => {
   const allowed = () => Boolean(window.ElaraAuth?.getCurrentUser?.() && window.ElaraAuth?.getActiveContext?.() === 'superadmin');
   const scope = () => {const a=window.ElaraAuth,u=a?.getCurrentUser?.();return JSON.stringify([u?.id,u?.supabaseUserId,u?.appSessionId,a?.getActiveContext?.()]);};
   const visible = () => Boolean($('usuarios') && !$('usuarios').hidden);
-  let bound=false,revision=0,data=null,filter='todos',search='',page=1,dialog=null;
+  let bound=false,revision=0,data=null,filter='todos',search='',page=1,dialog=null,pendingUser=null;
   const pageSize=20;
   function currentRole(role, catalog, now=Date.now()) {
     return role.status==='active' && !role.revoked_at && catalog.some(r=>r.key===role.role_key && r.is_active===true) &&
@@ -49,19 +49,22 @@ window.ElaraUsers = (() => {
       if(!valid())return;
       const sources=Object.fromEntries(names.map((name,i)=>[name,results[i]]));
       data={...sources,users:sources.app_users.map(u=>{const person=sources.persons.find(p=>p.id===u.person_id);return {...u,person,name:person?`${person.first_name||''} ${person.last_name||''}`.trim()||u.human_code:u.human_code||'Identidad no disponible',roles:sources.user_roles.filter(r=>r.user_id===u.id&&currentRole(r,sources.roles))};})};render();
+      const target=pendingUser;pendingUser=null;if(target?.scope===scope())await openDetail(target.id,null);
     } catch {if(valid())$('users-list').innerHTML='<p class="users-empty" role="alert">No se pudieron cargar los usuarios completos. Vuelve a abrir Usuarios para reintentar.</p>';}
   }
   async function openDetail(id,opener) {
     if(!allowed()||!visible()||!data)return;
     const user=data.users.find(u=>u.id===id);if(!user)return;
-    close(false);const owner={scope:scope(),opener,revision,id};dialog=owner;
+    close(false);const owner={scope:scope(),opener:opener||$('users-search'),revision,id};dialog=owner;
     const assigned=data.user_roles.filter(r=>r.user_id===id);
     const history=assigned.map(r=>`${label(r.role_key)}: ${currentRole(r,data.roles)?'Vigente':r.status==='revoked'?'Revocado':'No vigente'}${r.ends_at?' · hasta '+r.ends_at:''}`).join('; ');
-    const links=data.user_driver_links.filter(l=>l.user_id===id&&l.status==='active');
+    const links=data.user_driver_links.filter(l=>l.user_id===id&&l.status==='active'&&!l.ended_at);
     const drivers=links.map(l=>{const d=data.drivers.find(d=>d.id===l.driver_id);return d?.human_code||'Identificación no disponible';}).join(', ');
+    const linkedDriver=links.length===1?data.drivers.find(d=>d.id===links[0].driver_id):null;
+    owner.driverId=linkedDriver?.id;
     $('user-detail-modal-title').textContent=user.name;
-    $('user-detail-modal-description').textContent='Información de consulta. La administración de cuentas estará disponible en una fase posterior.';
-    $('user-detail-view').innerHTML=field('Usuario funcional',user.human_code||user.id)+field('Correo de contacto',user.person?.contact_email)+field('Estado administrativo',label(user.status))+field('Roles asignados',history||'Sin roles registrados')+field('Contexto predeterminado',label(user.default_context))+field('Contexto activo','Depende de cada sesión; no disponible en esta ficha')+field('Conductor vinculado',drivers||'Sin vínculo activo registrado')+field('Último acceso','No disponible')+field('Nota interna',user.internal_note||'Sin nota interna')+'<div class="modal__field" id="user-audit" role="status">Consultando historial…</div>';
+    $('user-detail-modal-description').textContent='Identidad, relaciones y administración de la cuenta.';
+    $('user-detail-view').innerHTML=field('Usuario funcional',user.human_code||'Identificación no disponible')+field('Persona vinculada',user.person?user.name:'Persona no disponible')+field('Identidad Auth',user.auth_user_id?'Vinculada':'Sin identidad Auth vinculada')+field('Correo de contacto',user.person?.contact_email)+field('Estado administrativo',label(user.status))+field('Roles asignados',history||'Sin roles registrados')+field('Contexto predeterminado',label(user.default_context))+field('Contexto activo','Depende de cada sesión; no disponible en esta ficha')+field('Conductor vinculado',drivers||'Sin conductor vinculado')+(linkedDriver?'<div class="modal__field"><button type="button" class="button button--compact button--secondary" data-linked-driver>Ver ficha de conductor</button></div>':'')+field('Último acceso','No disponible')+field('Nota interna',user.internal_note||'Sin nota interna')+'<div class="modal__field" id="user-audit" role="status">Consultando historial…</div>';
     $('user-detail-modal').hidden=false;$('user-detail-modal').querySelector('[data-modal-close]')?.focus({preventScroll:true});
     window.ElaraUsersAdmin?.detail(user,assigned,data.roles,links);
     try {
@@ -84,14 +87,18 @@ window.ElaraUsers = (() => {
       if(f){filter=f.dataset.usersFilter;page=1;render();}else if(p&&!p.disabled){page+=Number(p.dataset.usersPage);render();}else if(d)openDetail(d.dataset.userDetail,d);
     });
     const modal=$('user-detail-modal');
-    modal.addEventListener('click',event=>{if(event.target===modal||event.target.closest('[data-modal-close]'))close();});
+    modal.addEventListener('click',event=>{if(event.target.closest('[data-linked-driver]')){if(dialog?.scope===scope()&&allowed()&&visible()&&dialog.driverId&&window.ElaraCollaborators?.navigateOperationalDriver){const id=dialog.driverId;close(false);window.ElaraCollaborators.navigateOperationalDriver(id);}return;}if(event.target===modal||event.target.closest('[data-modal-close]'))close();});
     modal.addEventListener('keydown',event=>{
       if(!dialog)return;
       if(event.key==='Escape'){event.preventDefault();event.stopPropagation();close();}
       if(event.key==='Tab'){const nodes=[...modal.querySelectorAll('button:not([disabled]),[href],input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex="0"]')].filter(n=>!n.hidden);if(!nodes.length)return;const first=nodes[0],last=nodes[nodes.length-1];if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}}
     });
-    window.addEventListener('elara:auth-session-updated',()=>{invalidate();if(!allowed())$('usuarios').hidden=true;else if(visible())showUsers();});
+    window.addEventListener('elara:auth-session-updated',()=>{pendingUser=null;invalidate();if(!allowed())$('usuarios').hidden=true;else if(visible())showUsers();});
     if(window.MutationObserver)new window.MutationObserver(()=>{if(!visible())invalidate();}).observe($('usuarios'),{attributes:true,attributeFilter:['hidden']});
   }
-  return {initUsers,showUsers};
+  function navigateUser(id) {
+    if(!allowed()||!id||!window.ElaraRouter?.navigateTo)return false;
+    initUsers();pendingUser={id,scope:scope()};window.ElaraRouter.navigateTo('usuarios');return true;
+  }
+  return {initUsers,showUsers,navigateUser};
 })();
