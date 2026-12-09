@@ -2548,7 +2548,7 @@ async function openOperationalCollaboratorDetail(row,{isCurrent}) {
     }
     const html=await window.ElaraCatalogAdmin.detailActions('drivers',r);if(!current())return;
     const source=document.createElement('div');source.innerHTML=html;
-    actions.replaceChildren(...source.querySelectorAll('[data-catalog-action], [data-financial-kind="provision"]'));
+    actions.replaceChildren(...source.querySelectorAll('[data-catalog-action], [data-financial-kind="provision"], [data-admin-control="driver"], [data-driver-portal-status]'));
     const provision=actions.querySelector('[data-financial-kind="provision"]');
     if(provision)provision.refreshDriverDetail=async()=>{if(current())await openOperationalCollaboratorDetail(r,{isCurrent});};
     actions.insertAdjacentHTML('beforeend','<button type="button" class="button button--compact button--muted" data-modal-close>Cerrar</button>');for(const b of actions.querySelectorAll('button'))if(b.dataset.catalogAction==='driverUpdate')b.textContent='Editar estado, licencia y observaciones';
