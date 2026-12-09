@@ -42,30 +42,72 @@ window.ElaraCollectionReviews=(()=>{
    form.onsubmit=ev=>{ev.preventDefault();void run(false);};retry.onclick=()=>void run(true);lock();if(!choices.length&&!request)status.textContent='Falta precio definitivo o conciliación. El expediente permanece pendiente.';if(request)status.textContent='Existe una solicitud enviada pendiente de comprobar.';form.elements.decision.focus();
   }catch{if(valid())body.textContent='La revisión no está disponible. No se ha enviado ninguna resolución.';}
  }
- async function mount(host,isCurrent=()=>true){
-  if(!host)return;const previous=host.querySelector('[data-collection-reviews]');if(previous){window.clearTimeout(previous.reviewTimer);previous.remove();}
+ // Keep nodes, focus and expanded history while refreshing data.
+ function patch(parent,markup){
+  const focused=parent.contains(document.activeElement)?document.activeElement:null;
+  const template=document.createElement('div');template.innerHTML=markup;
+  const key=n=>n.nodeType===1?(n.getAttribute('data-review-key')||n.getAttribute('data-debt-key')):null;
+  const children=(a,b)=>{let cursor=a.firstChild;for(const desired of [...b.childNodes]){
+   const k=key(desired);let current=k?[...a.childNodes].find(n=>key(n)===k):cursor;
+   if(!current||current.nodeType!==desired.nodeType||current.nodeName!==desired.nodeName||key(current)!==k){current=desired.cloneNode(true);a.insertBefore(current,cursor);}
+   else{if(current!==cursor)a.insertBefore(current,cursor);if(current.nodeType===3){if(current.nodeValue!==desired.nodeValue)current.nodeValue=desired.nodeValue;}else{
+    for(const attr of [...current.attributes])if(!(current.tagName==='DETAILS'&&attr.name==='open')&&!desired.hasAttribute(attr.name))current.removeAttribute(attr.name);
+    for(const attr of [...desired.attributes])if(!(current.tagName==='DETAILS'&&attr.name==='open')&&current.getAttribute(attr.name)!==attr.value)current.setAttribute(attr.name,attr.value);
+    children(current,desired);
+   }}cursor=current.nextSibling;
+  }while(cursor){const next=cursor.nextSibling;cursor.remove();cursor=next;}};
+  children(parent,template);
+  if(focused?.isConnected&&document.activeElement!==focused)focused.focus({preventScroll:true});
+ }
+ async function mount(host,isCurrent=()=>true,options={}){
+  if(!host)return;const previous=host.querySelector('[data-collection-reviews]');
+  if(previous?.reviewOwner===scope()&&previous.reviewClient===window.ElaraSupabase?.client){previous.reviewCurrent=isCurrent;return previous.refreshReview();}
+  if(previous){window.clearTimeout(previous.reviewTimer);previous.remove();}if(!admin())return;
   const box=document.createElement('section');box.dataset.collectionReviews='';box.className='new-customer-form__section';host.append(box);
-  const owner=scope(),client=window.ElaraSupabase?.client,valid=()=>box.isConnected&&owner===scope()&&client===window.ElaraSupabase?.client&&isCurrent();
-  box.refreshReview=()=>{if(valid())void mount(host,isCurrent);};
-  const schedule=()=>{if(!valid()||!['superadmin','administrativo'].includes(window.ElaraAuth?.getActiveContext?.()))return;box.reviewTimer=window.setTimeout(()=>{if(!valid())return;if(document.visibilityState==='hidden'){schedule();return;}box.refreshReview();},10000);box.reviewTimer?.unref?.();};
-  box.innerHTML='<h3>Pendientes de revisión</h3><p role="status">Consultando declaraciones de cobro…</p>';
-  try{
-   if(!['superadmin','administrativo'].includes(window.ElaraAuth?.getActiveContext?.()))throw Error();
-   const rows=[],ids=new Set(),states=new Map();let offset=0,capable=true;
-   for(;;){
-    const r=await client.rpc('get_collection_review_cases',{p_offset:offset,p_limit:100});if(!valid())return;
-    if(r.error||r.data?.contract!=='0077'||!Array.isArray(r.data.items))throw Error();
-    for(const row of r.data.items){if(row.status!=='pending_review'||!row.id||ids.has(row.id))throw Error();ids.add(row.id);rows.push(row);}
-    if(r.data.items.length){const st=await client.rpc('get_collection_review_resolution_states',{p_case_ids:r.data.items.map(x=>x.id)});if(!valid())return;if(st.error?.code==='PGRST202')capable=false;else{if(st.error||st.data?.contract!=='0078'||!Array.isArray(st.data.items)||st.data.items.length!==r.data.items.length)throw Error();for(const x of st.data.items){if(!r.data.items.some(y=>y.id===x.case_id)||states.has(x.case_id)||!['resolved','pending_review'].includes(x.status))throw Error();states.set(x.case_id,x);}}}
-    if(r.data.items.length<100)break;offset+=100;
-   }
-   if(!valid())return;
-   box.innerHTML='<h3>Pendientes de revisión</h3><p>Declaraciones del conductor. No constituyen deuda confirmada ni se suman al importe exigible.</p>'+
-    (rows.filter(r=>states.get(r.id)?.status!=='resolved').length?rows.filter(r=>states.get(r.id)?.status!=='resolved').map(r=>`<article class="incident-item"><div class="incident-item__content"><strong>${esc(r.service_code)}</strong><small>Cliente ${esc(r.customer_code)} · Conductor ${esc(r.driver_code)}</small><span>Pendiente de revisión · ${r.declaration==='partial'?'Cobro parcial declarado':'No cobrado'}</span><small>Recibido declarado: ${esc(money(r.declared_received,r.currency_code))}</small><small>Pagos contabilizados: ${esc(money(r.accounted_paid,r.currency_code))}</small><small>Referencia ${r.reference_kind==='final'?'definitiva':'prevista'}: ${esc(money(r.reference_amount,r.currency_code))}</small><span>${esc(r.reason)}</span>${r.receivable_id?'<small>Existe una deuda financiera vinculada; no sumar este expediente.</small>':''}${capable?`<button type="button" class="button button--secondary" data-review-open="${esc(r.id)}">Revisar</button>`:''}</div></article>`).join(''):'<p role="status">Sin declaraciones pendientes de revisión.</p>')+
+  box.reviewOwner=scope();box.reviewClient=window.ElaraSupabase?.client;box.reviewCurrent=isCurrent;
+  const owner=scope(),client=box.reviewClient,valid=()=>box.isConnected&&owner===scope()&&client===window.ElaraSupabase?.client&&admin()&&box.reviewCurrent();
+  box.innerHTML='<div data-review-content><h3>Declaraciones pendientes de revisión</h3><p role="status">Consultando declaraciones de cobro…</p></div><p data-review-warning role="status" hidden></p>'+(options.receivables?'<div data-debt-content><h3>Deudas confirmadas pendientes de cobro</h3><p role="status">Consultando deudas confirmadas…</p></div><p data-debt-warning role="status" hidden></p>':'');
+  const reviewBox=box.querySelector('[data-review-content]'),debtBox=box.querySelector('[data-debt-content]');let ticket=0,reviewGood=false,debtGood=false;
+  const warning=(selector,failed,good)=>{const n=box.querySelector(selector);n.hidden=!failed;n.textContent=failed?(good?'No se ha podido actualizar. Se conserva el último resultado; podría estar desactualizado.':'La consulta no está disponible. Actualiza para volver a consultar.'):'';};
+  const schedule=()=>{window.clearTimeout(box.reviewTimer);if(!valid())return;box.reviewTimer=window.setTimeout(()=>{if(!valid())return;if(document.visibilityState==='hidden'){schedule();return;}void box.refreshReview();},10000);box.reviewTimer?.unref?.();};
+  box.refreshReview=async()=>{
+   if(!valid()){if(owner!==scope()||client!==window.ElaraSupabase?.client){window.clearTimeout(box.reviewTimer);box.remove();}return;}
+   const request=++ticket;window.clearTimeout(box.reviewTimer);const current=()=>valid()&&request===ticket;
+   const loadReviews=async()=>{
+    const rows=[],ids=new Set(),states=new Map();let offset=0,capable=true;
+    for(;;){const r=await client.rpc('get_collection_review_cases',{p_offset:offset,p_limit:100});if(!current())return null;
+     if(r.error||r.data?.contract!=='0077'||!Array.isArray(r.data.items))throw Error();
+     for(const row of r.data.items){if(row.status!=='pending_review'||!row.id||ids.has(row.id))throw Error();ids.add(row.id);rows.push(row);}
+     if(r.data.items.length){const st=await client.rpc('get_collection_review_resolution_states',{p_case_ids:r.data.items.map(x=>x.id)});if(!current())return null;if(st.error?.code==='PGRST202')capable=false;else{if(st.error||st.data?.contract!=='0078'||!Array.isArray(st.data.items)||st.data.items.length!==r.data.items.length)throw Error();for(const x of st.data.items){if(!r.data.items.some(y=>y.id===x.case_id)||states.has(x.case_id)||!['resolved','pending_review'].includes(x.status))throw Error();states.set(x.case_id,x);}}}
+     if(r.data.items.length<100)break;offset+=100;
+    }return {rows,states,capable};
+   };
+   const loadDebts=async()=>{
+    const op=window.ElaraOperationalData;if(!op?.readAll||!op.isOperationalRecord)throw Error();
+    const rows=await op.readAll('v_admin_receivable_overview','receivable_id');if(!current())return null;if(!Array.isArray(rows))throw Error();const seen=new Set(),result=[];
+    for(const row of rows){if(!op.isOperationalRecord(row))continue;if(!row.receivable_id||seen.has(row.receivable_id))throw Error();seen.add(row.receivable_id);
+     if(!['open','overdue','partial','paid','cancelled','written_off'].includes(row.status)||!/^\d+(?:\.\d{1,2})?$/.test(String(row.pending_amount)))throw Error();
+     if(['open','overdue','partial'].includes(row.status)&&Number(row.pending_amount)>0)result.push(row);
+    }return result.sort((a,b)=>String(a.due_at||'9999').localeCompare(String(b.due_at||'9999'))||String(a.receivable_id).localeCompare(String(b.receivable_id)));
+   };
+   const [reviewResult,debtResult]=await Promise.allSettled([loadReviews(),debtBox?loadDebts():Promise.resolve(null)]);
+   if(!current()){if(owner!==scope()||client!==window.ElaraSupabase?.client)box.remove();return;}
+   const debts=debtResult.status==='fulfilled'?debtResult.value:null;
+   if(reviewResult.status==='fulfilled'&&reviewResult.value){const {rows,states,capable}=reviewResult.value;
+   const markup='<h3>Declaraciones pendientes de revisión</h3><p>Declaraciones del conductor. No constituyen deuda confirmada ni se suman al importe exigible.</p>'+
+    (rows.filter(r=>states.get(r.id)?.status!=='resolved').length?rows.filter(r=>states.get(r.id)?.status!=='resolved').map(r=>`<article class="incident-item" data-review-key="${esc(r.id)}"><div class="incident-item__content"><strong>${esc(r.service_code)}</strong><small>Cliente ${esc(r.customer_code)} · Conductor ${esc(r.driver_code)}</small><span>Pendiente de revisión · ${r.declaration==='partial'?'Cobro parcial declarado':'No cobrado'}</span><small>Recibido declarado: ${esc(money(r.declared_received,r.currency_code))}</small><small>Pagos contabilizados: ${esc(money(r.accounted_paid,r.currency_code))}</small><small>Referencia ${r.reference_kind==='final'?'definitiva':'prevista'}: ${esc(money(r.reference_amount,r.currency_code))}</small><span>${esc(r.reason)}</span>${r.receivable_id?`<small>Vinculado a CxC ${esc(debts?.find(d=>d.receivable_id===r.receivable_id)?.human_code||'existente')}; saldo en deudas confirmadas. No sumar esta declaración.</small>`:''}${capable?`<button type="button" class="button button--secondary" data-review-open="${esc(r.id)}">Revisar</button>`:''}</div></article>`).join(''):'<p role="status">Sin declaraciones pendientes de revisión.</p>')+
     (rows.some(r=>states.get(r.id)?.status==='resolved')?`<details><summary>Historial de expedientes resueltos</summary>${rows.filter(r=>states.get(r.id)?.status==='resolved').map(r=>`<p>${esc(r.service_code)} · Resuelto <button type="button" class="button button--secondary" data-review-open="${esc(r.id)}">Ver resolución</button></p>`).join('')}</details>`:'');
-   for(const b of box.querySelectorAll('[data-review-open]'))b.onclick=()=>void open(b.dataset.reviewOpen,b);
-  }catch{if(valid())box.innerHTML='<h3>Pendientes de revisión</h3><p role="status">La consulta de declaraciones no está disponible. Actualiza para volver a consultar; no se ha modificado ningún cobro.</p>';}
-  finally{schedule();}
+
+    patch(reviewBox,markup);reviewGood=true;
+    for(const b of reviewBox.querySelectorAll('[data-review-open]'))b.onclick=()=>{if(valid())void open(b.dataset.reviewOpen,b);};
+   }
+   if(reviewResult.status==='rejected'&&!reviewGood)patch(reviewBox,'<h3>Declaraciones pendientes de revisión</h3>');
+   warning('[data-review-warning]',reviewResult.status==='rejected',reviewGood);
+   if(debtBox){if(debts){patch(debtBox,'<h3>Deudas confirmadas pendientes de cobro</h3><p>Saldo exigible contabilizado. Las declaraciones provisionales no se suman.</p>'+(debts.length?debts.map(r=>`<article class="incident-item" data-debt-key="${esc(r.receivable_id)}"><div class="incident-item__content"><strong>${esc(r.human_code)} · ${esc(r.service_human_code)}</strong><span>${esc(r.customer_display_name||r.customer_human_code||'Cliente no disponible')}</span><span>Deuda confirmada pendiente de cobro · ${esc(money(r.pending_amount,r.currency_code))}</span><button type="button" class="button button--compact button--muted" data-debt-open="${esc(r.receivable_id)}">Ver cuenta por cobrar</button></div></article>`).join(''):'<p role="status">Sin deudas confirmadas pendientes de cobro.</p>'));debtGood=true;
+     for(const b of debtBox.querySelectorAll('[data-debt-open]'))b.onclick=()=>{if(valid())window.ElaraReceivables?.navigateToReceivable?.(b.dataset.debtOpen);};
+    }if(debtResult.status==='rejected'&&!debtGood)patch(debtBox,'<h3>Deudas confirmadas pendientes de cobro</h3>');warning('[data-debt-warning]',debtResult.status==='rejected',debtGood);
+   }schedule();
+  };return box.refreshReview();
  }
  window.addEventListener('focus',()=>document.querySelectorAll('[data-collection-reviews]').forEach(x=>x.refreshReview?.()));
  window.addEventListener('elara:service-admin-confirmed',()=>document.querySelectorAll('[data-collection-reviews]').forEach(x=>x.refreshReview?.()));

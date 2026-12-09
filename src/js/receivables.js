@@ -15,6 +15,7 @@ let receivablesPage = 1;
 let selectedReceivableId = "";
 let selectedReceivablePaymentId = "";
 let pendingReceivablesCustomerFilter = "";
+let pendingOperationalReceivable = null;
 let receivablesFilters = getDefaultReceivablesFilters();
 
 function initReceivables() {
@@ -1022,6 +1023,7 @@ function showOperationalReceivables() {
       rows:rows=>rows.map((r,i)=>`<article class="receivables-row receivables-list-grid" data-operational-receivable-id="${esc(r.receivable_id)}"><div class="receivables-row__main"><strong>${esc(r.human_code)}</strong><small>Apertura: ${esc(receivableRemoteDate(r.opened_at))}</small></div><div class="receivables-row__stack"><strong>${esc(r.service_human_code)}</strong></div><div class="receivables-row__stack"><strong>${esc(r.customer_display_name)}</strong><small>${esc(r.customer_human_code)}</small></div><time>${esc(r.due_at?receivableRemoteDate(r.due_at):'Sin vencimiento')}</time><div class="receivables-row__stack receivables-row__amount"><strong>${esc(receivableExactMoney(r.pending_amount,r.currency_code))}</strong><small>Exigible: ${esc(receivableExactMoney(r.original_amount,r.currency_code))}</small><small>Cobrado: ${esc(receivableExactMoney(r.collected_amount,r.currency_code))}</small>${receivableAmountsValid(r)?'':'<small>Saldo sin confirmar</small>'}</div><span class="receivable-status-badge receivable-status-badge--${r.status==='paid'?'success':['open','partial','overdue'].includes(r.status)?'warning':'neutral'}">${esc(operationalReceivableLabels[r.status]||'Sin información disponible')}</span><div class="receivables-row__actions"><button class="button button--compact button--muted" type="button" data-operational-detail="${i}">Detalle</button></div></article>`).join(''),
       ready(rows,context){
         operationalReceivablesView={...context,scope:receivableScope()};
+        if(pendingOperationalReceivable){const target=pendingOperationalReceivable;pendingOperationalReceivable=null;if(target.scope===receivableScope()){const row=rows.find(r=>r.receivable_id===target.id);if(row)void openOperationalReceivable(row,context);}}
         void window.ElaraCollectionReviews?.mount(document.getElementById('receivables-summary').parentElement,()=>context.isCurrent()&&!document.getElementById('cuentas-por-cobrar').hidden);
         document.getElementById('page-eyebrow').textContent='GESTIÓN FINANCIERA';
         document.getElementById('page-summary').textContent='Consulta deudas confirmadas y cobros registrados por cliente.';
@@ -1033,3 +1035,9 @@ function showOperationalReceivables() {
 window.ElaraReceivables.refreshReceivables=async()=>{const view=operationalReceivablesView;if(!view||!view.isCurrent()||document.getElementById('cuentas-por-cobrar').hidden)return;await view.refreshRows(()=>view.scope===receivableScope()&&!document.getElementById('cuentas-por-cobrar').hidden);};
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeOperationalReceivable();});
 window.addEventListener('elara:auth-session-updated',()=>{if(operationalReceivablesView?.scope!==receivableScope()){closeOperationalReceivable();window.ElaraFinancialClose?.reset();}});
+
+window.ElaraReceivables.navigateToReceivable=id=>{
+ if(!["superadmin","administrativo"].includes(window.ElaraAuth?.getActiveContext?.())||!id)return;
+ pendingOperationalReceivable={id,scope:receivableScope()};
+ if(window.ElaraRouter?.navigateTo)window.ElaraRouter.navigateTo("cuentas-por-cobrar");else window.location.hash="#cuentas-por-cobrar";
+};
