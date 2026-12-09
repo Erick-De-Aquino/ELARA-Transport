@@ -9,6 +9,7 @@ window.ElaraCatalogAdmin = (() => {
     contactUpdate: ['admin_update_company_contact', 'company_contact_id', true],
     customerStatus: ['admin_set_customer_status', 'customer_id'],
     driverCreate: ['admin_create_driver', 'driver_id', true],
+    driverExisting: ['admin_create_driver_for_existing_person', 'driver_id', true],
     driverUpdate: ['admin_update_driver', 'driver_id'],
     vehicleCreate: ['admin_create_vehicle', 'vehicle_id', true],
     vehicleInactive: ['admin_inactivate_vehicle', 'vehicle_id'],
@@ -45,8 +46,8 @@ window.ElaraCatalogAdmin = (() => {
   function phone(v) { return text(v.phone) ? [text(v.countryCode), text(v.phone)].filter(Boolean).join(' ') : null; }
   const customerCreation = action => ['customerCreate','companyCreate'].includes(action);
   const contactAction = action => ['contactAdd','contactPrimary','contactUpdate'].includes(action);
-  const guardedAction = action => customerCreation(action)||contactAction(action)||['customerStatus','driverCreate','driverUpdate','vehicleCreate','vehicleInactive','document'].includes(action);
-  const boundAction = action => action==='companyCreate'||contactAction(action)||action==='customerStatus';
+  const guardedAction = action => customerCreation(action)||contactAction(action)||['customerStatus','driverCreate','driverExisting','driverUpdate','vehicleCreate','vehicleInactive','document'].includes(action);
+  const boundAction = action => action==='companyCreate'||contactAction(action)||action==='customerStatus'||action==='driverExisting';
   const version = value => Number.isSafeInteger(Number(value))&&Number(value)>0 ? Number(value) : fail('Versión no válida. Actualiza los contactos.');
   // 0055 is installed. Keep the configured/bound endpoint consistent across
   // asynchronous reads and immutable retries, for both local and remote clients.
@@ -91,6 +92,12 @@ window.ElaraCatalogAdmin = (() => {
       }
       case 'customerStatus': return {p_customer_id:id(v.customerId),p_status:choice(v.status,['active','inactive']),p_reason:required(v.reason,'motivo')};
       case 'driverCreate': return {p_first_name:required(v.firstName,'nombre'),p_last_name:required(v.lastName,'apellidos'),p_driver_type:choice(({Chofer:'internal_driver',Colaborador:'external_collaborator'})[v.driverType] || v.driverType,['internal_driver','external_collaborator']),p_phone:phone(v),p_email:optional(text(v.email).toLowerCase()),p_license_expiration:date(v.license),p_observations:optional(v.observations),p_administrative_status:'active'};
+      case 'driverExisting': {
+        if(![true,'on'].includes(v.confirmIdentity))fail('Confirma la identidad y el alta de la ficha profesional.');
+        const reason=required(v.reason,'motivo');if(reason.length>1000||text(v.observations).length>4000)fail('El motivo admite hasta 1000 caracteres y las observaciones hasta 4000.');
+        const license=date(v.license);if(license&&license<new Date().toISOString().slice(0,10))fail('El permiso no puede estar vencido.');
+        return {p_person_id:id(v.personId),p_reason:reason,p_driver_type:choice(v.driverType,['internal_driver','external_collaborator']),p_license_expiration:license,p_observations:optional(v.observations)};
+      }
       case 'driverUpdate': return {p_driver_id:id(v.driverId),p_reason:required(v.reason,'motivo'),p_administrative_status:v.status == null ? null : choice(v.status,['active','pending_documents','inactive']),p_license_expiration:date(v.license),p_observations:v.observations == null ? null : text(v.observations)};
       case 'vehicleCreate': return {p_plate:required(v.plate,'matrícula'),p_brand:required(v.brand,'marca'),p_model:required(v.model,'modelo'),p_ownership_type:'owned',p_manual_status:choice(v.manualStatus || 'available',['available','unavailable']),p_notes:optional(v.notes)};
       case 'vehicleInactive': return {p_vehicle_id:id(v.vehicleId),p_reason:required(v.reason,'motivo')};
@@ -125,6 +132,7 @@ window.ElaraCatalogAdmin = (() => {
     failure.code = code; failure.uncertain = !code; return failure;
   }
   function validateResult(action, args, data) {
+    if(action==='driverExisting')return Boolean(data&&!Array.isArray(data)&&uuid(data.driver_id)&&data.person_id===args.p_person_id&&/^DRV-\d+$/.test(data.driver_human_code||'')&&data.administrative_status==='active'&&data.availability_preference==='unavailable');
     if(contactAction(action)) {
       const r=data;
       if(!r||Array.isArray(r)||!uuid(r.company_contact_id)||!uuid(r.company_id)||!uuid(r.person_id)||r.customer_id!==args.p_customer_id||!Number.isSafeInteger(r.version)||r.version<1)return false;
@@ -163,6 +171,7 @@ window.ElaraCatalogAdmin = (() => {
     try {
       const auth=window.ElaraAuth, actor=auth?.getCurrentUser?.();
       if (!actor || !['administrativo','superadmin'].includes(auth.getActiveContext?.())) throw remoteError({code:'42501'});
+      if(attempt.action==='driverExisting'&&auth.getActiveContext?.()!=='superadmin')throw remoteError({code:'42501'});
       const actorId=actor.supabaseUserId || actor.id;
       const scope=sessionScope();
       const checkScope=()=>{
@@ -214,7 +223,7 @@ window.ElaraCatalogAdmin = (() => {
           throw error;
         }
         if (!validateResult(attempt.action,args,response.data)) throw remoteError(null);
-        attempt.result=contactAction(attempt.action)?response.data:response.data[0];
+        attempt.result=contactAction(attempt.action)||attempt.action==='driverExisting'?response.data:response.data[0];
       }
       checkScope();
       if(!isCurrent())return {row:attempt.result,refreshPending:true};
@@ -223,7 +232,23 @@ window.ElaraCatalogAdmin = (() => {
     } finally { attempt.busy=false; writing=false; }
   }
   const currentDocument = d => !d.replaced_at && !['replaced','annulled'].includes(d.status);
+  async function existingDriverContext() {
+    if(!window.ElaraAuth?.getCurrentUser?.()||window.ElaraAuth?.getActiveContext?.()!=='superadmin')throw remoteError({code:'42501'});
+    await op().loadIdentity({tables:['persons','drivers']});
+    const names=['app_users','roles','user_roles','user_driver_links','drivers'];
+    const rows=await Promise.all(names.map(n=>op().readAll(n,n==='roles'?'key':'id')));
+    return {...Object.fromEntries(names.map((n,i)=>[n,rows[i]])),persons:op().getCollection('persons')};
+  }
+  function existingDriverCandidates(c) {
+    const now=Date.now(),current=r=>r.status==='active'&&!r.revoked_at&&Date.parse(r.starts_at)<=now&&(!r.ends_at||Date.parse(r.ends_at)>now)&&c.roles.some(role=>role.key===r.role_key&&role.is_active===true);
+    return c.app_users.filter(u=>u.status==='active'&&uuid(u.auth_user_id)&&c.persons.some(p=>p.id===u.person_id&&p.status==='active')&&
+      c.app_users.filter(other=>other.person_id===u.person_id||other.auth_user_id===u.auth_user_id).length===1&&
+      c.user_roles.some(r=>r.user_id===u.id&&r.role_key===u.default_context&&current(r))&&
+      !c.user_roles.some(r=>r.user_id===u.id&&r.role_key==='conductor'&&!current(r))&&
+      !c.drivers.some(d=>d.person_id===u.person_id)&&!c.user_driver_links.some(l=>l.user_id===u.id));
+  }
   async function context(action='assign') {
+    if(action==='driverExisting')return existingDriverContext();
     await op().loadIdentity();
     const names=action==='assign'?['driver_vehicle_assignments','vehicle_documents','vehicle_document_types','vehicle_technical_incidents','vehicle_maintenance_records','vehicle_status_reasons']:
       action==='document'?['vehicle_documents','vehicle_document_types']:action==='close'?['driver_vehicle_assignments']:[];
@@ -248,6 +273,10 @@ window.ElaraCatalogAdmin = (() => {
     };
   }
   async function validateContext(action,a,attempt={}) {
+    if(action==='driverExisting') {
+      if(!existingDriverCandidates(await existingDriverContext()).some(u=>u.person_id===a.p_person_id))fail('La identidad ya no es elegible. Revisa su estado, ficha o historial de acceso antes de continuar.');
+      return;
+    }
     await op().loadIdentity();
     const find=(table,key)=>op().getCollection(table).find(r=>r.id===a[key]) || fail('Registro no operativo o no accesible. Actualiza.');
     if(contactAction(action)) {
@@ -290,6 +319,14 @@ window.ElaraCatalogAdmin = (() => {
     switch(action) {
       case 'customerStatus': return select('status','Estado',[['active','Activo'],['inactive','Inactivo']],r.status)+area('reason','Motivo obligatorio');
       case 'driverCreate': return personal()+select('driverType','Tipo',[['internal_driver','Chofer'],['external_collaborator','Colaborador']])+input('license','Vencimiento del permiso (opcional)','','date')+area('observations','Observaciones')+'<p>Alta activa; disponibilidad inicial no disponible. No crea acceso al portal.</p>';
+      case 'driverExisting': {
+        const users=existingDriverCandidates(c),contexts={superadmin:'Superadmin',administrativo:'Administrativo',conductor:'Conductor'};
+        return select('personId','Usuario existente',users.map(u=>[u.person_id,[u.human_code||'Usuario sin código',op().personName(u.person_id),'Activo',contexts[u.default_context]||u.default_context].join(' · ')]))+
+          '<p data-existing-driver-identity role="status" aria-live="polite">Selecciona la identidad que deseas conservar.</p>'+
+          (users.length?'':'<p>No hay usuarios elegibles. Los usuarios inactivos, fichas existentes y accesos con historial incompatible no se pueden utilizar en esta alta.</p>')+
+          select('driverType','Tipo profesional',[['internal_driver','Chofer'],['external_collaborator','Colaborador']],'internal_driver')+input('license','Vencimiento del permiso (opcional)','','date')+area('observations','Observaciones profesionales')+area('reason','Motivo obligatorio')+
+          '<label class="checkbox-field"><input type="checkbox" name="confirmIdentity" required> Confirmo la identidad seleccionada y el alta de su ficha profesional.</label><p>Se conserva la persona, el usuario y su identidad Auth. No se asignan roles ni se envían invitaciones. El acceso al portal se gestiona después, de forma independiente.</p>';
+      }
       case 'driverUpdate': { const person=c.persons.find(p=>p.id===r.person_id)||{}; return `<p>${esc(op().personName(r.person_id))} · ${esc(r.driver_type)} · ${esc(person.phone)} · ${esc(person.contact_email)} · Identidad y contacto: solo lectura.</p>`+select('status','Estado',statuses,r.administrative_status)+input('license','Vencimiento; vacío conserva valor',r.license_expiration||'','date')+area('observations','Observaciones; vacío borra texto',r.observations||'')+area('reason','Motivo obligatorio'); }
       case 'vehicleCreate': return '<section class="new-vehicle-form__section"><h3 class="modal__section-title">Datos del vehículo</h3><div class="form-grid form-grid--vehicle-pair">'+input('plate','Matrícula','','text',true)+select('manualStatus','Estado manual',[['available','Disponible'],['unavailable','No disponible']],'available')+'</div><div class="form-grid form-grid--vehicle-pair">'+input('brand','Marca','','text',true)+input('model','Modelo','','text',true)+'</div></section><section class="new-vehicle-form__section"><h3 class="modal__section-title">Observaciones</h3>'+area('notes','Notas')+'<p>La documentación se registra después. El estado manual no garantiza la disponibilidad operativa.</p></section>';
       case 'vehicleInactive': case 'close': return area('reason','Motivo obligatorio');
@@ -320,6 +357,7 @@ window.ElaraCatalogAdmin = (() => {
       const toolbar=document.createElement('div'); toolbar.dataset.catalogToolbar='';
       toolbar.innerHTML=button(({customers:'customerCreate',drivers:'driverCreate',vehicles:'vehicleCreate'})[module],({customers:'Nuevo cliente',drivers:'Nuevo conductor',vehicles:'Nuevo vehículo propio'})[module]); panel.prepend(toolbar);
     }
+    if(module==='drivers'&&window.ElaraAuth?.getActiveContext?.()==='superadmin'&&!panel.querySelector('[data-catalog-action="driverExisting"]'))panel.querySelector('[data-catalog-toolbar]').insertAdjacentHTML('beforeend',button('driverExisting','Crear conductor desde usuario existente'));
     view.onclick=event=>{const b=event.target.closest('[data-catalog-action]');if(b) void open(module,b.dataset.catalogAction,b.dataset.catalogId);};
     return true;
   }
@@ -680,6 +718,7 @@ window.ElaraCatalogAdmin = (() => {
   }
 
   async function open(module,action,entityId='') {
+    if(action==='driverExisting'&&module!=='drivers')return;
     if(action==='customerCreate') return openCustomerCreate();
     if(writing || dialog?.attempt.busy) return;
     if(dialog?.attempt.sent && !dialog.attempt.result) { window.ElaraNotifications?.showToast('Resuelve o cierra el intento anterior antes de iniciar otra operación.','info'); return; }
@@ -687,7 +726,7 @@ window.ElaraCatalogAdmin = (() => {
     closeContacts(false);invalidateCustomer();
     const ticket=++opening, modal=document.getElementById(modals[module]); if(!modal) return;
     const ownerScope=sessionScope(),ownerClient=window.ElaraSupabase?.client;
-    const vehicleCreate=action==='vehicleCreate',linkCreate=action==='assign',documentEdit=action==='document',richDialog=vehicleCreate||linkCreate||documentEdit,returnFocus=richDialog?document.activeElement:null;
+    const vehicleCreate=action==='vehicleCreate',linkCreate=action==='assign',documentEdit=action==='document',driverExisting=action==='driverExisting',richDialog=vehicleCreate||linkCreate||documentEdit||driverExisting,returnFocus=richDialog?document.activeElement:null;
     modal.hidden=false;
     modal.innerHTML='<section class="modal"><div class="modal__body" role="status">Cargando opciones reales…</div></section>';
     try {
@@ -695,6 +734,7 @@ window.ElaraCatalogAdmin = (() => {
       const owner=ownerScope,client=ownerClient;
       const current=()=>ticket===opening&&dialog?.attempt===attempt&&!modal.hidden&&!document.getElementById(views[module]).hidden&&owner===sessionScope()&&client===window.ElaraSupabase?.client;
       if(!window.ElaraAuth?.getCurrentUser?.() || !['administrativo','superadmin'].includes(window.ElaraAuth?.getActiveContext?.())) throw remoteError({code:'42501'});
+      if(driverExisting&&window.ElaraAuth?.getActiveContext?.()!=='superadmin')throw remoteError({code:'42501'});
       const c=await context(action); if(!current()){if(dialog?.attempt===attempt)modal.hidden=true;return;}
       const table=action==='customerStatus'?'customers':action==='driverUpdate'?'drivers':action==='close'?'driver_vehicle_assignments':'vehicles';
       let row=entityId?(c[table]||[]).find(r=>r.id===entityId):{};
@@ -706,6 +746,22 @@ window.ElaraCatalogAdmin = (() => {
 
       const form=modal.querySelector('form'), status=form.querySelector('[data-catalog-status]');
       if(documentEdit){modal.querySelector('.modal').classList.add('modal--summary','vehicle-document-modal');form.classList.add('modal__body--summary');status.setAttribute('aria-live','polite');}
+      let updateExistingDriver=()=>{};
+      if(driverExisting){
+        modal.querySelector('h2').textContent='Crear conductor desde usuario existente';modal.querySelector('.modal').classList.add('modal--wizard');form.classList.add('modal__body--summary','modal__body--wizard','service-summary');status.setAttribute('aria-live','polite');
+        const footer=document.createElement('footer');footer.className='modal__actions';
+        for(const b of form.querySelectorAll('button')){if(b.type==='button')b.className='button button--secondary';footer.appendChild(b);}form.appendChild(footer);
+        modal.querySelector('header [data-catalog-close]').className='button button--compact button--muted';
+        form.elements.reason.required=true;form.elements.reason.maxLength=1000;form.elements.observations.maxLength=4000;
+        const users=existingDriverCandidates(c);let previousPerson='';
+        updateExistingDriver=()=>{
+          const selected=form.elements.personId.value,u=users.find(u=>u.person_id===selected),p=c.persons.find(p=>p.id===selected),confirm=form.elements.confirmIdentity;
+          if(previousPerson!==selected){confirm.checked=false;previousPerson=selected;}
+          form.querySelector('[data-existing-driver-identity]').textContent=u?`${u.human_code||'Usuario sin código'} · ${op().personName(u.person_id)} · Usuario activo · Persona activa · ${p?.contact_email||'Sin correo de contacto'} · Identidad Auth vinculada; el servidor verificará su disponibilidad al crear.`:'Selecciona la identidad que deseas conservar.';
+          form.querySelector('[type="submit"]').disabled=attempt.busy||(!attempt.sent&&(!u||!text(form.elements.reason.value)||!confirm.checked));
+        };
+        form.addEventListener('input',updateExistingDriver);form.addEventListener('change',updateExistingDriver);updateExistingDriver();
+      }
       let disposeDialog=()=>{},transitioned=false;
       const handoffVehicle=()=>{if(!current())fail('La vista cambió.');disposeDialog(false);modal.hidden=true;modal.onclick=null;modal.onkeydown=null;form.onsubmit=null;modal.replaceChildren();if(dialog?.attempt===attempt)dialog=null;++opening;transitioned=true;return returnFocus;};
       if(action==='assign') {
@@ -724,7 +780,7 @@ window.ElaraCatalogAdmin = (() => {
         const observer=window.MutationObserver?new window.MutationObserver(invalidate):null;
         observer?.observe(view,{attributes:true,attributeFilter:['hidden']});observer?.observe(modal,{attributes:true,attributeFilter:['hidden']});
         window.addEventListener('elara:auth-session-updated',invalidate);
-        if(richDialog)form.querySelector(vehicleCreate?'[name="plate"]':documentEdit?'[name="documentType"]':'[name="driverId"]')?.focus?.();
+        if(richDialog)form.querySelector(vehicleCreate?'[name="plate"]':documentEdit?'[name="documentType"]':driverExisting?'[name="personId"]':'[name="driverId"]')?.focus?.();
         modal.onkeydown=e=>{if(e.key==='Escape'){e.stopPropagation();modal.querySelector('[data-catalog-close]')?.click();}else if(e.key==='Tab'){const controls=[...modal.querySelectorAll('button,input,select,textarea')].filter(el=>!el.disabled&&!el.closest('[hidden]'));const first=controls[0],last=controls[controls.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus();}}};
       }
       const replacement=()=>{const type=form.elements.documentType?.value;if(!type)return;const docs=c.vehicle_documents.filter(d=>d.vehicle_id===row.id&&d.document_type_key===type&&currentDocument(d));const box=form.querySelector('[data-catalog-replacement]');box.textContent=docs.length?`Reemplazo explícito del documento actual ${docs[0].id}. Motivo obligatorio.`:'Nuevo documento: no existe documento actual de este tipo.';};
@@ -761,6 +817,7 @@ window.ElaraCatalogAdmin = (() => {
           if(!transitioned){controls.forEach(el=>el.disabled=false);
           if(attempt.sent&&!attempt.result) controls.filter(el=>!['BUTTON'].includes(el.tagName)).forEach(el=>el.disabled=true);
           if(attempt.result) {form.querySelector('[type="submit"]').textContent='Actualizar lectura';controls.filter(el=>el.tagName!=='BUTTON').forEach(el=>el.disabled=true);}}
+          if(driverExisting&&!transitioned)updateExistingDriver();
         }
       };
     } catch(error) {if(['drivers','vehicles'].includes(module)&&(ownerScope!==sessionScope()||ownerClient!==window.ElaraSupabase?.client||ticket!==opening||document.getElementById(views[module]).hidden)){modal.hidden=true;return;}modal.innerHTML=`<section class="modal"><div class="modal__body"><p role="alert">${esc(error.message)}</p><button type="button" data-catalog-close>Cerrar</button></div></section>`;modal.onclick=e=>{if(e.target.closest('[data-catalog-close]')){modal.hidden=true;dialog=null;}};}
