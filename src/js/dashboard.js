@@ -2254,7 +2254,7 @@ async function loadOperationalDashboardPanels(rows,isCurrent) {
     document.getElementById('recent-activity-list').innerHTML=visible.map(e=>`<li class="recent-activity-item">${operationalDashboardCompactWhen(e.changed_at)}<span>${html(rows.find(r=>r.service_id===e.service_id)?.human_code||e.service_id)}: ${html(labels[e.from_status]||e.from_status)} → ${html(labels[e.to_status]||e.to_status)}</span></li>`).join('');
     if(!visible.length)operationalDashboardMessage('recent-activity-list','No hay cambios de estado registrados. Cobertura parcial: no incluye creación ni rechazo de asignaciones.');
   })().catch(()=>{if(valid())operationalDashboardMessage('recent-activity-list','No se pudo cargar la actividad de servicios. Actualiza para reintentar.',true);});
-  await Promise.all([incidents,activity]);
+  await Promise.all([incidents,activity,window.ElaraCollectionReviews?.mount(document.getElementById('incidents-list').parentElement,valid)]);
 }
 function operationalIncidentReporter(row) {
   const op=window.ElaraOperationalData;

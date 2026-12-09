@@ -31,6 +31,7 @@
     "js/auth.js",
     "js/cash.js",
     "js/catalog-admin.js",
+    "js/collection-reviews.js",
     "js/collaborators.js",
     "js/config.js",
     "js/customers.js",
