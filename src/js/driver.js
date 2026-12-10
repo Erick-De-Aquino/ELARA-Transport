@@ -2315,6 +2315,7 @@ function renderDriverFinances() {
   renderDriverFinanceHistory();
   setDriverFinanceFiltersDisabled(isDriverFinanceLoading());
   setDriverFinanceRemittanceActionVisibility();
+  if (shouldUseRealDriverFinances()) void window.ElaraReceivableCollections?.mount(getElement('mis-finanzas'), isDriverFinancesViewVisible);
 }
 
 function renderDriverFinanceFilters() {

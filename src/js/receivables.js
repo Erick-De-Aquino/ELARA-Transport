@@ -1025,6 +1025,7 @@ function showOperationalReceivables() {
         operationalReceivablesView={...context,scope:receivableScope()};
         if(pendingOperationalReceivable){const target=pendingOperationalReceivable;pendingOperationalReceivable=null;if(target.scope===receivableScope()){const row=rows.find(r=>r.receivable_id===target.id);if(row)void openOperationalReceivable(row,context);}}
         void window.ElaraCollectionReviews?.mount(document.getElementById('receivables-summary').parentElement,()=>context.isCurrent()&&!document.getElementById('cuentas-por-cobrar').hidden);
+        void window.ElaraReceivableCollections?.mount(document.getElementById('receivables-summary').parentElement,()=>context.isCurrent()&&!document.getElementById('cuentas-por-cobrar').hidden);
         document.getElementById('page-eyebrow').textContent='GESTIÓN FINANCIERA';
         document.getElementById('page-summary').textContent='Consulta deudas confirmadas y cobros registrados por cliente.';
         if(pendingReceivablesCustomerFilter){const s=context.panel.querySelector('[data-operational-filter="1"]');if(s){if(![...s.querySelectorAll('option')].some(o=>o.value===pendingReceivablesCustomerFilter)){const o=document.createElement('option');o.value=pendingReceivablesCustomerFilter;o.textContent='Cliente seleccionado';s.append(o);}s.value=pendingReceivablesCustomerFilter;s.onchange();}pendingReceivablesCustomerFilter='';}
