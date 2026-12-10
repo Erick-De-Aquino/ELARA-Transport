@@ -940,6 +940,7 @@ function receivableScope() {
   const auth=window.ElaraAuth;
   return (auth?.getCurrentUser?.()?.supabaseUserId||auth?.getCurrentUser?.()?.id||'')+'/'+auth?.getActiveContext?.();
 }
+function receivablePaymentTimeLabel(p){try{return JSON.parse(p.notes||'{}').receipt_time?.stored_timestamp_role==='accounting_timestamp'?'Contabilizado':'Fecha';}catch{return 'Fecha';}}
 async function openOperationalReceivable(row, {isCurrent}) {
   const ticket=++operationalReceivableTicket, scope=receivableScope(), op=window.ElaraOperationalData;
   const modal=document.getElementById('receivable-detail-modal'),content=document.getElementById('receivable-detail-content'),actions=document.getElementById('receivable-detail-actions');
@@ -976,12 +977,17 @@ async function openOperationalReceivable(row, {isCurrent}) {
       ['Facturación','Sin información de factura en esta cuenta']
     ])+'<h3 class="modal__section-title">Historial de cobros asociados</h3><p>Los importes de los pagos no se suman de nuevo al saldo. Los cobros anulados o revertidos no son cobros efectivos.</p>'+ (history.length?history.map(p=>section(p.human_code||'Cobro',[
       ['Estado',({completed:'Registrado',pending:'Pendiente',failed:'Fallido',cancelled:'Anulado',reversed:'Revertido'})[p.payment_status]||'Sin información disponible'],
-      ['Importe del pago',receivableExactMoney(p.amount,p.currency_code)],['Fecha',receivableRemoteDate(p.paid_at)],['Método',p.payment_method==='cash'?'Efectivo':p.payment_method],['Referencia',p.external_reference||'Sin referencia'],
+      ['Importe del pago',receivableExactMoney(p.amount,p.currency_code)],[receivablePaymentTimeLabel(p),receivableRemoteDate(p.paid_at)],['Método',p.payment_method==='cash'?'Efectivo':p.payment_method],['Referencia',p.external_reference||'Sin referencia'],
       ['Movimientos de Caja',movements.filter(m=>m.source_type==='service_payment'&&m.source_id===p.id&&op.isOperationalRecord(m)).map(m=>(m.human_code||m.cash_movement_id)+' · '+(m.cash_account_name||'Cuenta sin nombre')).join(' · ')||'Sin movimientos asociados disponibles']
     ])).join(''):'<p>No hay cobros asociados a esta cuenta.</p>')+'<p>La anulación de cobros, la edición de vencimientos y los cambios manuales de estado no están disponibles en esta ficha.</p>';
     if(['open','overdue','partial'].includes(fresh.status)&&receivableMinor(fresh.pending_amount)>0n&&context.pricing_status==='finalized'&&context.operational_status==='completed'&&context.receivable?.id===fresh.receivable_id){
+      if(window.ElaraAuth?.getActiveContext?.()==='superadmin'){
+        const view=operationalReceivablesView;
+        await window.ElaraReceivableCollections?.attachDetail(actions,fresh.receivable_id,current,()=>{const opener=document.querySelector('[data-operational-receivable-id="'+fresh.receivable_id+'"] button');closeOperationalReceivable();return opener;},()=>view?.isCurrent()&&window.ElaraReceivables.refreshReceivables());
+      }else{
       actions.innerHTML='<div></div><div class="receivable-detail-actions__group receivable-detail-actions__group--right"><button type="button" class="button button--primary">Registrar cobro en efectivo</button></div>';
       actions.querySelector('button').onclick=()=>{if(!current())return;const view=operationalReceivablesView;closeOperationalReceivable();void window.ElaraFinancialClose?.open('receivable',fresh.service_id,fresh.receivable_id,false,()=>view?.isCurrent()&&scope===receivableScope()&&!document.getElementById('cuentas-por-cobrar').hidden);};
+      }
     }
   }catch(error){if(current()){content.textContent=error.message||'No se pudo cargar la cuenta. Cierra y vuelve a consultar.';actions.replaceChildren();}}
 }
@@ -1025,7 +1031,6 @@ function showOperationalReceivables() {
         operationalReceivablesView={...context,scope:receivableScope()};
         if(pendingOperationalReceivable){const target=pendingOperationalReceivable;pendingOperationalReceivable=null;if(target.scope===receivableScope()){const row=rows.find(r=>r.receivable_id===target.id);if(row)void openOperationalReceivable(row,context);}}
         void window.ElaraCollectionReviews?.mount(document.getElementById('receivables-summary').parentElement,()=>context.isCurrent()&&!document.getElementById('cuentas-por-cobrar').hidden);
-        void window.ElaraReceivableCollections?.mount(document.getElementById('receivables-summary').parentElement,()=>context.isCurrent()&&!document.getElementById('cuentas-por-cobrar').hidden);
         document.getElementById('page-eyebrow').textContent='GESTIÓN FINANCIERA';
         document.getElementById('page-summary').textContent='Consulta deudas confirmadas y cobros registrados por cliente.';
         if(pendingReceivablesCustomerFilter){const s=context.panel.querySelector('[data-operational-filter="1"]');if(s){if(![...s.querySelectorAll('option')].some(o=>o.value===pendingReceivablesCustomerFilter)){const o=document.createElement('option');o.value=pendingReceivablesCustomerFilter;o.textContent='Cliente seleccionado';s.append(o);}s.value=pendingReceivablesCustomerFilter;s.onchange();}pendingReceivablesCustomerFilter='';}
