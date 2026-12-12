@@ -4,7 +4,7 @@ function setup(handler){
  const {window,document}=parseHTML('<html><body><main><p id="existing">Existing incident</p><p id="total">Debt: 45</p></main></body></html>');
  let role='superadmin',actor='one';const calls=[];
  window.ElaraAuth={getCurrentUser:()=>({id:actor,appSessionId:'session'}),getActiveContext:()=>role};
- window.ElaraSupabase={client:{rpc:async(name,args)=>{calls.push({name,args});if(name==='get_collection_review_resolution_states')return {error:{code:'PGRST202'}};return handler?handler(name,args):{data:{contract:'0077',items:[row]}};}}};
+ window.ElaraSupabase={client:{rpc:async(name,args)=>{calls.push({name,args});if(['get_collection_review_resolution_states','get_collection_review_automation'].includes(name))return {error:{code:'PGRST202'}};return handler?handler(name,args):{data:{contract:'0077',items:[row]}};}}};
  vm.runInNewContext(fs.readFileSync('src/js/collection-reviews.js','utf8'),{window,document,Intl});
  return {window,document,calls,host:document.querySelector('main'),mount:window.ElaraCollectionReviews.mount,role:v=>role=v,actor:v=>actor=v};
 }
@@ -16,14 +16,14 @@ for(const name of ['network','missing','duplicate','wrong-state'])test(name+' ne
 test('conductor cannot mount the administrative list or issue its query',async()=>{const h=setup();h.role('conductor');await h.mount(h.host);assert.equal(h.calls.length,0);assert.equal(h.host.querySelectorAll('article').length,0);});
 test('late response after identity change cannot reveal prior data',async()=>{let release;const h=setup(()=>new Promise(r=>release=r)),pending=h.mount(h.host);h.actor('two');release({data:{contract:'0077',items:[row]}});await pending;assert.equal(h.host.querySelectorAll('article').length,0);});
 test('real CxC entrypoint mounts reviews alongside the unchanged financial summary',async()=>{
- const {setup,settle}=require('./receivables-presentation-harness.cjs');const h=setup({rpc:async(name)=>name==='get_collection_review_resolution_states'?{error:{code:'PGRST202'}}:({data:{contract:'0077',items:[row]}})});
+ const {setup,settle}=require('./receivables-presentation-harness.cjs');const h=setup({rpc:async(name)=>['get_collection_review_resolution_states','get_collection_review_automation'].includes(name)?{error:{code:'PGRST202'}}:({data:{contract:'0077',items:[row]}})});
  vm.runInContext(fs.readFileSync('src/js/collection-reviews.js','utf8'),h.context);await h.show();await settle();await settle();
  assert.equal(h.document.querySelectorAll('#cuentas-por-cobrar [data-collection-reviews] article').length,1);assert(h.document.getElementById('receivables-summary').textContent.includes('Importe pendiente'));assert(!h.document.getElementById('receivables-summary').contains(h.document.querySelector('[data-collection-reviews]')));
 });
 test('real Dashboard entrypoint preserves incident panel and adds a distinct review alert',async()=>{
  const {setup,settle}=require('./services-presentation-harness.cjs'),h=setup();for(const view of h.document.querySelectorAll('.view'))view.hidden=view.id!=='dashboard';
  for(const name of ['incidents','incident_categories','incident_events','incident_comments','service_status_history'])h.tables[name]=[];
- h.window.ElaraSupabase.client.rpc=async(name)=>name==='get_collection_review_resolution_states'?{error:{code:'PGRST202'}}:({data:{contract:'0077',items:[row]}});
+ h.window.ElaraSupabase.client.rpc=async(name)=>['get_collection_review_resolution_states','get_collection_review_automation'].includes(name)?{error:{code:'PGRST202'}}:({data:{contract:'0077',items:[row]}});
  for(const name of ['collection-reviews','dashboard'])vm.runInContext(fs.readFileSync('src/js/'+name+'.js','utf8'),h.context);
  await h.context.showOperationalDashboard();await settle();await settle();assert(h.document.getElementById('incidents-list'));assert.equal(h.document.querySelectorAll('#dashboard [data-collection-reviews] article').length,1);assert.equal(h.document.querySelectorAll('[data-operational-incident]').length,0);
 });
