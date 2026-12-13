@@ -4636,9 +4636,15 @@ body.driver-active-mode:has(#mis-servicios:not([hidden]) #driver-active-service:
 
 .incident-panel-actions {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  align-items: center;
   justify-content: flex-end;
   gap: 6px;
+}
+
+.incident-panel-actions > .button {
+  width: auto;
+  flex: 0 0 auto;
 }
 
 .incident-list .incident-item {
@@ -5473,8 +5479,7 @@ body.driver-active-mode:has(#mis-servicios:not([hidden]) #driver-active-service:
   overflow-y: auto;
   padding-bottom: 18px;
 }
-.finance-state-chips { display:flex; flex-wrap:wrap; gap:.5rem; grid-column:1/-1; }
-.finance-state-chips [aria-pressed="true"] { background:var(--color-primary,#214e47); color:white; }
+.finance-state-chips { grid-column:1/-1; margin:0; }
 [data-collection-reviews] > [data-review-content], [data-collection-reviews] > [data-debt-content] { border-top:1px solid var(--color-border,#dce3e0); padding-top:1rem; margin-top:1rem; }
 .collection-alert-help { display:flex; justify-content:flex-end; }
 [data-collection-reviews] [data-review-key], [data-collection-reviews] [data-debt-key] { border:1px solid var(--color-border,#dce3e0); border-radius:.75rem; margin:.75rem 0; padding:1rem; }

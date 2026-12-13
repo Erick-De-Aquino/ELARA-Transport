@@ -3,7 +3,7 @@
 window.ElaraCollectionReviews=(()=>{
  let help=null;
  const closeHelp=()=>{if(!help)return;const {box,opener,owner}=help;help=null;box.remove();if(owner===scope()&&opener?.isConnected)opener.focus();};
- function showHelp(opener){closeHelp();if(!admin())return;const box=document.createElement('div');box.className='modal-backdrop';box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');box.setAttribute('aria-labelledby','collection-help-title');box.innerHTML='<section class="modal modal--summary"><header class="modal__header"><h2 id="collection-help-title">Alertas administrativas</h2><button class="button button--muted" type="button">Cerrar</button></header><div class="modal__body"><dl><dt>Incidencia administrativa</dt><dd>Situación operativa comunicada que requiere atención. Conserva su propio seguimiento.</dd><dt>Declaración pendiente de revisión</dt><dd>Impago o cobro parcial declarado. No es una deuda confirmada ni acredita efectivo recibido.</dd><dt>Deuda confirmada pendiente de cobro</dt><dd>Saldo exigible contabilizado en una CxC. Desaparece del seguimiento cuando una lectura válida confirma que está saldada; su historial permanece.</dd></dl><p>Un expediente y su CxC vinculada no se suman como dos deudas. Cobro, custodia, rendición y comisión son conceptos independientes.</p></div></section>';document.body.append(box);help={box,opener,owner:scope()};const close=box.querySelector('button');close.onclick=closeHelp;box.onclick=e=>{if(e.target===box)closeHelp();};box.onkeydown=e=>{if(e.key==='Escape'){e.preventDefault();closeHelp();}if(e.key==='Tab'){e.preventDefault();close.focus();}};close.focus();}
+ function showHelp(opener){closeHelp();if(!admin())return;const box=document.createElement('div');box.className='modal-backdrop';box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');box.setAttribute('aria-labelledby','collection-help-title');box.innerHTML='<section class="modal modal--wizard"><header class="modal__header"><div><h2 id="collection-help-title">Alertas administrativas</h2></div><div class="modal__header-actions"><button class="button button--compact button--muted" type="button">Cerrar</button></div></header><div class="modal__body modal__body--summary modal__body--wizard service-summary new-customer-form"><section class="new-customer-form__section"><h3 class="modal__section-title">Incidencia administrativa</h3><p>Situación operativa comunicada que requiere atención. Conserva su propio seguimiento.</p></section><section class="new-customer-form__section"><h3 class="modal__section-title">Declaración pendiente de revisión</h3><p>Impago o cobro parcial declarado. No es una deuda confirmada ni acredita efectivo recibido.</p></section><section class="new-customer-form__section"><h3 class="modal__section-title">Deuda confirmada pendiente de cobro</h3><p>Saldo exigible contabilizado en una CxC. Desaparece del seguimiento cuando una lectura válida confirma que está saldada; su historial permanece.</p></section><p>Un expediente y su CxC vinculada no se suman como dos deudas. Cobro, custodia, rendición y comisión son conceptos independientes.</p></div></section>';document.body.append(box);help={box,opener,owner:scope()};const close=box.querySelector('button');close.onclick=closeHelp;box.onclick=e=>{if(e.target===box)closeHelp();};box.onkeydown=e=>{if(e.key==='Escape'){e.preventDefault();closeHelp();}if(e.key==='Tab'){e.preventDefault();close.focus();}};close.focus();}
  const automationReason=code=>({final_price_required:"Precio definitivo",fiscal_validation_required:"Validaci\u00f3n fiscal del precio",declared_cash_not_accounted:"Acreditar el efectivo declarado",declaration_payment_conflict:"Conciliar declaraci\u00f3n y pagos",previous_payment_requires_review:"Revisar pagos anteriores",payment_reconciliation_required:"Conciliar pagos y custodia",financial_operation_in_progress:"Otra operaci\u00f3n financiera en curso"}[code]||"Revisar coherencia financiera");
  const scope=()=>JSON.stringify([window.ElaraAuth?.getCurrentUser?.()?.id,window.ElaraAuth?.getCurrentUser?.()?.appSessionId,window.ElaraAuth?.getActiveContext?.()]);
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -89,7 +89,7 @@ window.ElaraCollectionReviews=(()=>{
  async function mount(host,isCurrent=()=>true,options={}){
   if(!host)return;const previous=host.querySelector('[data-collection-reviews]');
   if(previous?.reviewOwner===scope()&&previous.reviewClient===window.ElaraSupabase?.client){previous.reviewCurrent=isCurrent;return previous.refreshReview();}
-  if(previous){window.clearTimeout(previous.reviewTimer);previous.remove();}if(!admin())return;
+  if(previous){window.clearTimeout(previous.reviewTimer);previous.reviewHelpButton?.remove();previous.remove();}if(!admin())return;
   const box=document.createElement('section');box.dataset.collectionReviews='';box.className='new-customer-form__section';host.append(box);
   box.reviewOwner=scope();box.reviewClient=window.ElaraSupabase?.client;box.reviewCurrent=isCurrent;
   const owner=scope(),client=box.reviewClient,valid=()=>box.isConnected&&owner===scope()&&client===window.ElaraSupabase?.client&&admin()&&box.reviewCurrent();
@@ -98,7 +98,7 @@ window.ElaraCollectionReviews=(()=>{
   const warning=(selector,failed,good)=>{const n=box.querySelector(selector);n.hidden=!failed;n.textContent=failed?(good?'No se ha podido actualizar. Se conserva el último resultado; podría estar desactualizado.':'La consulta no está disponible. Actualiza para volver a consultar.'):'';};
   const schedule=()=>{window.clearTimeout(box.reviewTimer);if(!valid())return;box.reviewTimer=window.setTimeout(()=>{if(!valid())return;if(document.visibilityState==='hidden'){schedule();return;}void box.refreshReview();},10000);box.reviewTimer?.unref?.();};
   box.refreshReview=async()=>{
-   if(!valid()){if(owner!==scope()||client!==window.ElaraSupabase?.client){window.clearTimeout(box.reviewTimer);box.remove();}return;}
+   if(!valid()){if(owner!==scope()||client!==window.ElaraSupabase?.client){window.clearTimeout(box.reviewTimer);box.reviewHelpButton?.remove();box.remove();}return;}
    const request=++ticket;window.clearTimeout(box.reviewTimer);const current=()=>valid()&&request===ticket;
    const loadReviews=async()=>{
     const rows=[],ids=new Set(),states=new Map();let offset=0,capable=true;
@@ -122,7 +122,7 @@ window.ElaraCollectionReviews=(()=>{
     }return result.sort((a,b)=>String(a.due_at||'9999').localeCompare(String(b.due_at||'9999'))||String(a.receivable_id).localeCompare(String(b.receivable_id)));
    };
    const [reviewResult,debtResult]=await Promise.allSettled([loadReviews(),debtBox?loadDebts():Promise.resolve(null)]);
-   if(!current()){if(owner!==scope()||client!==window.ElaraSupabase?.client)box.remove();return;}
+   if(!current()){if(owner!==scope()||client!==window.ElaraSupabase?.client){box.reviewHelpButton?.remove();box.remove();}return;}
    const debts=debtResult.status==='fulfilled'?debtResult.value:null;
    if(reviewResult.status==='fulfilled'&&reviewResult.value){const {rows,states,capable}=reviewResult.value;
    const markup='<h3>Declaraciones pendientes de revisión</h3>'+
@@ -138,11 +138,11 @@ window.ElaraCollectionReviews=(()=>{
      for(const b of debtBox.querySelectorAll('[data-debt-open]'))b.onclick=()=>{if(valid())window.ElaraReceivables?.navigateToReceivable?.(b.dataset.debtOpen);};
     }if(debtResult.status==='rejected'&&!debtGood)patch(debtBox,'<h3>Deudas confirmadas pendientes de cobro</h3>');warning('[data-debt-warning]',debtResult.status==='rejected',debtGood);
    }schedule();
-  };const helpBar=document.createElement('div');helpBar.className='collection-alert-help';const helpButton=document.createElement('button');helpButton.type='button';helpButton.className='button button--compact button--muted';helpButton.setAttribute('aria-label','Información sobre alertas administrativas');helpButton.textContent='ⓘ';helpButton.onclick=()=>{if(valid())showHelp(helpButton);};helpBar.append(helpButton);box.prepend(helpBar);return box.refreshReview();
+  };const actions=host.querySelector('.incident-panel-actions');if(actions){const helpButton=document.createElement('button');helpButton.type='button';helpButton.className='button button--compact button--muted';helpButton.setAttribute('aria-label','Información sobre alertas administrativas');helpButton.dataset.collectionHelp='';helpButton.textContent='ⓘ';helpButton.onclick=()=>{if(valid())showHelp(helpButton);};actions.insertBefore(helpButton,actions.querySelector('#incidents-history-action'));box.reviewHelpButton=helpButton;}return box.refreshReview();
  }
  window.addEventListener('focus',()=>document.querySelectorAll('[data-collection-reviews]').forEach(x=>x.refreshReview?.()));
  window.addEventListener('elara:service-admin-confirmed',()=>document.querySelectorAll('[data-collection-reviews]').forEach(x=>x.refreshReview?.()));
- window.addEventListener('elara:auth-session-updated',()=>{if(editor){editor.busy=false;editor.close();}document.querySelectorAll('[data-collection-reviews]').forEach(x=>{window.clearTimeout(x.reviewTimer);x.remove();});});
+ window.addEventListener('elara:auth-session-updated',()=>{if(editor){editor.busy=false;editor.close();}document.querySelectorAll('[data-collection-reviews]').forEach(x=>{window.clearTimeout(x.reviewTimer);x.reviewHelpButton?.remove();x.remove();});});
  window.addEventListener('elara:auth-session-updated',closeHelp);
  return Object.freeze({mount,open});
 })();

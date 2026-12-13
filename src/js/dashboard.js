@@ -2054,23 +2054,28 @@ function mountOperationalDashboard(panel, {controls}) {
   nodes.secondary.innerHTML = '<summary>Consulta operativa completa</summary><div>'+controls+'</div>';
   panel.replaceChildren(nodes.summary,nodes.grid,nodes.secondary);
 }
+function operationalDashboardRoute(locations) {
+  const point=type=>{const matches=locations.filter(l=>l.location_type===type);return matches.length===1?window.ElaraOperationalData.serviceLocationText(matches[0]):'';};
+  const origin=point('origin'),destination=point('destination'),stops=locations.filter(l=>l.location_type==='stop').length;
+  if(!origin&&!destination)return 'Ruta no disponible';
+  return `${origin||'Origen no disponible'} → ${destination||'Destino no disponible'}${stops?` (+${stops} ${stops===1?'parada':'paradas'})`:''}`;
+}
 function renderOperationalDashboard(rows, {isCurrent}) {
   const esc = window.ElaraOperationalData.display;
   const html = value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const model = operationalDashboardModel(rows);
   operationalDashboardNodes.summary.innerHTML = model.metrics.map(([label,value,detail,tone])=>
     `<article class="summary-card summary-card--${tone}"><span>${html(label)}</span><strong>${value}</strong><small>${html(detail)}</small></article>`).join('');
-  const assignments = {pending_acceptance:'Pendiente de aceptación',accepted:'Aceptada',reassignment_required:'Reasignación requerida'};
   const types = {transfer:'Traslado',hourly:'Por horas',airport:'Aeropuerto'};
   operationalDashboardNodes.grid.querySelector('#upcoming-services').innerHTML = model.upcoming.length ? model.upcoming.map(row=>{
     const date = new Date(row.scheduled_start_at),state=window.ElaraOperationalData.servicePresentation(row);
     return `<section class="service-item" data-dashboard-service-id="${html(row.service_id)}">
-      <div class="service-item__schedule"><span class="service-item__date">${html(operationalDashboardDateFormat.format(date))}</span><time class="service-item__time" datetime="${html(date.toISOString())}">${html(operationalDashboardTimeFormat.format(date))}</time></div>
+      <header class="driver-service-card__top"><div class="service-item__schedule"><span class="service-item__date">${html(operationalDashboardDateFormat.format(date))}</span><time class="service-item__time" datetime="${html(date.toISOString())}">${html(operationalDashboardTimeFormat.format(date))}</time></div><span class="status-pill status--${state.tone}">${html(state.label)}</span></header>
       <div class="service-item__main"><h3>${html(types[row.service_type]||esc(row.service_type))}</h3><p>${html(esc(row.customer_display_name))} | ${html(esc(row.human_code))}</p>
-        <span class="service-item__assignment">${html(row.driver_display_name||'Conductor no disponible')} | ${html(row.plate_normalized||'Vehículo no disponible')}</span>
-        <p>Asignación: ${html(assignments[row.assignment_status]||row.assignment_status||'Sin asignación actual')}</p>
+        ${row.current_assignment_id&&(row.driver_display_name||row.plate_normalized)?`<span class="service-item__assignment">${[row.driver_display_name,row.plate_normalized].filter(Boolean).map(html).join(' | ')}</span>`:''}
+        <p>${html(row.dashboard_route||'Ruta no disponible')}</p>
         <button type="button" class="button button--compact button--muted" data-dashboard-operational-action="service" data-service-id="${html(row.service_id)}">Ver servicio</button></div>
-      <span class="status-pill status--${state.tone}">${html(state.label)}</span>${state.action?`<p>${html(state.action)}</p>`:''}</section>`;
+      ${state.action?`<p>${html(state.action)}</p>`:''}</section>`;
   }).join('') : '<p class="service-assignment-empty" role="status">No hay próximos servicios pendientes o confirmados.</p>';
   const user = window.ElaraAuth.getCurrentUser();
   if (!operationalDashboardGreetingStarted) {
@@ -2120,7 +2125,10 @@ function showOperationalDashboard() {
   closeOperationalDashboardIncidents();
   return op.show('dashboard', {title: 'Dashboard', load: async ({isCurrent,identityReady}) => {
     const rows=await op.readAll('v_admin_service_overview','service_id');await identityReady;
-    if(!isCurrent())return [];return op.servicePresentationRows(rows,isCurrent);
+    if(!isCurrent())return [];const presented=await op.servicePresentationRows(rows,isCurrent);if(!isCurrent())return [];
+    const ids=operationalDashboardModel(presented).upcoming.map(r=>r.service_id);let locations=[];
+    try{if(ids.length)locations=await op.readAll('service_locations','id',{column:'service_id',values:ids});}catch{/* Unavailable route stays explicit; no stale or invented locations. */}
+    if(!isCurrent())return [];return presented.map(row=>({...row,dashboard_route:operationalDashboardRoute(locations.filter(l=>l.service_id===row.service_id&&op.isOperationalRecord(l)))}));
   },
 defaultFilters:false,
 filters:[{label:'Estado visible',value:r=>op.servicePresentation(r).key,text:r=>op.servicePresentation(r).label},
