@@ -14,6 +14,8 @@ function dashboard(options={}) {
  h.setNow=value=>now=value;
  return h;
 }
+
+test('only the unassigned upcoming presentation uses neutral; pending acceptance keeps warning',async()=>{const input=fixtureRows(2);input[1].assignment_status='pending_acceptance';const h=dashboard({rows:input});await h.dash();const cards=[...h.dp().querySelectorAll('#upcoming-services .service-item')];const unassigned=cards.find(c=>c.querySelector('.status-pill').textContent==='Por asignar'),waiting=cards.find(c=>c.querySelector('.status-pill').textContent==='Por aceptar');assert(unassigned.querySelector('header .status--neutral'));assert(waiting);assert(waiting.querySelector('header .status--warning'));const rows=fixtureRows(1);const state=h.window.ElaraOperationalData.servicePresentation(rows[0]);assert.equal(state.key,'unassigned');assert.equal(state.tone,'warning');});
 test('five metrics distinguish service/assignment states and count the Madrid agenda without mutation',()=>{
  const h=dashboard(),rows=fixtureRows(9).map(r=>({...r,scheduled_start_at:'2026-07-10T23:00:00Z'}));
  Object.assign(rows[0],{operational_status:'pending',current_assignment_id:null});Object.assign(rows[1],{operational_status:'confirmed',assignment_status:'pending_acceptance'});

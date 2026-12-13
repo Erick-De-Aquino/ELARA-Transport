@@ -2070,7 +2070,7 @@ function renderOperationalDashboard(rows, {isCurrent}) {
   operationalDashboardNodes.grid.querySelector('#upcoming-services').innerHTML = model.upcoming.length ? model.upcoming.map(row=>{
     const date = new Date(row.scheduled_start_at),state=window.ElaraOperationalData.servicePresentation(row);
     return `<section class="service-item" data-dashboard-service-id="${html(row.service_id)}">
-      <header class="driver-service-card__top"><div class="service-item__schedule"><span class="service-item__date">${html(operationalDashboardDateFormat.format(date))}</span><time class="service-item__time" datetime="${html(date.toISOString())}">${html(operationalDashboardTimeFormat.format(date))}</time></div><span class="status-pill status--${state.tone}">${html(state.label)}</span></header>
+      <header class="driver-service-card__top"><div class="service-item__schedule"><span class="service-item__date">${html(operationalDashboardDateFormat.format(date))}</span><time class="service-item__time" datetime="${html(date.toISOString())}">${html(operationalDashboardTimeFormat.format(date))}</time></div><span class="status-pill status--${state.key==='unassigned'?'neutral':state.tone}">${html(state.label)}</span></header>
       <div class="service-item__main"><h3>${html(types[row.service_type]||esc(row.service_type))}</h3><p>${html(esc(row.customer_display_name))} | ${html(esc(row.human_code))}</p>
         ${row.current_assignment_id&&(row.driver_display_name||row.plate_normalized)?`<span class="service-item__assignment">${[row.driver_display_name,row.plate_normalized].filter(Boolean).map(html).join(' | ')}</span>`:''}
         <p>${html(row.dashboard_route||'Ruta no disponible')}</p>
