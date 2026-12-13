@@ -427,7 +427,7 @@ window.ElaraOperationalData = (() => {
       panel.querySelector("[data-operational-next]").onclick = () => { page++; draw(); };
       panel.querySelector("[data-operational-retry]").onclick = () => show(viewId, spec);
       draw();
-      if (presentation.ready && current()) presentation.ready(rows, {panel, isCurrent: current,
+      if (presentation.ready && current()) presentation.ready(rows, {panel, isCurrent: current, redraw: () => { page=1; draw(true); },
         refreshRows: async (isCurrent = () => true) => {
           await loadIdentity({tables: viewIdentityTables[viewId] || identityTables});
           if (!current() || !isCurrent()) throw new Error('Lectura obsoleta.');

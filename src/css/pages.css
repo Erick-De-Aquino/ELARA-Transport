@@ -5473,3 +5473,14 @@ body.driver-active-mode:has(#mis-servicios:not([hidden]) #driver-active-service:
   overflow-y: auto;
   padding-bottom: 18px;
 }
+.finance-state-chips { display:flex; flex-wrap:wrap; gap:.5rem; grid-column:1/-1; }
+.finance-state-chips [aria-pressed="true"] { background:var(--color-primary,#214e47); color:white; }
+[data-collection-reviews] > [data-review-content], [data-collection-reviews] > [data-debt-content] { border-top:1px solid var(--color-border,#dce3e0); padding-top:1rem; margin-top:1rem; }
+.collection-alert-help { display:flex; justify-content:flex-end; }
+[data-collection-reviews] [data-review-key], [data-collection-reviews] [data-debt-key] { border:1px solid var(--color-border,#dce3e0); border-radius:.75rem; margin:.75rem 0; padding:1rem; }
+[data-collection-reviews] .incident-item__content { display:grid; gap:.4rem; min-width:0; overflow-wrap:anywhere; }
+[data-collection-reviews] .incident-item__content small { text-transform:none; font-weight:400; color:var(--color-text-muted,#56636b); line-height:1.45; }
+.receivable-movement-details details { border-top:1px solid var(--color-border,#dce3e0); padding:.75rem 0; }
+.receivable-movement-details summary { cursor:pointer; padding:.3rem; }
+.driver-collection-cards [data-rows] { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr)); gap:1rem; }
+.driver-collection-cards article { border:1px solid var(--color-border,#dce3e0); border-radius:1rem; padding:1rem; overflow-wrap:anywhere; }

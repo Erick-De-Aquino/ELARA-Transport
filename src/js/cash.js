@@ -4084,6 +4084,7 @@ function operationalCashDate(value,key=false) {
   if(key){const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Madrid',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(date);return ['year','month','day'].map(type=>parts.find(p=>p.type===type).value).join('-');}
   return new Intl.DateTimeFormat('es-ES',{timeZone:'Europe/Madrid',dateStyle:'short',timeStyle:'short'}).format(date);
 }
+function operationalCashHolder(account,holders=[]){const holder=holders.find(h=>h.account_id===account.cash_account_id);if(holder?.holder||holder?.holder_code)return holder.holder||holder.holder_code;const op=window.ElaraOperationalData,a=op.getCollection('cash_accounts').find(c=>c.id===account.cash_account_id);const d=op.getCollection('drivers').find(d=>d.id===a?.driver_id),p=op.getCollection('persons').find(p=>p.id===d?.person_id);const name=p?[p.first_name,p.last_name].filter(Boolean).join(' '):null;return name||d?.human_code||a?.human_code||(a?.account_type==='administrative'?'Titular no disponible':account.name);}
 function operationalCashScope(){const u=window.ElaraAuth?.getCurrentUser?.();return JSON.stringify([u?.id,u?.supabaseUserId,u?.appSessionId,window.ElaraAuth?.getActiveContext?.(),window.ElaraSupabase?.client?.supabaseUrl]);}
 function operationalCashBalance(account,movements) {
   const op=window.ElaraOperationalData;
@@ -4176,7 +4177,7 @@ function renderOperationalCashSidePanels(panel,snapshot,isCurrent) {
   diffStatus.onchange=diffType.onchange=refreshDiff;diffSearch.oninput=refreshDiff;panel.querySelector('#cash-discrepancy-clear').onclick=()=>{for(const input of [diffStatus,diffType,diffSearch])input.value='';refreshDiff();};
   const counts=panel.querySelector('#cash-counts-list');counts.querySelector('[data-cash-count-pages]')?.remove();let countPages=panel.querySelector('[data-cash-count-pages]');if(!countPages){countPages=document.createElement('div');countPages.className='cash-pagination';countPages.dataset.cashCountPages='';counts.after(countPages);}
   renderPage(()=>snapshot.counts,counts,null,countPages,'count');
-  panel.querySelector('[data-cash-account-balances]').innerHTML=snapshot.accounts.map(a=>`<article class="cash-row"><div><strong>${e(a.name)} · ${e(operationalCashLabel(a.account_type))}</strong><small>Saldo calculado por el sistema · Sin conciliar${snapshot.balances.get(a.cash_account_id)===null?' · Lecturas incompletas o no coincidentes':''}</small></div><strong>${e(operationalCashMoney(snapshot.balances.get(a.cash_account_id),a.currency_code))}</strong></article>`).join('')||'<p>No hay saldos de cuenta disponibles.</p>';
+  panel.querySelector('[data-cash-account-balances]').innerHTML=snapshot.accounts.map(a=>`<article class="cash-row"><div><strong>${e(operationalCashHolder(a,snapshot.holders))} · ${e(operationalCashLabel(a.account_type))}</strong><small>Saldo calculado por el sistema · Sin conciliar${snapshot.balances.get(a.cash_account_id)===null?' · Lecturas incompletas o no coincidentes':''}</small></div><strong>${e(operationalCashMoney(snapshot.balances.get(a.cash_account_id),a.currency_code))}</strong></article>`).join('')||'<p>No hay saldos de cuenta disponibles.</p>';
   window.ElaraAdminControls?.attachCash();const admin=panel.querySelector('[data-admin-control="central"]');if(admin){admin.classList.add('button','button--secondary');panel.querySelector('[data-cash-operational-admin]').appendChild(admin);}
 }
 async function showOperationalCash() {
@@ -4188,6 +4189,7 @@ async function showOperationalCash() {
       const [movements,remittances,discrepancies,accounts,ledger]=await Promise.all([op.readRpc('get_admin_cash_movements'),op.readRpc('get_admin_cash_remittances'),op.readRpc('get_admin_cash_discrepancies'),op.readAll('v_admin_cash_account_overview','cash_account_id'),op.readAll('cash_movements')]);if(!isCurrent())return [];
       op.indexRecords({movements,remittances,discrepancies,ledger});
       snapshot={movements,remittances:remittances.filter(op.isOperationalRecord),discrepancies:discrepancies.filter(op.isOperationalRecord),counts:op.getCollection('cash_counts'),accounts:accounts.filter(a=>op.isOperationalRecord(a)&&op.getCollection('cash_accounts').some(c=>c.id===a.cash_account_id)),balances:new Map()};
+      try{snapshot.holders=await window.ElaraReceivableCollections?.holders(snapshot.accounts.map(a=>a.cash_account_id))||[];}catch{snapshot.holders=[];}if(!isCurrent())return [];
       for(const account of snapshot.accounts)snapshot.balances.set(account.cash_account_id,operationalCashBalance(account,movements));
       return movements;
     },
