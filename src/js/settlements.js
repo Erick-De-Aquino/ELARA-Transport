@@ -1921,12 +1921,75 @@ window.ElaraSettlementAdmin=(()=>{
   const admin=()=>['administrativo','superadmin'].includes(window.ElaraAuth?.getActiveContext?.());
   const visible=()=>!document.getElementById('liquidaciones').hidden;
   const current=()=>Boolean(view?.isCurrent()&&view.scope===scope()&&admin()&&visible());
+  const economicAmounts=['gross','taxable_base','output_vat','collaborator_base','input_vat','collaborator_payable','net_margin','gross_retained'];
+  function economicSnapshot(value,item=false){
+    const invalid=()=>{throw Error('No se pudo confirmar el desglose económico v3. Actualiza la liquidación.');};
+    if(!value||Array.isArray(value)||Number(value.version)!==3||economicAmounts.some(k=>minor(value[k])===null||minor(value[k])<0n))invalid();
+    const n=k=>minor(value[k]);
+    if(n('gross')!==n('taxable_base')+n('output_vat')||n('collaborator_payable')!==n('collaborator_base')+n('input_vat')||
+      n('net_margin')!==n('taxable_base')-n('collaborator_base')||n('gross_retained')!==n('gross')-n('collaborator_payable'))invalid();
+    if(item){
+      const percentages=['output_vat_percentage','input_vat_percentage','collaborator_percentage','minimum_margin_percentage'];
+      if(!uuid(value.agreement_id)||value.input_vat_deductible!==true||percentages.some(k=>!/^\d+(?:\.\d{1,4})?$/.test(String(value[k]??''))||Number(value[k])>100)||
+        Number(value.minimum_margin_percentage)<10||minor(value.minimum_margin_amount)===null||minor(value.minimum_margin_amount)<0n||n('net_margin')<minor(value.minimum_margin_amount))invalid();
+    }else if(!Number.isSafeInteger(Number(value.v3_service_count))||value.v3_service_count===null||value.v3_service_count===''||Number(value.v3_service_count)<0)invalid();
+    return value;
+  }
+  function economicFields(value,currency,item=false){
+    return [['Bruto facturado al cliente',money(value.gross,currency)],['Base imponible del cliente',money(value.taxable_base,currency)],
+      ['IVA repercutido por ELARA',money(value.output_vat,currency)],['Base de la factura del colaborador',money(value.collaborator_base,currency)],
+      ['IVA del colaborador · deducible en este modelo',money(value.input_vat,currency)],['Total bruto del colaborador',money(value.collaborator_payable,currency)],
+      ['Margen bruto ELARA sin IVA',money(value.net_margin,currency)],['Bruto retenido por ELARA · no es margen neto',money(value.gross_retained,currency)],
+      ...(item?[['Porcentaje del colaborador sobre base',percent(value.collaborator_percentage)],['Margen mínimo sobre base',percent(value.minimum_margin_percentage)],
+        ['IVA ELARA',percent(value.output_vat_percentage)],['IVA colaborador',percent(value.input_vat_percentage)]]:[])];
+  }
+  const internalAmounts=['gross','taxable_base','output_vat','driver_commission','driver_remuneration_vat','driver_payable','elara_economic_difference','gross_retained'];
+  function internalSnapshot(value,item=false){
+    const invalid=()=>{throw Error('El desglose interno v4 requiere una nueva consulta.');};
+    if(!value||Array.isArray(value)||Number(value.version)!==4||internalAmounts.some(k=>minor(value[k])===null||minor(value[k])<0n))invalid();
+    const n=k=>minor(value[k]);
+    if(n('gross')!==n('taxable_base')+n('output_vat')||n('driver_remuneration_vat')!==0n||n('driver_payable')!==n('driver_commission')||n('elara_economic_difference')!==n('taxable_base')-n('driver_commission')||n('gross_retained')!==n('gross')-n('driver_payable'))invalid();
+    if(item){
+      if(!uuid(value.agreement_id)||['output_vat_percentage','driver_percentage'].some(k=>!/^\d+(?:\.\d{1,4})?$/.test(String(value[k]??''))||Number(value[k])>100))invalid();
+      const [whole,fraction='']=String(value.driver_percentage).split('.'),rate=BigInt(whole+fraction.padEnd(4,'0'));
+      if(n('driver_commission')!==(n('taxable_base')*rate+500000n)/1000000n)invalid();
+      const [taxWhole,taxFraction='']=String(value.output_vat_percentage).split('.'),taxRate=BigInt(taxWhole+taxFraction.padEnd(4,'0'));
+      if(n('output_vat')!==(n('taxable_base')*taxRate+500000n)/1000000n&&n('taxable_base')!==(n('gross')*1000000n+(1000000n+taxRate)/2n)/(1000000n+taxRate))invalid();
+    }else if(!Number.isSafeInteger(Number(value.v4_service_count))||value.v4_service_count===null||value.v4_service_count===''||Number(value.v4_service_count)<0)invalid();
+    return value;
+  }
+  function internalFields(value,currency,item=false){
+    return [['Bruto facturado al cliente',money(value.gross,currency)],['Base imponible del servicio',money(value.taxable_base,currency)],['IVA repercutido por ELARA',money(value.output_vat,currency)],['Comisión del chófer',money(value.driver_commission,currency)],['IVA de la remuneración del conductor',money(value.driver_remuneration_vat,currency)],['Ingresos de ELARA',money(value.elara_economic_difference,currency)],['Bruto retenido por ELARA',money(value.gross_retained,currency)],...(item?[['Porcentaje del conductor sobre base',percent(value.driver_percentage)],['IVA del servicio',percent(value.output_vat_percentage)]]:[])];
+  }
   function enrich(row,raw){
     if(!raw||raw.id!==row.settlement_id||!op().isOperationalRecord(raw))throw Error('No se pudo confirmar el desglose.');
     for(const k of ['driver_id','driver_type_snapshot','period_start','period_end','currency_code','status','payment_status','updated_at'])if(String(raw[k]??'')!==String(row[k]??''))throw Error('La liquidación cambió. Actualiza el listado.');
     for(const k of ['gross_eligible_amount','expense_deduction_amount','adjustment_amount','calculation_base_amount','driver_amount','elara_amount','paid_amount','pending_amount'])if(minor(row[k])===null||minor(row[k])!==minor(raw[k]))throw Error('Los importes cambiaron. Actualiza el listado.');
-    if(![1,2].includes(Number(raw.calculation_version))||minor(raw.cash_offset_amount)===null||minor(raw.payable_amount)===null||minor(raw.payable_amount)!==minor(row.paid_amount)+minor(row.pending_amount)||minor(raw.payable_amount)!==minor(row.driver_amount)-minor(raw.cash_offset_amount))throw Error('Los importes requieren una nueva consulta.');
-    return {...row,calculation_version:raw.calculation_version,cash_offset_amount:raw.cash_offset_amount,payable_amount:raw.payable_amount,percentage_source:raw.percentage_source};
+    if(![1,2,3,4].includes(Number(raw.calculation_version))||minor(raw.cash_offset_amount)===null||minor(raw.payable_amount)===null||minor(raw.payable_amount)!==minor(row.paid_amount)+minor(row.pending_amount)||minor(raw.payable_amount)!==minor(row.driver_amount)-minor(raw.cash_offset_amount))throw Error('Los importes requieren una nueva consulta.');
+    if([3,4].includes(Number(raw.calculation_version))){
+      const internal=Number(raw.calculation_version)===4,validate=internal?internalSnapshot:economicSnapshot,amounts=internal?internalAmounts:economicAmounts,payable=internal?'driver_payable':'collaborator_payable';
+      const e=validate(raw.economic_snapshot),count=Number(e[internal?'v4_service_count':'v3_service_count']);
+      if(raw.driver_type_snapshot!==(internal?'internal_driver':'external_collaborator')||!Number.isSafeInteger(Number(row.service_item_count))||count>Number(row.service_item_count)||
+        (raw.status!=='draft'&&count===0)||minor(e.gross)>minor(row.gross_eligible_amount)||minor(e[payable])>minor(row.driver_amount)||minor(e.gross_retained)>minor(row.elara_amount))throw Error('El desglose económico v3 requiere una nueva consulta.');
+      if(row.items!==undefined){
+        if(!Array.isArray(row.items))throw Error('No se pudo confirmar el detalle v3.');
+        const totals=Object.fromEntries(amounts.map(k=>[k,0n])),ids=new Set();let found=0,gross=0n,driver=0n,retained=0n;
+        for(const item of row.items){
+          if(!uuid(item.id)||ids.has(item.id)||item.settlement_id!==row.settlement_id||item.item_type!=='service_income'||
+            !Object.prototype.hasOwnProperty.call(item,'economic_snapshot')||['gross_amount','driver_amount_snapshot','elara_amount_snapshot'].some(k=>minor(item[k])===null||minor(item[k])<0n))throw Error('No se pudo confirmar el detalle v3.');
+          ids.add(item.id);gross+=minor(item.gross_amount);driver+=minor(item.driver_amount_snapshot);retained+=minor(item.elara_amount_snapshot);
+          if(item.economic_snapshot!==null){
+            const s=validate(item.economic_snapshot,true);found++;
+            if(minor(s.gross)!==minor(item.gross_amount)||minor(s[payable])!==minor(item.driver_amount_snapshot)||minor(s.gross_retained)!==minor(item.elara_amount_snapshot))throw Error('El servicio no coincide con su desglose v3.');
+            for(const k of amounts)totals[k]+=minor(s[k]);
+          }
+        }
+        if(found!==count||row.items.length!==Number(row.service_item_count)||amounts.some(k=>totals[k]!==minor(e[k]))||
+          gross!==minor(row.gross_eligible_amount)||driver!==minor(row.driver_amount)||retained!==minor(row.elara_amount))throw Error('Los servicios no coinciden con los totales v3.');
+      }
+    }
+    return {...row,calculation_version:raw.calculation_version,cash_offset_amount:raw.cash_offset_amount,payable_amount:raw.payable_amount,percentage_source:raw.percentage_source,
+      ...([3,4].includes(Number(raw.calculation_version))?{economic_snapshot:raw.economic_snapshot}:{})};
   }
   async function load(){const [rows,raw]=await Promise.all([op().readRpc('get_admin_settlements'),op().readAll('settlements')]);op().indexRecords({settlements:raw});const byId=new Map(raw.map(r=>[r.id,r]));return rows.filter(r=>op().isOperationalRecord(r)).map(r=>enrich(r,byId.get(r.settlement_id)));}
   async function detail(id){const [d,rows]=await Promise.all([op().readDetail('get_admin_settlement_detail','p_settlement_id',id),op().readAll('settlements')]);return enrich(d,rows.find(r=>r.id===id));}
@@ -1947,13 +2010,19 @@ window.ElaraSettlementAdmin=(()=>{
     const modal=document.getElementById('settlement-detail-modal'),body=document.getElementById('settlement-detail-content'),actions=document.getElementById('settlement-detail-actions');modal.hidden=false;body.textContent='Consultando liquidación…';actions.replaceChildren();actions.hidden=false;document.getElementById('settlement-detail-id').textContent=row.human_code;document.getElementById('settlement-detail-status').textContent='Consultando…';
     try{const d=await detail(row.settlement_id);if(!valid())return;document.getElementById('settlement-detail-status').textContent=label(d.status);
       body.innerHTML=section('Liquidación',[
-        ['Conductor o colaborador',d.driver_name],['Tipo',label(d.driver_type_snapshot)],['Desde',date(d.period_start)],['Hasta',date(d.period_end)],['Frecuencia',label(d.frequency_snapshot)],['Método de referencia',label(d.calculation_method_snapshot)],['Estado',label(d.status)],['Pago',label(d.payment_status)]
+        ['Conductor o colaborador',d.driver_name],['Tipo',label(d.driver_type_snapshot)],['Desde',date(d.period_start)],['Hasta',date(d.period_end)],['Frecuencia',label(d.frequency_snapshot)],[[3,4].includes(Number(d.calculation_version))?'Modelo de cálculo':'Método de referencia',[3,4].includes(Number(d.calculation_version))?'Base imponible · versión '+d.calculation_version:label(d.calculation_method_snapshot)],['Estado',label(d.status)],['Pago',label(d.payment_status)]
       ])+section('Importes confirmados',[
-        ['Bruto de servicios elegibles',money(d.gross_eligible_amount,d.currency_code)],['Base de cálculo',money(d.calculation_base_amount,d.currency_code)],['Deducciones',money(d.expense_deduction_amount,d.currency_code)],['Ajustes',money(d.adjustment_amount,d.currency_code)],['Participación del conductor',money(d.driver_amount,d.currency_code)],['Importe ELARA',money(d.elara_amount,d.currency_code)],['Compensación de efectivo reservada',money(d.cash_offset_amount,d.currency_code)],['Importe pagable',money(d.payable_amount,d.currency_code)],['Efectivamente pagado',money(d.paid_amount,d.currency_code)],['Saldo pendiente',money(d.pending_amount,d.currency_code)]
+        ['Bruto de servicios elegibles',money(d.gross_eligible_amount,d.currency_code)],[[3,4].includes(Number(d.calculation_version))?'Base de cálculo heredada · importe bruto':'Base de cálculo',money(d.calculation_base_amount,d.currency_code)],['Deducciones',money(d.expense_deduction_amount,d.currency_code)],['Ajustes',money(d.adjustment_amount,d.currency_code)],[Number(d.calculation_version)===3?'Total bruto del colaborador':'Participación del conductor',money(d.driver_amount,d.currency_code)],[[3,4].includes(Number(d.calculation_version))?'Importe bruto retenido por ELARA':'Importe ELARA',money(d.elara_amount,d.currency_code)],['Compensación de efectivo reservada',money(d.cash_offset_amount,d.currency_code)],['Importe pagable',money(d.payable_amount,d.currency_code)],['Efectivamente pagado',money(d.paid_amount,d.currency_code)],['Saldo pendiente',money(d.pending_amount,d.currency_code)]
       ])+'<p>La compensación de efectivo es una reserva: no es un pago ni una salida de Caja. La aprobación no confirma un pago.</p>';
-      if(Number(d.calculation_version)===2)body.insertAdjacentHTML('beforeend','<p>Los porcentajes y redondeos se aplican por servicio en el servidor. La regla de cabecera es una referencia, no un porcentaje global aplicado al total.</p>');
+      if([2,3,4].includes(Number(d.calculation_version)))body.insertAdjacentHTML('beforeend','<p>Los porcentajes y redondeos se aplican por servicio en el servidor. La regla de cabecera es una referencia, no un porcentaje global aplicado al total.</p>');
       else body.insertAdjacentHTML('beforeend',section('Porcentajes de esta liquidación',[['Conductor',percent(d.driver_percentage)],['ELARA',percent(d.elara_percentage)]]));
-      for(const item of d.items||[])body.insertAdjacentHTML('beforeend',section(label(item.item_type),[
+      if(Number(d.calculation_version)===3)body.insertAdjacentHTML('beforeend',section('Desglose económico · solo servicios v3',[
+        ['Servicios con cálculo v3',String(d.economic_snapshot.v3_service_count)],...economicFields(d.economic_snapshot,d.currency_code)
+      ])+'<p>Este desglose incluye únicamente los servicios v3. Los demás conservan su cálculo anterior. El margen se muestra separado de los importes brutos y de las reservas de efectivo.</p>');
+      if(Number(d.calculation_version)===4)body.insertAdjacentHTML('beforeend',section('Desglose económico · solo servicios v4',[['Servicios con cálculo v4',String(d.economic_snapshot.v4_service_count)],...internalFields(d.economic_snapshot,d.currency_code)])+'<p>Solo servicios v4; los demás conservan su cálculo anterior. Los ingresos atribuidos a ELARA son anteriores a costes laborales y operativos; no son beneficio neto ni efectivo disponible.</p>');
+      for(const item of d.items||[])body.insertAdjacentHTML('beforeend',[3,4].includes(Number(d.calculation_version))&&item.economic_snapshot?section('Servicio incluido · cálculo v'+d.calculation_version,[
+        ['Servicio',item.service_human_code||item.source_reference],['Concepto',item.description],['Fecha económica',date(item.occurred_on)],...(Number(d.calculation_version)===4?internalFields:economicFields)(item.economic_snapshot,d.currency_code,true)
+      ]):section([3,4].includes(Number(d.calculation_version))?'Servicio incluido · cálculo anterior':label(item.item_type),[
         ['Servicio o gasto',item.service_human_code||item.expense_human_code||item.source_reference],['Concepto',item.description],['Fecha económica',date(item.occurred_on)],['Precio bruto del servicio',money(item.gross_amount,d.currency_code)],['Base elegible',money(item.eligible_amount,d.currency_code)],['Deducción',money(item.deduction_amount,d.currency_code)],['Ajuste',money(item.adjustment_amount,d.currency_code)],['Porcentaje conductor',percent(item.driver_percentage_snapshot)],['Porcentaje ELARA',percent(item.elara_percentage_snapshot)],['Participación conductor',money(item.driver_amount_snapshot,d.currency_code)],['Importe ELARA',money(item.elara_amount_snapshot,d.currency_code)],['Origen del porcentaje',item.percentage_source==='driver_override'?'Condición específica del conductor':item.percentage_source==='settlement_rule'?'Regla de liquidación':'Referencia histórica']
       ]));
       body.insertAdjacentHTML('beforeend','<h3 class="modal__section-title">Historial de pagos</h3>'+((d.payments||[]).map(p=>section(p.human_code||'Pago',[
@@ -2010,7 +2079,7 @@ window.ElaraSettlementAdmin=(()=>{
     return op().show('liquidaciones',{title:'Liquidaciones',load,defaultFilters:false,keepEmptyFilters:true,columns:[],searchText:r=>[r.human_code,r.driver_name,r.driver_human_code,r.period_start,r.period_end].join(' '),filters:[{label:'Estado',value:r=>r.status,text:r=>label(r.status)},{label:'Pago',value:r=>r.payment_status,text:r=>label(r.payment_status)},{label:'Tipo',value:r=>r.driver_type_snapshot,text:r=>label(r.driver_type_snapshot)},{label:'Conductor',value:r=>r.driver_id,text:r=>r.driver_name}],openDetail,
       presentation:{panelClassName:'settlements-operational-panel',summary,
         mount(host,{controls}){const temp=document.createElement('div');temp.innerHTML=controls;host.replaceChildren(elements.summary,elements.panel);elements.summary.hidden=false;elements.panel.hidden=false;elements.summary.setAttribute('data-operational-summary','');const menu=elements.panel.querySelector('.settlements-filter-menu');menu.replaceChildren();for(const f of temp.querySelectorAll('[data-operational-filter]'))menu.append(f.closest('label'));menu.append(temp.querySelector('[data-operational-retry]'));elements.search.setAttribute('data-operational-search','');elements.search.value='';document.getElementById('settlements-list').setAttribute('data-operational-results','');const page=document.getElementById('settlements-pagination');page.replaceChildren();page.hidden=false;for(const s of ['[data-operational-prev]','[data-operational-page]','[data-operational-next]']){const e=temp.querySelector(s);if(e.tagName==='BUTTON')e.className='button button--compact button--muted';page.append(e);}host.append(temp.querySelector('[data-operational-detail-content]'));const headers=elements.panel.querySelectorAll('.settlements-list-header span');['Liquidación / periodo','Conductor','Servicios','Base de cálculo','Porcentajes','Pagable / pendiente','Estado','Acciones'].forEach((t,i)=>headers[i].textContent=t);},
-        rows:rows=>rows.map((r,i)=>`<article class="settlements-row settlements-list-grid" data-operational-settlement-id="${esc(r.settlement_id)}"><div class="settlements-row__main"><strong>${esc(r.human_code)}</strong><small>${esc(date(r.period_start))} – ${esc(date(r.period_end))}</small></div><div class="settlements-row__stack"><strong>${esc(r.driver_name)}</strong><small>${esc(label(r.driver_type_snapshot))}</small></div><span>${esc(r.service_item_count??'Sin información')}</span><strong>${esc(money(r.calculation_base_amount,r.currency_code))}</strong><span>${Number(r.calculation_version)===2?'Por servicio':esc(percent(r.driver_percentage))+' conductor'}</span><div class="settlements-row__stack"><strong>${esc(money(r.payable_amount,r.currency_code))}</strong><small>Pagado: ${esc(money(r.paid_amount,r.currency_code))}</small><small>Pendiente: ${esc(money(r.pending_amount,r.currency_code))}</small></div><div class="settlements-row__stack"><span class="expense-status-badge expense-status-badge--info">${esc(label(r.status))}</span><small>${esc(r.payment_status==='paid'&&minor(r.paid_amount)>0n?'Pago completo':label(r.payment_status))}</small></div><div class="settlements-row__actions"><button class="button button--compact button--muted" type="button" data-operational-detail="${i}">Detalle</button></div></article>`).join(''),
+        rows:rows=>rows.map((r,i)=>`<article class="settlements-row settlements-list-grid" data-operational-settlement-id="${esc(r.settlement_id)}"><div class="settlements-row__main"><strong>${esc(r.human_code)}</strong><small>${esc(date(r.period_start))} – ${esc(date(r.period_end))}</small></div><div class="settlements-row__stack"><strong>${esc(r.driver_name)}</strong><small>${esc(label(r.driver_type_snapshot))}</small></div><span>${esc(r.service_item_count??'Sin información')}</span>${[3,4].includes(Number(r.calculation_version))?`<div class="settlements-row__stack"><strong>${esc(money(r.calculation_base_amount,r.currency_code))}</strong><small>Bruto heredado</small></div>`:`<strong>${esc(money(r.calculation_base_amount,r.currency_code))}</strong>`}<span>${[2,3,4].includes(Number(r.calculation_version))?'Por servicio':esc(percent(r.driver_percentage))+' conductor'}</span><div class="settlements-row__stack"><strong>${esc(money(r.payable_amount,r.currency_code))}</strong><small>Pagado: ${esc(money(r.paid_amount,r.currency_code))}</small><small>Pendiente: ${esc(money(r.pending_amount,r.currency_code))}</small></div><div class="settlements-row__stack"><span class="expense-status-badge expense-status-badge--info">${esc(label(r.status))}</span><small>${esc(r.payment_status==='paid'&&minor(r.paid_amount)>0n?'Pago completo':label(r.payment_status))}</small></div><div class="settlements-row__actions"><button class="button button--compact button--muted" type="button" data-operational-detail="${i}">Detalle</button></div></article>`).join(''),
         ready(rows,context){view={...context,scope:scope()};document.getElementById('page-eyebrow').textContent='FINANZAS';document.getElementById('page-summary').textContent='Liquidaciones, participación de conductores y pagos. Importes confirmados por el servidor, separados por moneda.';const b=document.getElementById('primary-action');b.hidden=false;b.className='button button--primary';b.textContent='Generar liquidación';b.removeAttribute('data-expense-admin-create');b.removeAttribute('data-modal-target');b.removeAttribute('data-modal-open');b.onclick=()=>{if(current())void openAction('generate');};}
       }});
   }

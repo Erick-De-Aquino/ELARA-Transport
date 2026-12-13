@@ -3,16 +3,17 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const vm=require('node:vm');
 const crypto=require('node:crypto');
+const economicFixture=require('./driver-initial-economics-fixture.cjs');
 const root=require('node:path').resolve(__dirname,'..');
 const ids={person:'10000000-0000-4000-8000-000000000011',customer:'20000000-0000-4000-8000-000000000011',driver:'30000000-0000-4000-8000-000000000011',vehicle:'40000000-0000-4000-8000-000000000011',document:'50000000-0000-4000-8000-000000000011',link:'60000000-0000-4000-8000-000000000011'};
 const plain=x=>JSON.parse(JSON.stringify(x));
 function setup(handler) {
  const calls=[];let reads=0;
  const tables={persons:[{id:ids.person,status:'active'}],customers:[{id:ids.customer,customer_type:'individual',status:'new'}],drivers:[{id:ids.driver,person_id:ids.person,administrative_status:'active'}],vehicles:[{id:ids.vehicle,ownership_type:'owned',manual_operational_status:'available',elara_approval_status:'not_required'}],driver_vehicle_assignments:[],vehicle_documents:[],vehicle_document_types:[{key:'insurance',is_active:true,required_for_owned:true,expires_required:true}],vehicle_technical_incidents:[],vehicle_maintenance_records:[],vehicle_status_reasons:[]};
- const window={crypto,ElaraAuth:{getCurrentUser:()=>({id:'actor'}),getActiveContext:()=> 'administrativo'},ElaraSupabase:{client:{rpc:async(name,args)=>{calls.push({name,args:plain(args)});return handler?handler(name,args):{data:[result(name,args)],error:null};}}}};
+ const window={crypto,ElaraAuth:{getCurrentUser:()=>({id:'actor'}),getActiveContext:()=> 'administrativo'},ElaraSupabase:{client:{rpc:async(name,args)=>{if(name==='get_driver_initial_economic_configuration')return {data:economicFixture.configuration(false)};if(name==='admin_create_driver_with_economics'){calls.push({name,args:plain(args)});return {data:economicFixture.receipt(args,economicFixture.configuration(false),ids.person)};}calls.push({name,args:plain(args)});return handler?handler(name,args):{data:[result(name,args)],error:null};}}}};
  window.ElaraSupabase.client.supabaseUrl='http://127.0.0.1:54421';window.ElaraSupabase.getPublicConfig=()=>({url:'http://127.0.0.1:54421'});
  const {parseHTML}=require(require('path').join(process.env.ELARA_PGLITE_ROOT,'linkedom'));
- const {document,HTMLElement,HTMLSelectElement}=parseHTML(fs.readFileSync(root+'/src/index.html','utf8'));
+ const {document,HTMLElement,HTMLSelectElement}=parseHTML(fs.readFileSync(root+'/src/index.html','utf8'));window.Event=document.defaultView.Event;
  Object.defineProperty(HTMLSelectElement.prototype,'value',{configurable:true,get(){return this.querySelector('option[selected]')?.value||'';},set(v){for(const o of this.querySelectorAll('option'))o.toggleAttribute('selected',o.value===v);}});
  if(!Object.getOwnPropertyDescriptor(HTMLElement.prototype,'elements'))Object.defineProperty(HTMLElement.prototype,'elements',{get(){return Object.fromEntries([...this.querySelectorAll('[name]')].map(e=>{if(e.tagName==='SELECT'&&!Object.hasOwn(e,'value'))Object.defineProperty(e,'value',{configurable:true,writable:true,value:e.querySelector('option[selected]')?.value||''});return [e.name,e];}));}});
  HTMLElement.prototype.checkValidity=()=>true;HTMLElement.prototype.reportValidity=()=>{};
@@ -40,7 +41,7 @@ function result(name,a) {
 const cases=[
  ['customerCreate','admin_create_individual_customer',{firstName:' Ana ',lastName:' Ruiz ',internalNotes:' interna ',needs:'ignored',company:'ignored',email:'',countryCode:'+34'}, {p_first_name:'Ana',p_last_name:'Ruiz',p_phone:null,p_email:null,p_notes:null,p_internal_notes:'interna'}],
  ['customerStatus','admin_set_customer_status',{customerId:ids.customer,status:'active',reason:' alta '},{p_customer_id:ids.customer,p_status:'active',p_reason:'alta'}],
- ['driverCreate','admin_create_driver',{firstName:'Ana',lastName:'Ruiz',driverType:'Chofer',baseCity:'ignored',password:'ignored',administrativeStatus:'inactive'},{p_first_name:'Ana',p_last_name:'Ruiz',p_driver_type:'internal_driver',p_phone:null,p_email:null,p_license_expiration:null,p_observations:null,p_administrative_status:'active'}],
+ ['driverCreate','admin_create_driver_with_economics',{firstName:'Ana',lastName:'Ruiz',driverType:'Chofer',baseCity:'ignored',password:'ignored',administrativeStatus:'inactive'},{p_first_name:'Ana',p_last_name:'Ruiz',p_driver_type:'internal_driver',p_phone:null,p_email:null,p_license_expiration:null,p_observations:null,p_administrative_status:'active'}],
  ['driverUpdate','admin_update_driver',{driverId:ids.driver,status:'pending_documents',license:null,observations:'',reason:'documentación'},{p_driver_id:ids.driver,p_reason:'documentación',p_administrative_status:'pending_documents',p_license_expiration:null,p_observations:''}],
  ['vehicleCreate','admin_create_vehicle',{plate:'1234ABC',brand:'Marca',model:'Modelo',ownership:'external',color:'ignored',year:2026,manualStatus:'unavailable'},{p_plate:'1234ABC',p_brand:'Marca',p_model:'Modelo',p_ownership_type:'owned',p_manual_status:'unavailable',p_notes:null}],
  ['vehicleInactive','admin_inactivate_vehicle',{vehicleId:ids.vehicle,reason:'baja'},{p_vehicle_id:ids.vehicle,p_reason:'baja'}],
@@ -52,7 +53,7 @@ for(const [action,rpc,values,expected] of cases)test(`${action}: exact payload, 
  const {api,calls,tables,reads}=setup();if(action==='close')tables.driver_vehicle_assignments.push({id:ids.link,driver_id:ids.driver,vehicle_id:ids.vehicle,status:'active'});
  if(action==='assign')tables.vehicle_documents.push({id:ids.document,vehicle_id:ids.vehicle,document_type_key:'insurance',status:'valid',expires_at:'2099-01-01'});
  const attempt=api.operation(action);let refreshed=0;const r=await api.execute(attempt,values,async row=>{assert.ok(row);refreshed++;});
- assert.equal(calls.length,1);assert.equal(calls[0].name,rpc);assert.deepEqual(calls[0].args,{...expected,...(attempt.requestId?{p_request_id:attempt.requestId}:{})});assert.equal(r.refreshPending,false);assert.equal(refreshed,1);assert.ok(reads()>0);
+ assert.equal(calls.length,1);assert.equal(calls[0].name,rpc);if(action==='driverCreate'){assert.deepEqual(calls[0].args.p_profile,{mode:'new',...expected});assert.equal(calls[0].args.p_economics.rule_id,economicFixture.configuration(false).rules[0].rule_id);assert.equal(calls[0].args.p_request_id,attempt.requestId);}else assert.deepEqual(calls[0].args,{...expected,...(attempt.requestId?{p_request_id:attempt.requestId}:{})});assert.equal(r.refreshPending,false);assert.equal(refreshed,1);assert.ok(reads()>0);
 });
 test('customer active/inactive only, reason and required names',()=>{const {api}=setup();for(const status of ['new','blocked'])assert.throws(()=>api.payload('customerStatus',{customerId:ids.customer,status,reason:'x'}));assert.throws(()=>api.payload('customerStatus',{customerId:ids.customer,status:'inactive'}));assert.equal(api.payload('customerStatus',{customerId:ids.customer,status:'inactive',reason:'x'}).p_status,'inactive');assert.throws(()=>api.payload('customerCreate',{firstName:' ',lastName:'R'}));assert.throws(()=>api.payload('customerCreate',{firstName:'A'}));});
 test('driver normalization, optional license and preservation semantics',()=>{const {api}=setup();let p=api.payload('driverCreate',{firstName:'A',lastName:'B',driverType:'Colaborador',license:'2099-01-01',countryCode:'+34',phone:'123',email:' A@B.ES '});assert.equal(p.p_driver_type,'external_collaborator');assert.equal(p.p_license_expiration,'2099-01-01');assert.equal(p.p_email,'a@b.es');assert.equal(p.p_phone,'+34 123');p=api.payload('driverUpdate',{driverId:ids.driver,reason:'x'});assert.equal(p.p_administrative_status,null);assert.equal(p.p_license_expiration,null);assert.equal(p.p_observations,null);assert.throws(()=>api.payload('driverUpdate',{driverId:ids.driver,status:'suspended',reason:'x'}));});
@@ -70,8 +71,8 @@ test('DOM wiring loaded before modules and routes attach real detail actions',()
 // Small DOM adapter: exercises the actual open/onsubmit handlers, disabled
 // controls and FormData semantics without opening a browser or making HTTP calls.
 function dom(s,module) {
- if(module==='customers') {
-  const document=s.context.document,modal=document.getElementById('new-customer-modal'),view=document.getElementById('clientes');view.hidden=false;
+ if(module==='customers'||module==='drivers') {
+  const document=s.context.document,modal=document.getElementById(module==='drivers'?'new-collaborator-modal':'new-customer-modal'),view=document.getElementById(module==='drivers'?'colaboradores':'clientes');view.hidden=false;
   Object.defineProperty(modal,'html',{get(){return this.innerHTML;}});
   let reloads=0;s.api.attach(module,async()=>{reloads++;return true;});
   s.context.FormData=class {constructor(form){this.entries=[...form.querySelectorAll('[name]')].filter(e=>!e.disabled&&(e.type!=='radio'||e.checked)).map(e=>[e.name,e.value]);}[Symbol.iterator](){return this.entries[Symbol.iterator]();}};
@@ -104,7 +105,7 @@ for(const [action,rpc,values]of cases)test(`${action}: actual modal submit dispa
  if(action==='assign')s.tables.vehicle_documents.push({id:ids.document,vehicle_id:ids.vehicle,document_type_key:'insurance',status:'valid',expires_at:'2099-01-01'});
  const ui=dom(s,module),entity=action.endsWith('Create')?'':action==='customerStatus'?ids.customer:action==='driverUpdate'?ids.driver:action==='close'?ids.link:ids.vehicle;
  await s.api.open(module,action,entity);assert.ok(ui.form,ui.modal.html);
- for(const [k,v]of Object.entries(values))if(ui.form.elements[k])ui.form.elements[k].value=v??'';
+ for(const [k,v]of Object.entries(values))if(ui.form.elements[k]){const field=ui.form.elements[k];field.value=k==='driverType'?({Chofer:'internal_driver',Colaborador:'external_collaborator'}[v]||v):v??'';if(module==='drivers')field.dispatchEvent(new s.window.Event('change',{bubbles:true}));}
  if(action==='assign'){ui.form.elements.driverId.value=ids.driver;ui.form.elements.vehicleId.value=ids.vehicle;}
  await ui.form.onsubmit({preventDefault(){}});assert.equal(s.calls.length,1,ui.status.textContent);assert.equal(s.calls[0].name,rpc);assert.equal(ui.reloads(),1);assert.equal(ui.status.textContent,'Guardado correctamente. Listado actualizado.');assert.ok(ui.controls.filter(e=>e.tagName!=='BUTTON').every(e=>e.disabled));
  await ui.form.onsubmit({preventDefault(){}});assert.equal(s.calls.length,1);assert.equal(ui.reloads(),2);
