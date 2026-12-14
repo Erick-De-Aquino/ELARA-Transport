@@ -1856,6 +1856,7 @@ function adaptDriverSettlementSummaryRow(row) {
 async function showDriverRealFinances() {
   const requestId = ++driverFinanceRenderRequestId;
 
+  void loadDriverOwnBilling(driverOwnBilling.period, true);
   renderDriverFinanceLoadingState();
   await loadDriverCashFinances();
 
@@ -1872,6 +1873,7 @@ function isDriverFinancesViewVisible() {
 }
 
 function resetDriverFinanceLoadState() {
+  resetDriverOwnBilling();
   driverFinanceLoadState = {
     driverId: "",
     status: "idle",
@@ -1881,6 +1883,82 @@ function resetDriverFinanceLoadState() {
     summaryError: "",
     remittancesError: "",
   };
+}
+
+let driverOwnBilling = { period: "month", scope: "", status: "idle", request: 0 };
+
+function getDriverOwnBillingScope() {
+  if (!shouldUseRealDriverFinances() || !driverProfile?.id) return "";
+  const user = getDriverAuthenticatedUser();
+  return JSON.stringify([user?.id, user?.supabaseUserId, user?.appSessionId,
+    getDriverAuthUserActiveContext(user), user?.driverId, driverProfile.id]);
+}
+
+function resetDriverOwnBilling() {
+  driverOwnBilling = { period: "month", scope: "", status: "idle", request: driverOwnBilling.request + 1 };
+  getElement("driver-own-billing")?.remove();
+}
+
+function mountDriverOwnBilling() {
+  if (getElement("driver-own-billing")) return getElement("driver-own-billing");
+  const summary = getElement("driver-finance-summary");
+  if (!summary) return null;
+  const card = document.createElement("article");
+  card.id = "driver-own-billing";
+  card.className = "summary-card summary-card--neutral";
+  card.setAttribute("aria-label", "Mi facturación");
+  card.innerHTML = `<span>Mi facturación</span>
+    <div class="services-state-chips" role="group" aria-label="Periodo de mi facturación">
+      ${[["day", "Día"], ["week", "Semana"], ["month", "Mes"]].map(([key, label]) =>
+        `<button type="button" class="button button--compact button--secondary" data-billing-period="${key}" aria-pressed="false">${label}</button>`).join("")}
+    </div><div data-billing-result role="status" aria-live="polite"></div>`;
+  card.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-billing-period]");
+    if (button && card.contains(button)) void loadDriverOwnBilling(button.dataset.billingPeriod);
+  });
+  summary.before(card);
+  return card;
+}
+
+async function loadDriverOwnBilling(period = "month", force = false) {
+  const scope = getDriverOwnBillingScope();
+  if (!scope) { resetDriverOwnBilling(); return; }
+  if (!["day", "week", "month"].includes(period)) return;
+  if (!force && driverOwnBilling.scope === scope && driverOwnBilling.period === period &&
+      ["loading", "loaded"].includes(driverOwnBilling.status)) return;
+  const card = mountDriverOwnBilling();
+  if (!card) return;
+  const request = driverOwnBilling.request + 1;
+  driverOwnBilling = { period, scope, status: "loading", request };
+  card.querySelectorAll("[data-billing-period]").forEach((button) =>
+    button.setAttribute("aria-pressed", String(button.dataset.billingPeriod === period)));
+  const result = card.querySelector("[data-billing-result]");
+  result.setAttribute("aria-busy", "true");
+  result.textContent = "Cargando mi facturación…";
+  try {
+    const { data, error } = await window.ElaraSupabase.client.rpc("get_driver_own_billing", { p_period: period });
+    if (request !== driverOwnBilling.request) return;
+    if (scope !== getDriverOwnBillingScope()) { resetDriverOwnBilling(); return; }
+    if (error) throw error;
+    // Amounts, eligibility and Madrid boundaries are exclusively authoritative server data.
+    if (!data || data.period !== period || data.timezone !== "Europe/Madrid" ||
+        !/^\d{4}-\d{2}-\d{2}$/.test(data.period_start) || !/^\d{4}-\d{2}-\d{2}$/.test(data.period_end) ||
+        data.period_start > data.period_end || !/^[A-Z]{3}$/.test(data.currency_code) ||
+        !/^(?:0|[1-9]\d*)(?:\.\d{1,2})?$/.test(String(data.amount)) ||
+        !Number.isFinite(Number(data.amount)) || !Number.isInteger(data.service_count) || data.service_count < 0 ||
+        (data.service_count === 0 && Number(data.amount) !== 0)) throw new Error("Invalid own billing response");
+    result.innerHTML = `<strong>${escapeHtml(formatDriverFinanceMoney(data.amount, data.currency_code))}</strong>
+      <p>${data.service_count === 0 ? "Sin servicios elegibles en este periodo." : `${data.service_count} servicio${data.service_count === 1 ? "" : "s"}`}</p>
+      <small>${escapeHtml(data.period_start)} — ${escapeHtml(data.period_end)} · Europe/Madrid</small>`;
+    driverOwnBilling.status = "loaded";
+  } catch (error) {
+    if (request !== driverOwnBilling.request) return;
+    if (scope !== getDriverOwnBillingScope()) { resetDriverOwnBilling(); return; }
+    driverOwnBilling.status = "error";
+    result.textContent = "No se pudo cargar tu facturación. Selecciona el periodo para volver a intentarlo.";
+  } finally {
+    if (request === driverOwnBilling.request) result.setAttribute("aria-busy", "false");
+  }
 }
 
 function isDriverFinanceLoading() {
@@ -2310,6 +2388,10 @@ function renderDriverHistoryList() {
 }
 
 function renderDriverFinances() {
+  if (!shouldUseRealDriverFinances()) resetDriverOwnBilling();
+  else if (driverOwnBilling.status === "idle" || driverOwnBilling.scope !== getDriverOwnBillingScope()) {
+    void loadDriverOwnBilling(driverOwnBilling.period);
+  }
   renderDriverFinanceFilters();
   renderDriverFinanceSummary();
   renderDriverFinanceHistory();

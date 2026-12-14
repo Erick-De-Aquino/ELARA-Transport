@@ -1,0 +1,27 @@
+'use strict';
+// Chromium against loopback fixtures, no real Auth or Supabase requests.
+const fs=require('node:fs'),path=require('node:path'),http=require('node:http'),os=require('node:os'),assert=require('node:assert/strict'),{spawn}=require('node:child_process');
+(async()=>{
+ const out=fs.mkdtempSync(path.join(os.tmpdir(),'elara-own-billing-'));
+ let html=fs.readFileSync('src/index.html','utf8').replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'').replace(/<link[^>]+(?:https:|manifest)[^>]*>/gi,'');
+ const boot=`window.user={id:'own',supabaseUserId:'auth',appSessionId:'s',activeContext:'conductor',driverIdentityStatus:'resolved',driverId:'driver'};window.calls=[];window.ElaraAuth={getCurrentUser:()=>user,getActiveContext:()=>user.activeContext};window.ElaraSupabase={client:{rpc:async(name,args)=>{calls.push({name,args});return {data:{period:args.p_period,amount:args.p_period==='day'?'35.00':'99.00',service_count:1,currency_code:'EUR',timezone:'Europe/Madrid',period_start:'2026-12-01',period_end:'2026-12-31'}};}}};document.body.innerHTML='<main class="driver-page" id="mis-finanzas"><section class="driver-finances"><section class="driver-finance-summary" id="driver-finance-summary"><article class="summary-card"><span>Custodia existente</span><strong>45,00 €</strong></article></section><div id="driver-finance-list">Historial de rendiciones existente</div></section></main>';`;
+ html=html.replace('</body>','<script>'+boot+'</script><script src="js/driver.js"></script><script>driverProfile={id:"driver"};loadDriverOwnBilling();</script></body>');
+ const server=http.createServer((req,res)=>{const p=new URL(req.url,'http://localhost').pathname;if(p==='/'){res.setHeader('Content-Type','text/html; charset=utf-8');res.end(html);return;}const f=path.join(process.cwd(),'src',p);if(!f.startsWith(path.join(process.cwd(),'src'))||!fs.existsSync(f)){res.statusCode=404;res.end();return;}res.setHeader('Content-Type',p.endsWith('.css')?'text/css':p.endsWith('.js')?'text/javascript':'image/svg+xml');res.end(fs.readFileSync(f));});await new Promise(r=>server.listen(0,'127.0.0.1',r));
+ const chrome=spawn('C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',['--headless=new','--disable-gpu','--no-sandbox','--remote-debugging-pipe',`--user-data-dir=${path.join(out,'profile')}`,'--no-first-run','about:blank'],{windowsHide:true,stdio:['ignore','ignore','pipe','pipe','pipe']});
+ let id=0,sessionId,buffer='';const pending=new Map();chrome.stdio[4].on('data',d=>{buffer+=d.toString();let i;while((i=buffer.indexOf('\0'))>=0){const m=JSON.parse(buffer.slice(0,i));buffer=buffer.slice(i+1);if(m.id){const p=pending.get(m.id);pending.delete(m.id);m.error?p.reject(Error(JSON.stringify(m.error))):p.resolve(m.result);}}});
+ const send=(method,params={},root=false)=>new Promise((resolve,reject)=>{const n=++id,timer=setTimeout(()=>reject(Error('CDP timeout '+method)),15000);pending.set(n,{resolve:v=>{clearTimeout(timer);resolve(v);},reject});chrome.stdio[3].write(JSON.stringify({id:n,method,params,...(!root&&sessionId?{sessionId}:{})})+'\0');});
+ const {targetInfos}=await send('Target.getTargets',{},true);({sessionId}=await send('Target.attachToTarget',{targetId:targetInfos.find(t=>t.type==='page').targetId,flatten:true},true));
+ const evaluate=async expression=>{const r=await send('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.exceptionDetails)throw Error(JSON.stringify(r.exceptionDetails));return r.result.value;};
+ const ready=async expression=>{for(let i=0;i<100;i++){if(await evaluate(expression))return;await new Promise(r=>setTimeout(r,25));}throw Error('UI not ready '+expression);};
+ try{await send('Page.enable');for(const width of [390,1440]){
+  await send('Emulation.setDeviceMetricsOverride',{width,height:900,deviceScaleFactor:1,mobile:width<500});await send('Page.navigate',{url:'http://127.0.0.1:'+server.address().port+'/'});await ready("document.querySelector('[data-billing-result]')?.textContent.includes('99,00')");
+  assert.equal(await evaluate("document.querySelector('[aria-pressed=true]').textContent"),'Mes');
+  const p=await evaluate(`(()=>{const b=document.querySelector('[data-billing-period=day]');b.focus();const r=b.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2};})()`);
+  await send('Input.dispatchMouseEvent',{type:'mousePressed',button:'left',clickCount:1,...p});await send('Input.dispatchMouseEvent',{type:'mouseReleased',button:'left',clickCount:1,...p});await ready("document.querySelector('[data-billing-result]')?.textContent.includes('35,00')");
+  assert.equal(await evaluate("document.activeElement.dataset.billingPeriod"),'day');assert.equal(await evaluate('calls.length'),2);
+  assert.equal(await evaluate("document.querySelectorAll('#driver-own-billing').length"),1);
+  assert.equal(await evaluate('document.documentElement.scrollWidth<=innerWidth'),true);
+  assert.equal(await evaluate("document.getElementById('driver-finance-summary').textContent.includes('45,00')&&document.getElementById('driver-finance-list').textContent.includes('rendiciones')"),true);
+  fs.writeFileSync(path.join(out,width+'.png'),Buffer.from((await send('Page.captureScreenshot',{format:'png'})).data,'base64'));
+ }console.log(JSON.stringify({pass:true,widths:[390,1440],screenshots:out}));}finally{chrome.kill();await new Promise(r=>server.close(r));}
+})().catch(e=>{console.error(e);process.exitCode=1;});
