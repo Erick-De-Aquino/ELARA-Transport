@@ -1922,6 +1922,15 @@ window.ElaraSettlementAdmin=(()=>{
   const visible=()=>!document.getElementById('liquidaciones').hidden;
   const current=()=>Boolean(view?.isCurrent()&&view.scope===scope()&&admin()&&visible());
   const economicAmounts=['gross','taxable_base','output_vat','collaborator_base','input_vat','collaborator_payable','net_margin','gross_retained'];
+  function economicSource(value){
+    if(value.net_model_version===undefined)return uuid(value.agreement_id);
+    const original=minor(value.original_economic_amount),adjustment=minor(value.economic_adjustment_amount),payable=minor(value.version===4?value.driver_payable:value.collaborator_payable);
+    return value.net_model_version===1&&value.agreement_id===null&&value.economic_basis==='final_price_inclusive'&&
+      [1,2,3,4].includes(value.original_calculation_version)&&original!==null&&original>=0n&&adjustment!==null&&payable!==null&&payable-original===adjustment&&
+      uuid(value.policy_rule_id)&&value.agreement_selection_version===2&&
+      ((value.percentage_source==='settlement_rule'&&value.rule_id===value.policy_rule_id&&value.override_id===null)||
+       (value.percentage_source==='driver_override'&&uuid(value.override_id)&&value.rule_id===null));
+  }
   function economicSnapshot(value,item=false){
     const invalid=()=>{throw Error('No se pudo confirmar el desglose económico v3. Actualiza la liquidación.');};
     if(!value||Array.isArray(value)||Number(value.version)!==3||economicAmounts.some(k=>minor(value[k])===null||minor(value[k])<0n))invalid();
@@ -1930,7 +1939,7 @@ window.ElaraSettlementAdmin=(()=>{
       n('net_margin')!==n('taxable_base')-n('collaborator_base')||n('gross_retained')!==n('gross')-n('collaborator_payable'))invalid();
     if(item){
       const percentages=['output_vat_percentage','input_vat_percentage','collaborator_percentage','minimum_margin_percentage'];
-      if(!uuid(value.agreement_id)||value.input_vat_deductible!==true||percentages.some(k=>!/^\d+(?:\.\d{1,4})?$/.test(String(value[k]??''))||Number(value[k])>100)||
+      if(!economicSource(value)||value.input_vat_deductible!==true||percentages.some(k=>!/^\d+(?:\.\d{1,4})?$/.test(String(value[k]??''))||Number(value[k])>100)||
         Number(value.minimum_margin_percentage)<10||minor(value.minimum_margin_amount)===null||minor(value.minimum_margin_amount)<0n||n('net_margin')<minor(value.minimum_margin_amount))invalid();
     }else if(!Number.isSafeInteger(Number(value.v3_service_count))||value.v3_service_count===null||value.v3_service_count===''||Number(value.v3_service_count)<0)invalid();
     return value;
@@ -1950,7 +1959,7 @@ window.ElaraSettlementAdmin=(()=>{
     const n=k=>minor(value[k]);
     if(n('gross')!==n('taxable_base')+n('output_vat')||n('driver_remuneration_vat')!==0n||n('driver_payable')!==n('driver_commission')||n('elara_economic_difference')!==n('taxable_base')-n('driver_commission')||n('gross_retained')!==n('gross')-n('driver_payable'))invalid();
     if(item){
-      if(!uuid(value.agreement_id)||['output_vat_percentage','driver_percentage'].some(k=>!/^\d+(?:\.\d{1,4})?$/.test(String(value[k]??''))||Number(value[k])>100))invalid();
+      if(!economicSource(value)||['output_vat_percentage','driver_percentage'].some(k=>!/^\d+(?:\.\d{1,4})?$/.test(String(value[k]??''))||Number(value[k])>100))invalid();
       const [whole,fraction='']=String(value.driver_percentage).split('.'),rate=BigInt(whole+fraction.padEnd(4,'0'));
       if(n('driver_commission')!==(n('taxable_base')*rate+500000n)/1000000n)invalid();
       const [taxWhole,taxFraction='']=String(value.output_vat_percentage).split('.'),taxRate=BigInt(taxWhole+taxFraction.padEnd(4,'0'));
