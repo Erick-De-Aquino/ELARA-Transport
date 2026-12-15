@@ -1326,6 +1326,8 @@
 .driver-quick-close input, .driver-quick-close textarea, .driver-quick-close select { width: 100%; min-width: 0; font: inherit; }
 .driver-quick-close textarea { min-height: 64px; }
 .driver-quick-close button { white-space: normal; overflow-wrap: anywhere; }
+.driver-quick-close .vehicle-form-actions { flex-wrap: nowrap; }
+.driver-quick-close .vehicle-form-actions > button { width: auto; min-width: 0; flex: 1; }
 .driver-quick-reference { color: var(--color-muted); overflow-wrap: anywhere; }
 .driver-quick-amount { margin: 8px 0; font-size: clamp(1.7rem, 8vw, 2.8rem); font-weight: 900; line-height: 1.15; overflow-wrap: anywhere; }
 .driver-quick-attestation { font-size: .88rem; line-height: 1.45; }
