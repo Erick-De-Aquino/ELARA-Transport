@@ -947,6 +947,7 @@ async function openOperationalReceivable(row, {isCurrent}) {
   const modal=document.getElementById('receivable-detail-modal'),content=document.getElementById('receivable-detail-content'),actions=document.getElementById('receivable-detail-actions');
   const current=()=>ticket===operationalReceivableTicket&&scope===receivableScope()&&isCurrent()&&!document.getElementById('cuentas-por-cobrar').hidden;
   if(!current())return;
+  modal.querySelector('[data-receivable-pending]')?.remove();
   modal.hidden=false;content.textContent='Consultando cuenta y cobros…';actions.replaceChildren();
   document.getElementById('receivable-detail-title').textContent='Detalle '+row.human_code;
   document.getElementById('receivable-detail-description').textContent=row.service_human_code+' · '+row.customer_display_name;
@@ -965,12 +966,13 @@ async function openOperationalReceivable(row, {isCurrent}) {
     const fresh=(await op.readAll('v_admin_receivable_overview','receivable_id')).find(r=>r.receivable_id===row.receivable_id);
     if(!current())return;
     if(!fresh||!op.isOperationalRecord(fresh)||fresh.service_id!==row.service_id||fresh.customer_id!==row.customer_id||!receivableAmountsValid(fresh))throw Error('El saldo requiere una nueva consulta. Actualiza el listado.');
+    const pendingBadge=document.createElement('div');pendingBadge.className='receivable-pending-corner';pendingBadge.setAttribute('data-receivable-pending','');pendingBadge.innerHTML='<span>Saldo pendiente</span><strong>'+escapeReceivableHtml(receivableExactMoney(fresh.status==='written_off'?'0':fresh.pending_amount,fresh.currency_code))+'</strong>';document.getElementById('receivable-detail-title').parentElement.after(pendingBadge);
     const route=type=>locations.filter(l=>l.location_type===type&&op.isOperationalRecord(l)).map(l=>l.label).filter(Boolean).join(' · ')||null;
     const section=renderReceivableDetailSection;let custodyHistory=[],custodyHistoryAvailable=false;try{if(window.ElaraReceivableCollections?.history){let before=null;do{const page=await window.ElaraReceivableCollections.history({receivableId:fresh.receivable_id,before,limit:100});if(!current())return;custodyHistory.push(...page.rows);before=page.next_after;}while(before);custodyHistoryAvailable=true;}}catch{custodyHistory=[];}if(!current())return;
     content.innerHTML=section('Cuenta y saldo',[
       ['Cuenta',fresh.human_code],['Estado',operationalReceivableLabels[fresh.status]||'Sin información disponible'],
       ['Importe exigible',receivableExactMoney(fresh.original_amount,fresh.currency_code)],['Cobrado aplicado a esta cuenta',receivableExactMoney(fresh.collected_amount,fresh.currency_code)],
-      ['Saldo pendiente',receivableExactMoney(fresh.pending_amount,fresh.currency_code)],['Importe vencido',receivableExactMoney(receivableOverdue(fresh)?fresh.pending_amount:'0',fresh.currency_code)],
+      ['Saldo pendiente',receivableExactMoney(fresh.status==='written_off'?'0':fresh.pending_amount,fresh.currency_code)],['Importe vencido',receivableExactMoney(receivableOverdue(fresh)?fresh.pending_amount:'0',fresh.currency_code)],
       ['Apertura',receivableRemoteDate(fresh.opened_at)],['Vencimiento',fresh.due_at?receivableRemoteDate(fresh.due_at):'Sin vencimiento registrado'],['Cierre',receivableRemoteDate(fresh.closed_at)]
     ])+section('Origen y cliente',[
       ['Servicio',fresh.service_human_code],['Cliente',fresh.customer_display_name],['Código de cliente',fresh.customer_human_code],
@@ -992,6 +994,12 @@ async function openOperationalReceivable(row, {isCurrent}) {
       actions.querySelector('button').onclick=()=>{if(!current())return;const view=operationalReceivablesView;closeOperationalReceivable();void window.ElaraFinancialClose?.open('receivable',fresh.service_id,fresh.receivable_id,false,()=>view?.isCurrent()&&scope===receivableScope()&&!document.getElementById('cuentas-por-cobrar').hidden);};
       }
     }
+    await window.ElaraReceivableCollections?.attachWriteOff?.(content,fresh.receivable_id,current,async()=>{
+      actions.replaceChildren();
+      if(!current())return;
+      await window.ElaraReceivables.refreshReceivables();
+      if(current())await openOperationalReceivable(fresh,{isCurrent});
+    });
   }catch(error){if(current()){content.textContent=error.message||'No se pudo cargar la cuenta. Cierra y vuelve a consultar.';actions.replaceChildren();}}
 }
 function operationalReceivableSummary(rows) {
@@ -1033,7 +1041,7 @@ function showOperationalReceivables() {
         panel.querySelector('.receivables-list-header span:nth-child(4)').textContent='Vencimiento';
       },
       summary:operationalReceivableSummary,
-      rows:rows=>rows.map((r,i)=>`<article class="receivables-row receivables-list-grid" data-operational-receivable-id="${esc(r.receivable_id)}"><div class="receivables-row__main"><strong>${esc(r.human_code)}</strong><small>Apertura: ${esc(receivableRemoteDate(r.opened_at))}</small></div><div class="receivables-row__stack"><strong>${esc(r.service_human_code)}</strong></div><div class="receivables-row__stack"><strong>${esc(r.customer_display_name)}</strong><small>${esc(r.customer_human_code)}</small></div><time>${esc(r.due_at?receivableRemoteDate(r.due_at):'Sin vencimiento')}</time><div class="receivables-row__stack receivables-row__amount"><strong>${esc(receivableExactMoney(r.pending_amount,r.currency_code))}</strong><small>Exigible: ${esc(receivableExactMoney(r.original_amount,r.currency_code))}</small><small>Cobrado: ${esc(receivableExactMoney(r.collected_amount,r.currency_code))}</small>${receivableAmountsValid(r)?'':'<small>Saldo sin confirmar</small>'}</div><span class="receivable-status-badge receivable-status-badge--${r.status==='paid'?'success':['open','partial','overdue'].includes(r.status)?'warning':'neutral'}">${esc(operationalReceivableLabels[r.status]||'Sin información disponible')}</span><div class="receivables-row__actions"><button class="button button--compact button--muted" type="button" data-operational-detail="${i}">Detalle</button></div></article>`).join(''),
+      rows:rows=>rows.map((r,i)=>`<article class="receivables-row receivables-list-grid" data-operational-receivable-id="${esc(r.receivable_id)}"><div class="receivables-row__main"><strong>${esc(r.human_code)}</strong><small>Apertura: ${esc(receivableRemoteDate(r.opened_at))}</small></div><div class="receivables-row__stack"><strong>${esc(r.service_human_code)}</strong></div><div class="receivables-row__stack"><strong>${esc(r.customer_display_name)}</strong><small>${esc(r.customer_human_code)}</small></div><time>${esc(r.due_at?receivableRemoteDate(r.due_at):'Sin vencimiento')}</time><div class="receivables-row__stack receivables-row__amount"><strong>${esc(receivableExactMoney(r.status==='written_off'?'0':r.pending_amount,r.currency_code))}</strong><small>Exigible: ${esc(receivableExactMoney(r.original_amount,r.currency_code))}</small><small>Cobrado: ${esc(receivableExactMoney(r.collected_amount,r.currency_code))}</small>${receivableAmountsValid(r)?'':'<small>Saldo sin confirmar</small>'}</div><span class="receivable-status-badge receivable-status-badge--${r.status==='paid'?'success':['open','partial','overdue'].includes(r.status)?'warning':'neutral'}">${esc(operationalReceivableLabels[r.status]||'Sin información disponible')}</span><div class="receivables-row__actions"><button class="button button--compact button--muted" type="button" data-operational-detail="${i}">Detalle</button></div></article>`).join(''),
       ready(rows,context){
         operationalReceivablesView={...context,scope:receivableScope()};
         context.panel.querySelectorAll('[data-receivable-chip]').forEach(button=>button.onclick=()=>{if(!context.isCurrent())return;receivableChip=button.dataset.receivableChip;context.panel.querySelectorAll('[data-receivable-chip]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));context.redraw();});

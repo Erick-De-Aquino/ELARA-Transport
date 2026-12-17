@@ -4118,10 +4118,20 @@ function mountOperationalCash(panel,{controls}) {
   const actions=layout.querySelector('.cash-action-grid');actions.innerHTML='<button type="button" class="button button--muted" disabled>Registrar arqueo</button><div data-cash-operational-admin></div>';
   actions.closest('.cash-panel').querySelector('.modal__hint').textContent='Los cobros, gastos y liquidaciones se registran desde sus módulos. Los movimientos manuales se registran en cuentas centrales o administrativas. Las rendiciones presentadas se reciben y verifican desde su detalle.';
 }
+function operationalCashMovementAccount(row) {
+  if(row.cash_account_type!=='driver')return row.cash_account_name||'Cuenta sin nombre';
+  const account=window.ElaraOperationalData.getCollection('cash_accounts').find(a=>a.id===row.cash_account_id&&a.account_type==='driver'&&window.ElaraOperationalData.isOperationalRecord(a));
+  if(!account)return 'Custodia del conductor';
+  const holder=operationalCashHolder({cash_account_id:account.id,name:'',account_type:'driver'});
+  return holder?'Custodia: '+holder:'Custodia del conductor';
+}
 function renderOperationalCashMovements(rows) {
   const e=escapeCashHtml;
-  return rows.map((r,index)=>`<article class="cash-row" data-operational-cash-id="${e(r.cash_movement_id)}"><div><strong>${e(r.human_code||r.cash_movement_id)} · ${e(r.description||operationalCashLabel(r.movement_category))}</strong><span>${e(operationalCashDate(r.occurred_at))} · ${e(r.cash_account_name||'Cuenta sin nombre')}</span>${r.service_human_code?`<span>${e(r.service_human_code)}${r.customer_display_name?" - "+e(r.customer_display_name):""}</span>`:""}<small>${e(operationalCashLabel(r.movement_type))} registrado · ${e(operationalCashLabel(r.source_type))}${r.original_movement_id?' · Contramovimiento':''}</small></div><strong class="cash-row__amount cash-row__amount--${r.movement_type==='outflow'?'out':'in'}">${r.movement_type==='inflow'?'+':r.movement_type==='outflow'?'−':''}${e(operationalCashMoney(r.amount,r.currency_code))}</strong><button class="button button--compact button--muted" type="button" data-operational-detail="${index}">Detalle</button></article>`).join('');
+  return rows.map((r,index)=>{const serviceCollection=r.source_type==='service_payment'&&r.movement_category==='service_payment';const title=serviceCollection?(r.human_code||'Movimiento de caja'):(r.human_code||r.cash_movement_id)+' · '+(r.description||operationalCashLabel(r.movement_category));
+    return `<article class="cash-row" data-operational-cash-id="${e(r.cash_movement_id)}"><div><strong>${e(title)}</strong><span>${e(operationalCashDate(r.occurred_at))} · ${e(operationalCashMovementAccount(r))}</span>${r.service_human_code?`<span>${e(r.service_human_code)}${r.customer_display_name?" - "+e(r.customer_display_name):""}</span>`:""}${!serviceCollection?`<small>${e(operationalCashLabel(r.movement_type))} registrado · ${e(operationalCashLabel(r.source_type))}${r.original_movement_id?' · Contramovimiento':''}</small>`:''}</div><strong class="cash-row__amount cash-row__amount--${r.movement_type==='outflow'?'out':'in'}">${r.movement_type==='inflow'?'+':r.movement_type==='outflow'?'−':''}${e(operationalCashMoney(r.amount,r.currency_code))}</strong><button class="button button--compact button--muted" type="button" data-operational-detail="${index}">Detalle</button></article>`;
+  }).join('');
 }
+
 function operationalCashSection(title,fields) {
   return `<h3 class="modal__section-title">${escapeCashHtml(title)}</h3><dl class="modal__grid service-summary__list">${fields.map(([label,value])=>`<div class="modal__field"><dt class="modal__field-label">${escapeCashHtml(label)}</dt><dd class="modal__field-value">${escapeCashHtml(value??'Sin información disponible')}</dd></div>`).join('')}</dl>`;
 }
