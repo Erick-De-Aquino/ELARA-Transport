@@ -275,6 +275,7 @@ function renderSidebarForContext(context) {
       `,
     )
     .join("");
+  window.ElaraMonthlySettlements?.refreshNotifications();
 }
 
 function renderSidebarForRole(role) {
@@ -441,6 +442,7 @@ function notifyRouteAccessDenied(requestedRouteName, fallbackRouteName) {
 }
 
 function closeRouterModals() {
+  window.ElaraMonthlySettlements?.close();
   document.querySelectorAll(".modal-backdrop:not([hidden])").forEach((modal) => {
     modal.hidden = true;
   });

@@ -1400,3 +1400,67 @@
   #receivable-detail-modal .receivable-pending-corner { grid-column:2; grid-row:1; }
   #receivable-detail-modal .modal__header > button { grid-column:2; grid-row:2; justify-self:end; }
 }
+/* Monthly settlements 0093: scoped list, read-only detail and confirmations. */
+.monthly-root { min-width: 0; }
+.monthly-toolbar,.monthly-selection,.monthly-pagination,.monthly-modal-header { display:flex; align-items:center; flex-wrap:wrap; gap:12px; }
+.monthly-toolbar h2,.monthly-modal-header h2 { margin:0; flex:1; min-width:0; overflow-wrap:anywhere; }
+.monthly-toolbar,.monthly-selection,.monthly-pagination { margin-block:14px; }
+.monthly-filters { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; padding-block:12px; }
+.monthly-root .field,.monthly-dialog .field { display:grid; gap:6px; min-width:0; }
+.monthly-root input:not([type=checkbox]),.monthly-root select,.monthly-dialog textarea { width:100%; min-width:0; max-width:100%; box-sizing:border-box; }
+.monthly-root input[type=checkbox],.monthly-dialog input[type=checkbox] { width:18px; height:18px; flex:none; }
+.monthly-row { display:grid; grid-template-columns:minmax(125px,1.3fr) minmax(110px,1.3fr) .5fr .8fr .7fr 1fr .8fr minmax(100px,1fr); gap:12px; align-items:center; padding:16px 0; border-bottom:1px solid var(--border,#e5e7eb); }
+.monthly-row > * { min-width:0; overflow-wrap:anywhere; }
+.monthly-row small { display:block; margin-top:5px; color:var(--text-muted,#64748b); font-size:12px; }
+.monthly-reference { display:flex; gap:8px; align-items:flex-start; }
+.monthly-actions { display:flex; flex-wrap:wrap; gap:6px; }
+.monthly-table-header { font-size:12px; color:var(--text-muted,#64748b); }
+.monthly-status { display:inline-flex; border-radius:20px; padding:5px 9px; font-size:12px; font-weight:600; }
+.monthly-status--draft,.monthly-status--legacy { background:#f1f5f9; color:#475569; }
+.monthly-status--in_review { background:#fff0d6; color:#92400e; }
+.monthly-status--approved { background:#e0edff; color:#1e40af; }
+.monthly-status--paid { background:#dcfce7; color:#166534; }
+.monthly-notification-dot { display:inline-block; width:7px; height:7px; border-radius:50%; background:#ea8a23; margin-left:auto; flex:none; }
+.monthly-dialog { width:min(820px,calc(100vw - 32px)); max-height:calc(100dvh - 32px); display:flex; flex-direction:column; padding:0; overflow:hidden; }
+.monthly-modal-header { padding:18px 22px; border-bottom:1px solid var(--border,#e5e7eb); }
+.monthly-dialog .modal__body { padding:20px 22px; overflow-y:auto; min-height:0; overflow-wrap:anywhere; }
+.monthly-section { margin-bottom:18px; }
+.monthly-section h3 { font-size:15px; margin:0 0 10px; }
+.monthly-section dl { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px 20px; margin:0; }
+.monthly-section dl > div { min-width:0; }
+.monthly-section dt { font-size:12px; color:var(--text-muted,#64748b); }
+.monthly-section dd { margin:4px 0 0; overflow-wrap:anywhere; }
+.monthly-dialog details { border-top:1px solid var(--border,#e5e7eb); padding-block:12px; }
+.monthly-dialog summary,.monthly-root summary { cursor:pointer; padding-block:6px; }
+.monthly-dialog details .monthly-section { padding-top:14px; }
+.monthly-dialog form { display:grid; gap:16px; }
+.monthly-dialog textarea { min-height:110px; resize:vertical; }
+.monthly-confirm { display:flex; align-items:flex-start; gap:10px; }
+@media(max-width:1100px) {
+ .monthly-table-header { display:none; }
+ .monthly-row { grid-template-columns:repeat(2,minmax(0,1fr)); }
+ .monthly-row [data-column]::before { content:attr(data-column) ': '; color:var(--text-muted,#64748b); font-size:12px; }
+ .monthly-actions { grid-column:1/-1; }
+ .monthly-filters { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media(max-width:480px) {
+ .monthly-toolbar { align-items:flex-start; }
+ .monthly-toolbar h2 { flex-basis:100%; }
+ .monthly-filters,.monthly-section dl { grid-template-columns:1fr; }
+ .monthly-row { gap:14px 10px; font-size:13px; }
+ .monthly-pagination { justify-content:space-between; gap:8px; font-size:12px; }
+ .monthly-pagination span { order:3; flex-basis:100%; text-align:center; }
+ .monthly-modal-header,.monthly-dialog .modal__body { padding:16px; }
+ .monthly-modal-header h2 { font-size:18px; }
+}
+#settlements-summary:has(~ .monthly-root) .summary-card span,
+#settlements-summary .summary-card span,
+#driver-settlement-summary .summary-card span { white-space:normal; overflow:visible; text-overflow:clip; }
+.monthly-root [data-monthly-period-title] { margin-bottom:18px; }
+.panel.monthly-root { display:flex; flex-direction:column; align-items:stretch; gap:14px; }
+#settlements-summary .summary-card,#driver-settlement-summary .summary-card { display:grid; grid-template-columns:minmax(0,1fr); align-content:start; gap:8px; }
+#settlements-summary .summary-card strong,#driver-settlement-summary .summary-card strong { white-space:normal; overflow-wrap:anywhere; }
+.monthly-root [data-monthly-period-title] { margin:0; }
+#liquidaciones:has(> .monthly-root) { min-height:0; overflow-y:auto; grid-template-rows:auto auto; }
+.panel.monthly-root { min-height:max-content; }
+.panel.monthly-root > * { flex-shrink:0; }

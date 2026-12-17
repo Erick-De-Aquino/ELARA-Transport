@@ -750,6 +750,7 @@ async function showDriverExpenses() {
 async function showDriverSettlements() {
   if (!await window.ElaraOperationalData.checkDriverScope('mis-liquidaciones')) return;
   setDriverActiveMode(false);
+  if(window.ElaraMonthlySettlements)return window.ElaraMonthlySettlements.showDriver();
 
   if (!refreshDriverProfile()) {
     renderDriverAccessState("mis-liquidaciones");
