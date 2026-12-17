@@ -942,6 +942,18 @@ function receivableScope() {
 }
 function receivableCustodyHolder(m,op){const account=op.getCollection('cash_accounts').find(a=>a.id===m.cash_account_id);if(account?.account_type!=='driver')return null;const driver=op.getCollection('drivers').find(d=>d.id===account.driver_id);const person=op.getCollection('persons').find(p=>p.id===driver?.person_id);return person?[person.first_name,person.last_name].filter(Boolean).join(' '):driver?.human_code||null;}
 function receivablePaymentTimeLabel(p){try{return JSON.parse(p.notes||'{}').receipt_time?.stored_timestamp_role==='accounting_timestamp'?'Contabilizado':'Fecha';}catch{return 'Fecha';}}
+function receivableDetailConcept(value) {
+  return String(value||'').replace(/^Later cash collection(?=$|[ :·-])/i,'Cobro posterior del servicio').replace(/^Cash service collection(?=$|[ :·-])/i,'Cobro en efectivo del servicio');
+}
+function receivableDetailCustody(m,op,credited) {
+  const holder=credited?.receiver||credited?.receiver_code||receivableCustodyHolder(m,op);
+  if(holder)return 'Custodia: '+holder;
+  const name=credited?.custody||m.cash_account_name;
+  return /^Driver cash custody$/i.test(name||'')?'Custodia del conductor':name||null;
+}
+function receivableDetailDisclosure(title,html,className='') {
+  return '<details class="finance-detail-disclosure '+className+'"><summary>'+escapeReceivableHtml(title)+'</summary><div class="finance-detail-disclosure__body">'+html+'</div></details>';
+}
 async function openOperationalReceivable(row, {isCurrent}) {
   const ticket=++operationalReceivableTicket, scope=receivableScope(), op=window.ElaraOperationalData;
   const modal=document.getElementById('receivable-detail-modal'),content=document.getElementById('receivable-detail-content'),actions=document.getElementById('receivable-detail-actions');
@@ -969,22 +981,29 @@ async function openOperationalReceivable(row, {isCurrent}) {
     const pendingBadge=document.createElement('div');pendingBadge.className='receivable-pending-corner';pendingBadge.setAttribute('data-receivable-pending','');pendingBadge.innerHTML='<span>Saldo pendiente</span><strong>'+escapeReceivableHtml(receivableExactMoney(fresh.status==='written_off'?'0':fresh.pending_amount,fresh.currency_code))+'</strong>';document.getElementById('receivable-detail-title').parentElement.after(pendingBadge);
     const route=type=>locations.filter(l=>l.location_type===type&&op.isOperationalRecord(l)).map(l=>l.label).filter(Boolean).join(' · ')||null;
     const section=renderReceivableDetailSection;let custodyHistory=[],custodyHistoryAvailable=false;try{if(window.ElaraReceivableCollections?.history){let before=null;do{const page=await window.ElaraReceivableCollections.history({receivableId:fresh.receivable_id,before,limit:100});if(!current())return;custodyHistory.push(...page.rows);before=page.next_after;}while(before);custodyHistoryAvailable=true;}}catch{custodyHistory=[];}if(!current())return;
-    content.innerHTML=section('Cuenta y saldo',[
-      ['Cuenta',fresh.human_code],['Estado',operationalReceivableLabels[fresh.status]||'Sin información disponible'],
-      ['Importe exigible',receivableExactMoney(fresh.original_amount,fresh.currency_code)],['Cobrado aplicado a esta cuenta',receivableExactMoney(fresh.collected_amount,fresh.currency_code)],
-      ['Saldo pendiente',receivableExactMoney(fresh.status==='written_off'?'0':fresh.pending_amount,fresh.currency_code)],['Importe vencido',receivableExactMoney(receivableOverdue(fresh)?fresh.pending_amount:'0',fresh.currency_code)],
-      ['Apertura',receivableRemoteDate(fresh.opened_at)],['Vencimiento',fresh.due_at?receivableRemoteDate(fresh.due_at):'Sin vencimiento registrado'],['Cierre',receivableRemoteDate(fresh.closed_at)]
-    ])+section('Origen y cliente',[
-      ['Servicio',fresh.service_human_code],['Cliente',fresh.customer_display_name],['Código de cliente',fresh.customer_human_code],
+    document.getElementById('receivable-detail-title').textContent=fresh.human_code;
+    document.getElementById('receivable-detail-description').textContent=fresh.service_human_code+' · '+fresh.customer_display_name;
+    content.innerHTML='<div class="receivable-detail-overview">'+section('Resumen',[
+      ['Estado',operationalReceivableLabels[fresh.status]||'Sin información disponible'],
+      ['Importe original',receivableExactMoney(fresh.original_amount,fresh.currency_code)],['Cobrado',receivableExactMoney(fresh.collected_amount,fresh.currency_code)]
+    ])+'</div>'+receivableDetailDisclosure('Servicio y fechas',section('Servicio y cliente',[
+      ['Cuenta',fresh.human_code],['Servicio',fresh.service_human_code],['Cliente',fresh.customer_display_name],['Código de cliente',fresh.customer_human_code],
       ['Origen',route('origin')],['Destino',route('destination')],['Precio definitivo',context.pricing_status==='finalized'&&context.total_amount!==null&&context.total_amount!==undefined?receivableExactMoney(context.total_amount,context.currency_code||fresh.currency_code):'No confirmado'],['Estado del precio',context.pricing_status==='finalized'?'Definitivo':'Pendiente de confirmar'],
-      ['Facturación','Sin información de factura en esta cuenta']
-    ])+'<h3 class="modal__section-title">Historial de cobros asociados</h3><p>Los importes de los pagos no se suman de nuevo al saldo. Los cobros anulados o revertidos no son cobros efectivos.</p>'+ (history.length?history.map(p=>{const credited=custodyHistory.find(x=>x.payment_id===p.id);const linked=movements.filter(m=>m.source_type==='service_payment'&&m.source_id===p.id&&op.isOperationalRecord(m));let note=null;try{const n=JSON.parse(p.notes||'{}');note=n.observation||n.evidence||null;}catch{note=p.notes||null;}return section(p.human_code||'Cobro',[
-      ['Estado',({completed:'Registrado',pending:'Pendiente',failed:'Fallido',cancelled:'Anulado',reversed:'Revertido'})[p.payment_status]||'Sin información disponible'],
-      ['Importe del pago',receivableExactMoney(p.amount,p.currency_code)],...(receivablePaymentTimeLabel(p)==='Contabilizado'?[]:[['Recepción efectiva',receivableRemoteDate(p.paid_at)]]),['Método',p.payment_method==='cash'?'Efectivo':p.payment_method],['Referencia',p.external_reference||'Sin referencia'],
-      ['Registrado por',credited?.operator||credited?.operator_code||linked.map(m=>m.actor_name||m.created_by_human_code).filter(Boolean).join(' · ')||null],['Registro administrativo',receivableRemoteDate(credited?.recorded_at||p.created_at)],['Receptor real',credited?.receiver||credited?.receiver_code||linked.map(m=>receivableCustodyHolder(m,op)).filter(Boolean).join(' · ')||null],['Custodia',credited?.custody||linked.map(m=>m.cash_account_name).filter(Boolean).join(' · ')||null],['Observación',note],
-      ['Movimientos de Caja',movements.filter(m=>m.source_type==='service_payment'&&m.source_id===p.id&&op.isOperationalRecord(m)).map(m=>(m.human_code||m.cash_movement_id)+' · '+(m.cash_account_name||'Cuenta sin nombre')).join(' · ')||'Sin movimientos asociados disponibles']
-    ]);}).join(''):'<p>No hay cobros asociados a esta cuenta.</p>')+'<p>La anulación de cobros, la edición de vencimientos y los cambios manuales de estado no están disponibles en esta ficha.</p>';
-    const movementDetails=document.createElement('section');movementDetails.className='receivable-movement-details';for(const movement of movements.filter(m=>ids.has(m.source_id)&&m.source_type==='service_payment'&&op.isOperationalRecord(m))){const details=document.createElement('details'),summary=document.createElement('summary');summary.textContent='Ver movimiento '+(movement.human_code||'de Caja');details.append(summary);const fields=document.createElement('div');fields.innerHTML=section('Movimiento de custodia',[['Cuenta',movement.cash_account_name],['Receptor',receivableCustodyHolder(movement,op)],['Registrado por',movement.actor_name||movement.created_by_human_code],['Registro',receivableRemoteDate(movement.created_at)],['Importe',receivableExactMoney(movement.amount,movement.currency_code)],['Concepto',movement.description]]);details.append(fields);movementDetails.append(details);}content.append(movementDetails);if(!custodyHistoryAvailable){const warning=document.createElement('p');warning.setAttribute('role','status');warning.textContent='Trazabilidad de custodia no disponible. Las identidades no confirmadas se muestran sin informaci?n.';content.append(warning);}
+      ['Importe vencido',receivableExactMoney(receivableOverdue(fresh)?fresh.pending_amount:'0',fresh.currency_code)],['Apertura',receivableRemoteDate(fresh.opened_at)],['Vencimiento',fresh.due_at?receivableRemoteDate(fresh.due_at):'Sin vencimiento registrado'],['Cierre',receivableRemoteDate(fresh.closed_at)],['Facturación','Sin información de factura en esta cuenta']
+    ]))+'<section class="receivable-payment-history"><h3 class="modal__section-title">Historial de cobros asociados</h3>'+(history.length?history.map(p=>{
+      const credited=custodyHistory.find(x=>x.payment_id===p.id),linked=movements.filter(m=>m.source_type==='service_payment'&&m.source_id===p.id&&op.isOperationalRecord(m));
+      let note=null;try{const n=JSON.parse(p.notes||'{}');note=n.observation||n.evidence||null;}catch{note=p.notes||null;}
+      const status=({completed:'Registrado',pending:'Pendiente',failed:'Fallido',cancelled:'Anulado',reversed:'Revertido'})[p.payment_status]||'Sin información disponible';
+      const method=({cash:'Efectivo',card:'Tarjeta',bank_transfer:'Transferencia bancaria',transfer:'Transferencia',other:'Otro'})[p.payment_method]||p.payment_method;
+      const movementHtml=linked.map(m=>receivableDetailDisclosure('Movimiento '+(m.human_code||m.cash_movement_id),section('Movimiento de Caja',[
+        ['Cuenta',receivableDetailCustody(m,op,credited)],['Receptor',credited?.receiver||credited?.receiver_code||receivableCustodyHolder(m,op)],['Registrado por',m.actor_name||m.created_by_human_code],['Registro',receivableRemoteDate(m.created_at)],['Importe',receivableExactMoney(m.amount,m.currency_code)],['Concepto',receivableDetailConcept(m.description)],['Identificador',m.cash_movement_id||m.id],['Cuenta · identificador',m.cash_account_id],['Pago · identificador',m.source_id]
+      ]),'receivable-movement-details')).join('')||'<p>Sin movimientos asociados disponibles.</p>';
+      return receivableDetailDisclosure((p.human_code||'Cobro')+' · '+receivableExactMoney(p.amount,p.currency_code)+' · '+status,section('Pago',[
+        ['Estado',status],['Importe del pago',receivableExactMoney(p.amount,p.currency_code)],...(receivablePaymentTimeLabel(p)==='Contabilizado'?[]:[['Recepción efectiva',receivableRemoteDate(p.paid_at)]]),['Método',method],['Referencia',p.external_reference||'Sin referencia'],
+        ['Registrado por',credited?.operator||credited?.operator_code||linked.map(m=>m.actor_name||m.created_by_human_code).filter(Boolean).join(' · ')||null],['Registro administrativo',receivableRemoteDate(credited?.recorded_at||p.created_at)],['Receptor real',credited?.receiver||credited?.receiver_code||linked.map(m=>receivableCustodyHolder(m,op)).filter(Boolean).join(' · ')||null],['Custodia',credited?.receiver?receivableDetailCustody({},op,credited):linked.map(m=>receivableDetailCustody(m,op,credited)).filter(Boolean).join(' · ')||credited?.custody||null],['Observación',note],['Pago · identificador',p.id]
+      ])+movementHtml,'receivable-payment-detail');
+    }).join(''):'<p>No hay cobros asociados a esta cuenta.</p>')+'</section>';
+    if(!custodyHistoryAvailable){const warning=document.createElement('p');warning.className='modal__hint';warning.setAttribute('role','status');warning.textContent='Historial de custodia no disponible.';content.append(warning);}
     if(['open','overdue','partial'].includes(fresh.status)&&receivableMinor(fresh.pending_amount)>0n&&context.pricing_status==='finalized'&&context.operational_status==='completed'&&context.receivable?.id===fresh.receivable_id){
       if(window.ElaraAuth?.getActiveContext?.()==='superadmin'){
         const view=operationalReceivablesView;

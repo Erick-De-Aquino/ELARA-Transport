@@ -1371,3 +1371,32 @@
 .receivable-collection-summary .receivable-pending-corner { grid-column:2; grid-row:1 / 4; align-self:start; }
 .later-cash-modal .receivable-remaining { margin:0; padding:.5rem .75rem; background:var(--surface-alt, #f1f5f9); border-radius:.5rem; font-size:.875rem; }
 @media(max-width:480px) { .receivable-collection-summary { gap:.4rem .5rem; } .receivable-pending-corner strong { font-size:1.05rem; } }
+
+/* Compact administrative debt and related cash details. */
+#receivable-detail-modal .modal__header { display:grid; grid-template-columns:minmax(0,1fr) auto auto; align-items:start; gap:.75rem; }
+#receivable-detail-modal .modal__header > div:first-child { min-width:0; }
+#receivable-detail-modal .modal__header :is(h2,p) { overflow-wrap:anywhere; }
+#receivable-detail-modal .modal__header > button { width:auto; min-width:0; }
+#receivable-detail-content .receivable-detail-overview .modal__grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+#receivable-detail-content .modal__section-title { margin:.25rem 0 .65rem; }
+.finance-detail-disclosure { min-width:0; margin:.75rem 0; border:1px solid var(--border-color,#dce2e9); border-radius:.65rem; }
+.finance-detail-disclosure > summary { cursor:pointer; padding:.75rem 1rem; font-weight:600; overflow-wrap:anywhere; }
+.finance-detail-disclosure > summary:focus-visible { outline:2px solid var(--primary-color,#2563eb); outline-offset:2px; }
+.finance-detail-disclosure__body { padding:0 1rem .75rem; min-width:0; }
+.finance-detail-disclosure :is(.modal__field,dt,dd) { min-width:0; overflow-wrap:anywhere; }
+.finance-detail-disclosure .modal__grid { margin:0; }
+.receivable-payment-history { margin-top:1rem; }
+@media(max-width:480px) {
+  #receivable-detail-modal .modal__header { gap:.5rem; }
+  #receivable-detail-modal .modal__header h2 { font-size:1.05rem; }
+  #receivable-detail-modal .receivable-pending-corner span { font-size:.72rem; }
+  #receivable-detail-content .receivable-detail-overview .modal__grid { gap:.6rem; }
+  .finance-detail-disclosure > summary { padding:.65rem .75rem; }
+  .finance-detail-disclosure__body { padding:0 .75rem .65rem; }
+}
+@media(max-width:480px) {
+  #receivable-detail-modal .modal__header { grid-template-columns:minmax(0,1fr) auto; }
+  #receivable-detail-modal .modal__header > div:first-child { grid-column:1; grid-row:1 / 3; }
+  #receivable-detail-modal .receivable-pending-corner { grid-column:2; grid-row:1; }
+  #receivable-detail-modal .modal__header > button { grid-column:2; grid-row:2; justify-self:end; }
+}
