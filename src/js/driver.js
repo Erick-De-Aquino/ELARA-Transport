@@ -352,6 +352,8 @@ let isDriverExpensesUpdatedListenerRegistered = false;
 let isDriverSettlementsUpdatedListenerRegistered = false;
 let isDriverProfileUpdatedListenerRegistered = false;
 let driverProfileRenderRequestId = 0;
+let driverViewRevision = 0;
+let driverProfileWrite = null;
 let driverAccessMessage = DRIVER_UNASSOCIATED_MESSAGE;
 let selectedDriverFinanceRemittanceId = "";
 let returnToFinanceDetailAfterDiscrepancy = false;
@@ -459,10 +461,15 @@ function initDriverProfileUpdatedListener() {
 }
 
 function handleDriverProfileAuthSessionUpdated(event) {
-  if (event?.detail?.reason === "token_refreshed" && ["loading", "loaded"].includes(driverProfileLoadState.status)) {
+  if (driverProfileWrite?.current() && event?.detail?.reason === "driver-identity-resolved") return;
+  if (event?.detail?.reason === "token_refreshed" && !getDriverUserAccessMessage(getDriverAuthenticatedUser()) && driverProfileLoadState.userKey === getDriverProfileCacheKey(getDriverAuthenticatedUser()) && ["loading", "loaded"].includes(driverProfileLoadState.status)) {
     return;
   }
 
+  driverViewRevision++;
+  driverProfileWrite = null;
+  isDriverProfilePhoneSaving = false;
+  isDriverAvailabilityPreferenceSaving = false;
   resetDriverProfileLoadState();
   driverProfile = null;
   isDriverProfilePhoneEditing = false;
@@ -588,7 +595,8 @@ function handleDriverSettlementAuthSessionUpdated() {
   renderDriverSettlementLoadingState();
 }
 async function showDriverServices() {
-  if (!await window.ElaraOperationalData.checkDriverScope('mis-servicios')) return;
+  const viewRead = beginDriverViewRead('mis-servicios');
+  if (!await window.ElaraOperationalData.checkDriverScope('mis-servicios') || !viewRead()) return;
   setDriverActiveMode(false);
   isDriverActiveServiceVisible = false;
 
@@ -611,6 +619,7 @@ async function showDriverServices() {
 }
 
 async function showDriverProfile() {
+  beginDriverViewRead("mi-perfil");
   setDriverActiveMode(false);
   const profilePanel = getElement("driver-profile-panel");
   const placeholderPanel = getElement("generic-profile-placeholder");
@@ -640,13 +649,14 @@ async function showDriverProfile() {
 }
 
 async function showDriverRealProfile() {
-  const requestId = ++driverProfileRenderRequestId;
+  const requestId = ++driverProfileRenderRequestId, scope = getDriverProfileCacheKey(getDriverAuthenticatedUser()), client = window.ElaraSupabase?.client;
+  const current = () => requestId === driverProfileRenderRequestId && scope === getDriverProfileCacheKey(getDriverAuthenticatedUser()) && client === window.ElaraSupabase?.client && !getDriverUserAccessMessage(getDriverAuthenticatedUser()) && isDriverProfileViewVisible();
   renderDriverProfileLoadingState();
 
   try {
     const profile = await loadDriverRealProfile();
 
-    if (requestId !== driverProfileRenderRequestId || !isDriverProfileViewVisible()) {
+    if (!current()) {
       return;
     }
 
@@ -655,7 +665,7 @@ async function showDriverRealProfile() {
     pendingDriverAvailabilityPreference = "";
     renderDriverProfile();
   } catch (error) {
-    if (requestId !== driverProfileRenderRequestId || !isDriverProfileViewVisible()) {
+    if (!current()) {
       return;
     }
 
@@ -690,7 +700,8 @@ function isDriverProfileViewVisible() {
 }
 
 async function showDriverHistory() {
-  if (!await window.ElaraOperationalData.checkDriverScope('historial')) return;
+  const viewRead = beginDriverViewRead('historial');
+  if (!await window.ElaraOperationalData.checkDriverScope('historial') || !viewRead()) return;
   setDriverActiveMode(false);
 
   if (!refreshDriverProfile()) {
@@ -708,7 +719,8 @@ async function showDriverHistory() {
 }
 
 async function showDriverFinances() {
-  if (!await window.ElaraOperationalData.checkDriverScope('mis-finanzas')) return;
+  const viewRead = beginDriverViewRead('mis-finanzas');
+  if (!await window.ElaraOperationalData.checkDriverScope('mis-finanzas') || !viewRead()) return;
   setDriverActiveMode(false);
 
   if (!refreshDriverProfile()) {
@@ -727,7 +739,8 @@ async function showDriverFinances() {
 }
 
 async function showDriverExpenses() {
-  if (!await window.ElaraOperationalData.checkDriverScope('mis-gastos')) return;
+  const viewRead = beginDriverViewRead('mis-gastos');
+  if (!await window.ElaraOperationalData.checkDriverScope('mis-gastos') || !viewRead()) return;
   setDriverActiveMode(false);
 
   if (!refreshDriverProfile()) {
@@ -748,7 +761,8 @@ async function showDriverExpenses() {
 }
 
 async function showDriverSettlements() {
-  if (!await window.ElaraOperationalData.checkDriverScope('mis-liquidaciones')) return;
+  const viewRead = beginDriverViewRead('mis-liquidaciones');
+  if (!await window.ElaraOperationalData.checkDriverScope('mis-liquidaciones') || !viewRead()) return;
   setDriverActiveMode(false);
   if(window.ElaraMonthlySettlements)return window.ElaraMonthlySettlements.showDriver();
 
@@ -7061,54 +7075,9 @@ function confirmDriverAvailabilityPreferenceChange() {
 }
 
 async function updateCurrentDriverAvailabilityPreference(preference) {
-  if (isDriverAvailabilityPreferenceSaving) {
-    return;
-  }
-
-  if (!window.ElaraSupabase?.client) {
-    window.ElaraNotifications.showToast("No hay conexion disponible para actualizar la disponibilidad.", "error");
-    return;
-  }
-
   const availability = getDriverAvailabilityRpcValue(preference);
-
-  if (!availability) {
-    window.ElaraNotifications.showToast("Disponibilidad invalida.", "error");
-    return;
-  }
-
-  isDriverAvailabilityPreferenceSaving = true;
-  pendingDriverAvailabilityPreference = "";
-  renderDriverProfile();
-
-  try {
-    const { data, error } = await window.ElaraSupabase.client.rpc("update_current_driver_availability", {
-      p_availability: availability,
-    });
-
-    if (error) {
-      throw error;
-    }
-
-    const result = Array.isArray(data) ? data[0] : data;
-    const nextAvailability = result?.availability_preference || availability;
-    applyDriverProfilePatch({
-      rawAvailabilityPreference: nextAvailability,
-      availability: getDriverIdentityAvailabilityLabel(nextAvailability),
-      availabilityPreference: getDriverIdentityAvailabilityLabel(nextAvailability),
-    });
-    window.ElaraNotifications.showToast("Disponibilidad actualizada.", "success");
-  } catch (error) {
-    console.error("[ELARA Driver] No se pudo actualizar la disponibilidad real del conductor.", {
-      message: error?.message || "",
-      code: error?.code || "",
-      details: error?.details || "",
-    });
-    window.ElaraNotifications.showToast(getDriverProfileUpdateErrorMessage(error), "error");
-  } finally {
-    isDriverAvailabilityPreferenceSaving = false;
-    renderDriverProfile();
-  }
+  if (!availability) { window.ElaraNotifications.showToast("Disponibilidad invalida.", "error"); return; }
+  return saveRealDriverProfileField("availability", availability);
 }
 function cancelDriverAvailabilityPreferenceChange() {
   pendingDriverAvailabilityPreference = "";
@@ -7167,8 +7136,76 @@ function hasDriverCentralServiceInProgress() {
   );
 }
 
+// Bind a view's asynchronous work to its caller, identity and Supabase client.
+function beginDriverViewRead(viewId) {
+  const revision = ++driverViewRevision;
+  const scope = getDriverProfileCacheKey(getDriverAuthenticatedUser()), client = window.ElaraSupabase?.client;
+  driverProfileRenderRequestId++;
+  return () => revision === driverViewRevision && scope === getDriverProfileCacheKey(getDriverAuthenticatedUser()) && client === window.ElaraSupabase?.client && (!getElement(viewId) || !getElement(viewId).hidden);
+}
+
+async function saveRealDriverProfileField(field, value) {
+  if (driverProfileWrite || isDriverProfilePhoneSaving || isDriverAvailabilityPreferenceSaving) return;
+  const user = getDriverAuthenticatedUser(), client = window.ElaraSupabase?.client;
+  const key = getDriverProfileCacheKey(user), driverId = user?.driverId, personId = user?.driverIdentity?.personId;
+  const current = () => driverProfileWrite === operation && key === getDriverProfileCacheKey(getDriverAuthenticatedUser()) && client === window.ElaraSupabase?.client && !getDriverUserAccessMessage(getDriverAuthenticatedUser());
+  const operation = {current};
+  if (!client || !isRealDriverAuthUser(user) || getDriverUserAccessMessage(user) || user.driverIdentityStatus !== "resolved" || !driverId || user.driverIdentity?.driverId !== driverId || driverProfile?.id !== driverId || !personId) {
+    window.ElaraNotifications.showToast("No se pudo verificar tu perfil de conductor. Vuelve a abrir Mi perfil.", "error");
+    return;
+  }
+  driverProfileWrite = operation;
+  const viewRevision = driverViewRevision;
+  const visible = () => current() && viewRevision === driverViewRevision && isDriverProfileViewVisible();
+  isDriverProfilePhoneSaving = field === "phone";
+  isDriverAvailabilityPreferenceSaving = field === "availability";
+  pendingDriverAvailabilityPreference = "";
+  renderDriverProfile();
+  let confirmed = false;
+  try {
+    const {data,error} = await client.rpc(field === "phone" ? "update_current_driver_phone" : "update_current_driver_availability", field === "phone" ? {p_phone:value} : {p_availability:value});
+    if (!current()) return;
+    if (error) throw error;
+    const result = Array.isArray(data) && data.length === 1 ? data[0] : null;
+    if (!result || result.driver_id !== driverId || !Number.isFinite(Date.parse(result.updated_at)) || (field === "phone" ? result.person_id !== personId || (result.phone ?? "") !== value : result.availability_preference !== value)) throw new Error("Respuesta de actualización no verificable.");
+    confirmed = true;
+    // Reload through the authorized identity API, never from client-entered values.
+    const identity = await window.ElaraAuth.getCurrentDriverIdentity({force:true});
+    if (!current()) return;
+    if (!identity || identity.driverId !== driverId || identity.personId !== personId || identity.administrativeStatus !== "active" || (field === "phone" ? (identity.phone ?? "") !== value : identity.availabilityPreference !== value)) throw new Error("La lectura del perfil no confirma el dato guardado.");
+    resetDriverProfileLoadState();
+    const profile = await loadDriverRealProfile();
+    if (!current()) return;
+    if (profile.id !== driverId || !profile.isRealDriverProfile) throw new Error("Perfil actualizado no verificable.");
+    // Only this owner's existing, authorized operational records can be refreshed.
+    const op = window.ElaraOperationalData;
+    for (const row of op?.getCollection?.(field === "phone" ? "persons" : "drivers") || []) {
+      if (row.id === (field === "phone" ? personId : driverId) && op.isOperationalRecord(row)) {
+        if (field === "phone") row.phone = identity.phone; else row.availability_preference = identity.availabilityPreference;
+        row.updated_at = result.updated_at;
+      }
+    }
+    driverProfile = profile;
+    isDriverProfilePhoneEditing = false;
+    if (visible()) window.ElaraNotifications.showToast(field === "phone" ? "Teléfono actualizado." : "Disponibilidad actualizada.", "success");
+  } catch (error) {
+    if (!current()) return;
+    const message = confirmed ? "La operación fue confirmada, pero no se pudo verificar la recarga del perfil. Vuelve a abrir Mi perfil antes de repetirla." : getDriverProfileUpdateErrorMessage(error);
+    if (visible()) window.ElaraNotifications.showToast(message, "error");
+    if (confirmed) resetDriverProfileLoadState();
+  } finally {
+    if (driverProfileWrite === operation) {
+      const repaint = visible();
+      driverProfileWrite = null;
+      isDriverProfilePhoneSaving = false;
+      isDriverAvailabilityPreferenceSaving = false;
+      if (repaint) renderDriverProfile();
+    }
+  }
+}
+
 function isDriverRealProfileMode() {
-  return Boolean(driverProfile?.isRealDriverProfile);
+  return isRealDriverAuthUser(getDriverAuthenticatedUser()) || Boolean(driverProfile?.isRealDriverProfile);
 }
 
 function getDriverAvailabilityPreference() {
@@ -7361,38 +7398,7 @@ function saveDriverProfilePhone() {
 }
 
 async function updateCurrentDriverPhone(phone) {
-  if (!window.ElaraSupabase?.client) {
-    showDriverProfileMessage("No hay conexion disponible para actualizar el telefono.");
-    return;
-  }
-
-  isDriverProfilePhoneSaving = true;
-  renderDriverProfile();
-
-  try {
-    const { data, error } = await window.ElaraSupabase.client.rpc("update_current_driver_phone", {
-      p_phone: phone,
-    });
-
-    if (error) {
-      throw error;
-    }
-
-    const result = Array.isArray(data) ? data[0] : data;
-    applyDriverProfilePatch({ phone: result?.phone || "" });
-    isDriverProfilePhoneEditing = false;
-    window.ElaraNotifications.showToast("Tel\u00e9fono actualizado.", "success");
-  } catch (error) {
-    console.error("[ELARA Driver] No se pudo actualizar el telefono real del conductor.", {
-      message: error?.message || "",
-      code: error?.code || "",
-      details: error?.details || "",
-    });
-    showDriverProfileMessage(getDriverProfileUpdateErrorMessage(error));
-  } finally {
-    isDriverProfilePhoneSaving = false;
-    renderDriverProfile();
-  }
+  return saveRealDriverProfileField("phone", String(phone || "").trim());
 }
 function showDriverProfileMessage(message) {
   const messageElement = getElement("driver-profile-phone-message");
@@ -10455,7 +10461,17 @@ function formatCentralServiceDateForDriver(dateValue) {
 
 function loadProfile() {
   const currentUser = getDriverAuthenticatedUser();
-
+  if (isRealDriverAuthUser(currentUser)) {
+    const identity = currentUser?.driverIdentity;
+    if (getDriverUserAccessMessage(currentUser) || currentUser.driverIdentityStatus !== "resolved" || !identity?.driverId || identity.driverId !== currentUser.driverId) {
+      driverAccessMessage = DRIVER_NO_PORTAL_ACCESS_MESSAGE;
+      return null;
+    }
+    const cached = driverProfileLoadState;
+    driverAccessMessage = "";
+    if (cached.userKey === getDriverProfileCacheKey(currentUser) && cached.profile?.isRealDriverProfile && cached.profile.id === identity.driverId) return cached.profile;
+    return buildDriverProfileFromIdentity(identity, currentUser.email || "", currentUser, []);
+  }
   const collaborator = getDriverCollaboratorForUser(currentUser);
 
   return collaborator ? buildDriverProfileFromCollaborator(collaborator) : null;
@@ -10490,14 +10506,14 @@ function resetDriverProfileLoadState() {
 }
 
 function getDriverProfileCacheKey(user) {
-  return [user?.supabaseUserId, user?.appSessionId, user?.id, user?.driverId].map((value) => String(value || "").trim()).filter(Boolean).join("|");
+  return [user?.supabaseUserId, user?.appSessionId, user?.id, user?.driverId, getDriverAuthUserActiveContext(user)].map((value) => String(value || "").trim()).filter(Boolean).join("|");
 }
 
 async function loadDriverRealProfile() {
   const user = getDriverAuthenticatedUser();
   const userKey = getDriverProfileCacheKey(user);
 
-  if (!userKey) {
+  if (!userKey || !isRealDriverAuthUser(user) || getDriverUserAccessMessage(user) || user.driverIdentityStatus !== "resolved" || !user.driverId || user.driverIdentity?.driverId !== user.driverId) {
     throw new Error("Missing authenticated user for driver profile.");
   }
 
@@ -10513,12 +10529,15 @@ async function loadDriverRealProfile() {
     return driverProfileLoadState.promise;
   }
 
+  const loadState = driverProfileLoadState, client = window.ElaraSupabase?.client;
+  const current = () => loadState === driverProfileLoadState && userKey === getDriverProfileCacheKey(getDriverAuthenticatedUser()) && client === window.ElaraSupabase?.client && !getDriverUserAccessMessage(getDriverAuthenticatedUser());
   driverProfileLoadState.userKey = userKey;
   driverProfileLoadState.status = "loading";
   driverProfileLoadState.error = "";
   driverProfileLoadState.promise = fetchDriverRealProfile(user)
     .then((profile) => {
-      if (driverProfileLoadState.userKey === userKey) {
+      if (!current()) throw new Error("Lectura de perfil obsoleta.");
+      if (current()) {
         driverProfileLoadState.status = "loaded";
         driverProfileLoadState.profile = profile;
         driverProfileLoadState.error = "";
@@ -10527,7 +10546,7 @@ async function loadDriverRealProfile() {
       return profile;
     })
     .catch((error) => {
-      if (driverProfileLoadState.userKey === userKey) {
+      if (current()) {
         driverProfileLoadState.status = "error";
         driverProfileLoadState.profile = null;
         driverProfileLoadState.error = DRIVER_PROFILE_ERROR_MESSAGE;
@@ -10536,7 +10555,7 @@ async function loadDriverRealProfile() {
       throw error;
     })
     .finally(() => {
-      if (driverProfileLoadState.userKey === userKey) {
+      if (current()) {
         driverProfileLoadState.promise = null;
       }
     });
@@ -10545,14 +10564,18 @@ async function loadDriverRealProfile() {
 }
 
 async function fetchDriverRealProfile(user) {
+  const scope = getDriverProfileCacheKey(user), client = window.ElaraSupabase?.client;
+  const current = () => scope === getDriverProfileCacheKey(getDriverAuthenticatedUser()) && client === window.ElaraSupabase?.client && !getDriverUserAccessMessage(getDriverAuthenticatedUser());
   const identity = await resolveDriverProfileIdentity(user);
 
-  if (!identity?.driverId) {
+  if (!current() || !identity?.driverId || identity.driverId !== user.driverId || identity.administrativeStatus !== "active") {
     throw new Error("Missing driver identity.");
   }
 
   const accountEmail = await fetchDriverProfileAccountEmail();
+  if (!current()) throw new Error("Lectura de perfil obsoleta.");
   const activeVehicle = await fetchDriverActiveVehicle(identity.driverId);
+  if (!current()) throw new Error("Lectura de perfil obsoleta.");
 
   return buildDriverProfileFromIdentity(identity, accountEmail, user, activeVehicle);
 }
