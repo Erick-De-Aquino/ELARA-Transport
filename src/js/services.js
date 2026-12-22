@@ -6502,7 +6502,7 @@ function serviceAdminArgs(action, values, context) {
     return {p_request_key:values.requestKey,p_customer_id: values.customerId, p_service_type: text('serviceType'),
       p_scheduled_start_at: date(values.schedule),p_itinerary:itinerary,
       p_passenger_display_name: optional('passenger'), p_passenger_phone: optional('phone'), p_notes: optional('notes'),
-      ...(values.initialAssignment?{p_driver_id:optional('driverId'),p_vehicle_id:optional('vehicleId')}:{}),
+      ...(values.initialAssignment?{p_driver_id:optional('driverId'),p_vehicle_id:optional('vehicleId'),p_driver_type:text('initialDriverType')||'internal_driver'}:{}),
       ...(text('agreedTotal')?{p_agreed_total:window.ElaraServicePricing.total(text('agreedTotal'))}:{})};
   }
   const service = context.service;
@@ -6595,7 +6595,7 @@ function serviceAdminRequestKey() {
 }
 // Initial creation and existing assignment screens share vehicle proposal and agenda warnings.
 function serviceAdminAssignmentSection(optional=false) {
-  return `<section class="service-assignment__section"><h3 class="modal__section-title">${optional?'Asignación inicial (opcional)':'Conductor y vehículo'}</h3><div class="modal__grid"><label class="field"><span>Conductor</span><select name="driverId" ${optional?'':'required'}><option value="">${optional?'Sin asignar — asignar más tarde':'Selecciona…'}</option></select></label><label class="field"><span>Vehículo</span><select name="vehicleId" disabled><option value="">Selecciona conductor</option></select></label></div><p id="${optional?'service-create-assignment-options-hint':'service-assignment-options-hint'}" class="modal__hint" aria-live="polite">Cargando conductores internos habilitados…</p><div data-assignment-warning class="service-assignment-warning" role="status" aria-live="polite" hidden></div></section>`;
+  return `<section class="service-assignment__section"><h3 class="modal__section-title">${optional?'Asignación inicial (opcional)':'Conductor y vehículo'}</h3>${optional?'<div class="new-customer-type-options" role="radiogroup" aria-label="Tipo de conductor"><label class="filter-chip customer-type-chip"><input type="radio" name="initialDriverType" value="internal_driver" data-initial-driver-type checked><span>Choferes</span></label><label class="filter-chip customer-type-chip"><input type="radio" name="initialDriverType" value="external_collaborator" data-initial-driver-type><span>Colaboradores</span></label></div>':''}<div class="modal__grid"><label class="field"><span>Conductor</span><select name="driverId" ${optional?'':'required'}><option value="">${optional?'Sin asignar — asignar más tarde':'Selecciona…'}</option></select></label><label class="field"><span>Vehículo</span><select name="vehicleId" disabled><option value="">Selecciona conductor</option></select></label></div><p id="${optional?'service-create-assignment-options-hint':'service-assignment-options-hint'}" class="modal__hint" aria-live="polite">Cargando conductores habilitados…</p><div data-assignment-warning class="service-assignment-warning" role="status" aria-live="polite" hidden></div></section>`;
 }
 function serviceAdminWarningText(rows) {
   if(!rows.length)return '';
@@ -6652,7 +6652,7 @@ async function serviceAdminCreateAtomic(args,scope,client) {
     if(receipt.data)return {data:receipt.data,error:null};
   }else{pending={args:JSON.parse(JSON.stringify(args))};serviceAdminCreationJournal(scope,pending);}
   if(scope!==operationalServiceScope()||client!==window.ElaraSupabase?.client)throw Error('La sesión ha cambiado.');
-  try {response=await client.rpc('admin_create_service_with_optional_assignment',pending.args);}
+  try {response=await client.rpc(pending.args.p_driver_type===undefined?'admin_create_service_with_optional_assignment':'admin_create_service_with_optional_assignment_v2',pending.args);}
   catch{const e=Error('No se pudo confirmar la creación.');e.remoteCommitted=true;throw e;}
   if(scope!==operationalServiceScope()||client!==window.ElaraSupabase?.client){const e=Error('La sesión ha cambiado. Comprueba el resultado en la sesión original.');e.remoteCommitted=true;throw e;}
   if(response.error?.code)serviceAdminCreationJournal(scope,null);
@@ -6936,16 +6936,31 @@ async function serviceAdminOpen(action, serviceId = '') {
     if (action === 'create') serviceAdminBindCreateWizard(form,context);
     if(action==='create'){
       const selector=form.querySelector('[name="driverId"]');selector.disabled=true;
-      try{const response=await client.rpc('get_initial_service_assignment_options',{});
-        if(ticket!==serviceAdminDialogRequest||modal.hidden||scope!==operationalServiceScope()||client!==window.ElaraSupabase?.client)return;
+      try{const response=await client.rpc('get_initial_service_assignment_options_v2',{p_driver_type:null});
+        if(ticket!==serviceAdminDialogRequest||modal.hidden||scope!==operationalServiceScope()||client!==window.ElaraSupabase?.client||route!==window.location?.hash){if(ticket===serviceAdminDialogRequest){modal.hidden=true;serviceAdminAssignmentCleanup?.();}return;}
         if(response.error||!Array.isArray(response.data))throw Error('Options unavailable');
-        context.links=response.data;const eligible=context.drivers.filter(d=>context.links.some(l=>l.driver_id===d.id));
-        selector.innerHTML='<option value="">Sin asignar \u2014 asignar m\u00e1s tarde</option>'+eligible.map(d=>'<option value="'+serviceAdminEscape(d.id)+'">'+serviceAdminEscape(window.ElaraOperationalData.personName(d.person_id))+'</option>').join('');selector.disabled=false;
+        if(response.data.some(o=>!['internal_driver','external_collaborator'].includes(o.driver_type)))throw Error('Invalid options contract');
+        context.links=response.data;selector.disabled=false;
       }catch{context.links=[];context.initialOptionsError=true;form.querySelector('#service-assignment-options-hint, #service-create-assignment-options-hint').textContent='No se pudieron consultar conductores habilitados. Puedes crear sin asignar.';}
-      if(ticket!==serviceAdminDialogRequest||modal.hidden||scope!==operationalServiceScope()||client!==window.ElaraSupabase?.client)return;
-      serviceAdminBindAssignmentSelection(form,context,{initial:true,current:()=>ticket===serviceAdminDialogRequest&&!modal.hidden,onChange:()=>form.oninput({target:selector})});
+      if(ticket!==serviceAdminDialogRequest||modal.hidden||scope!==operationalServiceScope()||client!==window.ElaraSupabase?.client||route!==window.location?.hash){if(ticket===serviceAdminDialogRequest){modal.hidden=true;serviceAdminAssignmentCleanup?.();}return;}
+      const selection=serviceAdminBindAssignmentSelection(form,context,{initial:true,current:()=>ticket===serviceAdminDialogRequest&&!modal.hidden&&route===window.location?.hash,onChange:()=>form.oninput({target:selector})});
+      const chips=[...form.querySelectorAll('[data-initial-driver-type]')];
+      const renderType=()=>{
+        if(ticket!==serviceAdminDialogRequest||modal.hidden||scope!==operationalServiceScope()||client!==window.ElaraSupabase?.client||route!==window.location?.hash){if(ticket===serviceAdminDialogRequest){modal.hidden=true;serviceAdminAssignmentCleanup?.();}return;}
+        const type=chips.find(c=>c.checked)?.value||'internal_driver';
+        const eligible=context.drivers.filter(d=>context.links.some(l=>l.driver_id===d.id&&l.driver_type===type));
+        selector.innerHTML='<option value="">Sin asignar — asignar más tarde</option>'+eligible.map(d=>{
+          const option=context.links.find(l=>l.driver_id===d.id&&l.driver_type===type);
+          const availability=option.availability_preference==='available'?'Disponible':option.availability_preference==='unavailable'?'No disponible':'Sin preferencia';
+          return '<option value="'+serviceAdminEscape(d.id)+'">'+serviceAdminEscape(window.ElaraOperationalData.personName(d.person_id))+' · '+availability+'</option>';
+        }).join('');
+        selector.value='';selection.change();
+        if(!context.initialOptionsError&&!eligible.length)form.querySelector('#service-create-assignment-options-hint').textContent='No hay '+(type==='internal_driver'?'Choferes':'Colaboradores')+' habilitados con vehículo válido. Puedes crear sin asignar.';
+      };
+      for(const chip of chips)chip.onchange=()=>{if(chip.checked)renderType();};
+      renderType();
       if(context.initialOptionsError)form.querySelector('#service-create-assignment-options-hint').textContent='No se pudieron consultar conductores habilitados. Puedes crear sin asignar.';
-      else if(!context.links.length)form.querySelector('#service-create-assignment-options-hint').textContent='No hay conductores internos con un vehículo válido. Puedes crear sin asignar.';
+
       const recover=document.createElement('button');recover.type='button';recover.className='button button--secondary';recover.dataset.createRecover='';recover.textContent='Comprobar creaci\u00f3n anterior';recover.hidden=!serviceAdminCreationJournal(scope);form.append(recover);
       if(!recover.hidden){form.querySelector('[type=submit]').dataset.keepDisabled='true';form.querySelector('[type=submit]').disabled=true;form.querySelector('[data-service-admin-result]').textContent='Hay una creaci\u00f3n pendiente de confirmar. Comprueba su resultado antes de crear otra.';}
       recover.onclick=()=>{void serviceAdminSubmit(form,'create','',modal,true);};
@@ -6974,7 +6989,7 @@ function serviceAdminErrorMessage(error, {committed=false,loading=false}={}) {
   const code=String(error?.code||''),message=String(error?.message||'');
   if(error?.operation==='create'&&code==='22023')return 'Revisa los datos del servicio, el importe y la selección de conductor y vehículo. No se ha creado el servicio.';
   if(code==='23514') {
-    if(/Eligible internal driver and vehicle/i.test(message))return 'El conductor o el veh\u00edculo ya no est\u00e1 habilitado. Actualiza la selecci\u00f3n. No se ha creado el servicio.';
+    if(/Eligible (?:internal driver|driver type) and vehicle/i.test(message))return 'El conductor o el veh\u00edculo ya no est\u00e1 habilitado. Actualiza la selecci\u00f3n. No se ha creado el servicio.';
     if(/accepted assignment before confirmation/i.test(message))return 'No se ha podido guardar el cambio porque el estado de la asignación necesita actualizarse. No se han aplicado modificaciones.';
     if(/cannot be edited|cannot be rescheduled|does not allow/i.test(message))return 'El estado actual del servicio no permite este cambio. No se han aplicado modificaciones. Actualiza la lista y revisa el servicio.';
     return 'No se ha podido guardar el cambio porque no se cumplen las condiciones operativas del servicio o de su asignación. No se han aplicado modificaciones.';
