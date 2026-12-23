@@ -6458,7 +6458,7 @@ async function serviceAdminContext(action, serviceId) {
   const op = window.ElaraOperationalData;
   if (!SERVICE_ADMIN_RPCS[action]) throw new Error('Acción no autorizada.');
   if (!['administrativo','superadmin'].includes(window.ElaraAuth?.getActiveContext?.())) throw new Error('Se requiere contexto administrativo.');
-  await op.loadIdentity();
+  await op.loadIdentity(action==='create'?{tables:['persons','companies','customers','drivers','vehicles']}:undefined);
   const service = action === 'create' ? null : op.getCollection('services').find(r => r.id === serviceId);
   if (action !== 'create' && !service) throw new Error('Servicio no operativo o no accesible.');
   if (service && !['pending','confirmed'].includes(service.operational_status)) throw new Error('El estado remoto no permite esta acción administrativa.');
