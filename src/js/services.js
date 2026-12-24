@@ -5885,12 +5885,19 @@ async function loadOperationalServices(op, isCurrent, identityReady) {
   for(const route of routes.values())route.stops=op.orderedServiceStops(route.stops||[]);
   return routes;
   })();
-  const financesReady = Promise.all(operational.map(async row=>{
-    if(row.operational_status!=='completed')return row;
-    try{const c=await op.shareRead('financial-close-context',{serviceId:row.service_id},()=>window.ElaraFinancialClose.context(row.service_id));return {...row,financial_close:c.financial_close,
-      financial_close_label:c.financial_close==='pending'?'Cierre financiero pendiente':c.no_charge?'Sin importe a cobrar · resuelto':'Cierre financiero resuelto'};}
-    catch(_){return {...row,financial_close_label:'Revisión necesaria: lectura no disponible'};}
-  }));
+  const financesReady = (async()=>{
+    const completed=operational.filter(row=>row.operational_status==='completed');
+    if(!completed.length)return operational;
+    try{
+      const summaries=await op.readFinancialCloseSummaries(completed.map(row=>row.service_id));
+      return operational.map(row=>{
+        if(row.operational_status!=='completed')return row;
+        const c=summaries.get(row.service_id);
+        return {...row,financial_close:c.financial_close,
+          financial_close_label:c.financial_close==='pending'?'Cierre financiero pendiente':c.no_charge?'Sin importe a cobrar · resuelto':'Cierre financiero resuelto'};
+      });
+    }catch(_){return operational.map(row=>row.operational_status==='completed'?{...row,financial_close_label:'Revisión necesaria: lectura no disponible'}:row);}
+  })();
   const pricesReady=(async()=>{
     const records=[];
     try {for(let offset=0;offset<ids.length;offset+=100){

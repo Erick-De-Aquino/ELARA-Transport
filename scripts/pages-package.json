@@ -46,7 +46,6 @@
     "js/mock/admin-incidents.mock.js",
     "js/mock/collaborators.mock.js",
     "js/mock/customers.mock.js",
-    "js/mock/dashboard.mock.js",
     "js/mock/driver.mock.js",
     "js/mock/expenses.mock.js",
     "js/mock/finance.mock.js",

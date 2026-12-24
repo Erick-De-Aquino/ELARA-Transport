@@ -238,6 +238,25 @@ window.ElaraOperationalData = (() => {
     return collections;
   }
   const getCollection = (name) => (collections[name] || []).filter(isOperationalRecord);
+  function readFinancialCloseSummaries(serviceIds) {
+    const ids=[...new Set(serviceIds)].sort();
+    if(ids.some(id=>typeof id!=='string'||!/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(id)))return Promise.reject(new Error('Referencia de servicio no válida.'));
+    return shareRead('financial-close-summaries',{ids},async()=>{
+      const result=new Map();
+      if(!ids.length)return result;
+      await confirmOperationScope();
+      for(let offset=0;offset<ids.length;offset+=100){
+        const batch=ids.slice(offset,offset+100);
+        const {data,error}=await client().rpc('get_service_financial_close_summaries',{p_service_ids:batch});
+        if(error||data?.contract!=='0098'||!Array.isArray(data.items)||data.items.length!==batch.length)throw new Error('Resumen financiero no disponible.');
+        for(const row of data.items){
+          if(!batch.includes(row.service_id)||result.has(row.service_id)||!['pending','resolved'].includes(row.financial_close)||!Object.hasOwn(row,'no_charge')||![true,false,null].includes(row.no_charge))throw new Error('Resumen financiero incoherente.');
+          result.set(row.service_id,row);
+        }
+      }
+      return result;
+    });
+  }
   async function vehicleOccupancy(ids) {
     return shareRead('vehicle-occupancy', {ids}, async () => {
       const result = new Map();
@@ -588,7 +607,7 @@ window.ElaraOperationalData = (() => {
   }
   // Auth remains owned by auth.js; discard data when its caller ends a session.
   return Object.freeze({isQaRecord, isLegacyQaRecord, isOperationalRecord, indexRecords, reset,
-    readAll, readRpc, shareRead, loadIdentity, getCollection, customerProfileProjectionAvailable, blocked, unavailableView, show, fields, pageHeader, setPageHeader,
+    readAll, readRpc, shareRead, loadIdentity, getCollection, readFinancialCloseSummaries, customerProfileProjectionAvailable, blocked, unavailableView, show, fields, pageHeader, setPageHeader,
     serviceLocationText, orderedServiceStops, readServiceItineraries, vehicleOccupancy, servicePresentation, servicePresentationRows,
     related, serviceDetail, readDetail, checkDriverScope, personName, customerName, money, display, tableHtml});
 })();
