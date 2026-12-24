@@ -6418,7 +6418,7 @@ const serviceAdminEscape = value => String(value ?? '').replace(/[&<>"']/g,
 function serviceAdminActions(row) {
   const editable = ['pending', 'confirmed'].includes(row.operational_status);
   const button = (action, text) => `<button type="button" class="button button--secondary" data-service-admin-action="${action}" data-service-id="${serviceAdminEscape(row.service_id)}" ${editable ? '' : 'disabled'}>${text}</button>`;
-  return `<div class="modal__actions">${button('update','Editar fecha/notas')}${row.current_assignment_id?button('reassign','Reasignar conductor')+button('unassign','Desasignar conductor'):button('assign','Asignar conductor')}${button('cancel','Cancelar servicio')}
+  return `<div class="modal__actions">${button('update','Editar servicio')}${row.current_assignment_id?button('reassign','Reasignar conductor')+button('unassign','Desasignar conductor'):button('assign','Asignar conductor')}${button('cancel','Cancelar servicio')}
     ${row.operational_status==='completed'?`<button type="button" data-financial-kind="admin" data-financial-id="${serviceAdminEscape(row.service_id)}">Consultar / registrar cierre financiero</button>`:'<button type="button" disabled>Cobro no disponible</button>'}
     ${!['cancelled','no_show','not_performed'].includes(row.operational_status)?`<button type="button" data-financial-kind="pricing" data-financial-id="${serviceAdminEscape(row.service_id)}">Finalizar precio</button>`:''}
     <button type="button" disabled>Finalización: requiere flujo de conductor</button></div>`;
@@ -6527,7 +6527,9 @@ function serviceAdminArgs(action, values, context) {
       p_internal_notes: values.internalNotes === undefined ? null : String(values.internalNotes)};
     if(values.serviceDate!==undefined || values.editVersion){
       if(!values.editVersion || !values.requestKey)throw Error('Recarga el formulario antes de guardar.');
-      return {...args,p_request_id:values.requestKey,p_expected_version:values.editVersion,p_reason:optional('reason')};
+      return {...args,p_request_id:values.requestKey,p_expected_version:values.editVersion,p_reason:optional('reason'),
+        ...(values.conditionEdit?{p_origin:values.origin,p_destination:values.destination,p_stops:values.stops,
+          p_total:String(values.agreedTotal??'').trim()?window.ElaraServicePricing.total(String(values.agreedTotal).trim()):null}:{})};
     }
     return args;
   }
@@ -6565,7 +6567,7 @@ async function serviceAdminExecute(action, values, serviceId = '') {
         p_reason:String(values.reason||'').trim()||null,p_internal_priority_exception:values.priorityException===true};
     }else if(action==='unassign')throw Error('Actualiza y vuelve a abrir el formulario.');
     let response;
-    try { response = action==='create'&&values.initialAssignment ? await serviceAdminCreateAtomic(args,scope,client) : await window.ElaraSupabase.client.rpc(assignmentAction&&args.p_request_id?'admin_change_service_assignment':action==='update'&&args.p_request_id?'admin_edit_service_versioned':action==='create'&&args.p_agreed_total!==undefined?'admin_create_service_with_agreed_price':SERVICE_ADMIN_RPCS[action], args); }
+    try { response = action==='create'&&values.initialAssignment ? await serviceAdminCreateAtomic(args,scope,client) : await window.ElaraSupabase.client.rpc(assignmentAction&&args.p_request_id?'admin_change_service_assignment':action==='update'&&args.p_request_id?(args.p_origin?'admin_edit_service_conditions':'admin_edit_service_versioned'):action==='create'&&args.p_agreed_total!==undefined?'admin_create_service_with_agreed_price':SERVICE_ADMIN_RPCS[action], args); }
     catch (error) {
       const failure = new Error(error?.message || 'Transporte interrumpido.');
       failure.remoteCommitted = true;
@@ -6585,6 +6587,9 @@ async function serviceAdminExecute(action, values, serviceId = '') {
       const failure = new Error('Respuesta remota inesperada. Comprueba el listado antes de reintentar; la operación podría haberse confirmado.');
       failure.remoteCommitted = true;
       throw failure;
+    }
+    if(action==='update'&&values.conditionEdit&&(data?.contract!=='0103'||data.persisted!==true||data.request_key!==values.requestKey||!data.change_id||!data.version||!data.conditions)){
+      const failure=new Error('No se pudo confirmar la persistencia. Actualiza el servicio antes de repetir.');failure.remoteCommitted=true;throw failure;
     }
     if(action==='create'&&values.initialAssignment)serviceAdminCreationJournal(scope,null);
     return {assignmentStatus:created?.assignment_status,serviceId: created?.service_id || serviceId, humanCode: created?.human_code || context.service?.human_code,
@@ -6791,6 +6796,32 @@ function serviceAdminBindCreateWizard(form, context) {
   show(1);
 }
 
+
+// 0103 extends the existing administrative modal; data and totals come from its RPC.
+function serviceAdminConditionFields(context) {
+  const esc=serviceAdminEscape,c=context.editConditions,p=serviceAdminMadridParts(context.service.scheduled_start_at);
+  const location=(kind,name,label)=>{const row=c.route.find(r=>r.location_type===kind);return '<label class="field"><span>'+label+'</span><input name="'+name+'" value="'+esc(row?.address||row?.label||'')+'" maxlength="2000" required></label>';};
+  return '<section class="service-assignment__section"><h3 class="modal__section-title">'+esc(context.service.human_code||'Servicio')+' · Programación y trayecto</h3><div class="modal__grid">'+
+    '<label class="field"><span>Fecha · Europe/Madrid</span><input name="serviceDate" value="'+p.day+'/'+p.month+'/'+p.year+'" placeholder="DD/MM/AAAA" pattern="[0-9]{2}/[0-9]{2}/[0-9]{4}" maxlength="10" required></label>'+
+    '<label class="field"><span>Hora · Europe/Madrid</span><input name="serviceTime" value="'+p.hour+':'+p.minute+'" placeholder="HH:mm" pattern="(?:[01][0-9]|2[0-3]):[0-5][0-9]" maxlength="5" required></label></div>'+
+    location('origin','originAddress','Dirección de origen')+'<div data-edit-stops class="service-condition-stops"></div><button type="button" class="button button--secondary" data-edit-add-stop>Añadir parada</button>'+
+    location('destination','destinationAddress','Dirección de destino')+'</section><section class="service-assignment__section"><h3 class="modal__section-title">Precio previsto y notas</h3>'+
+    '<label class="field"><span>Precio previsto (€), IVA incluido</span><input name="agreedTotal" inputmode="decimal" value="'+esc(c.agreed_total??'')+'" maxlength="15" placeholder="Sin precio previsto"></label>'+
+    '<label class="field"><span>Notas del servicio</span><textarea name="notes" rows="2">'+esc(context.service.notes||'')+'</textarea></label>'+
+    '<label class="field"><span>Notas internas</span><textarea name="internalNotes" rows="2">'+esc(context.service.internal_notes||'')+'</textarea></label>'+
+    '<label class="field"><span>Motivo de modificación</span><textarea name="reason" rows="2" maxlength="2000"></textarea></label>'+
+    '<p class="modal__hint">Los cambios operativos o de precio con conductor asignado requieren motivo (10 caracteres) y una nueva aceptación. Las notas internas no renuevan la asignación.</p></section>';
+}
+function serviceAdminBindEditItinerary(form,conditions) {
+  const list=form.querySelector('[data-edit-stops]'),add=form.querySelector('[data-edit-add-stop]');
+  if(!list||!add||!conditions)return;
+  const renderRow=row=>{const node=document.createElement('div');node.className='service-condition-stop';node.dataset.editStop='';node.dataset.locationId=row.id||'';
+    node.innerHTML='<label class="field"><span>Parada intermedia</span><input maxlength="2000" required value="'+serviceAdminEscape(row.address||row.label||'')+'"></label><button type="button" class="button button--muted" aria-label="Eliminar parada">Eliminar</button>';
+    node.querySelector('button').onclick=()=>{node.remove();add.disabled=list.children.length>=20;add.focus();};list.append(node);add.disabled=list.children.length>=20;return node;};
+  for(const row of conditions.route.filter(r=>r.location_type==='stop'))renderRow(row);
+  add.onclick=()=>{if(list.children.length<20)renderRow({}).querySelector('input').focus();};
+}
+
 function serviceAdminFields(action, context) {
   const op = window.ElaraOperationalData, esc = serviceAdminEscape;
   const input = (name, label, type = 'text', value = '', required = false, disabled = false) =>
@@ -6805,6 +6836,7 @@ function serviceAdminFields(action, context) {
     input('destinationAddress','Dirección completa de destino','text','',true) + input('destination','Nombre del destino (opcional)') +
     area('notes','Observaciones del trayecto'),
     input('passenger','Nombre de pasajero') + input('phone','Teléfono de pasajero','tel'));
+  if (action === 'update' && context.editConditions) return serviceAdminConditionFields(context);
   if (action === 'update') {
     const locked = !context.editVersion && context.service.operational_status === 'confirmed' && context.assignments.some(r => r.assignment_status === 'accepted' && !r.ended_at);
     const p=serviceAdminMadridParts(context.service.scheduled_start_at);
@@ -6898,7 +6930,7 @@ async function serviceAdminOpen(action, serviceId = '') {
   const scope=operationalServiceScope(),client=window.ElaraSupabase?.client,route=window.location?.hash;
   const modal = document.getElementById(action === 'create' ? 'new-service-modal' : 'service-assignment-modal');
   const titleId = action === 'create' ? 'new-service-modal-title' : 'service-assignment-title';
-  const titles = {create:'Nuevo servicio',update:'Editar fecha y notas',assign:'Asignar servicio',reassign:'Reasignar servicio',unassign:'Desasignar conductor',cancel:'Confirmar cancelación'};
+  const titles = {create:'Nuevo servicio',update:'Editar servicio',assign:'Asignar servicio',reassign:'Reasignar servicio',unassign:'Desasignar conductor',cancel:'Confirmar cancelación'};
   if (!modal || !titles[action]) return;
   serviceAdminAssignmentCleanup?.();
   modal.toggleAttribute('data-assignment-presentation',['assign','reassign','unassign','update'].includes(action));
@@ -6911,8 +6943,9 @@ async function serviceAdminOpen(action, serviceId = '') {
   try {
     const context = await serviceAdminContext(action,serviceId);
     if(['update','assign','reassign','unassign'].includes(action)){
-      const {data,error}=await window.ElaraSupabase.client.rpc('get_service_edit_context',{p_service_id:serviceId});
+      const {data,error}=await window.ElaraSupabase.client.rpc(action==='update'?'get_scheduled_service_edit_context':'get_service_edit_context',{p_service_id:serviceId});
       if(error||!data?.version)throw Error('No se pudo consultar la versión vigente del servicio. No se guardarán cambios.');
+      if(action==='update'){if(data.contract!=='0103'||!Array.isArray(data.conditions?.route))throw Error('Contrato de edición no disponible.');context.editConditions=data.conditions;}
       context.editVersion=data.version;context.currentAssignmentId=data.assignment_id;context.currentAssignmentStatus=data.assignment_status;
       // The form must show the exact snapshot protected by its version.
       context.service={...context.service,scheduled_start_at:data.scheduled_start_at,notes:data.notes,internal_notes:data.internal_notes};
@@ -6933,6 +6966,8 @@ async function serviceAdminOpen(action, serviceId = '') {
     if(action==='update') {
       form.classList.add('service-assignment');
       form.dataset.editVersion=context.editVersion;
+      form._conditionSnapshot=context.editConditions;
+      serviceAdminBindEditItinerary(form,context.editConditions);
       form.dataset.requestKey=serviceAdminRequestKey();
       const buttons=form.querySelector('.modal__actions');
       buttons.innerHTML='<button type="button" class="button button--muted" data-service-admin-close>Cancelar</button><button type="submit" class="button button--primary">Guardar cambios</button>';
@@ -7016,6 +7051,14 @@ async function serviceAdminSubmit(form, action, serviceId, modal, recovering=fal
   serviceAdminSubmitting = true;
   const values = Object.fromEntries(new FormData(form));
   if(['update','assign','reassign','unassign'].includes(action)){values.editVersion=form.dataset.editVersion;values.requestKey=form.dataset.requestKey;}
+  if(action==='update'&&form._conditionSnapshot){
+    values.conditionEdit=true;
+    const point=(row,input)=>{const address=input.trim();return {id:row.id,label:address===row.address?row.label:address,address};};
+    const route=form._conditionSnapshot.route;
+    values.origin=point(route.find(r=>r.location_type==='origin'),values.originAddress);
+    values.destination=point(route.find(r=>r.location_type==='destination'),values.destinationAddress);
+    values.stops=[...form.querySelectorAll('[data-edit-stop]')].map(row=>{const old=route.find(r=>r.id===row.dataset.locationId)||{id:null,label:'',address:''};return point(old,row.querySelector('input').value);});
+  }
   if(action==='create'){values.initialAssignment=true;values.requestKey=form.dataset.requestKey;values.stops=[...form.querySelectorAll('[data-create-stop]')].map(row=>({address:row.querySelector('[data-stop-address]').value,label:row.querySelector('[data-stop-label]').value}));}
   values.priorityException = form.elements.priorityException?.checked === true;
   const result = form.querySelector('[data-service-admin-result]');

@@ -1493,3 +1493,11 @@
 #driver-real-route-editor details li {
   overflow-wrap: anywhere;
 }
+
+/* 0103: reuse existing modal controls; flexible itinerary rows. */
+.service-condition-stops {display:grid;gap:12px;min-width:0;}
+.service-condition-stop {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:8px;min-width:0;}
+#service-admin-form .service-condition-stop > button {width:auto;min-width:0;align-self:end;}
+.service-condition-stop .field {flex:1;min-width:0;}
+.service-condition-stop input {width:100%;min-width:0;}
+#driver-real-route-editor textarea {max-width:100%;width:100%;}

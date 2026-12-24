@@ -7800,6 +7800,7 @@ function setDriverServiceIncidentSubmitDisabled(disabled, label = "Registrar inc
 function applyPersistedDriverRoute(result) {
   const service = driverServices.find(row => row.centralServiceId === result.service_id);
   if (service) {
+    if(result.contract==='0103'&&result.agreed_total!=null)service.plannedPrice={...(service.plannedPrice||{}),totalAmount:result.agreed_total,currencyCode:'EUR',notEstablished:false};
     service.destination = result.route.find(row => row.location_type === 'destination')?.label || service.destination;
     service.stops = result.route.filter(row => row.location_type === 'stop').map(row => row.label);
   }
