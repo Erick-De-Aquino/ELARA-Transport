@@ -1478,3 +1478,18 @@
  .monthly-dialog .monthly-snapshot { max-width:100%; font-size:11px; }
  .monthly-row .monthly-actions .button { min-height:44px; }
 }
+#driver-real-route-editor:not([hidden]) {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+
+#driver-real-route-editor .field,
+#driver-real-route-editor input {
+  min-width: 0;
+  width: 100%;
+}
+
+#driver-real-route-editor details li {
+  overflow-wrap: anywhere;
+}

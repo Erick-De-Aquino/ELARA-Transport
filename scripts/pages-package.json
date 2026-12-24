@@ -37,6 +37,7 @@
     "js/customers.js",
     "js/dashboard.js",
     "js/driver.js",
+    "js/driver-route.js",
     "js/expenses-core.js",
     "js/expenses.js",
     "js/financial-close.js",

@@ -6656,7 +6656,7 @@ function getRealActiveServiceState(service) {
       stage: "EN RUTA A RECOGIDA",
       nextPoint: service.origin,
       canEditPickup: false,
-      action: "",
+      action: "route-change",
       showCardStage: true,
       sliderText: "Deslizar al llegar",
       sliderTone: "arrive",
@@ -6666,7 +6666,7 @@ function getRealActiveServiceState(service) {
       stage: "ESPERANDO PASAJERO",
       nextPoint: service.origin,
       canEditPickup: false,
-      action: "",
+      action: "route-change",
       showCardStage: false,
       sliderText: "Deslizar para iniciar",
       sliderTone: "start",
@@ -6676,7 +6676,7 @@ function getRealActiveServiceState(service) {
       stage: "EN RUTA A DESTINO",
       nextPoint: service.destination,
       canEditPickup: false,
-      action: "",
+      action: "route-change",
       showCardStage: true,
       sliderText: "Deslizar al llegar",
       sliderTone: "arrive",
@@ -6686,7 +6686,7 @@ function getRealActiveServiceState(service) {
       stage: "EN DESTINO",
       nextPoint: service.destination,
       canEditPickup: false,
-      action: "",
+      action: "route-change",
       showCardStage: true,
       sliderText: "Desliza para finalizar",
       sliderTone: "finish",
@@ -7797,9 +7797,30 @@ function setDriverServiceIncidentSubmitDisabled(disabled, label = "Registrar inc
   submit.textContent = label;
 }
 
+function applyPersistedDriverRoute(result) {
+  const service = driverServices.find(row => row.centralServiceId === result.service_id);
+  if (service) {
+    service.destination = result.route.find(row => row.location_type === 'destination')?.label || service.destination;
+    service.stops = result.route.filter(row => row.location_type === 'stop').map(row => row.label);
+  }
+  driverServicesLoadState.status = 'idle';
+  driverServicesLoadState.services = [];
+  window.dispatchEvent(new CustomEvent('elara:services-updated', {detail:{source:'driver-route',serviceId:result.service_id}}));
+  renderDriverServices();
+}
+
 function openRouteChange(serviceId) {
   const service = getServiceById(serviceId);
   const form = getElement("driver-route-change-form");
+
+  if (service?.isRealDriverService) {
+    selectedServiceId = serviceId;
+    if (window.ElaraDriverRoute) return window.ElaraDriverRoute.open(service.centralServiceId, service.assignmentId);
+    window.ElaraNotifications.showToast("El editor de trayecto no está disponible. Actualiza la página.", "error");
+    return;
+  }
+
+  window.ElaraDriverRoute?.close();
 
   if (!service || !form) {
     return;
@@ -7820,6 +7841,7 @@ function openRouteChange(serviceId) {
 }
 
 function handleRouteChangeClick(event) {
+  if (window.ElaraDriverRoute?.active()) return window.ElaraDriverRoute.handleClick(event);
   const removeButton = event.target.closest("[data-driver-remove-stop]");
 
   if (!removeButton) {
@@ -7844,6 +7866,9 @@ function handleRouteChangeClick(event) {
 
 function saveRouteChange(event) {
   event.preventDefault();
+
+  if (window.ElaraDriverRoute?.active()) return window.ElaraDriverRoute.save(event);
+  if (getServiceById(selectedServiceId)?.isRealDriverService) return;
 
   const service = getServiceById(selectedServiceId);
   const draft = service ? ensureRouteChangeDraft(service) : null;
@@ -7972,6 +7997,7 @@ function applyRouteChangeDraft(service, draft) {
 }
 
 function discardRouteChangeDraft() {
+  window.ElaraDriverRoute?.close();
   routeChangeDraft = null;
 }
 
@@ -11133,6 +11159,8 @@ async function refreshDriverFinancialClose({ finance = false } = {}) {
 }
 
 window.ElaraDriver = {
+  routeViewKey: () => driverViewRevision,
+  routeSaved: applyPersistedDriverRoute,
   financialServiceIdentity: id => {const s=driverServices.find(service=>service.centralServiceId===id);return s?{number:s.humanCode||s.id,customer:s.customerName}:null;},
   refreshFinancialClose: refreshDriverFinancialClose,
   initDriver,
