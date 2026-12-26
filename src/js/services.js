@@ -5980,10 +5980,10 @@ function renderOperationalServiceCards(rows) {
       <time class="operation-card__time operation-card__payment operation-card__payment--financial"><strong>${esc(s.code)}</strong><small>${esc(s.date)}</small></time>
       <span class="operation-card__type">${esc(s.type)}</span><strong class="operation-card__client">${esc(s.customer)}</strong>
       <p class="operation-card__route">${esc(s.origin)} → ${esc(s.destination)}${s.stops?.length?` <span class="operation-card__stops">(+${s.stops.length} paradas)</span>`:""}</p>
-      <div class="operation-card__collaborator operation-card__payment operation-card__payment--financial"><strong>Estado: ${esc(s.state)}</strong>${s.action?`<small>${esc(s.action)}</small>`:''}<small>Asignación: ${esc(s.assignment)}</small><small>${esc(s.driver)}</small><small>${esc(s.vehicle)}</small></div>
+      <div class="operation-card__collaborator operation-card__payment operation-card__payment--financial"><strong>Estado: ${esc(s.state)}</strong>${serviceNeedsAdministrativeResolution(row)?'<small class="service-resolution-notice">Pendiente de resoluci?n administrativa</small>':''}${s.action?`<small>${esc(s.action)}</small>`:''}<small>Asignación: ${esc(s.assignment)}</small><small>${esc(s.driver)}</small><small>${esc(s.vehicle)}</small></div>
       <div class="operation-card__payment operation-card__payment--financial"><strong title="${esc(s.priceHint)}">${esc(s.price)}</strong>${s.paid!==null?`<small>Pagado: ${esc(s.paid)}</small><small>Pendiente: ${esc(s.pending)}</small>`:''}${row.operational_status==='completed'?`<small>${esc(s.close)}</small>`:''}${s.priceHint.startsWith('Referencia')?`<small>${esc(s.priceHint)}</small>`:''}${s.receivable?`<small>${esc(s.receivable)}</small>`:''}</div>
       <div class="operation-card__actions"><button type="button" class="button button--compact button--muted" data-operational-detail="${index}">Ver</button>
-        ${editable?`<button type="button" class="button button--compact" data-service-admin-action="${action}" data-service-id="${esc(s.id)}">${action==='assign'?'Asignar':'Reasignar'}</button>`:''}
+        ${serviceNeedsAdministrativeResolution(row)?`<button type="button" class="button button--compact" data-service-admin-action="resolve-overdue" data-service-id="${esc(s.id)}">Resolver</button>`:''}${editable?`<button type="button" class="button button--compact" data-service-admin-action="${action}" data-service-id="${esc(s.id)}">${action==='assign'?'Asignar':'Reasignar'}</button>`:''}
         ${row.operational_status==='completed'?`<button type="button" class="button button--compact" data-financial-kind="admin" data-financial-id="${esc(s.id)}">Revisar cierre</button>`:''}</div>
     </article>`;
   }).join('');
@@ -6172,6 +6172,7 @@ function closeOperationalServiceDetail({reason='close'}={}) {
     button.disabled=true;delete button.dataset.financialKind;delete button.dataset.financialId;
   }
   for(const id of ['service-detail-edit','service-detail-assign','service-detail-reassign','service-detail-unassign','service-detail-cancel-service'])document.getElementById(id).hidden=true;
+  modal.querySelector('[data-service-overdue-resolve]')?.remove();
   document.getElementById('summary-service-payment-history').textContent='No consultado.';
   document.getElementById('service-operational-history').open=false;
   const history=document.getElementById('service-operational-history-content');
@@ -6200,7 +6201,7 @@ function bindOperationalServiceDetail() {
     }
     const button=event.target.closest('button');if(!button||button.disabled)return;
     if(button.hasAttribute('data-service-history-retry')){void loadOperationalServiceHistory(state);return;}
-    const actions={'service-detail-edit':'update','service-detail-assign':'assign','service-detail-reassign':'reassign','service-detail-unassign':'unassign','service-detail-cancel-service':'cancel'};
+    const actions={'service-detail-edit':'update','service-detail-assign':'assign','service-detail-reassign':'reassign','service-detail-unassign':'unassign','service-detail-cancel-service':'cancel','service-detail-resolve':'resolve-overdue'};
     if(actions[button.id]){const id=state.id;closeOperationalServiceDetail({reason:'handoff'});void window.ElaraServiceAdmin.open(actions[button.id],id);}
     // Financial buttons deliberately bubble to the existing 0050 delegated listener.
     if(button.dataset.financialKind==='pricing'&&window.ElaraServicePricing){
@@ -6305,6 +6306,9 @@ async function openOperationalServiceDetail(id,isCurrent=()=>true,viewId='servic
       document.getElementById('summary-service-'+kind+'-address').closest('.modal__field').hidden=Boolean(location&&String(location.label||'').trim().toLocaleLowerCase()===String(location.address||'').trim().toLocaleLowerCase());
     }
     const editable=['pending','confirmed'].includes(service.operational_status);
+    if(serviceNeedsAdministrativeResolution(service)){
+      const resolve=document.createElement('button');resolve.type='button';resolve.id='service-detail-resolve';resolve.dataset.serviceOverdueResolve='';resolve.className='button button--secondary';resolve.textContent='Resolver servicio vencido';document.getElementById('service-detail-view-actions').append(resolve);
+    }
     for(const key of ['service-detail-edit','service-detail-assign','service-detail-reassign','service-detail-unassign','service-detail-cancel-service']){
       const button=document.getElementById(key);button.hidden=!editable;button.disabled=!editable;button.title=editable?'':'El estado operativo no permite esta acción';
     }
@@ -6924,6 +6928,7 @@ function serviceAdminBindAssignmentPresentation(modal) {
 }
 
 async function serviceAdminOpen(action, serviceId = '') {
+  if(action==='resolve-overdue')return serviceAdminOpenOverdueResolution(serviceId);
   if (serviceAdminBusy || serviceAdminSubmitting) return;
   if(document.querySelector('#service-admin-form[data-customer-flow]'))return;
   const ticket = ++serviceAdminDialogRequest;
@@ -7095,4 +7100,76 @@ async function serviceAdminSubmit(form, action, serviceId, modal, recovering=fal
 }
 
 window.ElaraServiceAdmin = Object.freeze({buildArgs:serviceAdminArgs, execute:serviceAdminExecute,
-  actions:serviceAdminActions, fields:serviceAdminFields, open:(action,id)=>serviceAdminOpen(action,id)});
+  actions:serviceAdminActions, fields:serviceAdminFields, needsResolution:serviceNeedsAdministrativeResolution,open:(action,id)=>serviceAdminOpen(action,id)});
+
+// Derived notice only. Backend rechecks state, time, identity and economics under locks.
+function serviceNeedsAdministrativeResolution(row,now=Date.now()) {
+  const at=Date.parse(row?.scheduled_start_at);
+  return ['pending','confirmed'].includes(row?.operational_status)&&Number.isFinite(at)&&at<Number(now)&&!row.started_at&&!row.resolution_id;
+}
+function serviceOverdueResolutionFields(c) {
+  const esc=serviceAdminEscape,p=serviceAdminMadridParts(c.service.scheduled_start_at),day=`${p.year}-${p.month}-${p.day}`;
+  const field=(name,label,type,value='',extra='')=>`<label class="modal__field">${label}<input name="${name}" type="${type}" value="${esc(value)}" ${extra}></label>`;
+  const precision=(name,label)=>`<label class="modal__field">${label}<select name="${name}" required><option value="">Confirmar precisión</option><option value="real">Confirmada</option><option value="estimated">Estimada</option></select></label>`;
+  return `<div class="service-resolution-summary"><strong>${esc(c.service.human_code)}</strong><span>${esc(c.customer?.name||'Cliente no disponible')}</span><span>${esc(c.driver?.name||'Sin conductor acreditado')} · ${esc(c.vehicle?.plate||'Sin vehículo')}</span><span>Programación original: ${esc(serviceAdminSummarySchedule(c.service.scheduled_start_at))}</span><ol>${c.route.map(x=>`<li>${esc(x.address||x.label)}</li>`).join('')}</ol><span>Precio previsto: ${esc(c.planned_total??'No registrado')} € · IVA incluido</span></div>
+  ${c.blocker?`<p role="alert">${esc(c.blocker)}</p>`:''}
+  <label class="modal__field">Resolución<select name="outcome"><option value="performed" ${c.capabilities.performed?'':'disabled'}>Se realizó</option><option value="not_performed" ${c.capabilities.performed?'':'selected'}>No se realizó</option></select></label>
+  ${c.execution_blocker?`<p>${esc(c.execution_blocker)}</p>`:''}
+  <div data-resolution-performance class="service-resolution-grid">
+  ${field('serviceDate','Fecha de prestación (Europe/Madrid)','date',day,'required')}
+  ${field('startTime','Hora de inicio','time',`${p.hour}:${p.minute}`,'required')}${precision('startPrecision','Precisión del inicio')}
+  ${field('finishDate','Fecha de finalización','date',day,'required')}${field('finishTime','Hora de finalización','time','','required')}${precision('finishPrecision','Precisión del fin')}
+  ${field('stopCount','Paradas intermedias realizadas','number',c.route.filter(x=>x.location_type==='stop').length,'required min="0" max="100" step="1"')}
+  ${field('total','Precio definitivo · IVA incluido (€)','number',c.planned_total??'','required min="0" step="0.01"')}
+  ${field('received','Efectivo ya recibido (€)','number','','required min="0" step="0.01"')}
+  <label class="modal__field">Custodio real del efectivo<select name="custody"><option value="">Selecciona únicamente si hubo efectivo</option>${c.custodians.map(x=>`<option value="${esc(x.account_id)}">${esc(x.name)}</option>`).join('')}</select></label>
+  <label class="modal__field">Justificación de horarios estimados<textarea name="estimateReason" maxlength="2000"></textarea></label>
+  <label class="modal__field"><input type="checkbox" name="ordinary" required>Confirmo transporte ordinario sin anticipos previos.</label></div>
+  <label class="modal__field" data-resolution-not-performed hidden>Estado final<select name="finalState"><option value="not_performed">No realizado</option><option value="no_show">No presentado</option><option value="cancelled">Cancelado</option></select></label>
+  <label class="modal__field">Justificación de regularización<textarea name="reason" minlength="10" maxlength="2000" required></textarea></label>
+  <label class="modal__field"><input name="confirmed" type="checkbox" required>Confirmo los hechos, horarios, importes y custodia declarados. La programación original se conserva.</label>
+  <p data-resolution-result role="status" aria-live="polite"></p><div class="modal__actions"><button type="button" class="button button--muted" data-service-admin-close>Cancelar</button><button type="submit" class="button button--primary" ${c.capabilities.not_performed?'':'disabled'}>Confirmar resolución</button></div>`;
+}
+function serviceOverdueResolutionPayload(form) {
+  const f=new FormData(form),reason=String(f.get('reason')||'').trim();
+  if(reason.length<10||!f.get('confirmed'))throw Error('Confirma los hechos e introduce un motivo de al menos 10 caracteres.');
+  if(f.get('outcome')!=='performed')return {outcome:f.get('finalState'),reason,confirmed:true};
+  const received=String(f.get('received')||''),total=String(f.get('total')||''),custody=f.get('custody')||null;
+  if(!/^\d+(?:\.\d{1,2})?$/.test(total)||!/^\d+(?:\.\d{1,2})?$/.test(received))throw Error('Introduce importes en euros con un máximo de dos decimales.');
+  if(Number(received)>Number(total)||Number(received)>0&&!custody||Number(received)===0&&custody)throw Error('Revisa el importe cobrado y selecciona su custodio solo si existe efectivo.');
+  const start=f.get('startPrecision'),finish=f.get('finishPrecision'),estimate=String(f.get('estimateReason')||'').trim(),stops=String(f.get('stopCount')||'');
+  if(!['real','estimated'].includes(start)||!['real','estimated'].includes(finish)||!/^\d+$/.test(stops)||Number(stops)>100||!f.get('ordinary'))throw Error('Completa precisión, paradas y confirmación fiscal.');
+  if([start,finish].includes('estimated')&&estimate.length<10)throw Error('Justifica los horarios estimados.');
+  const started=serviceAdminMadridInstant(f.get('serviceDate'),f.get('startTime')),ended=serviceAdminMadridInstant(f.get('finishDate'),f.get('finishTime'));
+  if(Date.parse(started)>Date.parse(ended)||Date.parse(ended)>Date.now())throw Error('El fin debe ser posterior al inicio y no puede estar en el futuro.');
+  return {outcome:'performed',reason,service_date:f.get('serviceDate'),started_at:started,finished_at:ended,start_estimated:start==='estimated',finish_estimated:finish==='estimated',estimate_reason:estimate,stop_count:Number(stops),total,received,custody_account_id:custody,ordinary_no_advance:true,confirmed:true};
+}
+async function serviceAdminOpenOverdueResolution(id) {
+  if(serviceAdminBusy||serviceAdminSubmitting||!['administrativo','superadmin'].includes(window.ElaraAuth?.getActiveContext?.()))return;
+  const ticket=++serviceAdminDialogRequest,scope=operationalServiceScope(),client=window.ElaraSupabase?.client,route=window.location?.hash,modal=document.getElementById('service-assignment-modal');
+  if(!modal||!client)return;
+  const valid=()=>ticket===serviceAdminDialogRequest&&!modal.hidden&&scope===operationalServiceScope()&&client===window.ElaraSupabase?.client&&route===window.location?.hash;
+  serviceAdminAssignmentCleanup?.();modal.removeAttribute('data-assignment-presentation');modal.hidden=false;
+  modal.innerHTML='<section class="modal modal--summary service-resolution-modal"><header class="modal__header"><h2 id="service-assignment-title">Resolver servicio vencido</h2><button type="button" class="button button--muted" data-service-admin-close>Cerrar</button></header><div class="modal__body" role="status">Consultando servicio y economía…</div></section>';
+  modal.onclick=e=>{if(e.target.closest('[data-service-admin-close]')&&!serviceAdminSubmitting){++serviceAdminDialogRequest;modal.hidden=true;}};
+  try{
+    const {data:c,error}=await client.rpc('get_overdue_service_resolution_context',{p_service_id:id});if(!valid())return;
+    if(error||c?.contract!=='0104'||c.service?.id!==id||!c.version||!Array.isArray(c.route)||!Array.isArray(c.custodians))throw Error('No se pudo consultar el contrato de resolución.');
+    const body=modal.querySelector('.modal__body');body.removeAttribute('role');
+    if(c.resolution){body.textContent='Este servicio ya fue resuelto. Actualiza el listado para consultar su cierre.';return;}
+    body.innerHTML='<form class="service-resolution-form">'+serviceOverdueResolutionFields(c)+'</form>';const form=body.querySelector('form');let pending=null;
+    const sync=()=>{const performed=form.elements.outcome.value==='performed',cash=Number(form.elements.received.value)>0;form.querySelector('[data-resolution-performance]').hidden=!performed;form.querySelector('[data-resolution-not-performed]').hidden=performed;for(const e of form.querySelectorAll('[data-resolution-performance] input,[data-resolution-performance] select,[data-resolution-performance] textarea'))e.disabled=!performed;form.elements.custody.required=performed&&cash;if(!cash)form.elements.custody.value='';};form.oninput=sync;form.onchange=sync;sync();
+    form.onsubmit=async e=>{e.preventDefault();if(serviceAdminSubmitting||!valid())return;const status=form.querySelector('[data-resolution-result]');
+      try{pending ||= {p_request_key:serviceAdminRequestKey(),p_service_id:id,p_expected_version:c.version,p_resolution:serviceOverdueResolutionPayload(form)};}catch(error){status.textContent=error.message;return;}
+      serviceAdminSubmitting=true;form.setAttribute('aria-busy','true');for(const el of form.elements)el.disabled=true;status.textContent='Registrando y verificando la resolución…';
+      try{const r=await client.rpc('resolve_overdue_service',pending);if(!valid())return;
+        if(r.error){const messages={'40001':'El servicio cambió. Cierra y vuelve a abrir el formulario para revisar su versión.','42501':'Los permisos actuales no permiten esta resolución.','28000':'La sesión ya no autoriza esta operación.','22023':'El backend rechazó las fechas, importes o datos declarados. Revisa el formulario.','23514':'El servicio necesita conciliación o su estado ya no permite esta resolución.','23505':'Existe un conflicto con la identificación de esta operación. Consulta su estado.'};if(messages[r.error.code]){const e=Error(messages[r.error.code]+' No se ha aplicado esta solicitud.');e.rejected=true;throw e;}}
+        if(r.error||r.data?.contract!=='0104'||r.data.persisted!==true||r.data.service_id!==id||r.data.request_key!==pending.p_request_key||r.data.outcome!==pending.p_resolution.outcome)throw Error('La resolución no está confirmada. Reintenta para comprobar la misma operación; no se registrará dos veces.');
+        status.textContent='Resolución confirmada por el backend.';window.dispatchEvent(new window.CustomEvent('elara:service-admin-confirmed'));window.ElaraOperationalData?.invalidate?.();
+        if(!document.getElementById('servicios')?.hidden)await showOperationalServices();
+        window.ElaraNotifications?.showToast('Resolución administrativa registrada.','success');modal.hidden=true;
+      }catch(error){if(valid()){status.textContent=error.message;status.setAttribute('role','alert');const retry=form.querySelector('[type=submit]');retry.disabled=Boolean(error.rejected);retry.textContent=error.rejected?'Solicitud rechazada':'Comprobar la misma resolución';if(error.rejected){const refresh=document.createElement('button');refresh.type='button';refresh.className='button button--secondary';refresh.textContent='Actualizar formulario';refresh.onclick=()=>serviceAdminOpenOverdueResolution(id);form.querySelector('.modal__actions').append(refresh);}}}
+      finally{serviceAdminSubmitting=false;form.removeAttribute('aria-busy');}
+    };
+  }catch(error){if(valid()){modal.querySelector('.modal__body').textContent=error.message;modal.querySelector('.modal__body').setAttribute('role','alert');}}
+}

@@ -1501,3 +1501,16 @@
 .service-condition-stop .field {flex:1;min-width:0;}
 .service-condition-stop input {width:100%;min-width:0;}
 #driver-real-route-editor textarea {max-width:100%;width:100%;}
+
+/* Administrative resolution shares the existing service modal. */
+.service-resolution-form,.service-resolution-summary {display:grid;gap:12px;min-width:0;}
+.service-resolution-summary {padding:12px;border:1px solid var(--border-color,#d7dde4);border-radius:8px;overflow-wrap:anywhere;}
+.service-resolution-summary ol {margin:0;padding-left:20px;}
+.service-resolution-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;min-width:0;}
+.service-resolution-form .modal__field {display:grid;gap:6px;min-width:0;}
+.service-resolution-form input,.service-resolution-form select,.service-resolution-form textarea {max-width:100%;width:100%;box-sizing:border-box;min-width:0;}
+.service-resolution-form input[type=checkbox] {width:auto;justify-self:start;}
+.service-resolution-notice {color:var(--color-warning,#a56100);overflow-wrap:anywhere;}
+.service-resolution-modal .modal__header > button {width:auto;flex:0 0 auto;}
+.service-resolution-grid[hidden] {display:none;}
+@media(max-width:600px){.service-resolution-grid {grid-template-columns:minmax(0,1fr);}.service-resolution-form .modal__actions {flex-wrap:wrap;}}

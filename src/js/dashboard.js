@@ -2101,6 +2101,7 @@ function bindOperationalDashboard() {
   });
   document.getElementById('dashboard').addEventListener('click',event=>{
     const button = event.target.closest('[data-dashboard-operational-action]');
+    if(allowed()&&button?.dataset.dashboardOperationalAction==='resolve-overdue'){window.ElaraServiceAdmin?.open('resolve-overdue',button.dataset.serviceId);return;}
     if (!button || !allowed()) return;
     if (button.dataset.dashboardOperationalAction==='all') window.ElaraRouter.navigateTo('servicios');
     else void window.ElaraServices.openOperationalDetail(button.dataset.serviceId,{viewId:'dashboard',isCurrent:allowed});
@@ -2209,7 +2210,7 @@ function operationalDashboardAlerts(rows, now=new Date()) {
     const time=Date.parse(row.scheduled_start_at);
     if(!Number.isFinite(time)||time>end) continue;
     const add=(kind,title,level)=>result.push({row,kind,title,level,time});
-    if(time<start) add('not_started','Hora prevista superada; servicio sin iniciar','critical');
+    if(time<start) add('not_started','Pendiente de resoluci?n administrativa','critical');
     if(!row.current_assignment_id && time>=start) add('unassigned','Servicio próximo sin asignación actual','medium');
     if(row.current_assignment_id && row.assignment_status==='pending_acceptance') add('acceptance','Asignación pendiente de aceptación','medium');
     const state=window.ElaraOperationalData.servicePresentation(row);
@@ -2237,7 +2238,7 @@ async function loadOperationalDashboardPanels(rows,isCurrent) {
   const state={valid,rows:[],categories:[],users:[],selected:null};operationalIncidentState=state;
   const alerts=operationalDashboardAlerts(rows.filter(r=>op.isOperationalRecord(r)));
   const count=document.getElementById('alerts-count');count.textContent=String(alerts.length);count.setAttribute('aria-label',`${alerts.length} alertas operativas`);
-  document.getElementById('alerts-list').innerHTML=alerts.map(a=>`<section class="alert-item alert-item--${a.level}"><div class="alert-item__marker" aria-hidden="true"></div><div class="alert-item__content"><span class="alert-item__level">${a.level==='critical'?'Revisar':'Atención'}</span><h3>${html(a.title)}</h3><p>${html(a.row.human_code)} · ${html(operationalDashboardWhen(a.row.scheduled_start_at))}</p></div><button class="button button--compact" type="button" data-dashboard-operational-action="service" data-service-id="${html(a.row.service_id)}">Ver servicio</button></section>`).join('');
+  document.getElementById('alerts-list').innerHTML=alerts.map(a=>`<section class="alert-item alert-item--${a.level}"><div class="alert-item__marker" aria-hidden="true"></div><div class="alert-item__content"><span class="alert-item__level">${a.level==='critical'?'Revisar':'Atención'}</span><h3>${html(a.title)}</h3><p>${html(a.row.human_code)} · ${html(operationalDashboardWhen(a.row.scheduled_start_at))}</p></div><button class="button button--compact" type="button" data-dashboard-operational-action="${a.kind==='not_started'?'resolve-overdue':'service'}" data-service-id="${html(a.row.service_id)}">${a.kind==='not_started'?'Resolver':'Ver servicio'}</button></section>`).join('');
   if(!alerts.length)operationalDashboardMessage('alerts-list','Sin alertas operativas en el horizonte de 24 horas.');
   document.getElementById('recent-activity-heading').textContent='Actividad de servicios';
   const incidents=Promise.all([op.readAll('incidents'),op.readAll('incident_categories')]).then(async([records,categories])=>{
