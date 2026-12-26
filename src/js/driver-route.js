@@ -22,7 +22,7 @@
   function busy(s,value){
     if(!valid(s))return;
     s.busy=value;
-    for(const input of element('driver-real-route-editor').querySelectorAll('input,textarea,button'))input.disabled=value||!!s.pending;
+    for(const input of element('driver-real-route-editor').querySelectorAll('input,textarea,button'))input.disabled=value||!!s.pending||input.hasAttribute('data-itinerary-locked');
     const submit=element('driver-route-change-form').querySelector('[type=submit]');
     submit.disabled=value||(!s.context?.can_edit&&!s.pending);submit.textContent=value?'Guardando…':s.pending?'Consultar / reintentar guardado':'Guardar cambio';
   }
@@ -40,7 +40,7 @@
       <label class="field"><span>Origen · no editable</span><input value="${escape(text(origin))}" readonly aria-readonly="true"></label>
       <label class="field"><span>Destino final</span><input data-real-route-destination value="${escape(text(s.destination))}" maxlength="2000" required></label>
       <div class="driver-route-change-itinerary"><ol>${s.stops.map((stop,index)=>`
-        <li class="driver-route-change-step"><span>${index+1}</span><label class="field"><span>Parada ${index+1}</span><input data-real-route-stop="${index}" value="${escape(text(stop))}" maxlength="2000" required></label><button type="button" class="driver-route-change-remove" data-real-route-remove="${index}" aria-label="Eliminar parada ${index+1}">×</button></li>`).join('')}</ol></div>
+        <li class="driver-route-change-step"><span>${index+1}</span><label class="field"><span>Parada ${index+1}</span><input data-real-route-stop="${index}" value="${escape(text(stop))}" maxlength="2000" ${stop.locked?'readonly aria-readonly="true"':''} required></label><span>${stop.progress==='completed'?'Realizada':stop.progress==='waiting'?'Esperando pasajero':'Pendiente'}</span><button type="button" ${stop.locked?'disabled data-itinerary-locked':''} data-real-route-up="${index}" aria-label="Subir parada ${index+1}">&uarr;</button><button type="button" ${stop.locked?'disabled data-itinerary-locked':''} data-real-route-down="${index}" aria-label="Bajar parada ${index+1}">&darr;</button><button type="button" ${stop.locked?'disabled data-itinerary-locked':''} class="driver-route-change-remove" data-real-route-remove="${index}" aria-label="Eliminar parada ${index+1}">×</button></li>`).join('')}</ol></div>
       <label class="field"><span>Precio acordado (€), IVA incluido</span><input data-real-route-total inputmode="decimal" value="${escape(s.total)}" maxlength="15" placeholder="Sin precio registrado"></label>
       <p class="modal__hint">Importe registrado: ${escape(s.context.agreed_total??'sin precio')} €. El importe definitivo se confirma al finalizar.</p>
       <div data-real-price-agreement ${priceChanged(s)?'':'hidden'}>
@@ -75,14 +75,14 @@
     form.querySelector('[type=submit]').disabled=true;
     try{
       if(window.ElaraAuth?.getActiveContext?.()!=='conductor'||!s.client)throw {code:'42501'};
-      const context=await rpc(s,'get_active_service_edit_context',{p_service_id:service});if(!valid(s))return;
-      if(context.contract!=='0103'||context.service_id!==service||!Array.isArray(context.route)||!context.route.some(x=>x.location_type==='origin')||!context.route.some(x=>x.location_type==='destination'))throw Error('Invalid route context');
+      const context=await rpc(s,'get_driver_itinerary_context',{p_service_id:service});if(!valid(s))return;
+      if(context.contract!=='0105'||context.service_id!==service||!Array.isArray(context.route)||!context.route.some(x=>x.location_type==='origin')||!context.route.some(x=>x.location_type==='destination'))throw Error('Invalid route context');
       s.context=context;s.total=context.agreed_total??'';s.priceReason='';s.priceAgreed=false;s.pending=JSON.parse(window.sessionStorage.getItem(key(s))||'null');
       if(!context.can_edit&&!s.pending)throw {code:'23514'};
       if(context.can_edit&&context.assignment_id!==assignment)throw {code:'40001'};
       if(s.pending&&Object.hasOwn(s.pending,'p_total')){s.total=s.pending.p_total??'';s.priceReason=s.pending.p_reason||'';s.priceAgreed=s.pending.p_price_agreed===true;}
       s.destination=s.pending?.p_destination||location(context.route.find(x=>x.location_type==='destination'));
-      s.stops=s.pending?.p_stops||context.route.filter(x=>x.location_type==='stop').map(location);
+      s.stops=s.pending?.p_stops||context.route.filter(x=>x.location_type==='stop').map(x=>({...location(x),progress:x.progress,locked:['waiting','completed'].includes(x.progress)}));
       render(s);if(s.pending)status(s,'Hay un guardado sin confirmar. Consulta la misma solicitud antes de editar.');
       editor.querySelector('[data-real-route-destination]')?.focus();
     }catch(error){if(valid(s)){editor.innerHTML='';status(s,error?.code?message(error):'No se pudo cargar un trayecto autorizado. Cierra y vuelve a intentarlo.');form.querySelector('[type=submit]').disabled=true;}}
@@ -90,9 +90,11 @@
   function handleClick(event){
     const s=state;if(!s||!valid(s)||s.busy||s.pending||!s.context)return;
     const add=event.target.closest('[data-real-route-add]'),remove=event.target.closest('[data-real-route-remove]');
+    moveStop(event,s);
     if(add&&s.stops.length<20){s.stops.push({address:'',label:''});render(s);element('driver-real-route-editor').querySelector(`[data-real-route-stop="${s.stops.length-1}"]`)?.focus();}
-    if(remove){s.stops.splice(Number(remove.dataset.realRouteRemove),1);render(s);element('driver-real-route-editor').querySelector('[data-real-route-add]')?.focus();}
+    if(remove&&!s.stops[Number(remove.dataset.realRouteRemove)]?.locked){s.stops.splice(Number(remove.dataset.realRouteRemove),1);render(s);element('driver-real-route-editor').querySelector('[data-real-route-add]')?.focus();}
   }
+  function moveStop(event,s){const up=event.target.closest('[data-real-route-up]'),down=event.target.closest('[data-real-route-down]');const i=Number(up?.dataset.realRouteUp??down?.dataset.realRouteDown),j=i+(up?-1:1);if((up||down)&&s.stops[i]&&!s.stops[i].locked&&s.stops[j]&&!s.stops[j].locked){[s.stops[i],s.stops[j]]=[s.stops[j],s.stops[i]];render(s);}}
   async function save(event){
     event?.preventDefault();const s=state;if(!s||!valid(s)||s.busy||!s.context)return;
     try{
@@ -100,17 +102,19 @@
         if(!s.context.can_edit)throw {code:'23514'};
         if(![s.destination,...s.stops].every(x=>typeof x.address==='string'&&x.address.trim()&&x.address.length<=2000)||s.stops.length>20)throw {code:'22023',local:true};
         const total=exactPrice(s.total);if(priceChanged(s)&&(!s.priceAgreed||s.priceReason.trim().length<10))throw {code:'22023',local:true};
-        s.pending={p_total:total,p_price_agreed:s.priceAgreed,p_reason:s.priceReason.trim()||null,p_request_key:window.crypto.randomUUID(),p_service_id:s.service,p_assignment_id:s.assignment,p_expected_version:s.context.version,p_destination:s.destination,p_stops:s.stops};
+        s.pending={p_total:total,p_price_agreed:s.priceAgreed,p_reason:s.priceReason.trim()||null,p_request_key:window.crypto.randomUUID(),p_service_id:s.service,p_assignment_id:s.assignment,p_expected_version:s.context.version,p_destination:location(s.destination),p_stops:s.stops.map(location)};
         window.sessionStorage.setItem(key(s),JSON.stringify(s.pending));
       }
-      busy(s,true);const result=await rpc(s,Object.hasOwn(s.pending,'p_total')?'update_driver_service_conditions':'update_driver_service_route',s.pending);if(!valid(s))return;
-      if(result.contract!==(Object.hasOwn(s.pending,'p_total')?'0103':'0102')||result.persisted!==true||result.service_id!==s.service||result.assignment_id!==s.pending.p_assignment_id||result.request_key!==s.pending.p_request_key||!result.change_id||!result.version||!Array.isArray(result.route))throw Error('Unconfirmed persistence');
+      busy(s,true);const result=await rpc(s,Object.hasOwn(s.pending,'p_total')?'update_driver_itinerary':'update_driver_service_route',s.pending);if(!valid(s))return;
+      if(result.contract!==(Object.hasOwn(s.pending,'p_total')?'0105':'0102')||result.persisted!==true||result.service_id!==s.service||result.assignment_id!==s.pending.p_assignment_id||result.request_key!==s.pending.p_request_key||!result.change_id||!result.version||!Array.isArray(result.route))throw Error('Unconfirmed persistence');
       try{if(Object.hasOwn(s.pending,'p_total')&&exactPrice(result.agreed_total)!==s.pending.p_total)throw Error();}catch{throw Error('Unconfirmed price');}
       // The confirmed projection must match the requested destination/stops.
       const stops=result.route.filter(x=>x.location_type==='stop'),destination=result.route.find(x=>x.location_type==='destination');
       if(destination?.address!==s.pending.p_destination.address.trim()||stops.length!==s.pending.p_stops.length||stops.some((x,i)=>x.address!==s.pending.p_stops[i].address.trim()))throw Error('Unexpected persisted route');
       window.sessionStorage.removeItem(key(s));
-      close();modalHide();window.ElaraDriver?.routeSaved?.(result);
+      const current=await rpc(s,'get_driver_itinerary_context',{p_service_id:s.service});if(!valid(s))return;
+      if(current.contract!=='0105'||current.service_id!==s.service||!current.version||!Array.isArray(current.route))throw Error('Current progress not confirmed');
+      close();modalHide();window.ElaraDriver?.routeSaved?.(current);
       window.ElaraNotifications?.showToast('Cambios guardados. El importe definitivo se confirma al finalizar.','success');
     }catch(error){
       if(!valid(s))return;

@@ -6124,7 +6124,49 @@ function getRealDriverServicePrimaryAction(service) {
 }
 
 
+function itineraryRequestKey(service) {
+  return 'elara.itinerary.0105/'+JSON.stringify([window.ElaraAuth?.getCurrentUser?.()?.id,window.ElaraAuth?.getActiveContext?.(),service.centralServiceId,service.assignmentId]);
+}
+function getPendingItineraryRequest(service) {
+  try { return JSON.parse(window.sessionStorage.getItem(itineraryRequestKey(service)) || 'null'); } catch { return null; }
+}
+async function advanceRealItinerary(service, action) {
+  if(advancingRealDriverServiceIds.has(service.id))return;
+  const c=service.itineraryContext;
+  if(!c||getNextRealDriverServiceStage(service)!==action)return;
+  if(action==='finished')return window.ElaraDriverQuickClose.open(service.centralServiceId);
+  const key=itineraryRequestKey(service),owner=JSON.stringify([window.ElaraAuth?.getCurrentUser?.()?.id,window.ElaraAuth?.getActiveContext?.()]);
+  let request=getPendingItineraryRequest(service);
+  if(!request){
+    request={p_request_key:window.crypto.randomUUID(),p_service_id:service.centralServiceId,p_assignment_id:service.assignmentId,p_expected_version:c.version,p_location_id:c.current_point?.id,p_action:action};
+    window.sessionStorage.setItem(key,JSON.stringify(request));
+  }
+  advancingRealDriverServiceIds.add(service.id);renderDriverServices();
+  try {
+    const r=await window.ElaraSupabase.client.rpc('advance_driver_itinerary',request);
+    if(r.error)throw r.error;
+    if(r.data?.contract!=='0105'||r.data.persisted!==true||r.data.request_key!==request.p_request_key||r.data.service_id!==service.centralServiceId)throw Error('No se pudo confirmar la persistencia del progreso.');
+    window.sessionStorage.removeItem(key);
+    if(owner!==JSON.stringify([window.ElaraAuth?.getCurrentUser?.()?.id,window.ElaraAuth?.getActiveContext?.()]))return;
+    // A replay receipt can predate a subsequent route edit: always read current progress.
+    driverServices=await loadDriverServices({force:true});
+    window.ElaraNotifications.showToast('Progreso guardado.','success');
+  } catch(error) {
+    if(owner!==JSON.stringify([window.ElaraAuth?.getCurrentUser?.()?.id,window.ElaraAuth?.getActiveContext?.()]))return;
+    if(['28000','42501','40001','23514','22023','23505'].includes(error?.code)) {
+      window.sessionStorage.removeItem(key);
+      try {driverServices=await loadDriverServices({force:true});}catch{}
+      window.ElaraNotifications.showToast('El servicio cambió o no permite esta acción. Actualiza el itinerario.','error');
+    }else window.ElaraNotifications.showToast('No se pudo confirmar el progreso. Consulta la misma acción antes de continuar.','warning');
+  } finally {advancingRealDriverServiceIds.delete(service.id);renderDriverServices();}
+}
 function getNextRealDriverServiceStage(service) {
+  if(service?.isRealDriverService && service.itineraryContext?.contract!=='0105')return '';
+  if (service?.itineraryContext?.contract === '0105') {
+    if (!isDriverProfileAdministrativelyActive() || service.operationalStatus !== 'in_progress' || service.assignmentStatus !== 'accepted') return '';
+    if (getPendingItineraryRequest(service)) return 'confirm';
+    return service.itineraryContext.next_action === 'finish' ? 'finished' : service.itineraryContext.next_action || '';
+  }
   if (!canRealDriverServiceProgressBeAdvanced(service)) {
     return "";
   }
@@ -6134,6 +6176,8 @@ function getNextRealDriverServiceStage(service) {
 }
 
 function canRealDriverServiceProgressBeAdvanced(service) {
+  if(service?.isRealDriverService && service.itineraryContext?.contract!=='0105')return false;
+  if(service?.itineraryContext?.contract==='0105')return Boolean(getNextRealDriverServiceStage(service));
   return Boolean(
     service?.isRealDriverService &&
       isDriverProfileAdministrativelyActive() &&
@@ -6286,6 +6330,7 @@ async function advanceRealDriverServiceProgress(serviceId, targetStage) {
   if (!ensureDriverCanOperate() || !service) {
     return;
   }
+  if (service.itineraryContext?.contract === '0105') return advanceRealItinerary(service, targetStage);
 
   const expectedStage = getNextRealDriverServiceStage(service);
 
@@ -6605,6 +6650,12 @@ function showActiveService(serviceId) {
 }
 
 function getOperationalStatus(service) {
+  if(service?.itineraryContext?.contract==='0105'){
+    const phase=service.itineraryContext.phase;
+    if(['waiting_pickup','waiting_stop'].includes(phase))return 'esperando_pasajero';
+    if(phase==='on_way')return 'en_camino';
+    if(['on_board','at_destination'].includes(phase))return 'pasajero_a_bordo';
+  }
   return service && service.status === "en_servicio" ? "pasajero_a_bordo" : service ? service.status : "";
 }
 
@@ -6650,6 +6701,24 @@ function getActiveServiceState(service) {
 }
 
 function getRealActiveServiceState(service) {
+  const itinerary = service.itineraryContext;
+  if(service?.isRealDriverService && itinerary?.contract!=='0105')return {stage:'ACTUALIZACIÓN NECESARIA',nextPoint:service.destination,canEditPickup:false,action:'route-change',showCardStage:true,sliderText:'Actualiza el itinerario',sliderTone:'arrive',sliderLabel:'Actualiza el itinerario antes de continuar'};
+  if (itinerary?.contract === '0105') {
+    const phase = itinerary.phase, point = itinerary.current_point;
+    const pending = getPendingItineraryRequest(service);
+    const view = {
+      on_way: ['EN RUTA A RECOGIDA', 'Deslizar al llegar', 'arrive'],
+      waiting_pickup: ['ESPERANDO PASAJERO', 'Deslizar para iniciar', 'start'],
+      on_board: [point?.location_type === 'stop' ? 'EN RUTA A PARADA' : 'EN RUTA A DESTINO', 'Deslizar al llegar', 'arrive'],
+      waiting_stop: ['ESPERANDO PASAJERO', 'Deslizar para continuar', 'continue'],
+      at_destination: ['EN DESTINO', 'Desliza para finalizar', 'finish'],
+      review_required: ['REQUIERE REVISIÓN ADMINISTRATIVA', 'Historial de paradas sin acreditar', 'arrive'],
+      inactive: ['SERVICIO NO ACTIVO', 'Actualiza el servicio', 'arrive'],
+    }[phase] || ['ACTUALIZACIÓN NECESARIA', 'Actualiza el servicio', 'arrive'];
+    return {stage:view[0],nextPoint:point?.label || point?.address || service.destination,canEditPickup:false,
+      action:itinerary.can_edit && !itinerary.requires_review ? 'route-change' : '',showCardStage:true,
+      sliderText:pending?'Consultar progreso pendiente':view[1],sliderTone:view[2],sliderLabel:pending?'Consultar progreso pendiente':view[1]};
+  }
   const stage = getRealDriverProgressStage(service) || "on_way";
   const states = {
     on_way: {
@@ -7798,9 +7867,11 @@ function setDriverServiceIncidentSubmitDisabled(disabled, label = "Registrar inc
 }
 
 function applyPersistedDriverRoute(result) {
+  driverItineraryGeneration++;
   const service = driverServices.find(row => row.centralServiceId === result.service_id);
   if (service) {
-    if(result.contract==='0103'&&result.agreed_total!=null)service.plannedPrice={...(service.plannedPrice||{}),totalAmount:result.agreed_total,currencyCode:'EUR',notEstablished:false};
+    if(['0103','0105'].includes(result.contract)&&result.agreed_total!=null)service.plannedPrice={...(service.plannedPrice||{}),totalAmount:result.agreed_total,currencyCode:'EUR',notEstablished:false};
+    if(result.contract==='0105')service.itineraryContext=result;
     service.destination = result.route.find(row => row.location_type === 'destination')?.label || service.destination;
     service.stops = result.route.filter(row => row.location_type === 'stop').map(row => row.label);
   }
@@ -9557,6 +9628,11 @@ function setPassengerOnboardSegmentFromStops(service) {
 }
 
 function getActiveItineraryItems(service, activeState) {
+  if(service?.itineraryContext?.contract==='0105'){
+    const c=service.itineraryContext;
+    return c.route.filter(p=>p.id!==c.current_point?.id && (p.location_type==='destination'||p.location_type==='stop'&&p.progress==='pending'))
+      .map(p=>({id:p.id,type:p.location_type==='destination'?'destination':'stop',label:p.label||p.address}));
+  }
   if (getOperationalStatus(service) === "pasajero_a_bordo") {
     const segment = activeState.routeSegment || getPassengerOnboardSegment(service);
     const intermediateStops = getIntermediateStops(service);
@@ -9972,6 +10048,7 @@ function isCentralServiceAssignedToCurrentDriver(service) {
   return Boolean(driverProfile?.id && getCentralServiceDriverId(service) === driverProfile.id);
 }
 
+let driverItineraryGeneration = 0;
 async function loadDriverServices(options = {}) {
   const driverId = driverProfile?.id || "";
 
@@ -9987,6 +10064,8 @@ async function loadDriverServices(options = {}) {
     return driverServicesLoadState.promise;
   }
 
+  const generation = ++driverItineraryGeneration;
+  const identity = JSON.stringify([window.ElaraAuth?.getCurrentUser?.()?.id,window.ElaraAuth?.getActiveContext?.(),driverId]);
   driverServicesLoadState = {
     driverId,
     status: "loading",
@@ -9997,6 +10076,7 @@ async function loadDriverServices(options = {}) {
 
   try {
     const services = await driverServicesLoadState.promise;
+    if (generation !== driverItineraryGeneration || driverProfile?.id !== driverId || identity !== JSON.stringify([window.ElaraAuth?.getCurrentUser?.()?.id,window.ElaraAuth?.getActiveContext?.(),driverProfile?.id])) throw Error('Lectura de itinerario obsoleta. Actualiza el servicio.');
     driverServicesLoadState = {
       driverId,
       status: "loaded",
@@ -10006,6 +10086,7 @@ async function loadDriverServices(options = {}) {
     };
     return services;
   } catch (error) {
+    if (generation !== driverItineraryGeneration) throw error;
     driverServicesLoadState = {
       driverId,
       status: "error",
@@ -10041,6 +10122,13 @@ async function fetchDriverServiceOverview() {
     finalPrice: await fetchDriverServiceFinalPrice(row),
     plannedPrice: await fetchDriverServicePlannedPrice(row),
     };
+    if(row.operational_status==='in_progress' && row.assignment_status==='accepted') {
+      const progress=await window.ElaraSupabase.client.rpc('get_driver_itinerary_context',{p_service_id:row.service_id});
+      if(progress.error)throw progress.error;
+      if(progress.data?.contract!=='0105'||progress.data.service_id!==row.service_id||!progress.data.version||!Array.isArray(progress.data.route))throw Error('No se pudo confirmar el itinerario vigente.');
+      result.itineraryContext=progress.data;
+      result.itineraryStops=progress.data.route.filter(x=>x.location_type==='stop').map(x=>x.label||x.address);
+    }
     const after=await fetchDriverAcceptanceVersion(row);
     result.acceptanceVersion=version&&version.version===after?.version?version.version:null;
     result.serviceContact=await fetchDriverServiceContact(row);
@@ -10168,6 +10256,7 @@ function adaptDriverServiceOverviewRow(row) {
     scheduledAt: row?.scheduled_start_at || "",
     scheduledStartAt: row?.scheduled_start_at || "",
     driverStage: row?.driver_stage || "",
+    itineraryContext: row?.itineraryContext || null,
     driverStageUpdatedAt: row?.driver_stage_updated_at || "",
   };
 }
