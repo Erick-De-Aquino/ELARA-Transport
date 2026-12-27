@@ -1514,3 +1514,5 @@
 .service-resolution-modal .modal__header > button {width:auto;flex:0 0 auto;}
 .service-resolution-grid[hidden] {display:none;}
 @media(max-width:600px){.service-resolution-grid {grid-template-columns:minmax(0,1fr);}.service-resolution-form .modal__actions {flex-wrap:wrap;}}
+.monthly-generation-drivers { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr)); gap:16px; }
+.monthly-generation-drivers .monthly-section { min-width:0; overflow-wrap:anywhere; }
