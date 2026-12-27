@@ -605,9 +605,21 @@ window.ElaraOperationalData = (() => {
         presentation_assignment_status:!row.current_assignment_id&&!tied&&['rejected','expired'].includes(latest[0]?.assignment_status)?latest[0].assignment_status:row.assignment_status};
     });
   }
+  // One grouped backend decision during existing loads. Device time never authorizes a start.
+  async function attachServiceStartWindows(rows,isCurrent=()=>true) {
+    const ids=[...new Set(rows.filter(r=>['pending','confirmed'].includes(r.operational_status)).map(r=>r.service_id||r.id))],windows=new Map();
+    const actor=scopeIdentity();
+    for(let i=0;i<ids.length;i+=500){
+      const batch=ids.slice(i,i+500),{data,error}=await client().rpc('get_service_start_windows',{p_service_ids:batch});
+      if(!isCurrent()||actor!==scopeIdentity())throw new Error('Lectura de inicio obsoleta.');
+      if(error||data?.contract!=='0106'||typeof data.enabled!=='boolean'||!Number.isInteger(data.max_minutes)||!Number.isFinite(Date.parse(data.as_of))||!Array.isArray(data.services))throw new Error('No se pudo verificar el plazo de inicio.');
+      for(const row of data.services){if(!batch.includes(row.service_id)||windows.has(row.service_id)||typeof row.start_blocked!=='boolean'||typeof row.requires_resolution!=='boolean')throw new Error('Plazo de inicio incoherente.');windows.set(row.service_id,{...row,enabled:data.enabled,as_of:data.as_of});}
+    }
+    return rows.map(row=>!['pending','confirmed'].includes(row.operational_status)?row:{...row,start_window:windows.get(row.service_id||row.id)||{unavailable:true,start_blocked:true,requires_resolution:false}});
+  }
   // Auth remains owned by auth.js; discard data when its caller ends a session.
   return Object.freeze({isQaRecord, isLegacyQaRecord, isOperationalRecord, indexRecords, reset,
     readAll, readRpc, shareRead, loadIdentity, getCollection, readFinancialCloseSummaries, customerProfileProjectionAvailable, blocked, unavailableView, show, fields, pageHeader, setPageHeader,
-    serviceLocationText, orderedServiceStops, readServiceItineraries, vehicleOccupancy, servicePresentation, servicePresentationRows,
+    serviceLocationText, orderedServiceStops, readServiceItineraries, vehicleOccupancy, servicePresentation, servicePresentationRows, attachServiceStartWindows,
     related, serviceDetail, readDetail, checkDriverScope, personName, customerName, money, display, tableHtml});
 })();

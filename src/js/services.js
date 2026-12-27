@@ -5858,7 +5858,7 @@ async function loadOperationalServices(op, isCurrent, identityReady) {
   const overview = await op.readAll('v_admin_service_overview','service_id');
   await identityReady;
   if (!isCurrent()) return [];
-  const rows=await op.servicePresentationRows(overview,isCurrent);
+  const rows=await op.attachServiceStartWindows(await op.servicePresentationRows(overview,isCurrent),isCurrent);
   if(!isCurrent())return [];
   op.indexRecords({loaded:rows});
   const operational = rows.filter(op.isOperationalRecord);
@@ -6256,8 +6256,9 @@ async function openOperationalServiceDetail(id,isCurrent=()=>true,viewId='servic
   const executionTrace=document.getElementById('summary-service-execution-trace');if(executionTrace){executionTrace.textContent='Pendiente de consulta';executionTrace.closest('details').open=false;}
   try {
     await op.loadIdentity();if(!state.valid())return;
-    const service=op.getCollection('services').find(r=>r.id===id&&op.isOperationalRecord(r)&&!r.deleted_at);
+    let service=op.getCollection('services').find(r=>r.id===id&&op.isOperationalRecord(r)&&!r.deleted_at);
     if(!service)throw Error('Servicio no operativo o no accesible.');
+    [service]=await op.attachServiceStartWindows([service],state.valid);if(!state.valid())return;
     const related=async table=>(await op.readAll(table,'id',{column:'service_id',values:[id]})).filter(r=>r.service_id===id&&op.isOperationalRecord(r));
     const financial=Promise.allSettled([related('service_financials'),related('service_payments'),service.operational_status==='completed'?
       op.shareRead('financial-close-context',{serviceId:id},()=>window.ElaraFinancialClose.context(id)):Promise.resolve(null),window.ElaraDriverPricing?window.ElaraDriverPricing.context(id):Promise.resolve(null)]);
@@ -7104,6 +7105,7 @@ window.ElaraServiceAdmin = Object.freeze({buildArgs:serviceAdminArgs, execute:se
 
 // Derived notice only. Backend rechecks state, time, identity and economics under locks.
 function serviceNeedsAdministrativeResolution(row,now=Date.now()) {
+  if(row?.start_window)return row.start_window.requires_resolution===true;
   const at=Date.parse(row?.scheduled_start_at);
   return ['pending','confirmed'].includes(row?.operational_status)&&Number.isFinite(at)&&at<Number(now)&&!row.started_at&&!row.resolution_id;
 }

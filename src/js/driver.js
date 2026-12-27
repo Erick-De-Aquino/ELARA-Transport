@@ -6103,6 +6103,10 @@ function getRealDriverServicePrimaryAction(service) {
     return `<button class="button button--primary driver-button" type="button" data-driver-action="accept" data-service-id="${escapeHtml(service.id)}" data-assignment-id="${escapeHtml(service.assignmentId || '')}" data-acceptance-version="${escapeHtml(service.acceptanceVersion || '')}" ${isAccepting ? 'disabled aria-disabled="true" aria-busy="true"' : ""}>${escapeHtml(label)}</button>`;
   }
 
+  if (service?.startWindow?.start_blocked && ['pending','confirmed'].includes(service.operationalStatus)) {
+    const message=service.startWindow.unavailable?'No se pudo verificar el plazo de inicio. Actualiza la vista.':'El plazo para iniciar este servicio ha vencido. Contacta con Administración para su resolución';
+    return `<p class="driver-service-note" role="status">${escapeHtml(message)}</p><button class="button button--secondary driver-button" type="button" disabled>Inicio no disponible</button>`;
+  }
   if (canRealDriverServiceStart(service)) {
     const isStarting = startingRealDriverServiceIds.has(service.id);
     const label = isStarting ? "Iniciando..." : "Iniciar servicio";
@@ -6193,7 +6197,7 @@ function getRealDriverProgressStage(service) {
 
 function canRealDriverServiceStart(service) {
   return Boolean(
-    service?.isRealDriverService &&
+    service?.isRealDriverService && !service.startWindow?.start_blocked &&
       service.status === "aceptado" &&
       normalizeDriverCode(service.assignmentStatus) === "accepted" &&
       normalizeDriverCode(service.operationalStatus) === "confirmed" &&
@@ -6223,6 +6227,11 @@ async function startService(serviceId) {
 
 async function startRealDriverService(service) {
   if (!ensureDriverCanOperate() || !service) {
+    return;
+  }
+
+  if(service.startWindow?.start_blocked){
+    window.ElaraNotifications.showToast(service.startWindow.unavailable?'No se pudo verificar el plazo de inicio. Actualiza la vista.':'El plazo para iniciar este servicio ha vencido. Contacta con Administración para su resolución','warning');
     return;
   }
 
@@ -6489,6 +6498,7 @@ function getAdvanceDriverServiceProgressErrorMessage(error) {
 function getStartDriverServiceErrorMessage(error) {
   const code = String(error?.code || "");
   const message = String(error?.message || "").toLowerCase();
+  if(message.includes('late_start_window_expired'))return 'El plazo para iniciar este servicio ha vencido. Contacta con Administración para su resolución';
   if (message.includes('ocupado')) return 'El vehículo está ocupado por otro servicio activo. Actualiza el estado antes de reintentar.';
 
   if (message.includes("active context")) {
@@ -10112,7 +10122,7 @@ async function fetchDriverServiceOverview() {
     throw error;
   }
 
-  const rows = selectDriverServiceOverviewRows((Array.isArray(data) ? data : []).filter(window.ElaraOperationalData.isOperationalRecord));
+  const rows = await window.ElaraOperationalData.attachServiceStartWindows(selectDriverServiceOverviewRows((Array.isArray(data) ? data : []).filter(window.ElaraOperationalData.isOperationalRecord)));
   const itineraries=await window.ElaraOperationalData.readServiceItineraries(rows.map(row=>row.service_id));
   return Promise.all(rows.map(async (row) => {
     const version=await fetchDriverAcceptanceVersion(row);
@@ -10257,6 +10267,7 @@ function adaptDriverServiceOverviewRow(row) {
     scheduledStartAt: row?.scheduled_start_at || "",
     driverStage: row?.driver_stage || "",
     itineraryContext: row?.itineraryContext || null,
+    startWindow: row?.start_window || null,
     driverStageUpdatedAt: row?.driver_stage_updated_at || "",
   };
 }

@@ -66,7 +66,31 @@ window.ElaraSettings = (() => {
       if(!valid())return;
       layout(parameterList(rows,'operations.'),parameterList(rows,'system.'),catalogList(catalogs,items));
       if(window.ElaraServicePricing)await window.ElaraServicePricing.renderSettings($('settings-grid'),valid);
+      if(valid())await renderStartPolicy(valid);
     }catch{if(valid())layout(message('No se pudieron cargar los parámetros. Vuelve a abrir Configuración para reintentar.',true),message('Información del sistema no disponible.',true),message('No se pudieron cargar los catálogos.',true));}
+  }
+  async function renderStartPolicy(valid) {
+    const root=$('settings-grid');root.querySelector('[data-start-policy]')?.remove();
+    const {data:policy,error}=await window.ElaraSupabase.client.rpc('get_service_start_policy');
+    if(!valid())return;
+    if(error||policy?.contract!=='0106'||typeof policy.enabled!=='boolean'||!Number.isInteger(policy.max_minutes)||!policy.version){root.insertAdjacentHTML('beforeend',card('Inicio de servicios','Plazo de inicio',message('No se pudo consultar la política de inicio.',true)));return;}
+    root.insertAdjacentHTML('beforeend',`<article class="panel settings-card" data-start-policy><div class="panel__header"><h2>Plazo de inicio de servicios</h2></div><form class="form-grid form-grid--single"><label class="field"><span>Margen máximo de inicio tardío (minutos)</span><input name="minutes" type="number" min="0" max="1440" step="1" required value="${policy.max_minutes}"></label><label class="check-field"><span><input name="enabled" type="checkbox" ${policy.enabled?'checked':''}> Activar restricción de inicio tardío</span></label><p class="settings-note">El límite es inclusivo. Los servicios ya iniciados continúan su ejecución.</p><label class="field"><span>Motivo del cambio</span><input name="reason" minlength="3" required></label><p role="status" data-start-policy-status></p><button class="button button--primary" type="submit">Guardar política de inicio</button></form></article>`);
+    const form=root.querySelector('[data-start-policy] form'),status=form.querySelector('[data-start-policy-status]');let busy=false;
+    form.onsubmit=async event=>{
+      event.preventDefault();if(busy||!valid()||!allowed()||!form.reportValidity())return;
+      const minutes=Number(form.elements.minutes.value),enabled=form.elements.enabled.checked,reason=form.elements.reason.value.trim();
+      if(!Number.isInteger(minutes)||minutes<0||minutes>1440||reason.length<3)return;
+      if(!window.confirm('¿Guardar el margen y el estado de activación de la restricción de inicio?'))return;
+      busy=true;form.querySelector('button').disabled=true;status.textContent='Guardando…';
+      try{
+        const r=await window.ElaraSupabase.client.rpc('set_service_start_policy',{p_enabled:enabled,p_max_minutes:minutes,p_expected_version:policy.version,p_reason:reason});
+        if(!valid())return;if(r.error)throw r.error;
+        const verified=await window.ElaraSupabase.client.rpc('get_service_start_policy');if(!valid())return;
+        if(verified.error||verified.data?.contract!=='0106'||verified.data.enabled!==enabled||verified.data.max_minutes!==minutes||verified.data.version!==r.data?.version)throw Error('No se pudo confirmar la política guardada. Actualiza la vista.');
+        await renderStartPolicy(valid);if(valid())root.querySelector('[data-start-policy-status]').textContent='Política guardada y verificada.';
+      }catch(error){if(valid()){status.textContent=error.code==='40001'?'La política cambió. Vuelve a abrir Configuración.':'No se confirmó el guardado. Actualiza Configuración antes de reintentar.';status.setAttribute('role','alert');}}
+      finally{busy=false;if(valid()&&form.isConnected)form.querySelector('button').disabled=false;}
+    };
   }
   return {initSettings,showSettings};
 })();
