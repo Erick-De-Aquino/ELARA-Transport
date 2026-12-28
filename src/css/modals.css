@@ -1516,3 +1516,16 @@
 @media(max-width:600px){.service-resolution-grid {grid-template-columns:minmax(0,1fr);}.service-resolution-form .modal__actions {flex-wrap:wrap;}}
 .monthly-generation-drivers { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr)); gap:16px; }
 .monthly-generation-drivers .monthly-section { min-width:0; overflow-wrap:anywhere; }
+/* Liquidaciones only: compact rows and a single vertical scroll per surface. */
+.monthly-root .monthly-row { padding-block:11px; gap:9px; }
+.monthly-root .monthly-row small { margin-top:3px; }
+.monthly-root .monthly-document-kind { margin-top:3px; padding-block:1px; }
+.monthly-root .monthly-actions .button { padding:7px 10px; }
+.monthly-root [data-monthly-results] { overflow:visible; max-height:none; }
+.monthly-root { overflow:visible; }
+@media(min-width:1101px){
+ .monthly-root .monthly-row { grid-template-columns:minmax(125px,1.3fr) minmax(110px,1.2fr) .45fr .8fr .6fr 1fr .75fr minmax(145px,1.4fr); }
+}
+.monthly-dialog .monthly-section { margin-bottom:14px; }
+.monthly-dialog .monthly-section dl { gap:8px 18px; }
+.monthly-dialog .monthly-snapshot { max-height:none; overflow:visible; }
