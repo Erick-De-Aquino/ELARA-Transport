@@ -1910,6 +1910,8 @@ function getDriverOwnBillingScope() {
 }
 
 function resetDriverOwnBilling() {
+  driverSettlementPayments0109Sequence++;
+  getElement("driver-settlement-payments-0109")?.remove();
   driverOwnBilling = { period: "month", scope: "", status: "idle", request: driverOwnBilling.request + 1 };
   getElement("driver-own-billing")?.remove();
 }
@@ -2071,7 +2073,21 @@ async function loadDriverCashFinanceRemittances() {
     throw error;
   }
 
-  return Array.isArray(data) ? data.map(adaptDriverCashRemittanceRow) : [];
+  // Compensation settles custody without a physical cash_remittances row.
+  // Reuse the own-driver receipt contract; this projection never writes money.
+  const { data: history, error: historyError } = await window.ElaraSupabase.client.rpc("get_driver_settlement_payment_history_0109");
+  if (historyError) throw historyError;
+  if (history?.contract !== "0109" || !Array.isArray(history.payments) || history.payments.some(p =>
+    !/^(?:0|[1-9]\d*)(?:\.\d{1,2})?$/.test(String(p.offset)) || p.currency !== "EUR")) throw Error("Compensation history unconfirmed");
+  const compensations = [...new Map(history.payments.filter(p => Number(p.offset) > 0).map(p => [p.id, {
+    id: p.reference, remittanceId: p.reference, remittanceUuid: p.id,
+    rawStatus: "verified", status: "Compensación aplicada", kind: "settlement_offset",
+    amount: Number(p.offset), currencyCode: p.currency, submittedAt: p.date,
+    registeredByName: "Administración", documentReference: p.document_reference,
+    observations: `Compensación aplicada al pago de ${p.document_reference}. Sin entrega física a Caja central.`,
+  }])).values()];
+  return [...(Array.isArray(data) ? data.map(adaptDriverCashRemittanceRow) : []), ...compensations]
+    .sort((a, b) => new Date(getDriverFinanceRemittanceDateValue(b)) - new Date(getDriverFinanceRemittanceDateValue(a)));
 }
 
 function adaptDriverCashFinanceSummary(row) {
@@ -2528,6 +2544,7 @@ function renderDriverFinanceSummary() {
 }
 
 function renderDriverFinanceHistory() {
+  void loadDriverSettlementPayments0109();
   const container = getElement("driver-finance-list");
   const meta = getElement("driver-finance-meta");
   const pagination = getElement("driver-finance-pagination");
@@ -2577,14 +2594,48 @@ function renderDriverFinanceHistory() {
             ${remittance.observations ? `<small>${escapeHtml(remittance.observations)}</small>` : ""}
           </div>
           <strong>${escapeHtml(formatDriverFinanceMoney(remittance.amount, remittance.currencyCode))}</strong>
-          <span class="cash-row__status">${escapeHtml(getDriverFinanceRemittanceStatus(remittance))}</span>
-          <button class="button button--compact button--muted" type="button" data-driver-action="finance-detail" data-remittance-id="${escapeHtml(getDriverFinanceRemittanceId(remittance))}">Detalle</button>
+          <span class="cash-row__status">${escapeHtml(remittance.kind === "settlement_offset" ? "Compensación aplicada" : getDriverFinanceRemittanceStatus(remittance))}</span>
+          ${remittance.kind === "settlement_offset" ? "" : `<button class="button button--compact button--muted" type="button" data-driver-action="finance-detail" data-remittance-id="${escapeHtml(getDriverFinanceRemittanceId(remittance))}">Detalle</button>`}
         </article>
       `,
     )
     .join("");
 
   renderDriverFinancePagination(pagination, driverFinanceHistoryPage, totalPages);
+}
+
+// 0109: read-only payment receipts, scoped by the live driver identity on backend.
+var driverSettlementPayments0109Sequence = 0;
+async function loadDriverSettlementPayments0109() {
+  const scope = getDriverOwnBillingScope();
+  const parent = getElement("driver-finance-summary");
+  const id = "driver-settlement-payments-0109";
+  const sequence = ++driverSettlementPayments0109Sequence;
+  if (!scope || !parent || !shouldUseRealDriverFinances()) { getElement(id)?.remove(); return; }
+  let card = getElement(id);
+  if (!card) {
+    card = document.createElement("article");
+    card.id = id;
+    card.className = "summary-card summary-card--neutral";
+    parent.after(card);
+  }
+  card.textContent = "Consultando pagos de liquidaciones…";
+  try {
+    const { data, error } = await window.ElaraSupabase.client.rpc("get_driver_settlement_payment_history_0109");
+    if (sequence !== driverSettlementPayments0109Sequence || scope !== getDriverOwnBillingScope()) return;
+    if (error) throw error;
+    if (data?.contract !== "0109" || !Array.isArray(data.payments) || data.payments.some(p =>
+      ![p.cash, p.offset, p.total].every(v => /^(?:0|[1-9]\d*)(?:\.\d{1,2})?$/.test(String(v))) || p.currency !== "EUR")) throw Error("Payment history unconfirmed");
+    card.innerHTML = `<h3>Pagos recientes de liquidaciones</h3>${data.payments.map(p =>
+      `<div class="driver-finance-history-item"><strong>${escapeHtml(p.document_reference)} · ${escapeHtml(p.reference)}</strong>
+       <p>${escapeHtml(formatDriverFinanceDateTime(p.date))}</p>
+       ${Number(p.offset) > 0 ? `<p>Rendición por compensación: ${escapeHtml(formatDriverFinanceMoney(p.offset, p.currency))}</p>` : ""}
+       <p>Entrega desde Caja central: ${escapeHtml(formatDriverFinanceMoney(p.cash, p.currency))}</p>
+       <p>Total liquidado: ${escapeHtml(formatDriverFinanceMoney(p.total, p.currency))}</p></div>`
+    ).join("") || "<p>No hay pagos de liquidaciones registrados.</p>"}`;
+  } catch {
+    if (sequence === driverSettlementPayments0109Sequence && scope === getDriverOwnBillingScope()) card.textContent = "No se pudo consultar el historial de pagos. Actualiza Mis finanzas para reintentarlo.";
+  }
 }
 
 function renderDriverFinancePagination(container, currentPage, totalPages) {

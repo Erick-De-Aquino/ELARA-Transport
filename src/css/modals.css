@@ -1529,3 +1529,10 @@
 .monthly-dialog .monthly-section { margin-bottom:14px; }
 .monthly-dialog .monthly-section dl { gap:8px 18px; }
 .monthly-dialog .monthly-snapshot { max-height:none; overflow:visible; }
+/* 0109: payment summary follows the existing monthly modal layout. */
+.monthly-payment-heading { display:flex; justify-content:space-between; gap:1rem; align-items:flex-start; margin-bottom:1rem; }
+.monthly-payment-heading > div:last-child { display:grid; text-align:right; gap:.25rem; flex-shrink:0; }
+.monthly-payment-heading > div:last-child strong { font-size:1.35rem; white-space:nowrap; }
+@media (max-width:480px) { .monthly-payment-heading { gap:.6rem; } .monthly-payment-heading > div:first-child { min-width:0; overflow-wrap:anywhere; } }
+
+[data-monthly-payment] button:disabled { opacity:.45; cursor:not-allowed; filter:grayscale(1); }
