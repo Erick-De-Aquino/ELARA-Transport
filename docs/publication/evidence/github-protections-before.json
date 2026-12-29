@@ -1,0 +1,82 @@
+{
+  "pass": true,
+  "observed_at": "2026-12-29T08:55:15.409Z",
+  "repository": "Erick-De-Aquino/ELARA-Transport",
+  "head": "894843b35c7e0aa51801ecae39c4d70d653369cf",
+  "branch_protected": false,
+  "required_status_checks": [],
+  "branch_rules": [],
+  "rulesets": [],
+  "environment": {
+    "name": "github-pages",
+    "protection_rules": [
+      {
+        "id": 65359651,
+        "node_id": "GA_kwDOTpfhhs4D5U8j",
+        "type": "branch_policy"
+      }
+    ],
+    "deployment_branch_policy": {
+      "protected_branches": false,
+      "custom_branch_policies": true
+    },
+    "branch_policies": [
+      {
+        "id": 59782518,
+        "node_id": "MDE2OkdhdGVCcmFuY2hQb2xpY3k1OTc4MjUxOA==",
+        "name": "main",
+        "type": "branch"
+      }
+    ]
+  },
+  "workflows": [
+    {
+      "id": 354953593,
+      "path": ".github/workflows/pages.yml",
+      "state": "active"
+    }
+  ],
+  "previous_workflow_runs": [
+    {
+      "id": 52365825865,
+      "head_sha": "894843b35c7e0aa51801ecae39c4d70d653369cf",
+      "status": "completed",
+      "conclusion": "success",
+      "event": "push",
+      "created_at": "2026-12-28T19:11:34Z"
+    },
+    {
+      "id": 52302230304,
+      "head_sha": "9f11854695bd3742db594bc1682a4d2f5d9c0049",
+      "status": "completed",
+      "conclusion": "success",
+      "event": "push",
+      "created_at": "2026-12-28T13:12:28Z"
+    },
+    {
+      "id": 52149161638,
+      "head_sha": "638704cb511cb5145c76acd153e1779f848add2a",
+      "status": "completed",
+      "conclusion": "success",
+      "event": "push",
+      "created_at": "2026-12-27T18:01:38Z"
+    },
+    {
+      "id": 52036265699,
+      "head_sha": "f7d483ab7a2bb1013dc4b0597314adaf82e14be0",
+      "status": "completed",
+      "conclusion": "success",
+      "event": "push",
+      "created_at": "2026-12-27T01:11:14Z"
+    },
+    {
+      "id": 51989477928,
+      "head_sha": "68ab70be285b15e22951d074ce2a2ba0aa1652d7",
+      "status": "completed",
+      "conclusion": "success",
+      "event": "push",
+      "created_at": "2026-12-26T18:24:49Z"
+    }
+  ],
+  "configuration_writes": 0
+}

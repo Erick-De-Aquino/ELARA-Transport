@@ -1,0 +1,9 @@
+{
+  "pass": true,
+  "at": "2026-12-29T07:56:05.425Z",
+  "unit_report": "temp/publication-regression-Xk2JQQ/unit.txt",
+  "native_evidence": "temp/publication-validation-bxQEbH",
+  "production_connections": 0,
+  "production_writes": 0,
+  "git_mutations": 0
+}

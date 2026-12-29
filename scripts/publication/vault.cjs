@@ -1,0 +1,7 @@
+'use strict';
+const fs=require('node:fs'),cp=require('node:child_process'),assert=require('node:assert/strict');const {sha}=require('./core.cjs');
+// Proven Windows CurrentUser DPAPI path, stdin only; never credentials in argv.
+function protect(b,reverse=false){assert.equal(process.platform,'win32','DPAPI_WINDOWS_REQUIRED');const script='Add-Type -AssemblyName System.Security; $b=[Convert]::FromBase64String([Console]::In.ReadToEnd()); $r=[Security.Cryptography.ProtectedData]::'+(reverse?'Unprotect':'Protect')+'($b,$null,[Security.Cryptography.DataProtectionScope]::CurrentUser); [Console]::Out.Write([Convert]::ToBase64String($r))';const r=cp.spawnSync('powershell',['-NoProfile','-NonInteractive','-Command',script],{input:b.toString('base64'),encoding:'utf8',windowsHide:true,maxBuffer:128*1024*1024});assert.equal(r.status,0,'DPAPI_FAILED');return Buffer.from(r.stdout,'base64');}
+function save(file,bytes){const encrypted=protect(bytes);fs.writeFileSync(file,encrypted,{flag:'wx',mode:0o600});const back=protect(fs.readFileSync(file),true);assert.equal(sha(back),sha(bytes),'ENCRYPTED_ROUNDTRIP');back.fill(0);return {file,plaintext_sha256:sha(bytes),encrypted_sha256:sha(encrypted)};}
+function open(record){assert.equal(sha(fs.readFileSync(record.file)),record.encrypted_sha256,'ENCRYPTED_FILE_CHANGED');const b=protect(fs.readFileSync(record.file),true);assert.equal(sha(b),record.plaintext_sha256,'DECRYPTED_FILE_CHANGED');return b;}
+module.exports={protect,save,open};

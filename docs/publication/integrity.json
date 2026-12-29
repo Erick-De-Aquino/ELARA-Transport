@@ -1,0 +1,786 @@
+{
+  "format": 1,
+  "head": "894843b35c7e0aa51801ecae39c4d70d653369cf",
+  "approved_functional_0109": [
+    {
+      "file": "src/js/settlements.js",
+      "sha256": "2ab443dceb05174e90794b4545155033328561dc14a2bc3b426dfd4e0a0fd82c",
+      "actual": "2ab443dceb05174e90794b4545155033328561dc14a2bc3b426dfd4e0a0fd82c",
+      "pass": true
+    },
+    {
+      "file": "src/js/cash.js",
+      "sha256": "0f43cce7d1a92084f01f1be0464d37111a0e05ddf5e42197fed0579d95cda8aa",
+      "actual": "0f43cce7d1a92084f01f1be0464d37111a0e05ddf5e42197fed0579d95cda8aa",
+      "pass": true
+    },
+    {
+      "file": "src/js/driver.js",
+      "sha256": "36f82df929792e90d950aac62ba80998e2a0f8dbb0de2e74946e90c25ad8c886",
+      "actual": "36f82df929792e90d950aac62ba80998e2a0f8dbb0de2e74946e90c25ad8c886",
+      "pass": true
+    },
+    {
+      "file": "src/css/modals.css",
+      "sha256": "415532f323ce3f4ba7a2372377b56eb375e0e7431924f85588e1eaeb3dac6629",
+      "actual": "415532f323ce3f4ba7a2372377b56eb375e0e7431924f85588e1eaeb3dac6629",
+      "pass": true
+    },
+    {
+      "file": "supabase/migrations/20261228155635_settlement_cash_payment_0109.sql",
+      "sha256": "b761cff4184c1fa13df34eb0d6dfa07cab381d2fa696b32f98a448648edbc075",
+      "actual": "b761cff4184c1fa13df34eb0d6dfa07cab381d2fa696b32f98a448648edbc075",
+      "pass": true
+    }
+  ],
+  "historical_migrations": [
+    {
+      "file": "supabase/migrations/0001_extensions_and_base_helpers.sql",
+      "sha256": "567d1ea1fe3cda5aee83f9bca62fc9943dd397ac2ea3be4698225b3f2509a9ba",
+      "pass": true,
+      "head_sha256": "567d1ea1fe3cda5aee83f9bca62fc9943dd397ac2ea3be4698225b3f2509a9ba",
+      "byte_identical": true,
+      "only_checkout_line_endings": false
+    },
+    {
+      "file": "supabase/migrations/0002_human_code_generation.sql",
+      "sha256": "1010d23aaf4e42c40f2f34ea989334e86e502c9811d621f2727e6613dbbf2efd",
+      "pass": true,
+      "head_sha256": "1010d23aaf4e42c40f2f34ea989334e86e502c9811d621f2727e6613dbbf2efd",
+      "byte_identical": true,
+      "only_checkout_line_endings": false
+    },
+    {
+      "file": "supabase/migrations/00031_identity_integrity_fixes.sql",
+      "sha256": "12eb84497881f12e4c8bd574b7734c170e2806713997a14f2cba3cbfca3f8b2e",
+      "pass": true,
+      "head_sha256": "12eb84497881f12e4c8bd574b7734c170e2806713997a14f2cba3cbfca3f8b2e",
+      "byte_identical": true,
+      "only_checkout_line_endings": false
+    },
+    {
+      "file": "supabase/migrations/0003_identity_roles_sessions.sql",
+      "sha256": "8c8c9c76ccec78c6f0f54b02f3b8b54a418ff817d5e9884cb72d4957d0a480dc",
+      "pass": true,
+      "head_sha256": "8c8c9c76ccec78c6f0f54b02f3b8b54a418ff817d5e9884cb72d4957d0a480dc",
+      "byte_identical": true,
+      "only_checkout_line_endings": false
+    },
+    {
+      "file": "supabase/migrations/0004_people_customers_drivers_suppliers.sql",
+      "sha256": "9cba9440da74947d6bda26724b34a5521e946adda4ca459bf7ba82faf72c7791",
+      "pass": true,
+      "head_sha256": "9cba9440da74947d6bda26724b34a5521e946adda4ca459bf7ba82faf72c7791",
+      "byte_identical": true,
+      "only_checkout_line_endings": false
+    },
+    {
+      "file": "supabase/migrations/00051_human_code_padding_adjustments.sql",
+      "sha256": "32d693b22bcfbec9308cb6793018cbecb44f64442ad05a65bded876b55358260",
+      "pass": true,
+      "head_sha256": "32d693b22bcfbec9308cb6793018cbecb44f64442ad05a65bded876b55358260",
+      "byte_identical": true,
+      "only_checkout_line_endings": false
+    },
+    {
+      "file": "supabase/migrations/0005_vehicles_documents_assignments.sql",
+      "sha256": "988494c2d13eb759697b3bec8e30b29edefdaf7b962cadb75946d79c51b80e4b",
+      "pass": true,
+      "head_sha256": "988494c2d13eb759697b3bec8e30b29edefdaf7b962cadb75946d79c51b80e4b",
+      "byte_identical": true,
+      "only_checkout_line_endings": false
+    },
+    {
+      "file": "supabase/migrations/0006_services_operations.sql",
+      "sha256": "f7a2dff5c5d086d839ac010179660a4b6356d37fd5d5cae4c5757931c5396f28",
+      "pass": true,
+      "head_sha256": "f7a2dff5c5d086d839ac010179660a4b6356d37fd5d5cae4c5757931c5396f28",
+      "byte_identical": true,
+      "only_checkout_line_endings": false
+    },
+    {
+      "file": "supabase/migrations/0007_service_financials_payments.sql",
+      "sha256": "aaf6732e27f9c9100225be397a6bfba2cfc043fc92ed9dd92335ccd40bb1a8ff",
+      "pass": true,
+      "head_sha256": "7df7a69477aa6d68feab024e7281a88f1d1e2042256cf8af29988a92777b16c4",
+      "byte_identical": false,
+      "only_checkout_line_endings": true
+    },
+    {
+      "file": "supabase/migrations/0008_cash_remittances_counts.sql",
+      "sha256": "2a0cf60f8fcfcdd2e5ac1a0cf836a6db81cbb9051ac35433a9a4b6cc817b4522",
+      "pass": true,
+      "head_sha256": "9755f7cad28a94a5ca92f26d33b928c54611b43a9e01cd6ecebc74d7d96236c9",
+      "byte_identical": false,
+      "only_checkout_line_endings": true
+    },
+    {
+      "file": "supabase/migrations/0009_receivables.sql",
+      "sha256": "bc9ca9ce28228b0212744875d064e540eee5fa9e84a7d38544bd560227b78914",
+      "pass": true,
+      "head_sha256": "f3c88b5463828b83c8833d5ca95e379ba090016b7928bf2a21547c9a4b1eb210",
+      "byte_identical": false,
+      "only_checkout_line_endings": true
+    },
+    {
+      "file": "supabase/migrations/0010_expenses.sql",
+      "sha256": "5df85ec0462c1dbcdc258c6655c367de0c8f615a056f77233f005efb46fe57cf",
+      "pass": true,
+      "head_sha256": "524abceb2f0c251d76c01a5d5ca7ac1296c47a7fae9776d897ccc05e869cddb3",
+      "byte_identical": false,
+      "only_checkout_line_endings": true
+    },
+    {
+      "file": "supabase/migrations/0011_settlements.sql",
+      "sha256": "b8ab1632fa1e883e2bf7f43af7d7b8b54569fb6c152afc15a7911362770d54a9",
+      "pass": true,
+      "head_sha256": "2bdcdf394a96dc90cc7eaf34c26f504d9d16a05b4a17102fc53c2e414a7a86e6",
+      "byte_identical": false,
+      "only_checkout_line_endings": true
+    },
+    {
+      "file": "supabase/migrations/0012_incidents_settings_audit.sql",
+      "sha256": "e9ff1991a1f55e6b802d0bc148f915334d7f3c95dafbc9fadd8e05d2affc199f",
+      "pass": true,
+      "head_sha256": "e9ff1991a1f55e6b802d0bc148f915334d7f3c95dafbc9fadd8e05d2affc199f",
+      "byte_identical": true,
+      "only_checkout_line_endings": false
+    },
+    {
+      "file": "supabase/migrations/0013_domain_secure_functions.sql",
+      "sha256": "1d249a5b8dfac1da83eeb7febb8c1a6e3a0b080aece15c8bbcb18854c0060bb1",
+      "pass": true,
+      "head_sha256": "a12fb16f38406fa86ce97770119cd7350eff151769807ef50dc41db69c211ae4",
+      "byte_identical": false,
+      "only_checkout_line_endings": true
+    },
+    {
+      "file": "supabase/migrations/0014_rls_policies.sql",
+      "sha256": "131d4412d65150309890cb0e64ce3400e952c5db41fd0c71cd1dceac4a362844",
+      "pass": true,
+      "head_sha256": "131d4412d65150309890cb0e64ce3400e952c5db41fd0c71cd1dceac4a362844",
+      "byte_identical": true,
+      "only_checkout_line_endings": false
+    },
+    {
+      "file": "supabase/migrations/0015_storage_buckets_policies.sql",
+      "sha256": "f68d7c3cdd9a965f0baf916900f695a3b681032dcac2e656744d7c6b428e9447",
+      "pass": true,
+      "head_sha256": "c4a61e774ab6e6940a38597ede15ceff742691076a28f8d908d903cdf2ef0722",
+      "byte_identical": false,
+      "only_checkout_line_endings": true
+    },
+    {
+      "file": "supabase/migrations/0016_views_integrity_checks.sql",
+      "sha256": "ad6ad50106d2db74ae0a994d6b87b4f8ba6d564443dd5a668763ddc3121e296c",
+      "pass": true,
+      "head_sha256": "ad6ad50106d2db74ae0a994d6b87b4f8ba6d564443dd5a668763ddc3121e296c",
+      "byte_identical": true,
+      "only_checkout_line_endings": false
+    },
+    {
+      "file": "supabase/migrations/0017_app_session_bootstrap.sql",
+      "sha256": "5c9426ebb5c4f3a06073d7abcc463e593c29fda0c98c8385a81faa96cc583aa0",
+      "pass": true,
+      "head_sha256": "5c9426ebb5c4f3a06073d7abcc463e593c29fda0c98c8385a81faa96cc583aa0",
+      "byte_identical": true,
+      "only_checkout_line_endings": false
+    },
+    {
+      "file": "supabase/migrations/0018_driver_cash_finance_summary.sql",
+      "sha256": "d8c2601f084479e380078722f6acab92c0d42f69d47d888e001893f9b5196aba",
+      "pass": true,
+      "head_sha256": "d8c2601f084479e380078722f6acab92c0d42f69d47d888e001893f9b5196aba",
+      "byte_identical": true,
+      "only_checkout_line_endings": false
+    },
+    {
+      "file": "supabase/migrations/0019_driver_expenses_read_api.sql",
+      "sha256": "7988afb73d4213bbc372d93066b034a76e46a355e2864c9c06981b24461d38ec",
+      "pass": true,
+      "head_sha256": "7988afb73d4213bbc372d93066b034a76e46a355e2864c9c06981b24461d38ec",
+      "byte_identical": true,
+      "only_checkout_line_endings": false
+    },
+    {
+      "file": "supabase/migrations/0020_driver_customer_person_rls.sql",
+      "sha256": "0001b7c83ab1bfd66fc022153a9e5c6d0c2590fbebf44689da76669ab6888184",
+      "pass": true,
+      "head_sha256": "0001b7c83ab1bfd66fc022153a9e5c6d0c2590fbebf44689da76669ab6888184",
+      "byte_identical": true,
+      "only_checkout_line_endings": false
+    },
+    {
+      "file": "supabase/migrations/0021_driver_accept_service_rpc.sql",
+      "sha256": "419920904b43b56f8ef336d588c857c2b712782d393c61858d43aac61d3f1993",
+      "pass": true,
+      "head_sha256": "419920904b43b56f8ef336d588c857c2b712782d393c61858d43aac61d3f1993",
+      "byte_identical": true,
+      "only_checkout_line_endings": false
+    },
+    {
+      "file": "supabase/migrations/0022_driver_start_service_rpc.sql",
+      "sha256": "921ddcaa434871f93295e5a1ace8b6eabb1e5c2780ba9b4a723ae98589be4f5b",
+      "pass": true,
+      "head_sha256": "921ddcaa434871f93295e5a1ace8b6eabb1e5c2780ba9b4a723ae98589be4f5b",
+      "byte_identical": true,
+      "only_checkout_line_endings": false
+    },
+    {
+      "file": "supabase/migrations/0023_driver_service_overview_rpc.sql",
+      "sha256": "a64f7f31684592cbc9ad64413a6dab6f9db894bfb14875d991756e4e02391b78",
+      "pass": true,
+      "head_sha256": "a64f7f31684592cbc9ad64413a6dab6f9db894bfb14875d991756e4e02391b78",
+      "byte_identical": true,
+      "only_checkout_line_endings": false
+    },
+    {
+      "file": "supabase/migrations/0024_driver_service_progress_rpc.sql",
+      "sha256": "d4370952df400ddc472eee664bfe5f00525574648d2998287e36d2a90429f458",
+      "pass": true,
+      "head_sha256": "bcc47ef8430a46984d78e78f8dcd2e466826f4f58439dbff29d0b8c7a20628c9",
+      "byte_identical": false,
+      "only_checkout_line_endings": true
+    },
+    {
+      "file": "supabase/migrations/0025_driver_service_incident_rpc.sql",
+      "sha256": "7f4c45e4a645a9d55de50c1244d6620bc66c0973d2a3f3ee8c4da57452385f68",
+      "pass": true,
+      "head_sha256": "7f4c45e4a645a9d55de50c1244d6620bc66c0973d2a3f3ee8c4da57452385f68",
+      "byte_identical": true,
+      "only_checkout_line_endings": false
+    },
+    {
+      "file": "supabase/migrations/0026_driver_create_expense_rpc.sql",
+      "sha256": "690b2fee160868a99fd6c4637b7800dae34e4435378a26cf18b64f15320e2ac1",
+      "pass": true,
+      "head_sha256": "690b2fee160868a99fd6c4637b7800dae34e4435378a26cf18b64f15320e2ac1",
+      "byte_identical": true,
+      "only_checkout_line_endings": false
+    },
+    {
+      "file": "supabase/migrations/0027_driver_expenses_list_operational_relation.sql",
+      "sha256": "38c82cc5e6d0938770779dd2ab719cd34814ec668acbd5ea7fd2d7bcc4cf1d18",
+      "pass": true,
+      "head_sha256": "38c82cc5e6d0938770779dd2ab719cd34814ec668acbd5ea7fd2d7bcc4cf1d18",
+      "byte_identical": true,
+      "only_checkout_line_endings": false
+    },
+    {
+      "file": "supabase/migrations/0028_driver_profile_update_rpcs.sql",
+      "sha256": "3392c3e76af502a47f49a5fa374c523f3fa9f2854fb8621b3b1efabf0998e818",
+      "pass": true,
+      "head_sha256": "3392c3e76af502a47f49a5fa374c523f3fa9f2854fb8621b3b1efabf0998e818",
+      "byte_identical": true,
+      "only_checkout_line_endings": false
+    },
+    {
+      "file": "supabase/migrations/0029_driver_cash_discrepancy_rpc.sql",
+      "sha256": "0d057f7319e6f855a23fe964270034f9cff4075de7619657f1ad90cc49809953",
+      "pass": true,
+      "head_sha256": "0d057f7319e6f855a23fe964270034f9cff4075de7619657f1ad90cc49809953",
+      "byte_identical": true,
+      "only_checkout_line_endings": false
+    },
+    {
+      "file": "supabase/migrations/0030_driver_cash_remittance_submit_rpc.sql",
+      "sha256": "c6dc2aecf5f337e103229cc1ba3a66df1c7040848377e0ab001674b48b22ff61",
+      "pass": true,
+      "head_sha256": "5ebe9757e74204f1ba9518ed61768af53e9d87a4c57350214831ab7a0a40fa9c",
+      "byte_identical": false,
+      "only_checkout_line_endings": true
+    },
+    {
+      "file": "supabase/migrations/0031_end_current_app_session_rpc.sql",
+      "sha256": "be4f221956fec78caec6e15a75c04cc7a86b38be1c4c61b481fa1e5616eb8ec6",
+      "pass": true,
+      "head_sha256": "be4f221956fec78caec6e15a75c04cc7a86b38be1c4c61b481fa1e5616eb8ec6",
+      "byte_identical": true,
+      "only_checkout_line_endings": false
+    },
+    {
+      "file": "supabase/migrations/0032_admin_cash_remittance_read_rpcs.sql",
+      "sha256": "feda390b31dc7b26f3895848c0ce5ccbc918602969e24ad48a700950c3170080",
+      "pass": true,
+      "head_sha256": "feda390b31dc7b26f3895848c0ce5ccbc918602969e24ad48a700950c3170080",
+      "byte_identical": true,
+      "only_checkout_line_endings": false
+    },
+    {
+      "file": "supabase/migrations/0033_admin_receive_cash_remittance_rpc.sql",
+      "sha256": "1090d0dfccee3c41670d614335fafa46e3d1efdf057c1b157b8e5e81e351d890",
+      "pass": true,
+      "head_sha256": "1090d0dfccee3c41670d614335fafa46e3d1efdf057c1b157b8e5e81e351d890",
+      "byte_identical": true,
+      "only_checkout_line_endings": false
+    },
+    {
+      "file": "supabase/migrations/0034_admin_verify_cash_remittance_rpc.sql",
+      "sha256": "ab6ecf0b5799dae3e0bef20286d23809f511f8273d8379e465d6102b014e2978",
+      "pass": true,
+      "head_sha256": "ab6ecf0b5799dae3e0bef20286d23809f511f8273d8379e465d6102b014e2978",
+      "byte_identical": true,
+      "only_checkout_line_endings": false
+    },
+    {
+      "file": "supabase/migrations/0035_fix_verify_cash_remittance_encoding.sql",
+      "sha256": "03286c827ef09ac6190daba641b18b1b10ff257732c92f9393bd65cc18ec5c59",
+      "pass": true,
+      "head_sha256": "03286c827ef09ac6190daba641b18b1b10ff257732c92f9393bd65cc18ec5c59",
+      "byte_identical": true,
+      "only_checkout_line_endings": false
+    },
+    {
+      "file": "supabase/migrations/0036_admin_cash_discrepancy_management_rpcs.sql",
+      "sha256": "c7d6a0fd5cc622d9f78b8b26884604b7c966557b41dfc6e73959655793c418ea",
+      "pass": true,
+      "head_sha256": "c7d6a0fd5cc622d9f78b8b26884604b7c966557b41dfc6e73959655793c418ea",
+      "byte_identical": true,
+      "only_checkout_line_endings": false
+    },
+    {
+      "file": "supabase/migrations/0037_admin_expense_read_rpcs.sql",
+      "sha256": "a1aa5ee63b2e49d675b53638aecc9f6275655648d41b645247d71a0b3434b9a6",
+      "pass": true,
+      "head_sha256": "a1aa5ee63b2e49d675b53638aecc9f6275655648d41b645247d71a0b3434b9a6",
+      "byte_identical": true,
+      "only_checkout_line_endings": false
+    },
+    {
+      "file": "supabase/migrations/0038_admin_expense_review_rpcs.sql",
+      "sha256": "f1ef2faac550adde36b18fe787fba53d9111c033e08beffb76e1b680948f77b2",
+      "pass": true,
+      "head_sha256": "f1ef2faac550adde36b18fe787fba53d9111c033e08beffb76e1b680948f77b2",
+      "byte_identical": true,
+      "only_checkout_line_endings": false
+    },
+    {
+      "file": "supabase/migrations/0039_expense_submit_rpcs.sql",
+      "sha256": "c9724cbcc2ee715ef219491f536a1f7c61b32b1b985257a6bdba01b28ecec9d2",
+      "pass": true,
+      "head_sha256": "c9724cbcc2ee715ef219491f536a1f7c61b32b1b985257a6bdba01b28ecec9d2",
+      "byte_identical": true,
+      "only_checkout_line_endings": false
+    },
+    {
+      "file": "supabase/migrations/0040_admin_expense_reimbursement_rpc.sql",
+      "sha256": "205f7828712ccd9ea57e6678fb4a5d3ab89a9b5896da83b6ee7e4eb64baf120a",
+      "pass": true,
+      "head_sha256": "205f7828712ccd9ea57e6678fb4a5d3ab89a9b5896da83b6ee7e4eb64baf120a",
+      "byte_identical": true,
+      "only_checkout_line_endings": false
+    },
+    {
+      "file": "supabase/migrations/0041_harden_register_expense_payment.sql",
+      "sha256": "4152c061249623abaf38908d381910ff9bffaed0c88eb90db16b2257d1efb647",
+      "pass": true,
+      "head_sha256": "93a3e94ce271b7f4353afb23508ebbcf2162265eea40ceac231b003ef72b2c06",
+      "byte_identical": false,
+      "only_checkout_line_endings": true
+    },
+    {
+      "file": "supabase/migrations/0042_harden_cancel_expense_rpc.sql",
+      "sha256": "729db9cb614dd8afa521a288e9416a1b5ad5f4010c03793892a47c1a19977260",
+      "pass": true,
+      "head_sha256": "228f47f41072d26dfbe09f2e6154e2f0078e4de26975229bb069f49ef1b2587d",
+      "byte_identical": false,
+      "only_checkout_line_endings": true
+    },
+    {
+      "file": "supabase/migrations/0043_enforce_expense_cash_balance.sql",
+      "sha256": "6fe9ea19898361a0da3ed990f777374bd13ebedeb60a9e21d4cf205f2fd021a3",
+      "pass": true,
+      "head_sha256": "3e2b845ae94c07b496cd0963e133b282f1ffc544d0ccc3a09c5287a16973107d",
+      "byte_identical": false,
+      "only_checkout_line_endings": true
+    },
+    {
+      "file": "supabase/migrations/0044_admin_settlement_read_rpcs.sql",
+      "sha256": "1415d392cfa2bfa85a3637e0a75c5d41b2c47eca83f129777bc01eed343b664f",
+      "pass": true,
+      "head_sha256": "1415d392cfa2bfa85a3637e0a75c5d41b2c47eca83f129777bc01eed343b664f",
+      "byte_identical": true,
+      "only_checkout_line_endings": false
+    },
+    {
+      "file": "supabase/migrations/0045_driver_cash_source_consumption.sql",
+      "sha256": "cafdc6aec99cd994a5c5f39d070dc55cb546c0523b3c4aee1061785272842cd0",
+      "pass": true,
+      "head_sha256": "cafdc6aec99cd994a5c5f39d070dc55cb546c0523b3c4aee1061785272842cd0",
+      "byte_identical": true,
+      "only_checkout_line_endings": false
+    },
+    {
+      "file": "supabase/migrations/0046_harden_settlement_generation.sql",
+      "sha256": "e5f55b82c1d58c106acf5d2e199eb48b1548dbe0aac6642b2560deb25e0c8ea3",
+      "pass": true,
+      "head_sha256": "e5f55b82c1d58c106acf5d2e199eb48b1548dbe0aac6642b2560deb25e0c8ea3",
+      "byte_identical": true,
+      "only_checkout_line_endings": false
+    },
+    {
+      "file": "supabase/migrations/0047_admin_cash_movement_read_rpc.sql",
+      "sha256": "961d86f244684b053d6790d800e1459f49ad31749c34ad9fe2232f8c84d20d5a",
+      "pass": true,
+      "head_sha256": "961d86f244684b053d6790d800e1459f49ad31749c34ad9fe2232f8c84d20d5a",
+      "byte_identical": true,
+      "only_checkout_line_endings": false
+    },
+    {
+      "file": "supabase/migrations/0048_admin_catalog_management.sql",
+      "sha256": "167066db96358c861235cd75d2ab050a61b1a3394dffafa0e26503f544b09f41",
+      "pass": true,
+      "head_sha256": "167066db96358c861235cd75d2ab050a61b1a3394dffafa0e26503f544b09f41",
+      "byte_identical": true,
+      "only_checkout_line_endings": false
+    },
+    {
+      "file": "supabase/migrations/0049_service_status_history_central_writer.sql",
+      "sha256": "8928341b945026d6e6636e155ffe8b80feef283932c0ae23c04cad60fcc8151b",
+      "pass": true,
+      "head_sha256": "8928341b945026d6e6636e155ffe8b80feef283932c0ae23c04cad60fcc8151b",
+      "byte_identical": true,
+      "only_checkout_line_endings": false
+    },
+    {
+      "file": "supabase/migrations/0050_cash_service_financial_close.sql",
+      "sha256": "07c51b02e0fe7b798544cd35a91b51e5add79b7f66c3449b3e87598568ecb6a6",
+      "pass": true,
+      "head_sha256": "07c51b02e0fe7b798544cd35a91b51e5add79b7f66c3449b3e87598568ecb6a6",
+      "byte_identical": true,
+      "only_checkout_line_endings": false
+    },
+    {
+      "file": "supabase/migrations/0051_driver_portal_access_and_operational_central.sql",
+      "sha256": "27f4ce0cfbee1eb1cca9c51b8087853f52333697ca1b5795c8c038027baf6737",
+      "pass": true,
+      "head_sha256": "27f4ce0cfbee1eb1cca9c51b8087853f52333697ca1b5795c8c038027baf6737",
+      "byte_identical": true,
+      "only_checkout_line_endings": false
+    },
+    {
+      "file": "supabase/migrations/0052_initial_superadmin_bootstrap.sql",
+      "sha256": "5553d603f25bfcf354d6213193fcd6f640f36deaaede77344ff931c8fdb15072",
+      "pass": true,
+      "head_sha256": "5553d603f25bfcf354d6213193fcd6f640f36deaaede77344ff931c8fdb15072",
+      "byte_identical": true,
+      "only_checkout_line_endings": false
+    },
+    {
+      "file": "supabase/migrations/0053_app_session_concurrency.sql",
+      "sha256": "a9da1caaee0426c1fd6956a33dd44b789c5987a543126fac3f8150bcc23dc7be",
+      "pass": true,
+      "head_sha256": "a9da1caaee0426c1fd6956a33dd44b789c5987a543126fac3f8150bcc23dc7be",
+      "byte_identical": true,
+      "only_checkout_line_endings": false
+    },
+    {
+      "file": "supabase/migrations/0054_driver_accept_confirms_service.sql",
+      "sha256": "36da6d17b2f40fefb7da6004005bddd0accd0de6d2a6b372d43a0e4b4cd4d138",
+      "pass": true,
+      "head_sha256": "36da6d17b2f40fefb7da6004005bddd0accd0de6d2a6b372d43a0e4b4cd4d138",
+      "byte_identical": true,
+      "only_checkout_line_endings": false
+    },
+    {
+      "file": "supabase/migrations/0055_admin_create_company_customer.sql",
+      "sha256": "31d5747d750b084055bc2f2628052df92e68e634c132402e73aa9300e7504723",
+      "pass": true,
+      "head_sha256": "31d5747d750b084055bc2f2628052df92e68e634c132402e73aa9300e7504723",
+      "byte_identical": true,
+      "only_checkout_line_endings": false
+    },
+    {
+      "file": "supabase/migrations/0056_admin_company_contacts.sql",
+      "sha256": "2a4dfadbeae7834e15591eef1a016c7b50524e9b58477145b525cac05497d297",
+      "pass": true,
+      "head_sha256": "2a4dfadbeae7834e15591eef1a016c7b50524e9b58477145b525cac05497d297",
+      "byte_identical": true,
+      "only_checkout_line_endings": false
+    },
+    {
+      "file": "supabase/migrations/0057_admin_users.sql",
+      "sha256": "d3246ed536478b8a204d01fd63e3aaddc03ddb8aee4fe2909927dd080aa656f7",
+      "pass": true,
+      "head_sha256": "d3246ed536478b8a204d01fd63e3aaddc03ddb8aee4fe2909927dd080aa656f7",
+      "byte_identical": true,
+      "only_checkout_line_endings": false
+    },
+    {
+      "file": "supabase/migrations/0058_operation_scope.sql",
+      "sha256": "57cf8aaf96abf4e1fd0e68cf93a0a74f1b4661dab786b7917f158b16beb0e4b6",
+      "pass": true,
+      "head_sha256": "57cf8aaf96abf4e1fd0e68cf93a0a74f1b4661dab786b7917f158b16beb0e4b6",
+      "byte_identical": true,
+      "only_checkout_line_endings": false
+    },
+    {
+      "file": "supabase/migrations/0059_admin_driver_existing_person.sql",
+      "sha256": "78561dcc9128d84d463785471ae63d1ab97441fc27a3465d4126a147c3df280e",
+      "pass": true,
+      "head_sha256": "78561dcc9128d84d463785471ae63d1ab97441fc27a3465d4126a147c3df280e",
+      "byte_identical": true,
+      "only_checkout_line_endings": false
+    },
+    {
+      "file": "supabase/migrations/0060_driver_settlement_isolation.sql",
+      "sha256": "b11a5a2ed4bcc837ecbe8cbf059ca60e08d331f8671c2d4f2b2a4bb9c607a190",
+      "pass": true,
+      "head_sha256": "b11a5a2ed4bcc837ecbe8cbf059ca60e08d331f8671c2d4f2b2a4bb9c607a190",
+      "byte_identical": true,
+      "only_checkout_line_endings": false
+    },
+    {
+      "file": "supabase/migrations/0061_driver_cash_account_on_create.sql",
+      "sha256": "fe01ba258fb2beb7f9064bdf7f3a3d97c072de462fd388e153561ecb357f99ff",
+      "pass": true,
+      "head_sha256": "fe01ba258fb2beb7f9064bdf7f3a3d97c072de462fd388e153561ecb357f99ff",
+      "byte_identical": true,
+      "only_checkout_line_endings": false
+    },
+    {
+      "file": "supabase/migrations/20261130212801_0062_admin_service_itinerary.sql",
+      "sha256": "8788a84822eef257460043dc8e02181f3d6c61b538733975a3a00a31631576cd",
+      "pass": true,
+      "head_sha256": "8788a84822eef257460043dc8e02181f3d6c61b538733975a3a00a31631576cd",
+      "byte_identical": true,
+      "only_checkout_line_endings": false
+    },
+    {
+      "file": "supabase/migrations/20261203085843_0063_shared_vehicle_occupancy.sql",
+      "sha256": "cac58fd0dc6702e4bda351885cf2f24c4cf71be8a023e722a5c18cee612589f1",
+      "pass": true,
+      "head_sha256": "cac58fd0dc6702e4bda351885cf2f24c4cf71be8a023e722a5c18cee612589f1",
+      "byte_identical": true,
+      "only_checkout_line_endings": false
+    },
+    {
+      "file": "supabase/migrations/20261203181941_0064_administrative_vehicle_links.sql",
+      "sha256": "1cb61001e71dc4ca263086d4a8bb64aebef0ed4005a6a8190724e78ec934d466",
+      "pass": true,
+      "head_sha256": "1cb61001e71dc4ca263086d4a8bb64aebef0ed4005a6a8190724e78ec934d466",
+      "byte_identical": true,
+      "only_checkout_line_endings": false
+    },
+    {
+      "file": "supabase/migrations/20261204110000_0065_vehicle_document_active_links.sql",
+      "sha256": "8fb6e9b6681e3329e426f722cd30ffada8e4b8095ca70cefcbcacc6a17e5423d",
+      "pass": true,
+      "head_sha256": "8fb6e9b6681e3329e426f722cd30ffada8e4b8095ca70cefcbcacc6a17e5423d",
+      "byte_identical": true,
+      "only_checkout_line_endings": false
+    },
+    {
+      "file": "supabase/migrations/20261204154059_0066_service_total_pricing.sql",
+      "sha256": "6bb30b5a64aa39d1d07e72f9773100e16e321fbf1216e786af4435f974edfc0f",
+      "pass": true,
+      "head_sha256": "6bb30b5a64aa39d1d07e72f9773100e16e321fbf1216e786af4435f974edfc0f",
+      "byte_identical": true,
+      "only_checkout_line_endings": false
+    },
+    {
+      "file": "supabase/migrations/20261205105932_0067_driver_service_pricing.sql",
+      "sha256": "3f4b5d2c265d61dabde3165c0a5fee9f82e02ad273c62e9aabf2c4845700ead0",
+      "pass": true,
+      "head_sha256": "3f4b5d2c265d61dabde3165c0a5fee9f82e02ad273c62e9aabf2c4845700ead0",
+      "byte_identical": true,
+      "only_checkout_line_endings": false
+    },
+    {
+      "file": "supabase/migrations/20261205151548_0068_service_edit_acceptance.sql",
+      "sha256": "6fd116b1f8f10df80bfc06b68e1eb8d3e906ef6a8d79fe013665cdf060366bdb",
+      "pass": true,
+      "head_sha256": "6fd116b1f8f10df80bfc06b68e1eb8d3e906ef6a8d79fe013665cdf060366bdb",
+      "byte_identical": true,
+      "only_checkout_line_endings": false
+    },
+    {
+      "file": "supabase/migrations/20261205182040_0069_service_edit_confirmation_integrity.sql",
+      "sha256": "c54771004acb56ae496e52898f38ff2b7e466d63ba29f4c3bc6cf7f3b34456ed",
+      "pass": true,
+      "head_sha256": "c54771004acb56ae496e52898f38ff2b7e466d63ba29f4c3bc6cf7f3b34456ed",
+      "byte_identical": true,
+      "only_checkout_line_endings": false
+    },
+    {
+      "file": "supabase/migrations/20261206084811_0070_service_assignment_management.sql",
+      "sha256": "c0655ecdd385e111ca00758cbd01249682418879b3d3db27acc6a5bab53bcca8",
+      "pass": true,
+      "head_sha256": "c0655ecdd385e111ca00758cbd01249682418879b3d3db27acc6a5bab53bcca8",
+      "byte_identical": true,
+      "only_checkout_line_endings": false
+    },
+    {
+      "file": "supabase/migrations/20261206101131_0071_driver_quick_close.sql",
+      "sha256": "9a2f6849337c6962aed87272bd0f0d32fa11918ec91d077afcffb1b702f72dfd",
+      "pass": true,
+      "head_sha256": "9a2f6849337c6962aed87272bd0f0d32fa11918ec91d077afcffb1b702f72dfd",
+      "byte_identical": true,
+      "only_checkout_line_endings": false
+    },
+    {
+      "file": "supabase/migrations/20261206124517_0072_driver_service_contact.sql",
+      "sha256": "bc26b28fe180991dc11bea01ebc7c6353bb954996189341000596b5e8d9b11f0",
+      "pass": true,
+      "head_sha256": "bc26b28fe180991dc11bea01ebc7c6353bb954996189341000596b5e8d9b11f0",
+      "byte_identical": true,
+      "only_checkout_line_endings": false
+    },
+    {
+      "file": "supabase/migrations/20261206161014_0073_driver_cash_receipt_recording.sql",
+      "sha256": "a04ba57ff370914fed17374f2838e4999a0b1a05ed328ac41cd55d2fb2ae0119",
+      "pass": true,
+      "head_sha256": "a04ba57ff370914fed17374f2838e4999a0b1a05ed328ac41cd55d2fb2ae0119",
+      "byte_identical": true,
+      "only_checkout_line_endings": false
+    },
+    {
+      "file": "supabase/migrations/20261207114647_0074_service_initial_assignment.sql",
+      "sha256": "fed5662228210aa0ac73ed79247950b9e133a5db6417d6ffc5a695147d714f33",
+      "pass": true,
+      "head_sha256": "fed5662228210aa0ac73ed79247950b9e133a5db6417d6ffc5a695147d714f33",
+      "byte_identical": true,
+      "only_checkout_line_endings": false
+    },
+    {
+      "file": "supabase/migrations/20261207140254_0075_customer_profile_edit.sql",
+      "sha256": "0ba4d7af0c952e11e3f3b798d845d966774c49e59631d967ab45e1a3f1ad502e",
+      "pass": true,
+      "head_sha256": "0ba4d7af0c952e11e3f3b798d845d966774c49e59631d967ab45e1a3f1ad502e",
+      "byte_identical": true,
+      "only_checkout_line_endings": false
+    },
+    {
+      "file": "supabase/migrations/20261209195243_0078_collection_review_basic_resolution.sql",
+      "sha256": "14a6988f821c66c74bcaa0d1391a109238bacfe4522ffd1396f79412b5ff4fbd",
+      "pass": true,
+      "head_sha256": "14a6988f821c66c74bcaa0d1391a109238bacfe4522ffd1396f79412b5ff4fbd",
+      "byte_identical": true,
+      "only_checkout_line_endings": false
+    },
+    {
+      "file": "supabase/migrations/20261209214512_0079_collection_review_cash_credit.sql",
+      "sha256": "bb60baca94b17952dc55ceed39aae585909ce07b211218b0c908f67dd0ea568f",
+      "pass": true,
+      "head_sha256": "bb60baca94b17952dc55ceed39aae585909ce07b211218b0c908f67dd0ea568f",
+      "byte_identical": true,
+      "only_checkout_line_endings": false
+    },
+    {
+      "file": "supabase/migrations/20261210170000_0080_receivable_cash_collections.sql",
+      "sha256": "166bac478aa865af5c0351af7a835287b1e7ca69f40a3f7c0ff7b680dd410e91",
+      "pass": true,
+      "head_sha256": "166bac478aa865af5c0351af7a835287b1e7ca69f40a3f7c0ff7b680dd410e91",
+      "byte_identical": true,
+      "only_checkout_line_endings": false
+    },
+    {
+      "file": "supabase/migrations/20261210210000_0081_receivable_cash_simple.sql",
+      "sha256": "2a91d7ae43049dc1af36b5df20a9856846adb7c53b510ab6e94d7ecf3907b642",
+      "pass": true,
+      "head_sha256": "2a91d7ae43049dc1af36b5df20a9856846adb7c53b510ab6e94d7ecf3907b642",
+      "byte_identical": true,
+      "only_checkout_line_endings": false
+    },
+    {
+      "file": "supabase/migrations/20261212203627_0082_collection_review_automatic_receivable.sql",
+      "sha256": "36c02a4c2bd4ea272a894b7db284bbbde2f65c37f2e24aeb347871838ddc6b93",
+      "pass": true,
+      "head_sha256": "36c02a4c2bd4ea272a894b7db284bbbde2f65c37f2e24aeb347871838ddc6b93",
+      "byte_identical": true,
+      "only_checkout_line_endings": false
+    },
+    {
+      "file": "supabase/migrations/20261212221500_0083_financial_custody_traceability.sql",
+      "sha256": "6300b7dda5a45894ed313cf2da73b77c5dcdb9d93c6206d188961ed5f967beb2",
+      "pass": true,
+      "head_sha256": "6300b7dda5a45894ed313cf2da73b77c5dcdb9d93c6206d188961ed5f967beb2",
+      "byte_identical": true,
+      "only_checkout_line_endings": false
+    },
+    {
+      "file": "supabase/migrations/20261213150823_0084_external_net_settlements.sql",
+      "sha256": "0363dea458a2d9a67791635055f5d70dcdc60673b636dd07fa3f232cf5a94863",
+      "pass": true,
+      "head_sha256": "0363dea458a2d9a67791635055f5d70dcdc60673b636dd07fa3f232cf5a94863",
+      "byte_identical": true,
+      "only_checkout_line_endings": false
+    },
+    {
+      "file": "supabase/migrations/20261213154555_0085_internal_net_settlements.sql",
+      "sha256": "cb962dcf672a8ea9ef7e3908d39257b698a83677ce1ec38c0b15f090650ff99a",
+      "pass": true,
+      "head_sha256": "cb962dcf672a8ea9ef7e3908d39257b698a83677ce1ec38c0b15f090650ff99a",
+      "byte_identical": true,
+      "only_checkout_line_endings": false
+    },
+    {
+      "file": "supabase/migrations/20261213163029_0086_dated_settlement_agreements.sql",
+      "sha256": "c38f3dd731fe8a832dd5cd83436992575f8c6116f5cb69bae1356d7a9d01d1f9",
+      "pass": true,
+      "head_sha256": "c38f3dd731fe8a832dd5cd83436992575f8c6116f5cb69bae1356d7a9d01d1f9",
+      "byte_identical": true,
+      "only_checkout_line_endings": false
+    },
+    {
+      "file": "supabase/migrations/20261213165954_0087_initial_driver_economics.sql",
+      "sha256": "07aaed8f3ae6ae3a8534eb5a264c420e01f5b4670b23719b6a7edd79e2fc9976",
+      "pass": true,
+      "head_sha256": "07aaed8f3ae6ae3a8534eb5a264c420e01f5b4670b23719b6a7edd79e2fc9976",
+      "byte_identical": true,
+      "only_checkout_line_endings": false
+    },
+    {
+      "file": "supabase/migrations/20261214145449_0088_driver_own_billing.sql",
+      "sha256": "b27618a1070532df50188d211b7fed2a878b3b9c2066dfaf4b119df02c275d04",
+      "pass": true,
+      "head_sha256": "b27618a1070532df50188d211b7fed2a878b3b9c2066dfaf4b119df02c275d04",
+      "byte_identical": true,
+      "only_checkout_line_endings": false
+    },
+    {
+      "file": "supabase/migrations/20261214190750_0089_retrospective_net_remuneration.sql",
+      "sha256": "7b8f4cd80bb963800cf1c8ba599f63cb4b499dce7bcf40dcc19b917829611f71",
+      "pass": true,
+      "head_sha256": "7b8f4cd80bb963800cf1c8ba599f63cb4b499dce7bcf40dcc19b917829611f71",
+      "byte_identical": true,
+      "only_checkout_line_endings": false
+    },
+    {
+      "file": "supabase/migrations/20261223233927_performance_read_paths_0098_after_0099.sql",
+      "sha256": "c4dbf7eb1e948633e48a5bf08ccfcabec59850f812c9060326931cea213da6bb",
+      "pass": true,
+      "head_sha256": "c4dbf7eb1e948633e48a5bf08ccfcabec59850f812c9060326931cea213da6bb",
+      "byte_identical": true,
+      "only_checkout_line_endings": false
+    },
+    {
+      "file": "supabase/migrations/20261227165128_manual_monthly_generation_0107.sql",
+      "sha256": "44c3dd7ea086d69cf536ac56086d9bb21071e4b8d55f5608cb2f0f8968fe4262",
+      "pass": true,
+      "head_sha256": "44c3dd7ea086d69cf536ac56086d9bb21071e4b8d55f5608cb2f0f8968fe4262",
+      "byte_identical": true,
+      "only_checkout_line_endings": false
+    },
+    {
+      "file": "supabase/migrations/20261227181319_settlement_approval_review_0108.sql",
+      "sha256": "39ab4d4df26b70a22633c6b0812fad8332656b2df8ede09fc1f204649942e3f7",
+      "pass": true,
+      "head_sha256": "39ab4d4df26b70a22633c6b0812fad8332656b2df8ede09fc1f204649942e3f7",
+      "byte_identical": true,
+      "only_checkout_line_endings": false
+    },
+    {
+      "file": "supabase/migrations/20261228155635_settlement_cash_payment_0109.sql",
+      "sha256": "b761cff4184c1fa13df34eb0d6dfa07cab381d2fa696b32f98a448648edbc075",
+      "pass": true,
+      "head_sha256": "b761cff4184c1fa13df34eb0d6dfa07cab381d2fa696b32f98a448648edbc075",
+      "byte_identical": true,
+      "only_checkout_line_endings": false
+    }
+  ],
+  "auth_coverage_exact_copy": true,
+  "pass": true,
+  "production_connections": 0,
+  "git_mutations": 0
+}

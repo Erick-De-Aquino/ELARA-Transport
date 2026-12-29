@@ -4,7 +4,80 @@ on:
   push:
     branches:
       - main
+    # Exact public inputs; keep in sync with scripts/pages-package.json.
+    # Internal/workflow-only changes require an explicitly confirmed manual run.
+    paths:
+      - 'scripts/package-pages.cjs'
+      - 'scripts/pages-package.json'
+      - 'src/accept-invite.html'
+      - 'src/accept-user-invite.html'
+      - 'src/assets/icons/car-top-view.svg'
+      - 'src/css/base.css'
+      - 'src/css/buttons.css'
+      - 'src/css/cards.css'
+      - 'src/css/forms.css'
+      - 'src/css/header.css'
+      - 'src/css/layout.css'
+      - 'src/css/modals.css'
+      - 'src/css/pages.css'
+      - 'src/css/responsive.css'
+      - 'src/css/sidebar.css'
+      - 'src/css/tables.css'
+      - 'src/css/variables.css'
+      - 'src/index.html'
+      - 'src/js/accept-invite.js'
+      - 'src/js/accept-user-invite.js'
+      - 'src/js/admin-controls.js'
+      - 'src/js/app.js'
+      - 'src/js/auth.js'
+      - 'src/js/cash.js'
+      - 'src/js/catalog-admin.js'
+      - 'src/js/collaborators.js'
+      - 'src/js/collection-reviews.js'
+      - 'src/js/config.js'
+      - 'src/js/customers.js'
+      - 'src/js/dashboard.js'
+      - 'src/js/driver-route.js'
+      - 'src/js/driver.js'
+      - 'src/js/expenses-core.js'
+      - 'src/js/expenses.js'
+      - 'src/js/financial-close.js'
+      - 'src/js/icons.js'
+      - 'src/js/mock/activity-log.mock.js'
+      - 'src/js/mock/admin-incidents.mock.js'
+      - 'src/js/mock/collaborators.mock.js'
+      - 'src/js/mock/customers.mock.js'
+      - 'src/js/mock/driver.mock.js'
+      - 'src/js/mock/expenses.mock.js'
+      - 'src/js/mock/finance.mock.js'
+      - 'src/js/mock/receivables.mock.js'
+      - 'src/js/mock/services.mock.js'
+      - 'src/js/mock/vehicles.mock.js'
+      - 'src/js/notifications.js'
+      - 'src/js/operational-data.js'
+      - 'src/js/permissions.js'
+      - 'src/js/receivable-collections.js'
+      - 'src/js/receivables-core.js'
+      - 'src/js/receivables.js'
+      - 'src/js/reports.js'
+      - 'src/js/router.js'
+      - 'src/js/service-pricing.js'
+      - 'src/js/services.js'
+      - 'src/js/settings.js'
+      - 'src/js/settlements-core.js'
+      - 'src/js/settlements.js'
+      - 'src/js/supabase.js'
+      - 'src/js/users-admin.js'
+      - 'src/js/users.js'
+      - 'src/js/vehicles.js'
+      - 'src/manifest.webmanifest'
   workflow_dispatch:
+    inputs:
+      confirm_deploy:
+        description: Confirm publication of the approved public package from main
+        type: boolean
+        required: true
+        default: false
 
 permissions:
   contents: read
@@ -18,6 +91,7 @@ concurrency:
 jobs:
   deploy:
     name: Deploy static frontend
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.confirm_deploy == true))
     runs-on: ubuntu-latest
     environment:
       name: github-pages

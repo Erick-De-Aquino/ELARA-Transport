@@ -1,0 +1,13 @@
+{
+  "pass": true,
+  "checks": 11,
+  "skipped": 0,
+  "command": "node --test tests/pages-workflow-triggers.test.cjs",
+  "test_sha256": "cbf049c642e7421f192f7419785171f931c10d17c957e0f0b4b881f5a5ad309b",
+  "workflow_sha256": "26bbf06fd3024bcaf0db13048b6cf915927e546bf6c619a12dab9e71cf011963",
+  "literal_paths": 64,
+  "public_resources": 62,
+  "manual_main_confirmation": true,
+  "previous_functional_tests_reused": 148,
+  "previous_postgres_scenarios_reused": 9
+}
