@@ -1,0 +1,48 @@
+{
+  "format": 1,
+  "scope": "backup-restore-security",
+  "manifest_sha256": "d164bffb23c0077c3b8eb8066b8c05c1217dd1c48205dcf6dfd4ae84888f6ecb",
+  "toolchain_sha256": "9d37a007f578771102d1fa16752523e36ae1ff8016e33555da78edebee678809",
+  "at": "2026-12-29T19:52:03.352Z",
+  "pass": false,
+  "production_writes": 0,
+  "ddl_attempts": 0,
+  "git_mutations": 0,
+  "version": "20261228155635",
+  "backup": {
+    "at": "2026-12-29T19:53:09.546Z",
+    "dump": {
+      "file": "C:\\Users\\erick\\OneDrive\\Documentos\\Elara\\PagWeb\\ELARA-Transport\\temp\\publications\\customer-credit-0110-restore-security-fresh-1\\database.dump.dpapi",
+      "plaintext_sha256": "f95cfe5f84ca96cea3a738d08da9091b04cc0594e68ba588b4e0dcf27a5a7388",
+      "encrypted_sha256": "d4fbbbb7fb24a2b20f8a669ee5f60b9e4134a5674f6477d857ef6a928b138be9"
+    },
+    "roles": {
+      "file": "C:\\Users\\erick\\OneDrive\\Documentos\\Elara\\PagWeb\\ELARA-Transport\\temp\\publications\\customer-credit-0110-restore-security-fresh-1\\roles.sql.dpapi",
+      "plaintext_sha256": "eb1efbf9db473cb5117ac5d928e4ee8f40f35dc5f1d13313d806b3e7d4440010",
+      "encrypted_sha256": "70fdb37335ae4ec0d6af41d34bd0cecef2bf8849e55b965678dd6e63eb49abc5"
+    },
+    "security": {
+      "file": "C:\\Users\\erick\\OneDrive\\Documentos\\Elara\\PagWeb\\ELARA-Transport\\temp\\publications\\customer-credit-0110-restore-security-fresh-1\\security-capsule.json.dpapi",
+      "plaintext_sha256": "5fc9530801543e1447134ed68406884c1608a183cee056cca74a25bc4b8c0d39",
+      "encrypted_sha256": "86ebbdcf473b05c5d37454a32a83e789f09e9b607643bc6a7daad24a4b5f7193"
+    }
+  },
+  "error": {
+    "code": "RESTORE_SECURITY_NOT_EQUIVALENT",
+    "check": "RESTORE_SECURITY_NOT_EQUIVALENT"
+  },
+  "security_differences": {
+    "file": "C:\\Users\\erick\\OneDrive\\Documentos\\Elara\\PagWeb\\ELARA-Transport\\temp\\publications\\customer-credit-0110-restore-security-fresh-1\\security-differences.json.dpapi",
+    "plaintext_sha256": "24172eb6de94bcfc421040e5c907e458bffe2c5f153f6db2d137553b21a8a36c",
+    "encrypted_sha256": "aae3ebf279c0b12719235ef13aae15875854206a2844ad80ad49183d8d5e11c1"
+  },
+  "discrepancy_sections": [
+    {
+      "section": "database",
+      "missing": 1,
+      "unexpected": 1
+    }
+  ],
+  "containers_removed": true,
+  "finished_at": "2026-12-29T19:54:15.125Z"
+}

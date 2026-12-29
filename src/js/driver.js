@@ -5696,7 +5696,7 @@ function renderHistoryExpandedDetail(service) {
       ${isReporting ? renderHistoryIncidentForm(service) : ""}
 
       <div class="driver-history-card__actions">
-        ${service.isRealDriverService && service.operationalStatus === "completed" ? `<button type="button" class="button button--secondary" data-financial-kind="driver" data-financial-id="${escapeHtml(service.centralServiceId)}">Consultar / reintentar cierre financiero</button>` : ""}
+        ${service.isRealDriverService && service.operationalStatus === "completed" ? `<button type="button" class="button button--secondary" data-financial-kind="driver" data-financial-id="${escapeHtml(service.centralServiceId)}">Consultar detalle del cobro</button>` : ""}
         ${renderDriverHistoryReportAction(service, isReporting)}
         <button class="button button--secondary driver-button" type="button" data-driver-action="history-close" data-service-id="${service.id}">Cerrar</button>
       </div>

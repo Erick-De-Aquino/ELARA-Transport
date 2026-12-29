@@ -1,0 +1,75 @@
+{
+  "pass": true,
+  "at": "2026-12-29T20:47:35.108Z",
+  "results": [
+    {
+      "name": "220 unit regressions including 42 session activity and integrated capture cases",
+      "pass": true
+    },
+    {
+      "name": "2 native catalog security tests",
+      "pass": true
+    },
+    {
+      "name": "4 restoration tests including 11 native security checks; restoration sources unchanged",
+      "pass": true
+    },
+    {
+      "name": "11 isolated publication scenarios; ELARA-only final capture binding covered independently",
+      "pass": true
+    },
+    {
+      "name": "Historical event native read-only proof and final classifier replay",
+      "pass": true
+    },
+    {
+      "name": "Original functional certificate, SQL, 62 public resources and restoration evidence hashes intact",
+      "pass": true
+    }
+  ],
+  "toolchain_sha256": "580963ed24664fdc6a7ebed7ebcc772ba2db6d5e0de302633842a5cb72415043",
+  "preserved": [
+    {
+      "file": "scripts/publication/catalog.cjs",
+      "sha256": "e50e5b2e9e8560917543cf4efcccf39a6c6c0e6bdc78eda6edb9703abb507198"
+    },
+    {
+      "file": "scripts/publication/docker.cjs",
+      "sha256": "379f132d262ba4f33ae2d301c9644b80e53a9737a94ae0af8df8f986df2c6c5f"
+    },
+    {
+      "file": "scripts/publication/restore-check.cjs",
+      "sha256": "b658c80b7e7fa5dc387c1d11a33f1f0f6d45463cb1d112f5b5b143c3d6ea4159"
+    },
+    {
+      "file": "scripts/publication/restore-security.cjs",
+      "sha256": "a40660e501e245cdf97abda518f0b48fe058f876c12ab55a36d89abf8b512aa8"
+    },
+    {
+      "file": "scripts/publication/runtime.cjs",
+      "sha256": "2afe3dbced60761344f317c47a7f67bd38e48b6698849c0df566f932e97bb671"
+    },
+    {
+      "file": "scripts/publication/catalog.cjs",
+      "sha256": "e50e5b2e9e8560917543cf4efcccf39a6c6c0e6bdc78eda6edb9703abb507198"
+    },
+    {
+      "file": "scripts/publication/docker.cjs",
+      "sha256": "379f132d262ba4f33ae2d301c9644b80e53a9737a94ae0af8df8f986df2c6c5f"
+    },
+    {
+      "file": "scripts/publication/restore-check.cjs",
+      "sha256": "b658c80b7e7fa5dc387c1d11a33f1f0f6d45463cb1d112f5b5b143c3d6ea4159"
+    },
+    {
+      "file": "scripts/publication/restore-security.cjs",
+      "sha256": "a40660e501e245cdf97abda518f0b48fe058f876c12ab55a36d89abf8b512aa8"
+    },
+    {
+      "file": "scripts/publication/runtime.cjs",
+      "sha256": "2afe3dbced60761344f317c47a7f67bd38e48b6698849c0df566f932e97bb671"
+    }
+  ],
+  "production_business_writes": 0,
+  "production_migrations": 0
+}

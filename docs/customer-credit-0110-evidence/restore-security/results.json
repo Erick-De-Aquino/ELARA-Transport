@@ -1,0 +1,32 @@
+{
+  "pass": true,
+  "at": "2026-12-29T20:11:14.244Z",
+  "results": [
+    {
+      "name": "178 unit regressions",
+      "pass": true
+    },
+    {
+      "name": "2 catalog security tests",
+      "pass": true
+    },
+    {
+      "name": "4 comprehensive restoration tests including 11 native checks",
+      "pass": true
+    },
+    {
+      "name": "11 native publication scenarios",
+      "pass": true
+    },
+    {
+      "name": "fresh ELARA security equivalence: 1095 objects, 35040 role/object combinations, 168 tables",
+      "pass": true
+    },
+    {
+      "name": "no production writes, no unsupported catalog DML, no functional 0110 changes",
+      "pass": true
+    }
+  ],
+  "toolchain_sha256": "063ddb7674da30f1c2aab6b08a6569264513aa4f50bf5ff3658ca6883f2c1257",
+  "production_business_writes": 0
+}

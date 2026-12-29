@@ -1,0 +1,346 @@
+{
+  "pass": true,
+  "blockers": [],
+  "information": [
+    {
+      "code": "ACCOUNT_BOOK_BALANCE",
+      "id": "057b822c-f879-4a94-9afd-88c38253f1f0",
+      "type": "driver",
+      "driver_id": "0f61608a-38cc-47f3-9109-d82dbca020ef",
+      "amount": "500.00",
+      "movements": 25,
+      "status": "active"
+    },
+    {
+      "code": "ACCOUNT_BOOK_BALANCE",
+      "id": "790f301b-b147-4f11-8995-3d0f14b39fcf",
+      "type": "driver",
+      "driver_id": "9ba1c948-260f-4036-8e20-b1a2efc446c9",
+      "amount": "0.00",
+      "movements": 0,
+      "status": "active"
+    },
+    {
+      "code": "ACCOUNT_BOOK_BALANCE",
+      "id": "c8f77cd8-bba1-44cc-944c-0d29d3cda427",
+      "type": "driver",
+      "driver_id": "be5d5819-0186-47ba-81ab-c18eea9a8589",
+      "amount": "725.00",
+      "movements": 26,
+      "status": "active"
+    },
+    {
+      "code": "ACCOUNT_BOOK_BALANCE",
+      "id": "ff9f8909-406c-4e3b-a630-df7c8c274495",
+      "type": "central",
+      "driver_id": null,
+      "amount": "155.00",
+      "movements": 5,
+      "status": "active"
+    },
+    {
+      "code": "REMITTANCE_STATE",
+      "id": "1214fe09-e9a2-4660-a74c-61886d28b3da",
+      "human_code": "REM-000005",
+      "status": "verified",
+      "declared": 20,
+      "verified": 20
+    },
+    {
+      "code": "REMITTANCE_STATE",
+      "id": "457606e0-4a76-41ce-9469-441b8fce633f",
+      "human_code": "REM-000007",
+      "status": "verified",
+      "declared": 20,
+      "verified": 20
+    },
+    {
+      "code": "REMITTANCE_STATE",
+      "id": "ce101273-71d1-47fb-b687-eb9a87a8f8fb",
+      "human_code": "REM-000006",
+      "status": "verified",
+      "declared": 15,
+      "verified": 15
+    },
+    {
+      "code": "CASH_NOT_ALLOCATED_TO_REMITTANCE",
+      "id": "0839009d-7544-4355-86f8-405ae4b32a74",
+      "amount": "20.00"
+    },
+    {
+      "code": "CASH_NOT_ALLOCATED_TO_REMITTANCE",
+      "id": "0b35433e-80cc-4749-b771-cc0047b46221",
+      "amount": "20.00"
+    },
+    {
+      "code": "CASH_NOT_ALLOCATED_TO_REMITTANCE",
+      "id": "133d94a8-1d1a-4deb-b8ac-06532d4421fb",
+      "amount": "20.00"
+    },
+    {
+      "code": "CASH_NOT_ALLOCATED_TO_REMITTANCE",
+      "id": "176f2122-55c6-42a7-a025-d48dbcfdd247",
+      "amount": "45.00"
+    },
+    {
+      "code": "CASH_NOT_ALLOCATED_TO_REMITTANCE",
+      "id": "1b85033a-fc4e-4b2b-8790-57407e3c4a26",
+      "amount": "25.00"
+    },
+    {
+      "code": "CASH_NOT_ALLOCATED_TO_REMITTANCE",
+      "id": "1c5c6c20-f656-4751-a4f2-f3ed6f1474c8",
+      "amount": "20.00"
+    },
+    {
+      "code": "CASH_NOT_ALLOCATED_TO_REMITTANCE",
+      "id": "28e8e259-98df-4a83-abe9-75344604f79a",
+      "amount": "70.00"
+    },
+    {
+      "code": "CASH_NOT_ALLOCATED_TO_REMITTANCE",
+      "id": "297a4f47-86f0-40c6-a7ef-4950356eb5e8",
+      "amount": "25.00"
+    },
+    {
+      "code": "CASH_NOT_ALLOCATED_TO_REMITTANCE",
+      "id": "35266259-8970-4c70-96b5-00be42332034",
+      "amount": "20.00"
+    },
+    {
+      "code": "CASH_NOT_ALLOCATED_TO_REMITTANCE",
+      "id": "3660daa8-9534-46c1-8b2a-0ad6a386c490",
+      "amount": "15.00"
+    },
+    {
+      "code": "CASH_NOT_ALLOCATED_TO_REMITTANCE",
+      "id": "44de6ada-e87f-4600-a7df-8a574dbf10b7",
+      "amount": "20.00"
+    },
+    {
+      "code": "CASH_NOT_ALLOCATED_TO_REMITTANCE",
+      "id": "4594c270-e6ba-4f74-8489-603617d8915f",
+      "amount": "20.00"
+    },
+    {
+      "code": "CASH_NOT_ALLOCATED_TO_REMITTANCE",
+      "id": "4968253b-cecd-4eaf-8def-9d82a94a7eac",
+      "amount": "20.00"
+    },
+    {
+      "code": "CASH_NOT_ALLOCATED_TO_REMITTANCE",
+      "id": "4f95bbfd-b71d-4618-83bc-aea9bc77ae61",
+      "amount": "20.00"
+    },
+    {
+      "code": "CASH_NOT_ALLOCATED_TO_REMITTANCE",
+      "id": "5687f0c7-b4c6-44c9-b62e-efd89fe6f7c7",
+      "amount": "40.00"
+    },
+    {
+      "code": "CASH_NOT_ALLOCATED_TO_REMITTANCE",
+      "id": "57b54f79-2e06-4840-b536-417360ff1d0c",
+      "amount": "25.00"
+    },
+    {
+      "code": "CASH_NOT_ALLOCATED_TO_REMITTANCE",
+      "id": "5988f2f7-3c0a-4716-87a9-7a11f95c1e00",
+      "amount": "20.00"
+    },
+    {
+      "code": "CASH_NOT_ALLOCATED_TO_REMITTANCE",
+      "id": "5bddb411-5d16-4242-9491-c64361ba4fb2",
+      "amount": "25.00"
+    },
+    {
+      "code": "CASH_NOT_ALLOCATED_TO_REMITTANCE",
+      "id": "5dc94873-4ead-44e9-b888-f8fc4f3d4be3",
+      "amount": "25.00"
+    },
+    {
+      "code": "CASH_NOT_ALLOCATED_TO_REMITTANCE",
+      "id": "60fb3ee7-979f-4ff1-894e-a629a20b997e",
+      "amount": "20.00"
+    },
+    {
+      "code": "CASH_NOT_ALLOCATED_TO_REMITTANCE",
+      "id": "63da3de3-8fa1-474f-877d-4e5d3ce17860",
+      "amount": "15.00"
+    },
+    {
+      "code": "CASH_NOT_ALLOCATED_TO_REMITTANCE",
+      "id": "67dc03bb-00de-426c-a971-ae7929c77d2b",
+      "amount": "40.00"
+    },
+    {
+      "code": "CASH_NOT_ALLOCATED_TO_REMITTANCE",
+      "id": "687471a6-03a0-4083-aad9-39294fd4685e",
+      "amount": "50.00"
+    },
+    {
+      "code": "CASH_NOT_ALLOCATED_TO_REMITTANCE",
+      "id": "6c90f8c8-9498-4c79-a672-3b8b47f15584",
+      "amount": "70.00"
+    },
+    {
+      "code": "CASH_NOT_ALLOCATED_TO_REMITTANCE",
+      "id": "722708d4-e5f3-49e2-a3b1-bc0097524284",
+      "amount": "20.00"
+    },
+    {
+      "code": "CASH_NOT_ALLOCATED_TO_REMITTANCE",
+      "id": "7b4dfbf9-86fe-4fca-860e-88e3633ec35d",
+      "amount": "20.00"
+    },
+    {
+      "code": "CASH_NOT_ALLOCATED_TO_REMITTANCE",
+      "id": "7e8d5a28-548d-428b-a597-e5afa548a4a0",
+      "amount": "15.00"
+    },
+    {
+      "code": "CASH_NOT_ALLOCATED_TO_REMITTANCE",
+      "id": "7ea12612-3539-41bf-aa3e-44b8780ff8cd",
+      "amount": "20.00"
+    },
+    {
+      "code": "CASH_NOT_ALLOCATED_TO_REMITTANCE",
+      "id": "7f12a103-b4d6-4461-a663-2ff1741820e5",
+      "amount": "15.00"
+    },
+    {
+      "code": "CASH_NOT_ALLOCATED_TO_REMITTANCE",
+      "id": "89c4c1aa-fdc1-4081-9e03-04c88a6e6ef4",
+      "amount": "50.00"
+    },
+    {
+      "code": "CASH_NOT_ALLOCATED_TO_REMITTANCE",
+      "id": "8c2a9cbb-1ca7-44ad-b865-244053f2f2f0",
+      "amount": "20.00"
+    },
+    {
+      "code": "CASH_NOT_ALLOCATED_TO_REMITTANCE",
+      "id": "8edd396a-e461-4d7a-b39e-e74c4c2b603b",
+      "amount": "50.00"
+    },
+    {
+      "code": "CASH_NOT_ALLOCATED_TO_REMITTANCE",
+      "id": "9bab464c-2fc2-4c1e-b668-1b00591e2ff7",
+      "amount": "35.00"
+    },
+    {
+      "code": "CASH_NOT_ALLOCATED_TO_REMITTANCE",
+      "id": "9e5d22fb-dff2-4cfa-a5c3-0f6b4a76ecde",
+      "amount": "20.00"
+    },
+    {
+      "code": "CASH_NOT_ALLOCATED_TO_REMITTANCE",
+      "id": "a8f483b8-6f72-481a-a318-f9326332352b",
+      "amount": "20.00"
+    },
+    {
+      "code": "CASH_NOT_ALLOCATED_TO_REMITTANCE",
+      "id": "b0701a0d-bd78-4441-a806-68efee0b7e1d",
+      "amount": "45.00"
+    },
+    {
+      "code": "CASH_NOT_ALLOCATED_TO_REMITTANCE",
+      "id": "c58b7c91-28b1-4d2d-9042-3cb8c74d8cb0",
+      "amount": "20.00"
+    },
+    {
+      "code": "CASH_NOT_ALLOCATED_TO_REMITTANCE",
+      "id": "cfa072fe-25aa-4e69-8ffa-8bb91f6df713",
+      "amount": "20.00"
+    },
+    {
+      "code": "CASH_NOT_ALLOCATED_TO_REMITTANCE",
+      "id": "d5fb07dd-50df-4f6d-a88b-0401a549afa2",
+      "amount": "50.00"
+    },
+    {
+      "code": "CASH_NOT_ALLOCATED_TO_REMITTANCE",
+      "id": "d75d8c85-0cf0-4bfd-8141-6ba5211217d7",
+      "amount": "15.00"
+    },
+    {
+      "code": "CASH_NOT_ALLOCATED_TO_REMITTANCE",
+      "id": "d8dc15c3-c030-4593-95f4-5b6f4bef1aa3",
+      "amount": "20.00"
+    },
+    {
+      "code": "CASH_NOT_ALLOCATED_TO_REMITTANCE",
+      "id": "dde99226-1faa-40e4-832b-7b113226b7f4",
+      "amount": "20.00"
+    },
+    {
+      "code": "CASH_NOT_ALLOCATED_TO_REMITTANCE",
+      "id": "e25069d9-6c24-4287-825c-152274a825d8",
+      "amount": "20.00"
+    },
+    {
+      "code": "CASH_NOT_ALLOCATED_TO_REMITTANCE",
+      "id": "fca2fc1b-c520-4aee-a4cb-36ed0a5bbdf3",
+      "amount": "20.00"
+    },
+    {
+      "code": "CASH_NOT_ALLOCATED_TO_REMITTANCE",
+      "id": "fce1331a-7fa3-44c4-963b-51256b0a3e48",
+      "amount": "20.00"
+    }
+  ],
+  "counts": {
+    "cash_accounts": {
+      "all": 16,
+      "real": 4
+    },
+    "cash_movements": {
+      "all": 69,
+      "real": 56
+    },
+    "cash_remittances": {
+      "all": 7,
+      "real": 3
+    },
+    "cash_remittance_items": {
+      "all": 6,
+      "real": 3
+    },
+    "cash_counts": {
+      "all": 0,
+      "real": 0
+    },
+    "cash_discrepancies": {
+      "all": 1,
+      "real": 0
+    },
+    "service_payments": {
+      "all": 60,
+      "real": 51
+    },
+    "service_payment_allocations": {
+      "all": 60,
+      "real": 51
+    },
+    "service_financials": {
+      "all": 73,
+      "real": 58
+    },
+    "driver_cash_source_allocations": {
+      "all": 12,
+      "real": 6
+    },
+    "settlements": {
+      "all": 7,
+      "real": 0
+    },
+    "drivers": {
+      "all": 14,
+      "real": 3
+    },
+    "services": {
+      "all": 74,
+      "real": 58
+    }
+  },
+  "snapshot_sha256": "7def308b355b3c205d3bcd9d01852190f7ed0e4e4ad9bfe11c3122d15af2e0af"
+}

@@ -1,0 +1,44 @@
+'use strict';
+(()=>{
+ const credit=window.ElaraCustomerCredit,customer='cccccccc-1111-4111-8111-111111111111',account='cccccccc-2222-4222-8222-222222222222',assignment='cccccccc-3333-4333-8333-333333333333',content=document.getElementById('review-content');
+ let role='conductor',scenario='ordinary',module='services',state;
+ const money=credit.money;
+ function reset(){const balance={credit:'100.00',partial:'20.00',decimal:'20.00',stale:'20.00'}[scenario]||'0.00';state={balance,sequence:0,custody:'0.00',central:'0.00',history:[],receipts:new Map(),lost:false,staled:false,services:scenario==='empty'?[]:[0,1].map((n)=>({id:`aaaaaaaa-1111-4111-8111-11111111111${n}`,reference:'SRV-LOCAL-00'+(n+1),total:scenario==='decimal'?'40.12':'50.00',pending:scenario==='decimal'?'40.12':'50.00',paid:'0.00',status:'in_progress',payments:[]}))};sessionStorage.clear();render();}
+ const wallet=()=>({available:state.balance,version:customer+'/real/'+state.sequence});
+ const lifecycle=s=>({service_id:s.id,operational_status:s.status,pricing_status:'finalized',planned_total:s.total,final_total:s.total,currency_code:'EUR',customer_credit:wallet()});
+ function entry(s,kind,value,balance,payment){state.sequence++;state.history.unshift({sequence:String(state.sequence),reference:'CR-LOCAL-'+state.sequence,kind,amount:value,balance_after:balance,service_reference:s.reference,service_id:s.id,payment_id:payment,created_at:new Date().toISOString()});}
+ async function rpc(name,args){try{
+  if(scenario==='error')return {error:{code:'LOCAL',message:'Error simulado de lectura'}};
+  const s=state.services.find(s=>s.id===(args.p_service_id||args.p_close?.p_service_id));
+  if(name==='get_service_price_lifecycle')return {data:lifecycle(s)};
+  if(name==='get_service_edit_context')return {data:{assignment_id:assignment,assignment_status:'accepted',version:'local-v1'}};
+  if(name==='get_collection_review_automation')return {data:{contract:'0082'}};
+  if(name==='get_service_financial_close_context')return {data:{...lifecycle(s),total_amount:s.total,pending_amount:s.pending,paid_amount:s.paid,financial_close:s.status==='completed'?'resolved':'pending',cash_account_ready:true,no_charge:s.total==='0.00',payments:s.payments,collection_summary:s.collection_summary??{cash_received:'0.00',credit_applied:'0.00',credit_generated:'0.00'}}};
+  if(name==='get_customer_credit_history_0110')return {data:{contract:'0110',customer_id:customer,...wallet(),items:state.history.filter(x=>!args.p_before||BigInt(x.sequence)<BigInt(args.p_before)).slice(0,args.p_limit)}};
+  if(name.includes('receipt'))return {data:state.receipts.has(args.p_request_key)?{status:name==='get_financial_close_receipt'?'applied':'confirmed',result:state.receipts.get(args.p_request_key)}:{status:'not_found'}};
+  if(name==='advance_driver_service_progress'){s.status='completed';return {data:[{operational_status:'completed'}]};}
+  const quick=!!args.p_close,p=args.p_close||args,key=p.p_request_key;
+  if(state.receipts.has(key))return {data:state.receipts.get(key)};
+  if(!['driver_complete_service_credit_0110','driver_complete_service_ordinary','close_admin_service_credit_0110','close_driver_service_credit_0110','close_admin_service_financial','collect_receivable_cash','close_driver_service_financial'].includes(name))throw Error('Contrato no simulado: '+name);
+  const financial=args.p_financial,extended=!!financial;
+  if(scenario==='stale'&&financial?.use_credit&&!state.staled){state.staled=true;state.balance='10.00';state.sequence++;return {error:{code:'40001',message:'Saldo cambiado'}};}
+  if(financial?.use_credit&&financial.expected_credit_version!==wallet().version)return {error:{code:'40001',message:'Saldo cambiado'}};
+  const total=quick?(p.p_changed?p.p_total:s.total):s.pending,physical=financial?.cash_received??p.p_received??p.p_amount_received,preview=credit.preview(total,wallet(),financial?.use_credit===true,physical),payment=crypto.randomUUID(),receipt=crypto.randomUUID();
+  if(credit.cents(preview.applied)>0n)entry(s,'application',preview.applied,credit.amount(credit.cents(state.balance)-credit.cents(preview.applied)),payment);
+  if(credit.cents(preview.generated)>0n)entry(s,'generation',preview.generated,preview.balance,payment);
+  state.balance=preview.balance;const cashKey=role==='conductor'?'custody':'central';state[cashKey]=credit.amount(credit.cents(state[cashKey])+credit.cents(preview.cash));s.total=quick?total:s.total;s.pending=preview.pending;s.paid=credit.amount(credit.cents(s.total)-credit.cents(s.pending));s.status='completed';
+  const cash={contract:extended?'0110':'0050',service_id:s.id,receipt_id:receipt,amount_received:preview.cash,credit_applied:preview.applied,credit_generated:preview.generated,credit_remaining:preview.balance,total_amount:s.total,paid_amount:s.paid,pending_amount:s.pending,currency_code:'EUR',financial_close:'resolved',payment_result:preview.pending==='0.00'?'full':s.paid==='0.00'?'unpaid':'partial',payment_id:credit.cents(preview.cash)>0n?payment:null,cash_movement_id:credit.cents(preview.cash)>0n?crypto.randomUUID():null,credit_payment_id:credit.cents(preview.applied)>0n?crypto.randomUUID():null};
+  s.collection_summary={cash_received:credit.amount(credit.cents(s.collection_summary?.cash_received??'0')+credit.cents(preview.cash)),credit_applied:credit.amount(credit.cents(s.collection_summary?.credit_applied??'0')+credit.cents(preview.applied)),credit_generated:credit.amount(credit.cents(s.collection_summary?.credit_generated??'0')+credit.cents(preview.generated))};s.payments.push({payment_id:payment,amount:credit.amount(credit.cents(preview.cash)<credit.cents(preview.remaining)?credit.cents(preview.cash):credit.cents(preview.remaining)),status:'completed'});
+  const result=quick?{contract:'0082',validation_contract:extended?'0110':'0090',service_id:s.id,request_key:key,operational_status:'completed',financial_pending:false,price:{final_total:s.total},cash,collection_outcome:{status:'financial_close_confirmed'}}:cash;
+  state.receipts.set(key,result);render();if(scenario==='network'&&!state.lost){state.lost=true;throw Error('Respuesta perdida simulada');}return {data:result};
+ }catch(error){throw error;}}
+ window.ElaraAuth={getCurrentUser:()=>({id:'local-review',supabaseUserId:'local-review',appSessionId:'local-session'}),getActiveContext:()=>role};window.ElaraSupabase={client:{rpc}};
+ window.ElaraOperationalData={readAll:async table=>table==='cash_accounts'?[{id:account,name:'Caja central LOCAL',account_type:'central',status:'active',currency_code:'EUR'}]:[],indexRecords(){},isOperationalRecord:()=>true,readRpc:async()=>[],invalidate(){}};
+ window.ElaraDriver={financialServiceIdentity:id=>({number:state.services.find(s=>s.id===id)?.reference,customer:'Cliente LOCAL'}),refreshFinancialClose:async()=>render()};window.ElaraServices={showServices:async()=>render()};window.ElaraReceivables={refreshReceivables:async()=>render()};
+ function render(){content.innerHTML=`<h1>${module==='customer'?'Ficha del cliente LOCAL':'Servicios · '+document.getElementById('scenario').selectedOptions[0].textContent}</h1><div class="review-facts"><strong>Saldo cliente: ${money(state.balance)}</strong><span>Custodia: ${money(state.custody)}</span><span>Caja central: ${money(state.central)}</span></div>`;
+  if(module==='customer'){if(role==='conductor'){content.insertAdjacentHTML('beforeend','<p>La ficha administrativa del cliente requiere Administración.</p>');return;}void credit.history(content,customer,()=>module==='customer');return;}
+  if(!state.services.length)content.insertAdjacentHTML('beforeend','<p>Sin servicios en esta muestra.</p>');
+  for(const s of state.services){const article=document.createElement('article');article.className='review-service';article.innerHTML=`<h2>${s.reference}</h2><p>Precio: ${money(s.total)} · Aplicado: ${money(s.paid)} · Pendiente: ${money(s.pending)} · ${s.status==='completed'?'Completado':'En curso'}</p><button class="button button--primary" data-service="${s.id}">${role==='conductor'&&s.status!=='completed'?'Finalizar servicio':role==='conductor'||s.pending==='0.00'?'Consultar detalle del cobro':'Consultar / registrar cobro'}</button>`;article.querySelector('button').onclick=()=>role==='conductor'&&s.status!=='completed'?window.ElaraDriverQuickClose.open(s.id):window.ElaraFinancialClose.open(role==='conductor'?'driver':'admin',s.id,null,true);content.append(article);}
+ }
+ document.getElementById('scenario').onchange=e=>{scenario=e.target.value;reset();};document.getElementById('profile').onchange=e=>{role=e.target.value;window.dispatchEvent(new CustomEvent('elara:auth-session-updated'));window.ElaraFinancialClose.reset();render();};document.getElementById('services').onclick=()=>{module='services';render();};document.getElementById('customer').onclick=()=>{module='customer';render();};reset();
+})();

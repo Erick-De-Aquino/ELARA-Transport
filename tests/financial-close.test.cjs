@@ -13,7 +13,7 @@ function setup(handler,storage=new Map()){
  const {document}=require(require('node:path').join(process.env.ELARA_PGLITE_ROOT,'linkedom')).parseHTML('<html><body></body></html>');
  const selectProto=Object.getPrototypeOf(document.createElement('select')),selectValue=Object.getOwnPropertyDescriptor(selectProto,'value');if(!selectValue.set)Object.defineProperty(selectProto,'value',{...selectValue,set(value){for(const option of this.options)option.selected=option.value===value;}});
  const proto=Object.getPrototypeOf(document.createElement('form'));if(!Object.getOwnPropertyDescriptor(proto,'elements'))Object.defineProperty(proto,'elements',{get(){for(const select of this.querySelectorAll('select')){if(select.name==='account'&&!select.querySelector(`option[value="${account}"]`)){const option=document.createElement('option');option.value=account;option.textContent='Synthetic test account';select.append(option);}if(!select.value&&select.options.length)select.options[0].selected=true;}return Object.fromEntries([...this.querySelectorAll('[name]')].map(n=>[n.name,n]));}});
- proto.reportValidity=function(){return [...this.querySelectorAll('[required]')].every(n=>String(n.value).trim());};const scope={window,document,Uint8Array,Map,console};vm.createContext(scope);vm.runInContext(fs.readFileSync('src/js/financial-close.js','utf8'),scope);
+ proto.reportValidity=function(){return [...this.querySelectorAll('[required]')].every(n=>String(n.value).trim());};const scope={window,document,Uint8Array,Map,console};vm.createContext(scope);vm.runInContext(fs.readFileSync('src/js/service-pricing.js','utf8').split('window.ElaraServicePricing=(()=>{')[0],scope);vm.runInContext(fs.readFileSync('src/js/financial-close.js','utf8'),scope);
  return {api:window.ElaraFinancialClose,window,document,calls,ctx,storage,role:r=>{role=r;},actor:a=>{actor=a;}};
 }
 test('0050 UI: driver completion and financial RPC are separate, in order, cash account not caller-selectable',async()=>{
@@ -61,7 +61,7 @@ test('0050 UI: malformed financial response never confirms success',async()=>{
 test('0050 UI: static production wiring keeps completion legacy blocked and offers recovery from history',()=>{
  const html=fs.readFileSync('src/index.html','utf8');assert.ok(html.indexOf('js/financial-close.js')<html.indexOf('js/driver.js'));
  const driver=fs.readFileSync('src/js/driver.js','utf8'),module=fs.readFileSync('src/js/financial-close.js','utf8');
- assert.match(driver,/expectedStage === "finished"[\s\S]{0,120}ElaraDriverQuickClose.open/);assert.match(driver,/Consultar \/ reintentar cierre financiero/);
+ assert.match(driver,/expectedStage === "finished"[\s\S]{0,120}ElaraDriverQuickClose.open/);assert.match(driver,/Consultar detalle del cobro/);
  assert.doesNotMatch(module,/localStorage\s*[.\[]|complete_service|\.from\([^)]*\)\.(insert|update)|\balert\s*\(|\bconfirm\s*\(/);
 });
 
@@ -70,16 +70,34 @@ function dom(s){
  return {get form(){return s.document.querySelector('form');},get element(){return s.document.querySelector('.modal-backdrop');},get body(){return s.document.querySelector('[data-financial-body]');},get status(){return s.document.querySelector('[data-financial-status]');},get nodes(){return [...s.document.querySelectorAll('input,button,select,textarea')];},get appended(){return [...s.document.querySelectorAll('[data-financial-body] button')];},get summary(){return s.document.querySelector('[data-financial-summary]');},get payments(){return s.document.querySelector('[data-financial-payments]');}};
 }
 
+test('0110 presentation: paid administrative service is read-only even with additional requested',async()=>{
+ const s=setup();s.role('administrativo');Object.assign(s.ctx,{operational_status:'completed',financial_close:'resolved',pending_amount:0,paid_amount:100});
+ await s.api.open('admin',id,null,true);
+ assert.equal(s.document.querySelector('h2').textContent,'Detalle del cobro');assert.equal(s.document.querySelector('form'),null);
+ assert.match(s.document.querySelector('[data-financial-body]').textContent,/Servicio completamente pagado/);
+ assert.deepEqual(s.calls.map(x=>x.name),['get_service_financial_close_context']);
+});
+
+test('0110 presentation: current debt and resulting debt remain distinct with Spanish references',async()=>{
+ const s=setup();s.role('administrativo');Object.assign(s.ctx,{operational_status:'completed',pending_amount:40,paid_amount:60,payments:[{payment_id:pid,amount:60,status:'completed'}]});
+ s.window.ElaraOperationalData={readAll:async()=>[{id:account,name:'Caja local',account_type:'central',status:'active',currency_code:'EUR'}],indexRecords(){},isOperationalRecord:()=>true};
+ await s.api.open('admin',id,null,true);const form=s.document.querySelector('form');Object.defineProperty(form.querySelector('[name=result]'),'value',{value:'partial',writable:true});form.elements.amount.value='15';form.elements.amount.oninput();
+ const text=form.querySelector('[data-financial-pending]').textContent.replace(/\s/g,'');assert.match(text,/Deudaactualantesdelcobro40,00/);assert.match(text,/Pendientetrasestecobro25,00/);
+ const history=s.document.querySelector('[data-financial-payments]').textContent;assert.match(history,/Completado/);assert.match(history,/Referencia:/);assert.doesNotMatch(history,/completed/);
+ assert.equal(form.elements.reason.closest('label').hidden,false);form.elements.result.value='full';form.elements.result.onchange();assert.equal(form.elements.reason.closest('label').hidden,true);assert.equal(form.elements.amount.closest('label').hidden,true);
+ assert.equal(s.calls.length,1);
+});
+
 test('0050 UI: actual modal freezes values after transport loss and exposes financial-only recovery',async()=>{
  let fail=true;const s=setup(name=>{if(name==='close_driver_service_financial'&&fail){fail=false;throw Error('lost');}}),ui=dom(s);
  await s.api.open('driver',id);ui.form.elements.amount.value='40';ui.form.elements.reason.value='short';ui.form.elements.confirmed.checked=true;
  await ui.form.onsubmit({preventDefault(){}});assert.match(ui.status.textContent,/Respuesta sin confirmar/);assert.equal(ui.form.elements.amount.disabled,true);
- await ui.form.onsubmit({preventDefault(){}});assert.equal(s.calls.filter(c=>c.name==='advance_driver_service_progress').length,1);assert.match(ui.status.textContent,/Recepción confirmada/);
+ await ui.form.onsubmit({preventDefault(){}});assert.equal(s.calls.filter(c=>c.name==='advance_driver_service_progress').length,1);assert.match(ui.status.textContent,/Cierre registrado/);
 });
 
 test('0050 UI: confirmed close refreshes the visible payment list and balance from remote context',async()=>{
  const s=setup(),ui=dom(s);await s.api.open('driver',id);ui.form.elements.confirmed.checked=true;await ui.form.onsubmit({preventDefault(){}});
- assert.match(ui.summary.textContent.replace(/\s/g,''),/Recibido100,00/);assert.match(ui.summary.textContent.replace(/\s/g,''),/Pendiente0,00/);assert.match(ui.status.textContent,/Recepción confirmada/);
+ assert.match(ui.summary.textContent.replace(/\s/g,''),/Totalsatisfechodelservicio100,00/);assert.match(ui.summary.textContent.replace(/\s/g,''),/Importependiente0,00/);assert.match(ui.status.textContent,/Cierre registrado/);
 });
 
 test('0050 UI: reload recovers the same administrative receipt without minting a key or resending payment',async()=>{
@@ -135,7 +153,7 @@ test('0050 UI: corrupt retry envelope exposes read-only review and never creates
 });
 
 test('0050 UI: completed financial indicators and the dedicated filter use real context, never balances as a substitute',()=>{
- const s=fs.readFileSync('src/js/services.js','utf8');assert.match(s,/ElaraFinancialClose.context\(row.service_id\)/);assert.match(s,/financial_close==='pending'\?'Cierre financiero pendiente'/);assert.match(s,/c.no_charge\?'Sin importe a cobrar · resuelto'/);assert.match(s,/rowActions:[\s\S]*?Revisar cierre/);
+ const s=fs.readFileSync('src/js/services.js','utf8');assert.match(s,/op\.readFinancialCloseSummaries\(completed\.map\(row=>row\.service_id\)\)/);assert.match(s,/const c=summaries\.get\(row\.service_id\)/);const op=fs.readFileSync('src/js/operational-data.js','utf8');assert.match(op,/rpc\('get_service_financial_close_summaries',\{p_service_ids:batch\}\)/);assert.match(op,/data\?\.contract!=='0098'/);assert.doesNotMatch(s,/ElaraFinancialClose\.context\(row\.service_id\)/);assert.match(s,/financial_close==='pending'\?'Cierre financiero pendiente'/);assert.match(s,/c.no_charge\?'Sin importe a cobrar · resuelto'/);assert.match(s,/rowActions:[\s\S]*?Revisar cierre/);
 });
 
 test('cash UI: 20 full, 15 partial and zero derive contractual result; success is read-only and refresh is read-only',async()=>{
@@ -148,7 +166,7 @@ test('cash UI: 20 full, 15 partial and zero derive contractual result; success i
   ui.form.elements.confirmed.checked=true;ui.form.elements.reason.value=result==='full'?'':'customer_shortfall';
   await ui.form.onsubmit({preventDefault(){}});const writes=s.calls.filter(c=>c.name==='close_driver_service_financial');assert.equal(writes.length,1);assert.equal(writes[0].args.p_amount_received,Number(amount));assert.equal(writes[0].args.p_payment_result,result);assert.equal(s.ctx.pending_amount,pending);assert.ok(finance);assert.ok(ui.form.elements.amount.disabled);
   await ui.form.onsubmit({preventDefault(){}});assert.equal(s.calls.filter(c=>c.name==='close_driver_service_financial').length,1);
-  await s.api.open('driver',id);assert.equal(ui.form,null);assert.match(ui.body.textContent,/Cierre registrado/);
+  await s.api.open('driver',id);assert.equal(ui.form,null);assert.match(ui.body.textContent,pending===0?/Servicio completamente pagado/:/Pendiente de cobro por Administración/);
  }
 });
 

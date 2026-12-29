@@ -1,0 +1,21 @@
+{
+  "pass": true,
+  "backend_pins_verified": 6,
+  "sql_0110_unchanged": true,
+  "financial_dispatch_and_receipt_validation_unchanged": true,
+  "monetary_preview_and_dto_unchanged": true,
+  "custody_receivables_settlements_permissions_unchanged": true,
+  "previous_report_sha256": "7873079e0e7a8b4591d934aeb2df0156f74654340734655a3b866fe0b232bfc1",
+  "production_connections": 0,
+  "driver_financial_execution_unchanged": true,
+  "authorized_changed_files": [
+    "scripts/qa/customer-credit-0110.browser.js",
+    "src/css/modals.css",
+    "src/js/financial-close.js",
+    "src/js/service-pricing.js",
+    "tests/customer-credit-0110/browser.cjs",
+    "tests/customer-credit-0110/unit.test.cjs",
+    "tests/financial-close.test.cjs"
+  ],
+  "shared_toolchain_unchanged": true
+}

@@ -1,0 +1,13 @@
+{
+  "pass": true,
+  "preexisting_files": 376,
+  "unrelated_files_preserved": true,
+  "performance_change": "driver completed-service access label only; 8 Chromium comparisons repeated; other performance sources unchanged",
+  "backend_0109_unchanged": true,
+  "common_toolchain_unchanged": true,
+  "shared_economic_verifier_unchanged": true,
+  "reused_common_unit": 174,
+  "reused_common_native": 10,
+  "git_index_empty": true,
+  "production_connections": 0
+}

@@ -1,0 +1,11 @@
+✔ catalog sequence fallback uses native sequence ACL and retains explicit grants (2.1416ms)
+{"pass":true,"evidence":"C:\\Users\\erick\\OneDrive\\Documentos\\Elara\\PagWeb\\ELARA-Transport\\temp\\publication-catalog-security-1798576535473.json"}
+✔ native catalog security diagnoses defaults, explicit ACL, inheritance, owners and restoration drift (19951.4001ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 20253.8482

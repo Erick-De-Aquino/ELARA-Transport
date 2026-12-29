@@ -14,6 +14,11 @@ async function collect(c){
  data.invalidConstraints=(await c.query("select n.nspname schema,c.conname name from pg_constraint c join pg_namespace n on n.oid=c.connamespace where n.nspname in('public','elara_private') and not c.convalidated order by 1,2")).rows;
  data.invalidIndexes=(await c.query("select n.nspname schema,c.relname name from pg_index i join pg_class c on c.oid=i.indexrelid join pg_namespace n on n.oid=c.relnamespace where n.nspname in('public','elara_private') and (not i.indisvalid or not i.indisready) order by 1,2")).rows;
  data.disabledTriggers=(await c.query("select n.nspname schema,c.relname name,t.tgname from pg_trigger t join pg_class c on c.oid=t.tgrelid join pg_namespace n on n.oid=c.relnamespace where n.nspname in('public','elara_private') and t.tgenabled='D' order by 1,2,3")).rows;
+ data.customerCreditReceipts=[];data.customerCreditMovements=[];
+ if((await c.query("select to_regclass('elara_private.customer_collection_receipts_0110')::text name")).rows[0].name){
+  data.customerCreditReceipts=(await c.query('select * from elara_private.customer_collection_receipts_0110 order by id')).rows;
+  data.customerCreditMovements=(await c.query('select * from elara_private.customer_credit_movements_0110 order by id')).rows;
+ }
  return data;
 }
 function verify(data){
@@ -26,6 +31,28 @@ function verify(data){
  const money=(v,t,id)=>{try{return cents(v);}catch{fail('INVALID_MONEY',t,id);return 0n;}};
  const sum=(records,key='amount')=>records.reduce((n,r)=>n+money(r[key],key,r.id),0n);
  const moves=data.cash_movements||[],allocations=data.driver_cash_source_allocations||[],payAlloc=data.service_payment_allocations||[];
+ const creditReceipts=new Map((data.customerCreditReceipts||[]).map(r=>[r.id,r]));
+ const creditMovements=data.customerCreditMovements||[];
+ for(const p of data.service_payments||[]){
+  if(p.collection_receipt_id){const r=creditReceipts.get(p.collection_receipt_id);
+   if(!r||p.service_id!==r.service_id||p.created_by!==r.actor_id||p.payment_status!=='completed'||p.currency_code!=='EUR'||origin('service_payments',p.id)!==r.origin)fail('CREDIT_PAYMENT_RECEIPT_MISMATCH','service_payments',p.id);
+  }else if(p.cash_received_amount!=null||p.payment_method!=='cash')fail('MISSING_CREDIT_RECEIPT','service_payments',p.id);
+ }
+ const creditBalances=new Map(),creditSequence=new Set();
+ for(const m of [...creditMovements].sort((a,b)=>BigInt(a.sequence)<BigInt(b.sequence)?-1:1)){
+  const r=creditReceipts.get(m.receipt_id),p=maps.service_payments.get(m.payment_id),s=maps.services.get(m.service_id),key=m.customer_id+'/'+m.origin,n=money(m.amount,'customer_credit',m.id),before=creditBalances.get(key)||0n;
+  if(creditSequence.has(String(m.sequence)))fail('DUPLICATE_CREDIT_SEQUENCE','customer_credit',m.id);creditSequence.add(String(m.sequence));
+  if(!r||!p||!s||!['real','qa'].includes(m.origin)||m.origin!==r.origin||origin('services',s.id)!==m.origin||origin('service_payments',p.id)!==m.origin||m.customer_id!==r.customer_id||s.customer_id!==m.customer_id||m.service_id!==r.service_id||p.collection_receipt_id!==r.id||m.actor_id!==r.actor_id||m.currency_code!=='EUR'||n<=0n||!['generation','application'].includes(m.kind))fail('CREDIT_LEDGER_REFERENCE','customer_credit',m.id);
+  const expected=before+(m.kind==='generation'?n:-n);eq(money(m.balance_after,'customer_credit',m.id),expected,'CREDIT_BALANCE_CHAIN','customer_credit',m.id);if(expected<0n)fail('NEGATIVE_CREDIT_BALANCE','customer_credit',m.id);creditBalances.set(key,expected);
+  if(p&&(m.kind==='application'?(p.payment_method!=='customer_credit'||money(p.amount,'service_payments',p.id)!==n):p.payment_method!=='cash'))fail('CREDIT_LEDGER_PAYMENT_KIND','customer_credit',m.id);
+ }
+ for(const r of creditReceipts.values()){
+  const payments=(data.service_payments||[]).filter(p=>p.collection_receipt_id===r.id),cash=payments.filter(p=>p.payment_method==='cash'),credit=payments.filter(p=>p.payment_method==='customer_credit'),ledger=creditMovements.filter(m=>m.receipt_id===r.id),generated=ledger.filter(m=>m.kind==='generation'),applied=ledger.filter(m=>m.kind==='application'),physical=money(r.cash_received,'credit_receipts',r.id),allocation=money(r.cash_applied,'credit_receipts',r.id),used=money(r.credit_applied,'credit_receipts',r.id);
+  if(!r.result||r.result.contract!=='0110'||r.result.receipt_id!==r.id||r.result.service_id!==r.service_id||physical<0n||allocation<0n||allocation>physical||used<0n)fail('CREDIT_RECEIPT_UNFINISHED','credit_receipts',r.id);
+  eq(cash.length,physical>0n?1:0,'CREDIT_RECEIPT_CASH_COUNT','credit_receipts',r.id);eq(credit.length,used>0n?1:0,'CREDIT_RECEIPT_APPLICATION_COUNT','credit_receipts',r.id);eq(generated.length,physical>allocation?1:0,'CREDIT_GENERATION_COUNT','credit_receipts',r.id);eq(applied.length,used>0n?1:0,'CREDIT_APPLICATION_COUNT','credit_receipts',r.id);
+  eq(sum(cash),allocation,'CREDIT_CASH_ALLOCATION','credit_receipts',r.id);eq(sum(cash,'cash_received_amount'),physical,'CREDIT_PHYSICAL_RECEIPT','credit_receipts',r.id);eq(sum(credit),used,'CREDIT_PAYMENT_ALLOCATION','credit_receipts',r.id);eq(sum(applied),used,'CREDIT_LEDGER_APPLICATION','credit_receipts',r.id);eq(sum(generated),physical-allocation,'CREDIT_LEDGER_GENERATION','credit_receipts',r.id);
+  if(r.result){for(const [field,expected]of [['amount_received',physical],['credit_applied',used],['credit_generated',physical-allocation]])eq(money(r.result[field],'credit_receipts',r.id),expected,'CREDIT_RESULT_MISMATCH','credit_receipts',r.id);}
+ }
  const ref=(t,row,key,parent)=>{if(!row[key])return;const p=maps[parent]?.get(row[key]);if(!p)fail('MISSING_REFERENCE',t,row.id,{key,parent,reference:row[key]});else if(origin(t,row.id)!==origin(parent,p.id))fail('SCOPE_CROSSING',t,row.id,{key,parent,reference:p.id});};
  const edges={cash_accounts:{driver_id:'drivers'},cash_movements:{cash_account_id:'cash_accounts',service_id:'services',service_payment_id:'service_payments',remittance_id:'cash_remittances',cash_count_id:'cash_counts',original_movement_id:'cash_movements'},cash_remittances:{source_cash_account_id:'cash_accounts',destination_cash_account_id:'cash_accounts',driver_id:'drivers'},cash_remittance_items:{remittance_id:'cash_remittances',cash_movement_id:'cash_movements',service_payment_id:'service_payments',service_id:'services'},cash_counts:{cash_account_id:'cash_accounts'},cash_discrepancies:{cash_account_id:'cash_accounts',cash_count_id:'cash_counts',remittance_id:'cash_remittances'},service_payments:{service_id:'services',service_financial_id:'service_financials'},service_payment_allocations:{payment_id:'service_payments',service_financial_id:'service_financials'},service_financials:{service_id:'services'},driver_cash_source_allocations:{cash_movement_id:'cash_movements',cash_account_id:'cash_accounts',driver_id:'drivers',remittance_id:'cash_remittances',settlement_id:'settlements'},settlements:{driver_id:'drivers'}};
  // Check the whole graph for REAL/QA crossings, including QA children pointing at REAL parents.
@@ -51,7 +78,7 @@ function verify(data){
   if(a.account_type==='driver'&&m.actor_driver_id&&a.driver_id!==m.actor_driver_id)fail('MOVEMENT_WRONG_HOLDER','cash_movements',m.id,{account:a.id,driver:a.driver_id,actor:m.actor_driver_id});
   if(m.movement_category==='service_payment'){
    const p=maps.service_payments.get(m.service_payment_id);
-   if(!p||m.movement_type!=='inflow'||p.service_id!==m.service_id||p.payment_method!=='cash'||p.currency_code!==m.currency_code||money(p.amount,'service_payments',p.id)!==money(m.amount,'cash_movements',m.id))fail('PAYMENT_MOVEMENT_MISMATCH','cash_movements',m.id);
+   if(!p||m.movement_type!=='inflow'||p.service_id!==m.service_id||p.payment_method!=='cash'||p.currency_code!==m.currency_code||money(p.collection_receipt_id?p.cash_received_amount:p.amount,'service_payments',p.id)!==money(m.amount,'cash_movements',m.id))fail('PAYMENT_MOVEMENT_MISMATCH','cash_movements',m.id);
    if(m.source_type!=='service_payment'||m.source_id!==m.service_payment_id)fail('PAYMENT_SOURCE_REFERENCE','cash_movements',m.id);
    if(p&&['reversed','cancelled'].includes(p.payment_status)&&!moves.some(r=>r.original_movement_id===m.id&&r.movement_category==='reversal'))fail('MISSING_PAYMENT_REVERSAL','cash_movements',m.id);
   }
@@ -64,6 +91,7 @@ function verify(data){
  for(const p of rows('service_payments').filter(p=>p.payment_status==='completed')){
   const effects=moves.filter(m=>m.service_payment_id===p.id&&m.movement_category==='service_payment');
   if(p.payment_method==='cash')eq(effects.length,1,'MISSING_OR_DUPLICATED_PAYMENT_MOVEMENT','service_payments',p.id);
+  else eq(effects.length,0,'CREDIT_MUST_NOT_CREATE_PHYSICAL_CASH','service_payments',p.id);
   eq(sum(payAlloc.filter(a=>a.payment_id===p.id),'allocated_amount'),money(p.amount,'service_payments',p.id),'PAYMENT_ALLOCATION_MISMATCH','service_payments',p.id);
  }
  for(const f of rows('service_financials')){

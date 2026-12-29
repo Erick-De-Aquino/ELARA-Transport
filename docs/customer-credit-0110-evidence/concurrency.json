@@ -1,0 +1,15 @@
+{
+  "pass": true,
+  "driver_replay_after_commit_identical": true,
+  "network": "none",
+  "two_distinct_pids": true,
+  "blocking_direction_verified": true,
+  "stale_second_request_rejected": "40001",
+  "second_service_pending": "50.00",
+  "credit_applications": 1,
+  "replay_identical": true,
+  "synthetic_fixtures_committed_locally": true,
+  "clone_requires_disposal": true,
+  "production_connections": 0,
+  "production_writes": 0
+}

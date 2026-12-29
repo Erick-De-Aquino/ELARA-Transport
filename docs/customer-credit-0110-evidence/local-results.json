@@ -1,0 +1,220 @@
+{
+  "pass": true,
+  "results": [
+    {
+      "name": "50/70: paid 50, physical custody 70, liability 20",
+      "pass": true
+    },
+    {
+      "name": "apply 20 and cash 30: no duplicated physical cash",
+      "pass": true
+    },
+    {
+      "name": "50/0 creates exactly 50 receivable and no cash",
+      "pass": true
+    },
+    {
+      "name": "ordinary 0071 contract remains unchanged without credit",
+      "pass": true
+    },
+    {
+      "name": "credit generation 70",
+      "pass": true
+    },
+    {
+      "name": "wallet larger than price; zero physical receipt",
+      "pass": true
+    },
+    {
+      "name": "available credit deliberately unused",
+      "pass": true
+    },
+    {
+      "name": "credit plus insufficient cash",
+      "pass": true
+    },
+    {
+      "name": "replenish wallet",
+      "pass": true
+    },
+    {
+      "name": "credit satisfies price, all physical cash becomes new liability",
+      "pass": true
+    },
+    {
+      "name": "decimal cash plus credit, exact cent liability",
+      "pass": true
+    },
+    {
+      "name": "one cent credit and remaining cash",
+      "pass": true
+    },
+    {
+      "name": "different cash shortfall without credit",
+      "pass": true
+    },
+    {
+      "name": "tampering, unknown fields, negative and fractional-cent cash reject atomically",
+      "pass": true
+    },
+    {
+      "name": "same-key payload change and different-key double-close cannot duplicate economics",
+      "pass": true
+    },
+    {
+      "name": "stale credit version requires new confirmation with no partial closure",
+      "pass": true
+    },
+    {
+      "name": "driver cannot read customer ledger or directly modify private balances",
+      "pass": true
+    },
+    {
+      "name": "administrative history is bounded, newest first and linked to its service",
+      "pass": true
+    },
+    {
+      "name": "persisted 50 / wallet 100.00 / use false / cash 50.00",
+      "pass": true,
+      "physical": 50,
+      "balance": 100,
+      "pending": 0
+    },
+    {
+      "name": "persisted 50 / wallet 100.00 / use true / cash 0.00",
+      "pass": true,
+      "physical": 0,
+      "balance": 50,
+      "pending": 0
+    },
+    {
+      "name": "persisted 50 / wallet 20.00 / use true / cash 10.00",
+      "pass": true,
+      "physical": 10,
+      "balance": 0,
+      "pending": 20
+    },
+    {
+      "name": "persisted 50 / wallet 20.00 / use true / cash 40.00",
+      "pass": true,
+      "physical": 40,
+      "balance": 10,
+      "pending": 0
+    },
+    {
+      "name": "missing, empty, whitespace debt reason and residual satisfied reason reject atomically",
+      "pass": true
+    },
+    {
+      "name": "administrative CxC collection receives 70 physical, allocates 50, records 20 liability",
+      "pass": true
+    },
+    {
+      "name": "credit partial close remains compatible with the legacy administrative CxC contract",
+      "pass": true
+    },
+    {
+      "name": "late audit failure rolls back closure, cash, payments, credit, CxC and receipts together",
+      "pass": true
+    },
+    {
+      "name": "credit-linked economic records are immutable and existing reversal paths cannot withdraw credit",
+      "pass": true
+    },
+    {
+      "name": "REAL and QA cannot cross through a manipulated service origin",
+      "pass": true
+    },
+    {
+      "name": "driver cannot invoke administrative credit collection",
+      "pass": true
+    },
+    {
+      "name": "overdue administrative performed resolution uses the same credit contract and actual custodian",
+      "pass": true
+    },
+    {
+      "name": "remuneration and tax base remain independent of cash and credit",
+      "pass": true
+    },
+    {
+      "name": "common economic verifier accepts the entire receipt, payment, custody and liability graph",
+      "pass": true
+    },
+    {
+      "name": "another driver cannot close or spend customer credit",
+      "pass": true
+    },
+    {
+      "name": "caller cannot inject a different customer",
+      "pass": true
+    },
+    {
+      "name": "missing authenticated session rejected",
+      "pass": true
+    },
+    {
+      "name": "anon and service_role cannot execute credit RPC",
+      "pass": true
+    },
+    {
+      "name": "manual_reason_rejections",
+      "count": 6,
+      "pass": true
+    },
+    {
+      "name": "concurrency_scenarios",
+      "count": 1,
+      "pass": true
+    },
+    {
+      "name": "read_probes",
+      "count": 2,
+      "pass": true
+    },
+    {
+      "name": "reused_publisher_unit",
+      "count": 174,
+      "pass": true
+    },
+    {
+      "name": "reused_publisher_native",
+      "count": 10,
+      "pass": true
+    },
+    {
+      "name": "affected presentation regressions",
+      "count": 140,
+      "pass": true
+    },
+    {
+      "name": "current mobile and desktop presentation",
+      "count": 64,
+      "pass": true
+    },
+    {
+      "name": "backend and economic execution preserved byte-for-byte",
+      "pass": true
+    }
+  ],
+  "counts": {
+    "frontend_regression": 140,
+    "backend": 18,
+    "manual_native_groups": 5,
+    "manual_reason_rejections": 6,
+    "integration": 9,
+    "authorization": 4,
+    "concurrency_scenarios": 1,
+    "read_probes": 2,
+    "chromium": 64,
+    "slider_comparisons": 0,
+    "reused_publisher_unit": 174,
+    "reused_publisher_native": 10,
+    "reused_unaffected_frontend": 47,
+    "historical_slider_comparisons": 8
+  },
+  "production_connections": 0,
+  "production_writes": 0,
+  "remote_migrations": 0,
+  "git_mutations": 0
+}

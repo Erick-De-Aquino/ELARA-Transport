@@ -1,0 +1,843 @@
+{
+  "format": 1,
+  "scope": "backup-restore-security",
+  "manifest_sha256": "d164bffb23c0077c3b8eb8066b8c05c1217dd1c48205dcf6dfd4ae84888f6ecb",
+  "toolchain_sha256": "063ddb7674da30f1c2aab6b08a6569264513aa4f50bf5ff3658ca6883f2c1257",
+  "at": "2026-12-29T20:00:31.925Z",
+  "pass": true,
+  "production_writes": 0,
+  "ddl_attempts": 0,
+  "git_mutations": 0,
+  "version": "20261228155635",
+  "backup": {
+    "at": "2026-12-29T20:02:38.875Z",
+    "dump": {
+      "file": "C:\\Users\\erick\\OneDrive\\Documentos\\Elara\\PagWeb\\ELARA-Transport\\temp\\publications\\customer-credit-0110-restore-security-fresh-2\\database.dump.dpapi",
+      "plaintext_sha256": "73c40d5cc0e3da92aa83c4d1403514e7c0b1b88738025e630db32aaef717d02b",
+      "encrypted_sha256": "4df4958df0dd44650e7cdcd6ec480c678ac7fb779bfbc9394cc7b6334077fa53"
+    },
+    "roles": {
+      "file": "C:\\Users\\erick\\OneDrive\\Documentos\\Elara\\PagWeb\\ELARA-Transport\\temp\\publications\\customer-credit-0110-restore-security-fresh-2\\roles.sql.dpapi",
+      "plaintext_sha256": "337f62e516e1e533dc68d421d549cefc1c473e0c9e7047fd6ed417dae978c307",
+      "encrypted_sha256": "48a0900329db46330fe123fff1f38bab6a4ce510dc50b0bafa3d06a598b7f6ca"
+    },
+    "security": {
+      "file": "C:\\Users\\erick\\OneDrive\\Documentos\\Elara\\PagWeb\\ELARA-Transport\\temp\\publications\\customer-credit-0110-restore-security-fresh-2\\security-capsule.json.dpapi",
+      "plaintext_sha256": "e4a3f8cc781549d4658712d4d1d0618f286660974d2c8be8d17f0c3807a3acc5",
+      "encrypted_sha256": "11d6b8eb24005e87343c523fce19c863e58b9c2a96c8e8804ffd1da6968b5b62"
+    }
+  },
+  "equivalence": {
+    "pass": true,
+    "differences": [],
+    "provenance": [
+      {
+        "object": "[\"schema\",\"graphql_public\",\"graphql_public\",\"\"]",
+        "source": {
+          "initial": [
+            {
+              "type": "e",
+              "grants": [
+                {
+                  "grantee": "anon",
+                  "grantor": "supabase_admin",
+                  "grantable": false,
+                  "privilege": "USAGE"
+                },
+                {
+                  "grantee": "authenticated",
+                  "grantor": "supabase_admin",
+                  "grantable": false,
+                  "privilege": "USAGE"
+                },
+                {
+                  "grantee": "postgres",
+                  "grantor": "supabase_admin",
+                  "grantable": true,
+                  "privilege": "USAGE"
+                },
+                {
+                  "grantee": "service_role",
+                  "grantor": "supabase_admin",
+                  "grantable": false,
+                  "privilege": "USAGE"
+                },
+                {
+                  "grantee": "supabase_admin",
+                  "grantor": "supabase_admin",
+                  "grantable": false,
+                  "privilege": "CREATE"
+                },
+                {
+                  "grantee": "supabase_admin",
+                  "grantor": "supabase_admin",
+                  "grantable": false,
+                  "privilege": "USAGE"
+                }
+              ]
+            }
+          ],
+          "acl_is_null": false
+        },
+        "restored": {
+          "initial": null,
+          "acl_is_null": false
+        }
+      },
+      {
+        "object": "[\"schema\",\"graphql\",\"graphql\",\"\"]",
+        "source": {
+          "initial": [
+            {
+              "type": "e",
+              "grants": [
+                {
+                  "grantee": "anon",
+                  "grantor": "supabase_admin",
+                  "grantable": false,
+                  "privilege": "USAGE"
+                },
+                {
+                  "grantee": "authenticated",
+                  "grantor": "supabase_admin",
+                  "grantable": false,
+                  "privilege": "USAGE"
+                },
+                {
+                  "grantee": "postgres",
+                  "grantor": "supabase_admin",
+                  "grantable": true,
+                  "privilege": "USAGE"
+                },
+                {
+                  "grantee": "service_role",
+                  "grantor": "supabase_admin",
+                  "grantable": false,
+                  "privilege": "USAGE"
+                },
+                {
+                  "grantee": "supabase_admin",
+                  "grantor": "supabase_admin",
+                  "grantable": false,
+                  "privilege": "CREATE"
+                },
+                {
+                  "grantee": "supabase_admin",
+                  "grantor": "supabase_admin",
+                  "grantable": false,
+                  "privilege": "USAGE"
+                }
+              ]
+            }
+          ],
+          "acl_is_null": false
+        },
+        "restored": {
+          "initial": null,
+          "acl_is_null": false
+        }
+      },
+      {
+        "object": "[\"schema\",\"elara_private\",\"elara_private\",\"\"]",
+        "source": {
+          "initial": null,
+          "acl_is_null": false
+        },
+        "restored": {
+          "initial": null,
+          "acl_is_null": true
+        }
+      },
+      {
+        "object": "[\"table\",\"elara_scheduler\",\"attempts\",\"\"]",
+        "source": {
+          "initial": null,
+          "acl_is_null": false
+        },
+        "restored": {
+          "initial": null,
+          "acl_is_null": true
+        }
+      },
+      {
+        "object": "[\"table\",\"elara_scheduler\",\"capability\",\"\"]",
+        "source": {
+          "initial": null,
+          "acl_is_null": false
+        },
+        "restored": {
+          "initial": null,
+          "acl_is_null": true
+        }
+      },
+      {
+        "object": "[\"table\",\"elara_private\",\"collection_review_automation_events\",\"\"]",
+        "source": {
+          "initial": null,
+          "acl_is_null": false
+        },
+        "restored": {
+          "initial": null,
+          "acl_is_null": true
+        }
+      },
+      {
+        "object": "[\"table\",\"elara_private\",\"collection_review_automation\",\"\"]",
+        "source": {
+          "initial": null,
+          "acl_is_null": false
+        },
+        "restored": {
+          "initial": null,
+          "acl_is_null": true
+        }
+      },
+      {
+        "object": "[\"table\",\"elara_private\",\"collection_review_cases\",\"\"]",
+        "source": {
+          "initial": null,
+          "acl_is_null": false
+        },
+        "restored": {
+          "initial": null,
+          "acl_is_null": true
+        }
+      },
+      {
+        "object": "[\"table\",\"elara_private\",\"collection_review_cash_evidence\",\"\"]",
+        "source": {
+          "initial": null,
+          "acl_is_null": false
+        },
+        "restored": {
+          "initial": null,
+          "acl_is_null": true
+        }
+      },
+      {
+        "object": "[\"table\",\"elara_private\",\"collection_review_resolutions\",\"\"]",
+        "source": {
+          "initial": null,
+          "acl_is_null": false
+        },
+        "restored": {
+          "initial": null,
+          "acl_is_null": true
+        }
+      },
+      {
+        "object": "[\"table\",\"elara_scheduler\",\"configuration\",\"\"]",
+        "source": {
+          "initial": null,
+          "acl_is_null": false
+        },
+        "restored": {
+          "initial": null,
+          "acl_is_null": true
+        }
+      },
+      {
+        "object": "[\"table\",\"elara_private\",\"customer_profile_edit_requests\",\"\"]",
+        "source": {
+          "initial": null,
+          "acl_is_null": false
+        },
+        "restored": {
+          "initial": null,
+          "acl_is_null": true
+        }
+      },
+      {
+        "object": "[\"table\",\"elara_private\",\"driver_cash_source_usage\",\"\"]",
+        "source": {
+          "initial": null,
+          "acl_is_null": false
+        },
+        "restored": {
+          "initial": null,
+          "acl_is_null": true
+        }
+      },
+      {
+        "object": "[\"table\",\"elara_private\",\"driver_collection_close_receipts\",\"\"]",
+        "source": {
+          "initial": null,
+          "acl_is_null": false
+        },
+        "restored": {
+          "initial": null,
+          "acl_is_null": true
+        }
+      },
+      {
+        "object": "[\"table\",\"elara_private\",\"driver_initial_economic_tickets\",\"\"]",
+        "source": {
+          "initial": null,
+          "acl_is_null": false
+        },
+        "restored": {
+          "initial": null,
+          "acl_is_null": true
+        }
+      },
+      {
+        "object": "[\"table\",\"elara_private\",\"driver_price_confirmations\",\"\"]",
+        "source": {
+          "initial": null,
+          "acl_is_null": false
+        },
+        "restored": {
+          "initial": null,
+          "acl_is_null": true
+        }
+      },
+      {
+        "object": "[\"table\",\"elara_private\",\"driver_quick_close_receipts\",\"\"]",
+        "source": {
+          "initial": null,
+          "acl_is_null": false
+        },
+        "restored": {
+          "initial": null,
+          "acl_is_null": true
+        }
+      },
+      {
+        "object": "[\"table\",\"elara_private\",\"external_settlement_agreements\",\"\"]",
+        "source": {
+          "initial": null,
+          "acl_is_null": false
+        },
+        "restored": {
+          "initial": null,
+          "acl_is_null": true
+        }
+      },
+      {
+        "object": "[\"table\",\"elara_private\",\"historical_service_regularizations\",\"\"]",
+        "source": {
+          "initial": null,
+          "acl_is_null": false
+        },
+        "restored": {
+          "initial": null,
+          "acl_is_null": true
+        }
+      },
+      {
+        "object": "[\"table\",\"elara_private\",\"internal_settlement_agreements\",\"\"]",
+        "source": {
+          "initial": null,
+          "acl_is_null": false
+        },
+        "restored": {
+          "initial": null,
+          "acl_is_null": true
+        }
+      },
+      {
+        "object": "[\"table\",\"elara_private\",\"itinerary_events_0105\",\"\"]",
+        "source": {
+          "initial": null,
+          "acl_is_null": false
+        },
+        "restored": {
+          "initial": null,
+          "acl_is_null": true
+        }
+      },
+      {
+        "object": "[\"table\",\"elara_private\",\"itinerary_sessions_0105\",\"\"]",
+        "source": {
+          "initial": null,
+          "acl_is_null": false
+        },
+        "restored": {
+          "initial": null,
+          "acl_is_null": true
+        }
+      },
+      {
+        "object": "[\"table\",\"elara_private\",\"itinerary_stops_0105\",\"\"]",
+        "source": {
+          "initial": null,
+          "acl_is_null": false
+        },
+        "restored": {
+          "initial": null,
+          "acl_is_null": true
+        }
+      },
+      {
+        "object": "[\"table\",\"elara_private\",\"monthly_assignments_0095\",\"\"]",
+        "source": {
+          "initial": null,
+          "acl_is_null": false
+        },
+        "restored": {
+          "initial": null,
+          "acl_is_null": true
+        }
+      },
+      {
+        "object": "[\"table\",\"elara_private\",\"monthly_complementaries_0095\",\"\"]",
+        "source": {
+          "initial": null,
+          "acl_is_null": false
+        },
+        "restored": {
+          "initial": null,
+          "acl_is_null": true
+        }
+      },
+      {
+        "object": "[\"table\",\"elara_private\",\"monthly_events_0095\",\"\"]",
+        "source": {
+          "initial": null,
+          "acl_is_null": false
+        },
+        "restored": {
+          "initial": null,
+          "acl_is_null": true
+        }
+      },
+      {
+        "object": "[\"table\",\"elara_private\",\"monthly_history_0095\",\"\"]",
+        "source": {
+          "initial": null,
+          "acl_is_null": false
+        },
+        "restored": {
+          "initial": null,
+          "acl_is_null": true
+        }
+      },
+      {
+        "object": "[\"table\",\"elara_private\",\"monthly_pending_0095\",\"\"]",
+        "source": {
+          "initial": null,
+          "acl_is_null": false
+        },
+        "restored": {
+          "initial": null,
+          "acl_is_null": true
+        }
+      },
+      {
+        "object": "[\"table\",\"elara_private\",\"monthly_requests_0095\",\"\"]",
+        "source": {
+          "initial": null,
+          "acl_is_null": false
+        },
+        "restored": {
+          "initial": null,
+          "acl_is_null": true
+        }
+      },
+      {
+        "object": "[\"table\",\"elara_private\",\"monthly_settlement_requests\",\"\"]",
+        "source": {
+          "initial": null,
+          "acl_is_null": false
+        },
+        "restored": {
+          "initial": null,
+          "acl_is_null": true
+        }
+      },
+      {
+        "object": "[\"table\",\"elara_private\",\"net_remuneration_adjustments\",\"\"]",
+        "source": {
+          "initial": null,
+          "acl_is_null": false
+        },
+        "restored": {
+          "initial": null,
+          "acl_is_null": true
+        }
+      },
+      {
+        "object": "[\"table\",\"elara_private\",\"operation_openings\",\"\"]",
+        "source": {
+          "initial": null,
+          "acl_is_null": false
+        },
+        "restored": {
+          "initial": null,
+          "acl_is_null": true
+        }
+      },
+      {
+        "object": "[\"table\",\"elara_private\",\"operation_origin\",\"\"]",
+        "source": {
+          "initial": null,
+          "acl_is_null": false
+        },
+        "restored": {
+          "initial": null,
+          "acl_is_null": true
+        }
+      },
+      {
+        "object": "[\"table\",\"elara_private\",\"operation_scope_state\",\"\"]",
+        "source": {
+          "initial": null,
+          "acl_is_null": false
+        },
+        "restored": {
+          "initial": null,
+          "acl_is_null": true
+        }
+      },
+      {
+        "object": "[\"table\",\"elara_private\",\"overdue_service_resolutions_0104\",\"\"]",
+        "source": {
+          "initial": null,
+          "acl_is_null": false
+        },
+        "restored": {
+          "initial": null,
+          "acl_is_null": true
+        }
+      },
+      {
+        "object": "[\"table\",\"elara_scheduler\",\"periods\",\"\"]",
+        "source": {
+          "initial": null,
+          "acl_is_null": false
+        },
+        "restored": {
+          "initial": null,
+          "acl_is_null": true
+        }
+      },
+      {
+        "object": "[\"table\",\"elara_scheduler\",\"principal\",\"\"]",
+        "source": {
+          "initial": null,
+          "acl_is_null": false
+        },
+        "restored": {
+          "initial": null,
+          "acl_is_null": true
+        }
+      },
+      {
+        "object": "[\"table\",\"elara_scheduler\",\"receipts\",\"\"]",
+        "source": {
+          "initial": null,
+          "acl_is_null": false
+        },
+        "restored": {
+          "initial": null,
+          "acl_is_null": true
+        }
+      },
+      {
+        "object": "[\"table\",\"elara_private\",\"receivable_cash_receipts\",\"\"]",
+        "source": {
+          "initial": null,
+          "acl_is_null": false
+        },
+        "restored": {
+          "initial": null,
+          "acl_is_null": true
+        }
+      },
+      {
+        "object": "[\"table\",\"elara_private\",\"receivable_collector_grants\",\"\"]",
+        "source": {
+          "initial": null,
+          "acl_is_null": false
+        },
+        "restored": {
+          "initial": null,
+          "acl_is_null": true
+        }
+      },
+      {
+        "object": "[\"table\",\"elara_private\",\"receivable_writeoffs\",\"\"]",
+        "source": {
+          "initial": null,
+          "acl_is_null": false
+        },
+        "restored": {
+          "initial": null,
+          "acl_is_null": true
+        }
+      },
+      {
+        "object": "[\"table\",\"elara_scheduler\",\"runs\",\"\"]",
+        "source": {
+          "initial": null,
+          "acl_is_null": false
+        },
+        "restored": {
+          "initial": null,
+          "acl_is_null": true
+        }
+      },
+      {
+        "object": "[\"table\",\"elara_private\",\"service_accept_tickets\",\"\"]",
+        "source": {
+          "initial": null,
+          "acl_is_null": false
+        },
+        "restored": {
+          "initial": null,
+          "acl_is_null": true
+        }
+      },
+      {
+        "object": "[\"table\",\"elara_private\",\"service_assignment_receipts\",\"\"]",
+        "source": {
+          "initial": null,
+          "acl_is_null": false
+        },
+        "restored": {
+          "initial": null,
+          "acl_is_null": true
+        }
+      },
+      {
+        "object": "[\"table\",\"elara_private\",\"service_condition_changes_0103\",\"\"]",
+        "source": {
+          "initial": null,
+          "acl_is_null": false
+        },
+        "restored": {
+          "initial": null,
+          "acl_is_null": true
+        }
+      },
+      {
+        "object": "[\"table\",\"elara_private\",\"service_edit_receipts\",\"\"]",
+        "source": {
+          "initial": null,
+          "acl_is_null": false
+        },
+        "restored": {
+          "initial": null,
+          "acl_is_null": true
+        }
+      },
+      {
+        "object": "[\"table\",\"elara_private\",\"service_edit_revisions\",\"\"]",
+        "source": {
+          "initial": null,
+          "acl_is_null": false
+        },
+        "restored": {
+          "initial": null,
+          "acl_is_null": true
+        }
+      },
+      {
+        "object": "[\"table\",\"elara_private\",\"service_initial_assignment_requests\",\"\"]",
+        "source": {
+          "initial": null,
+          "acl_is_null": false
+        },
+        "restored": {
+          "initial": null,
+          "acl_is_null": true
+        }
+      },
+      {
+        "object": "[\"table\",\"elara_private\",\"service_itinerary_requests\",\"\"]",
+        "source": {
+          "initial": null,
+          "acl_is_null": false
+        },
+        "restored": {
+          "initial": null,
+          "acl_is_null": true
+        }
+      },
+      {
+        "object": "[\"table\",\"elara_private\",\"service_original_estimates\",\"\"]",
+        "source": {
+          "initial": null,
+          "acl_is_null": false
+        },
+        "restored": {
+          "initial": null,
+          "acl_is_null": true
+        }
+      },
+      {
+        "object": "[\"table\",\"elara_private\",\"service_pricing_requests\",\"\"]",
+        "source": {
+          "initial": null,
+          "acl_is_null": false
+        },
+        "restored": {
+          "initial": null,
+          "acl_is_null": true
+        }
+      },
+      {
+        "object": "[\"table\",\"elara_private\",\"service_route_changes_0102\",\"\"]",
+        "source": {
+          "initial": null,
+          "acl_is_null": false
+        },
+        "restored": {
+          "initial": null,
+          "acl_is_null": true
+        }
+      },
+      {
+        "object": "[\"table\",\"elara_private\",\"service_tax_policies\",\"\"]",
+        "source": {
+          "initial": null,
+          "acl_is_null": false
+        },
+        "restored": {
+          "initial": null,
+          "acl_is_null": true
+        }
+      },
+      {
+        "object": "[\"table\",\"elara_private\",\"service_tax_reviews\",\"\"]",
+        "source": {
+          "initial": null,
+          "acl_is_null": false
+        },
+        "restored": {
+          "initial": null,
+          "acl_is_null": true
+        }
+      },
+      {
+        "object": "[\"table\",\"elara_scheduler\",\"tasks\",\"\"]",
+        "source": {
+          "initial": null,
+          "acl_is_null": false
+        },
+        "restored": {
+          "initial": null,
+          "acl_is_null": true
+        }
+      },
+      {
+        "object": "[\"table\",\"elara_private\",\"user_admin_requests\",\"\"]",
+        "source": {
+          "initial": null,
+          "acl_is_null": false
+        },
+        "restored": {
+          "initial": null,
+          "acl_is_null": true
+        }
+      },
+      {
+        "object": "[\"table\",\"elara_private\",\"user_admin_rollout\",\"\"]",
+        "source": {
+          "initial": null,
+          "acl_is_null": false
+        },
+        "restored": {
+          "initial": null,
+          "acl_is_null": true
+        }
+      },
+      {
+        "object": "[\"table\",\"elara_private\",\"user_driver_access_attempts\",\"\"]",
+        "source": {
+          "initial": null,
+          "acl_is_null": false
+        },
+        "restored": {
+          "initial": null,
+          "acl_is_null": true
+        }
+      },
+      {
+        "object": "[\"table\",\"elara_private\",\"user_suspended_driver_links\",\"\"]",
+        "source": {
+          "initial": null,
+          "acl_is_null": false
+        },
+        "restored": {
+          "initial": null,
+          "acl_is_null": true
+        }
+      },
+      {
+        "object": "[\"table\",\"elara_private\",\"vehicle_service_occupancies\",\"\"]",
+        "source": {
+          "initial": null,
+          "acl_is_null": false
+        },
+        "restored": {
+          "initial": null,
+          "acl_is_null": true
+        }
+      },
+      {
+        "object": "[\"view\",\"elara_private\",\"driver_cash_available\",\"\"]",
+        "source": {
+          "initial": null,
+          "acl_is_null": false
+        },
+        "restored": {
+          "initial": null,
+          "acl_is_null": true
+        }
+      },
+      {
+        "object": "[\"view\",\"elara_private\",\"driver_cash_coverage\",\"\"]",
+        "source": {
+          "initial": null,
+          "acl_is_null": false
+        },
+        "restored": {
+          "initial": null,
+          "acl_is_null": true
+        }
+      },
+      {
+        "object": "[\"view\",\"elara_private\",\"regularized_items_0095\",\"\"]",
+        "source": {
+          "initial": null,
+          "acl_is_null": false
+        },
+        "restored": {
+          "initial": null,
+          "acl_is_null": true
+        }
+      },
+      {
+        "object": "[\"sequence\",\"elara_scheduler\",\"attempts_id_seq\",\"\"]",
+        "source": {
+          "initial": null,
+          "acl_is_null": false
+        },
+        "restored": {
+          "initial": null,
+          "acl_is_null": true
+        }
+      },
+      {
+        "object": "[\"sequence\",\"elara_private\",\"monthly_history_0095_id_seq\",\"\"]",
+        "source": {
+          "initial": null,
+          "acl_is_null": false
+        },
+        "restored": {
+          "initial": null,
+          "acl_is_null": true
+        }
+      }
+    ],
+    "objects": 1095,
+    "effective_rows": 35040,
+    "initial_metadata_equivalent": false,
+    "method": "native-current-security-exact-with-retained-initial-provenance"
+  },
+  "table_rows_verified": 168,
+  "baseline_sha256": "8207057cd386ceb564005994242782bda5ac5f269cb40cdad562d8fd12e7c87a",
+  "containers_removed": true,
+  "finished_at": "2026-12-29T20:05:24.062Z"
+}

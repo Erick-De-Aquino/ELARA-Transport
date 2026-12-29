@@ -2912,6 +2912,8 @@ async function openOperationalCustomerDetail(row, {isCurrent}) {
       (company ? '<h3 class="modal__section-title">Contactos autorizados</h3>' + (contacts.length ?
         renderCustomerAuthorizedContacts(contacts, op) : '<p role="status">No hay contactos empresariales accesibles.</p>') : '');
     modal.querySelector('#customer-detail-description').textContent = op.customerName(customer);
+    if(window.ElaraCustomerCredit)void window.ElaraCustomerCredit.history(body,customer.id,current);
+
     if(actions.querySelector('[data-customer-profile-edit]')){
       body.insertAdjacentHTML('afterbegin','<p id="customer-profile-capability" role="status" data-customer-profile-capability>Comprobando disponibilidad de edición…</p>');
       await confirmCustomerProfileEdit(state,current,customer);

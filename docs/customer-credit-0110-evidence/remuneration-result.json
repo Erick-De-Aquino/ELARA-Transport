@@ -1,0 +1,75 @@
+{
+  "pass": true,
+  "items": [
+    {
+      "service_price": 50,
+      "percentage": {
+        "source": "settlement_rule",
+        "rule_id": "bb762c20-07fc-476c-96de-7207feef3caa",
+        "elara_percentage": 65,
+        "driver_percentage": 35
+      },
+      "economic_snapshot": {
+        "gross": 50,
+        "rule_id": "bb762c20-07fc-476c-96de-7207feef3caa",
+        "version": 4,
+        "output_vat": 4.55,
+        "override_id": null,
+        "agreement_id": null,
+        "taxable_base": 45.45,
+        "driver_payable": 15.91,
+        "economic_basis": "final_price_inclusive",
+        "gross_retained": 34.09,
+        "policy_rule_id": "bb762c20-07fc-476c-96de-7207feef3caa",
+        "driver_commission": 15.91,
+        "driver_percentage": 35,
+        "net_model_version": 1,
+        "percentage_source": "settlement_rule",
+        "output_vat_percentage": 10,
+        "driver_remuneration_vat": 0,
+        "percentage_effective_at": "2026-12-29T15:55:31.865677+00:00",
+        "original_economic_amount": 17.5,
+        "elara_economic_difference": 29.54,
+        "percentage_effective_date": "2026-12-29",
+        "economic_adjustment_amount": -1.59,
+        "agreement_selection_version": 2,
+        "original_calculation_version": 2
+      }
+    },
+    {
+      "service_price": 50,
+      "percentage": {
+        "source": "settlement_rule",
+        "rule_id": "bb762c20-07fc-476c-96de-7207feef3caa",
+        "elara_percentage": 65,
+        "driver_percentage": 35
+      },
+      "economic_snapshot": {
+        "gross": 50,
+        "rule_id": "bb762c20-07fc-476c-96de-7207feef3caa",
+        "version": 4,
+        "output_vat": 4.55,
+        "override_id": null,
+        "agreement_id": null,
+        "taxable_base": 45.45,
+        "driver_payable": 15.91,
+        "economic_basis": "final_price_inclusive",
+        "gross_retained": 34.09,
+        "policy_rule_id": "bb762c20-07fc-476c-96de-7207feef3caa",
+        "driver_commission": 15.91,
+        "driver_percentage": 35,
+        "net_model_version": 1,
+        "percentage_source": "settlement_rule",
+        "output_vat_percentage": 10,
+        "driver_remuneration_vat": 0,
+        "percentage_effective_at": "2026-12-29T15:55:31.865677+00:00",
+        "original_economic_amount": 17.5,
+        "elara_economic_difference": 29.54,
+        "percentage_effective_date": "2026-12-29",
+        "economic_adjustment_amount": -1.59,
+        "agreement_selection_version": 2,
+        "original_calculation_version": 2
+      }
+    }
+  ]
+}

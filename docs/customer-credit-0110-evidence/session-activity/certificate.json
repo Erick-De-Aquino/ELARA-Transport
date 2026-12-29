@@ -1,0 +1,33 @@
+{
+  "format": 1,
+  "id": "publication-procedure-security-and-session-activity",
+  "pass": true,
+  "fingerprint": "2b6d70b6cc69b9601cd5daaa75dca6bb5272c6462830531424737eede7df03fb",
+  "results": [
+    {
+      "id": "220 unit regressions including 42 session activity and integrated capture cases",
+      "pass": true
+    },
+    {
+      "id": "2 native catalog security tests",
+      "pass": true
+    },
+    {
+      "id": "4 restoration tests including 11 native security checks; restoration sources unchanged",
+      "pass": true
+    },
+    {
+      "id": "11 isolated publication scenarios; ELARA-only final capture binding covered independently",
+      "pass": true
+    },
+    {
+      "id": "Historical event native read-only proof and final classifier replay",
+      "pass": true
+    },
+    {
+      "id": "Original functional certificate, SQL, 62 public resources and restoration evidence hashes intact",
+      "pass": true
+    }
+  ],
+  "source_result_sha256": "31088a0e97ecc3811423b7b5cfb0151817d7698bfd7bf8c9f0e2be4aa5e910e7"
+}

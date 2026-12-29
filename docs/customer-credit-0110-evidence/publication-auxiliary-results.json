@@ -1,0 +1,70 @@
+{
+  "pass": true,
+  "cause": "Security helper queried optional public.permissions and public.role_permissions although neither exists in the approved baseline or production schema.",
+  "first_attempt": {
+    "ddl_attempts": 0,
+    "commit_intent": false,
+    "committed": false,
+    "rollback_confirmed": true,
+    "code": "42P01"
+  },
+  "correction": "Record optional catalog absence explicitly; fingerprint every present identity/role/permission relation; require complete inventory and mandatory relations; preserve strict catalog, graph, ACL, RLS and session checks.",
+  "unit_tests": 178,
+  "native_scenarios": 11,
+  "results": [
+    {
+      "name": "178 common unit tests",
+      "pass": true
+    },
+    {
+      "name": "success",
+      "pass": true
+    },
+    {
+      "name": "economic_mutation_blocked",
+      "pass": true
+    },
+    {
+      "name": "missing_helper_blocked",
+      "pass": true
+    },
+    {
+      "name": "mutating_read_probe_blocked",
+      "pass": true
+    },
+    {
+      "name": "commit_ack_loss_stops",
+      "pass": true
+    },
+    {
+      "name": "search_path_context",
+      "pass": true
+    },
+    {
+      "name": "postcommit_public_mismatch",
+      "pass": true
+    },
+    {
+      "name": "backend_only",
+      "pass": true
+    },
+    {
+      "name": "native ordinary RPC waits exclusively on own DDL",
+      "pass": true
+    },
+    {
+      "name": "native incompatible writer preserves full rollback",
+      "pass": true
+    },
+    {
+      "name": "native security graph: absent optional catalogs, appearance, protected rows and missing mandatory catalog",
+      "pass": true
+    },
+    {
+      "name": "production reconciled to 0109; 0110 absent; read only",
+      "pass": true
+    }
+  ],
+  "functional_changes": 0,
+  "production_business_writes": 0
+}

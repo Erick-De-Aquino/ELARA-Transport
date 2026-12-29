@@ -1,0 +1,414 @@
+{
+  "pass": true,
+  "results": [
+    {
+      "width": 390,
+      "mode": "before",
+      "latency": 25,
+      "busy": false,
+      "phase": "waiting_pickup",
+      "ms": 412.19999999925494,
+      "calls": [
+        {
+          "name": "advance_driver_itinerary",
+          "ms": 51.40000000037253
+        },
+        {
+          "name": "get_driver_service_overview",
+          "ms": 32.200000000186265
+        },
+        {
+          "name": "get_service_itineraries",
+          "ms": 31.600000000558794
+        },
+        {
+          "name": "get_service_financial_close_context",
+          "ms": 31.200000000186265
+        },
+        {
+          "name": "get_service_financial_close_context",
+          "ms": 31.700000000186265
+        },
+        {
+          "name": "get_service_financial_close_context",
+          "ms": 34.10000000055879
+        },
+        {
+          "name": "get_service_financial_close_context",
+          "ms": 37.09999999962747
+        },
+        {
+          "name": "get_service_financial_close_context",
+          "ms": 37.39999999944121
+        },
+        {
+          "name": "get_service_financial_close_context",
+          "ms": 37.89999999944121
+        },
+        {
+          "name": "get_service_price_lifecycle",
+          "ms": 31.09999999962747
+        },
+        {
+          "name": "get_service_price_lifecycle",
+          "ms": 31.5
+        },
+        {
+          "name": "get_service_price_lifecycle",
+          "ms": 31.799999999813735
+        },
+        {
+          "name": "get_service_price_lifecycle",
+          "ms": 30.90000000037253
+        },
+        {
+          "name": "get_service_price_lifecycle",
+          "ms": 40.10000000055879
+        },
+        {
+          "name": "get_service_price_lifecycle",
+          "ms": 40.10000000055879
+        },
+        {
+          "name": "get_driver_itinerary_context",
+          "ms": 34.200000000186265
+        },
+        {
+          "name": "get_driver_service_contact",
+          "ms": 32.700000000186265
+        }
+      ],
+      "renderMs": 3.7999999998137355,
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "mode": "before",
+      "latency": 250,
+      "busy": false,
+      "phase": "on_board",
+      "ms": 1995.9000000003725,
+      "calls": [
+        {
+          "name": "advance_driver_itinerary",
+          "ms": 262.29999999981374
+        },
+        {
+          "name": "get_driver_service_overview",
+          "ms": 267.5
+        },
+        {
+          "name": "get_service_itineraries",
+          "ms": 263.29999999981374
+        },
+        {
+          "name": "get_service_financial_close_context",
+          "ms": 261.5
+        },
+        {
+          "name": "get_service_financial_close_context",
+          "ms": 268.29999999981374
+        },
+        {
+          "name": "get_service_financial_close_context",
+          "ms": 268.70000000018626
+        },
+        {
+          "name": "get_service_financial_close_context",
+          "ms": 269.09999999962747
+        },
+        {
+          "name": "get_service_financial_close_context",
+          "ms": 269.59999999962747
+        },
+        {
+          "name": "get_service_financial_close_context",
+          "ms": 270
+        },
+        {
+          "name": "get_service_price_lifecycle",
+          "ms": 266.59999999962747
+        },
+        {
+          "name": "get_service_price_lifecycle",
+          "ms": 266.40000000037253
+        },
+        {
+          "name": "get_service_price_lifecycle",
+          "ms": 265.6000000005588
+        },
+        {
+          "name": "get_service_price_lifecycle",
+          "ms": 264.90000000037253
+        },
+        {
+          "name": "get_service_price_lifecycle",
+          "ms": 264.1000000005588
+        },
+        {
+          "name": "get_service_price_lifecycle",
+          "ms": 263.3999999994412
+        },
+        {
+          "name": "get_driver_itinerary_context",
+          "ms": 260.20000000018626
+        },
+        {
+          "name": "get_driver_service_contact",
+          "ms": 261.59999999962747
+        }
+      ],
+      "renderMs": 3.7000000001862645,
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "mode": "after",
+      "latency": 25,
+      "busy": true,
+      "phase": "waiting_pickup",
+      "ms": 81.20000000018626,
+      "calls": [
+        {
+          "name": "advance_driver_itinerary",
+          "ms": 35.700000000186265
+        },
+        {
+          "name": "get_driver_itinerary_context",
+          "ms": 36.09999999962747
+        }
+      ],
+      "renderMs": 3.8999999994412065,
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "mode": "after",
+      "latency": 250,
+      "busy": true,
+      "phase": "on_board",
+      "ms": 534.2999999998137,
+      "calls": [
+        {
+          "name": "advance_driver_itinerary",
+          "ms": 258.29999999981374
+        },
+        {
+          "name": "get_driver_itinerary_context",
+          "ms": 269.3999999994412
+        }
+      ],
+      "renderMs": 5,
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "mode": "before",
+      "latency": 25,
+      "busy": false,
+      "phase": "waiting_pickup",
+      "ms": 429,
+      "calls": [
+        {
+          "name": "advance_driver_itinerary",
+          "ms": 46.89999999944121
+        },
+        {
+          "name": "get_driver_service_overview",
+          "ms": 34.5
+        },
+        {
+          "name": "get_service_itineraries",
+          "ms": 35.200000000186265
+        },
+        {
+          "name": "get_service_financial_close_context",
+          "ms": 33.10000000055879
+        },
+        {
+          "name": "get_service_financial_close_context",
+          "ms": 38.90000000037253
+        },
+        {
+          "name": "get_service_financial_close_context",
+          "ms": 44.799999999813735
+        },
+        {
+          "name": "get_service_financial_close_context",
+          "ms": 45.30000000074506
+        },
+        {
+          "name": "get_service_financial_close_context",
+          "ms": 46.5
+        },
+        {
+          "name": "get_service_financial_close_context",
+          "ms": 46.90000000037253
+        },
+        {
+          "name": "get_service_price_lifecycle",
+          "ms": 47.200000000186265
+        },
+        {
+          "name": "get_service_price_lifecycle",
+          "ms": 47.10000000055879
+        },
+        {
+          "name": "get_service_price_lifecycle",
+          "ms": 41
+        },
+        {
+          "name": "get_service_price_lifecycle",
+          "ms": 40
+        },
+        {
+          "name": "get_service_price_lifecycle",
+          "ms": 38.299999999813735
+        },
+        {
+          "name": "get_service_price_lifecycle",
+          "ms": 37.200000000186265
+        },
+        {
+          "name": "get_driver_itinerary_context",
+          "ms": 35.90000000037253
+        },
+        {
+          "name": "get_driver_service_contact",
+          "ms": 45.700000000186265
+        }
+      ],
+      "renderMs": 3.700000001117587,
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "mode": "before",
+      "latency": 250,
+      "busy": false,
+      "phase": "on_board",
+      "ms": 1994,
+      "calls": [
+        {
+          "name": "advance_driver_itinerary",
+          "ms": 263.90000000037253
+        },
+        {
+          "name": "get_driver_service_overview",
+          "ms": 261.09999999962747
+        },
+        {
+          "name": "get_service_itineraries",
+          "ms": 265
+        },
+        {
+          "name": "get_service_financial_close_context",
+          "ms": 257.5
+        },
+        {
+          "name": "get_service_financial_close_context",
+          "ms": 260.79999999981374
+        },
+        {
+          "name": "get_service_financial_close_context",
+          "ms": 266.1000000005588
+        },
+        {
+          "name": "get_service_financial_close_context",
+          "ms": 273.69999999925494
+        },
+        {
+          "name": "get_service_financial_close_context",
+          "ms": 273.90000000037253
+        },
+        {
+          "name": "get_service_financial_close_context",
+          "ms": 274.3999999994412
+        },
+        {
+          "name": "get_service_price_lifecycle",
+          "ms": 266.90000000037253
+        },
+        {
+          "name": "get_service_price_lifecycle",
+          "ms": 267.1000000005588
+        },
+        {
+          "name": "get_service_price_lifecycle",
+          "ms": 265.8999999994412
+        },
+        {
+          "name": "get_service_price_lifecycle",
+          "ms": 258
+        },
+        {
+          "name": "get_service_price_lifecycle",
+          "ms": 257.8999999994412
+        },
+        {
+          "name": "get_service_price_lifecycle",
+          "ms": 257.90000000037253
+        },
+        {
+          "name": "get_driver_itinerary_context",
+          "ms": 259.79999999981374
+        },
+        {
+          "name": "get_driver_service_contact",
+          "ms": 260.79999999981374
+        }
+      ],
+      "renderMs": 3.400000000372529,
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "mode": "after",
+      "latency": 25,
+      "busy": true,
+      "phase": "waiting_pickup",
+      "ms": 68.40000000037253,
+      "calls": [
+        {
+          "name": "advance_driver_itinerary",
+          "ms": 31.200000000186265
+        },
+        {
+          "name": "get_driver_itinerary_context",
+          "ms": 32.09999999962747
+        }
+      ],
+      "renderMs": 3.599999999627471,
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "mode": "after",
+      "latency": 250,
+      "busy": true,
+      "phase": "on_board",
+      "ms": 527.8999999994412,
+      "calls": [
+        {
+          "name": "advance_driver_itinerary",
+          "ms": 264.40000000037253
+        },
+        {
+          "name": "get_driver_itinerary_context",
+          "ms": 258.79999999981374
+        }
+      ],
+      "renderMs": 3.7999999998137355,
+      "overflow": false
+    }
+  ],
+  "double_swipe": true,
+  "lost_response_replay": true,
+  "late_session_response_ignored": true,
+  "conflict_no_write": true,
+  "offline_no_request": true,
+  "no_optimistic_confirmation": true,
+  "closure_confirmed_once": true,
+  "approved_amount_preserved": true,
+  "production_connections": 0
+}

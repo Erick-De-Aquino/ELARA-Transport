@@ -1,0 +1,45 @@
+{
+  "pass": true,
+  "results": [
+    {
+      "name": "administrative CxC collection receives 70 physical, allocates 50, records 20 liability",
+      "pass": true
+    },
+    {
+      "name": "credit partial close remains compatible with the legacy administrative CxC contract",
+      "pass": true
+    },
+    {
+      "name": "late audit failure rolls back closure, cash, payments, credit, CxC and receipts together",
+      "pass": true
+    },
+    {
+      "name": "credit-linked economic records are immutable and existing reversal paths cannot withdraw credit",
+      "pass": true
+    },
+    {
+      "name": "REAL and QA cannot cross through a manipulated service origin",
+      "pass": true
+    },
+    {
+      "name": "driver cannot invoke administrative credit collection",
+      "pass": true
+    },
+    {
+      "name": "overdue administrative performed resolution uses the same credit contract and actual custodian",
+      "pass": true
+    },
+    {
+      "name": "remuneration and tax base remain independent of cash and credit",
+      "pass": true
+    },
+    {
+      "name": "common economic verifier accepts the entire receipt, payment, custody and liability graph",
+      "pass": true
+    }
+  ],
+  "rollback_exact": true,
+  "policies_unchanged": true,
+  "roles_unchanged": true,
+  "production_connections": 0
+}

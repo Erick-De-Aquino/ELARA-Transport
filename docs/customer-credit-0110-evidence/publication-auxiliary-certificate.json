@@ -1,0 +1,61 @@
+{
+  "format": 1,
+  "id": "publication-security-graph-local",
+  "pass": true,
+  "fingerprint": "e424d1ee7864a35a4ec05014238e3cc6d8db3c3132c241fa47bdafed84dd5c47",
+  "results": [
+    {
+      "id": "178 common unit tests",
+      "pass": true
+    },
+    {
+      "id": "success",
+      "pass": true
+    },
+    {
+      "id": "economic_mutation_blocked",
+      "pass": true
+    },
+    {
+      "id": "missing_helper_blocked",
+      "pass": true
+    },
+    {
+      "id": "mutating_read_probe_blocked",
+      "pass": true
+    },
+    {
+      "id": "commit_ack_loss_stops",
+      "pass": true
+    },
+    {
+      "id": "search_path_context",
+      "pass": true
+    },
+    {
+      "id": "postcommit_public_mismatch",
+      "pass": true
+    },
+    {
+      "id": "backend_only",
+      "pass": true
+    },
+    {
+      "id": "native ordinary RPC waits exclusively on own DDL",
+      "pass": true
+    },
+    {
+      "id": "native incompatible writer preserves full rollback",
+      "pass": true
+    },
+    {
+      "id": "native security graph: absent optional catalogs, appearance, protected rows and missing mandatory catalog",
+      "pass": true
+    },
+    {
+      "id": "production reconciled to 0109; 0110 absent; read only",
+      "pass": true
+    }
+  ],
+  "source_result_sha256": "a9e4238e220a3dc2a9161612094f7ef2e60d6306b5425d8a58b4fa0d249fa71e"
+}

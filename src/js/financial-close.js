@@ -17,7 +17,7 @@ window.ElaraFinancialClose = (() => {
     let raw;try{raw=window.sessionStorage.getItem(journalKey(id));}catch(_){throw Error('No se puede conservar el intento. Habilita almacenamiento de sesión antes de cobrar.');}
     if(!raw)return null;
     try{const a=JSON.parse(raw),p=JSON.parse(a.sent);if(a.actor!==actor()||a.context!==auth()?.getActiveContext?.()||a.id!==id||!uuid(a.key)||p.p_request_key!==a.key||!['driver','admin','receivable'].includes(a.kind)||
-      (a.kind==='receivable'?p.p_receivable_id!==a.receivableId:p.p_service_id!==id))throw Error();return {...a,result:null,busy:false,operationalDone:false,refreshPending:false,recovered:true};}
+      (a.kind==='receivable'&&!p.p_financial?p.p_receivable_id!==a.receivableId:p.p_service_id!==id))throw Error();return {...a,result:null,busy:false,operationalDone:false,refreshPending:false,recovered:true};}
     catch(_){throw Error('Intento de cobro ambiguo. Revisar estado del cobro: conserva esta sesión; no se permite otro intento.');}
   }
   function persist(a){
@@ -32,6 +32,14 @@ window.ElaraFinancialClose = (() => {
   function check(a){if(a.isCurrent&&!a.isCurrent())throw Error('La vista cambió. Vuelve a consultar la cuenta antes de cobrar.');if(a.actor!==actor()||a.context!==auth()?.getActiveContext?.())throw Error('La sesión/contexto cambió. Vuelve a la misma sesión y revisa el intento.');if(a.kind==='driver'?auth().getActiveContext()!=='conductor':!isAdmin())throw Error('Contexto no autorizado.');}
   function args(a,v,c){
     if(c.pricing_status!=='finalized')throw Error('Precio pendiente de Administración. El cierre financiero está bloqueado.');
+    if(v.useCredit===true||v.different===true){
+      const credit=window.ElaraCustomerCredit;
+      if(v.useCredit===true&&v.creditVersion!==c.customer_credit?.version)throw Object.assign(Error('El saldo del cliente cambió. Actualiza el formulario y confirma de nuevo.'),{code:'40001'});
+      const p=credit.preview(c.pending_amount,c.customer_credit,v.useCredit===true,v.different===true?v.amount:null);
+      if(credit.cents(p.cash)>0n&&a.kind!=='driver'&&!uuid(v.account))throw Error('Selecciona la cuenta central/administrativa receptora.');
+      if(!a.key)a.key=key();
+      return {p_service_id:a.id,p_request_key:a.key,...(a.kind==='driver'?{}:{p_cash_account_id:credit.cents(p.cash)>0n?v.account:null}),p_financial:credit.financial(p,c.customer_credit,v.useCredit===true,v.different===true,v.reason)};
+    }
     if(a.kind==='driver'&&v.cashAmount!==undefined&&!c.no_charge){
       const amount=Number(v.cashAmount),pending=Number(c.pending_amount);
       if(String(v.cashAmount).trim()===''||!Number.isFinite(amount)||amount<0||Math.abs(amount*100-Math.round(amount*100))>1e-7)throw Error('Introduce un importe válido con un máximo de dos decimales.');
@@ -55,10 +63,10 @@ window.ElaraFinancialClose = (() => {
       if(!a.result){
         const c=await context(a.id);check(a);
         if(a.recovered){
-          const receipt=await rpc('get_financial_close_receipt',{p_service_id:a.id,p_request_key:a.key});check(a);
-          if(receipt.status==='applied'){
+          const frozen=JSON.parse(a.sent),receipt=await rpc(frozen.p_financial?'get_customer_collection_receipt_0110':'get_financial_close_receipt',{p_service_id:a.id,p_request_key:a.key});check(a);
+          if(receipt.status===(frozen.p_financial?'confirmed':'applied')){
             const p=JSON.parse(a.sent),r=receipt.result;
-            if(r?.service_id!==a.id||r.financial_close!=='resolved'||r.payment_result!==p.p_payment_result||Number(r.amount_received)!==p.p_amount_received)throw Error('Recibo incompatible. Revisar estado del cobro; no se permite otro intento.');
+            if(p.p_financial?!creditReceipt(r,p,a.id):r?.service_id!==a.id||r.financial_close!=='resolved'||r.payment_result!==p.p_payment_result||Number(r.amount_received)!==p.p_amount_received)throw Error('Recibo incompatible. Revisar estado del cobro; no se permite otro intento.');
             a.result=r;a.operationalDone=true;
             try{await refresh(r);a.refreshPending=false;}catch(_){a.refreshPending=true;}
             return {result:r,refreshPending:a.refreshPending};
@@ -79,12 +87,12 @@ window.ElaraFinancialClose = (() => {
           try{await onOperationalComplete();a.operationalRefreshed=true;}catch(_){a.operationalRefreshed=false;}
         }
         check(a);
-        const name=a.kind==='driver'?'close_driver_service_financial':a.kind==='receivable'?'collect_receivable_cash':'close_admin_service_financial';
+        const name=JSON.parse(a.sent).p_financial?(a.kind==='driver'?'close_driver_service_credit_0110':'close_admin_service_credit_0110'):a.kind==='driver'?'close_driver_service_financial':a.kind==='receivable'?'collect_receivable_cash':'close_admin_service_financial';
         a.rejected=false;
         let result;
-        try{result=await rpc(name,JSON.parse(a.sent));}catch(error){a.rejected=['22023','23503','23514','42501','28000','0A000'].includes(error.code);throw error;}
+        try{result=await rpc(name,JSON.parse(a.sent));}catch(error){a.rejected=['22023','23503','23514','42501','28000','0A000','40001'].includes(error.code);throw error;}
         const sent=JSON.parse(a.sent),paid=Number(result?.paid_amount),pending=Number(result?.pending_amount),total=Number(result?.total_amount);
-        if(!result||result.service_id!==a.id||result.financial_close!=='resolved'||result.payment_result!==sent.p_payment_result||Number(result.amount_received)!==sent.p_amount_received||
+        if(sent.p_financial?!creditReceipt(result,sent,a.id):!result||result.service_id!==a.id||result.financial_close!=='resolved'||result.payment_result!==sent.p_payment_result||Number(result.amount_received)!==sent.p_amount_received||
           ![paid,pending,total].every(Number.isFinite)||paid<0||pending<0||Math.abs(paid+pending-total)>0.001||
           (sent.p_amount_received>0&&(!uuid(result.payment_id)||!uuid(result.cash_movement_id))))throw Error('Respuesta financiera no confirmada; conserva este intento.');
         a.result=result;
@@ -92,6 +100,18 @@ window.ElaraFinancialClose = (() => {
       try{await refresh(a.result);a.refreshPending=false;}catch(_){a.refreshPending=true;}
       return {result:a.result,refreshPending:a.refreshPending};
     }finally{writing=false;a.busy=false;}
+  }
+  function creditReceipt(r,p,id){
+    try{const x=window.ElaraCustomerCredit.cents,f=p.p_financial;
+      return r?.contract==='0110'&&r.service_id===id&&r.financial_close==='resolved'&&uuid(r.receipt_id)&&
+        x(r.amount_received)===x(f.cash_received)&&x(r.paid_amount)+x(r.pending_amount)===x(r.total_amount)&&
+        x(r.credit_applied)<=x(f.expected_pending)&&(!f.use_credit?x(r.credit_applied)===0n:true)&&
+        x(r.pending_amount)===(x(f.expected_pending)>x(r.credit_applied)+x(f.cash_received)?x(f.expected_pending)-x(r.credit_applied)-x(f.cash_received):0n)&&
+        (f.different||x(r.credit_applied)+x(f.cash_received)===x(f.expected_pending))&&
+        x(r.credit_generated)===(x(f.cash_received)>x(f.expected_pending)-x(r.credit_applied)?x(f.cash_received)-(x(f.expected_pending)-x(r.credit_applied)):0n)&&
+        (x(f.cash_received)===0n||uuid(r.payment_id)&&uuid(r.cash_movement_id))&&
+        (x(r.credit_applied)===0n||uuid(r.credit_payment_id));
+    }catch{return false;}
   }
   async function reload(a){
     check(a);a.latestContext=await context(a.id);
@@ -106,8 +126,16 @@ window.ElaraFinancialClose = (() => {
   function reset(){if(dialog?.attempt?.busy)return;const previous=dialog;dialog=null;previous?.cleanup?.();previous?.element.remove();/* uncertain receipts remain keyed by actor */}
   const money=(value,currency)=>new Intl.NumberFormat('es-ES',{style:'currency',currency}).format(Number(value));
   function driverSummary(c){
-    return `<dl class="cash-close-summary"><div><dt>Precio definitivo</dt><dd>${esc(money(c.total_amount,c.currency_code))}</dd></div><div><dt>Recibido</dt><dd>${esc(money(c.paid_amount,c.currency_code))}</dd></div><div><dt>Pendiente</dt><dd>${esc(money(c.pending_amount,c.currency_code))}</dd></div></dl>`;
+    const facts=c.collection_summary;
+    if(facts)return window.ElaraCustomerCredit.summary({price:c.total_amount,applied:facts.credit_applied,cash:facts.cash_received,pending:c.pending_amount,balance:c.customer_credit?.available??facts.credit_remaining??'0.00',generated:facts.credit_generated});
+    return '<dl class="credit-0110-summary"><div><dt>Precio definitivo</dt><dd>'+esc(money(c.total_amount,c.currency_code))+'</dd></div><div><dt>Total satisfecho del servicio</dt><dd>'+esc(money(c.paid_amount,c.currency_code))+'</dd></div><div><dt>Importe pendiente</dt><dd>'+esc(money(c.pending_amount,c.currency_code))+'</dd></div></dl>';
   }
+  const collectionStatus=c=>Number(c.pending_amount)>0?'Pendiente de cobro por Administración.':'Servicio completamente pagado.';
+  function showDriverDetail(element,body,c){element.querySelector('h2').textContent='Detalle del cobro';body.innerHTML=driverSummary(c)+'<p>'+collectionStatus(c)+'</p>';}
+
+  const paymentResultLabel=value=>({full:'Cobro completo',partial:'Cobro parcial',unpaid:'Sin cobro',no_charge:'Sin importe a cobrar'}[value]||'Cobro registrado');
+  function paymentHistory(c){return (c.payments||[]).length?'<div class="credit-0110-payments">'+c.payments.map((p,i)=>'<div><span>Pago '+(i+1)+' · '+esc(({completed:'Completado',pending:'Pendiente',cancelled:'Anulado',reversed:'Revertido'}[p.status]||'Estado no disponible'))+'</span><strong>'+esc(money(p.amount,c.currency_code))+'</strong><small>Referencia: '+esc(p.human_code||p.reference||p.payment_id)+'</small></div>').join('')+'</div>':'<p>Sin pagos registrados.</p>';}
+  function presentPaidDetail(element,body,form,c){element.querySelector('h2').textContent='Detalle del cobro';form.hidden=true;const detail=body.querySelector('[data-financial-summary]');if(detail?.tagName==='DETAILS')detail.open=true;const status=document.createElement('p');status.textContent=collectionStatus(c);body.append(status);}
   function mountDriverDialog(element,a){
     const previousFocus=document.activeElement,overflow=document.body.style.overflow;
     document.body.style.overflow='hidden';
@@ -130,42 +158,49 @@ window.ElaraFinancialClose = (() => {
     const frozen=a.sent?JSON.parse(a.sent):null,identity=window.ElaraDriver?.financialServiceIdentity?.(a.id);
     body.innerHTML=`<p class="panel__eyebrow">${esc(identity?.number||a.id)}</p><h3>${esc(identity?.customer||'Cliente sin identificar')}</h3>
       <div data-financial-summary>${driverSummary(c)}</div><p>Confirma únicamente el efectivo que has recibido. El precio lo establece Administración.</p>
-      <form data-financial-form>${field('amount','Importe recibido en efectivo','number',frozen?.p_amount_received??c.pending_amount)}
+      <form data-financial-form>${window.ElaraCustomerCredit.fields(c.customer_credit)}${field('amount','Importe recibido en efectivo','number',frozen?.p_financial?.cash_received??frozen?.p_amount_received??c.pending_amount)}
+      <button type="button" class="button button--secondary" data-credit-different>Pago diferente</button>
       <p data-financial-pending aria-live="polite"></p>
       <div data-cash-reason hidden>${field('reason','Motivo del importe pendiente','text',frozen?.p_reason_code||'')}<label>Observaciones (opcional)<textarea name="notes" maxlength="2000">${esc(frozen?.p_notes||'')}</textarea></label></div>
-      <label class="cash-close-confirm"><input type="checkbox" name="confirmed">Confirmo que he recibido el efectivo indicado y que los datos son correctos.</label>
+      <label class="cash-close-confirm"><input type="checkbox" name="confirmed"><span data-cash-attestation>Confirmo que he recibido el efectivo indicado y que los datos son correctos.</span></label>
       <p data-financial-status role="status" aria-live="polite"></p><button class="button button--primary" type="submit">Confirmar recepción de efectivo</button></form>`;
-    const form=body.querySelector('form'),status=form.querySelector('[data-financial-status]'),submit=form.querySelector('[type=submit]');
+    const form=body.querySelector('form'),status=form.querySelector('[data-financial-status]'),submit=form.querySelector('[type=submit]');let different=frozen?.p_financial?.different===true;
     const update=()=>{
       const raw=form.elements.amount.value,received=Number(raw),pending=Number(c.pending_amount),valid=raw.trim()!==''&&Number.isFinite(received)&&received>=0&&Math.abs(received*100-Math.round(received*100))<1e-7;
       const short=valid&&received<pending;
+      if(form.elements.useCredit?.checked===true||different){
+        
+        try{const p=window.ElaraCustomerCredit.preview(c.pending_amount,c.customer_credit,form.elements.useCredit?.checked===true,form.elements.amount.value);const owes=window.ElaraCustomerCredit.cents(p.pending)>0n;form.querySelector('[data-cash-reason]').hidden=!owes;form.elements.reason.required=owes;if(!owes)form.elements.reason.value='';form.querySelector('[data-financial-pending]').innerHTML=window.ElaraCustomerCredit.summary(p,different?'declared':'ordinary',true);form.querySelector('[data-cash-attestation]').textContent=window.ElaraCustomerCredit.cents(p.cash)===0n?'Confirmo la aplicación del saldo a favor sin recibir efectivo.':'Confirmo el efectivo declarado y los datos indicados.';submit.textContent=window.ElaraCustomerCredit.cents(p.cash)===0n?'Confirmar aplicación de saldo':'Confirmar recepción de efectivo';submit.disabled=!a.sent&&(!c.cash_account_ready&&window.ElaraCustomerCredit.cents(p.cash)>0n);}catch(e){form.querySelector('[data-financial-pending]').textContent=e.message;submit.disabled=!a.sent;}return;
+      }
       form.querySelector('[data-cash-reason]').hidden=!short;form.elements.reason.required=short;
       form.querySelector('[data-financial-pending]').textContent=!valid?'Introduce un importe válido con un máximo de dos decimales.':received>pending?'El importe supera el saldo pendiente. Se requiere revisión administrativa.':`${received===0?'Sin cobro':short?'Cobro parcial':'Cobro completo'} · Quedará pendiente: ${money((Math.round(pending*100)-Math.round(received*100))/100,c.currency_code)}`;
       submit.disabled=!a.sent&&(!valid||received>pending||(!c.cash_account_ready&&received>0));
       if(!c.cash_account_ready)status.textContent='Administración debe preparar tu caja individual antes de registrar efectivo. Puedes declarar un impago con su motivo.';
     };
-    form.elements.amount.oninput=()=>{form.elements.confirmed.checked=false;update();};update();
+    form.querySelector('[data-credit-different]').onclick=()=>{different=true;form.elements.confirmed.checked=false;update();form.elements.amount.focus();};
+    if(form.elements.useCredit)form.elements.useCredit.onchange=()=>{const p=window.ElaraCustomerCredit.preview(c.pending_amount,c.customer_credit,form.elements.useCredit.checked);if(!different)form.elements.amount.value=p.cash;form.elements.confirmed.checked=false;update();};
+    form.elements.amount.oninput=()=>{form.elements.confirmed.checked=false;if(form.elements.useCredit?.checked)different=true;update();};update();
     if(frozen){form.querySelectorAll('input,textarea').forEach(n=>n.disabled=true);submit.textContent='Comprobar / reintentar el mismo registro';status.textContent='Respuesta anterior sin confirmar. Se conserva el mismo importe y la misma referencia; no registres otro cobro.';}
     else form.elements.amount.focus();
     form.onsubmit=async event=>{
       event.preventDefault();if(writing||a.busy||submit.disabled)return;
       if(!a.sent&&(!form.elements.confirmed.checked||!form.reportValidity())){status.textContent='Revisa el importe, indica el motivo si queda pendiente y confirma la recepción real.';return;}
-      const values={cashAmount:form.elements.amount.value,expectedPending:Number(c.pending_amount),reason:form.elements.reason.value,notes:form.elements.notes.value};
+      const values={cashAmount:form.elements.amount.value,amount:form.elements.amount.value,expectedPending:Number(c.pending_amount),reason:form.elements.reason.value,notes:form.elements.notes.value,useCredit:form.elements.useCredit?.checked===true,creditVersion:c.customer_credit?.version,different};
       const controls=[...element.querySelectorAll('button,input,textarea')];controls.forEach(n=>n.disabled=true);status.textContent='Registrando efectivo… Espera la confirmación.';
       try{
         const outcome=await execute(a,values,()=>reload(a),()=>window.ElaraDriver?.refreshFinancialClose?.());
         body.querySelector('[data-financial-summary]').innerHTML=driverSummary(a.latestContext||outcome.result);
         form.querySelectorAll('input,textarea').forEach(n=>n.disabled=true);
         form.querySelector('.cash-close-confirm').hidden=true;
-        status.textContent=outcome.refreshPending?'Recepción confirmada. La actualización de las consultas está pendiente.':'Recepción confirmada. El cierre queda registrado; cualquier cobro posterior requiere Administración.';
-        submit.textContent='Actualizar información';
+        status.textContent=outcome.refreshPending?'Recepción confirmada. La actualización de las consultas está pendiente.':'Cierre registrado. '+collectionStatus(a.latestContext||outcome.result);
+        submit.textContent='Actualizar información';if(Number((a.latestContext||outcome.result).pending_amount)===0)presentPaidDetail(element,body,form,a.latestContext||outcome.result);
       }catch(error){
         status.textContent=error.message+(a.sent?' Respuesta sin confirmar: comprueba o reintenta este mismo registro.':' No se ha registrado efectivo.');
         if(!a.sent){form.querySelectorAll('input,textarea').forEach(n=>n.disabled=false);update();}
         else form.querySelectorAll('input,textarea').forEach(n=>n.disabled=true);
         if(a.rejected&&!body.querySelector('[data-financial-correct]')){
           const correct=document.createElement('button');correct.type='button';correct.dataset.financialCorrect='';correct.textContent='Revisar datos rechazados';body.append(correct);
-          correct.onclick=async()=>{if(writing)return;try{const receipt=await rpc('get_financial_close_receipt',{p_service_id:a.id,p_request_key:a.key});if(receipt.status==='not_found')forgetAttempt(a);await open('driver',a.id,null,false,isCurrent);}catch(e){status.textContent=e.message;}};
+          correct.onclick=async()=>{if(writing)return;try{const receipt=await rpc(JSON.parse(a.sent).p_financial?'get_customer_collection_receipt_0110':'get_financial_close_receipt',{p_service_id:a.id,p_request_key:a.key});if(receipt.status==='not_found')forgetAttempt(a);await open('driver',a.id,null,false,isCurrent);}catch(e){status.textContent=e.message;}};
         }
       }finally{element.querySelector('[data-financial-dismiss]').disabled=false;submit.disabled=false;submit.focus();}
     };
@@ -187,7 +222,7 @@ window.ElaraFinancialClose = (() => {
     const mapKey=`${actor()}/${auth()?.getActiveContext?.()}/${kind}/${id}`;
     let a;try{a=attempts.get(mapKey);if(!a){a=operation(kind,id,receivableId);attempts.set(mapKey,a);}if(isCurrent)a.isCurrent=isCurrent;check(a);}catch(error){return reviewOnly(id,error.message);}kind=a.kind;receivableId=a.receivableId;
     const element=document.createElement('div');element.className='modal-backdrop';element.id='financial-close-dialog';
-    element.innerHTML='<section class="modal financial-close-modal" role="dialog" aria-modal="true" aria-labelledby="financial-close-title"><header class="modal__header"><h2 id="financial-close-title">Cierre financiero · efectivo</h2><button type="button" data-financial-dismiss>Cerrar</button></header><div class="modal__body" data-financial-body role="status">Consultando precio y saldo remotos…</div></section>';
+    element.innerHTML='<section class="modal financial-close-modal credit-0110-presentation" role="dialog" aria-modal="true" aria-labelledby="financial-close-title"><header class="modal__header"><h2 id="financial-close-title">Cierre financiero · efectivo</h2><button type="button" class="button button--secondary" data-financial-dismiss>Cerrar</button></header><div class="modal__body" data-financial-body role="status">Consultando precio y saldo remotos…</div></section>';
     document.body.append(element);dialog={element,attempt:a};
     element.querySelector('[data-financial-dismiss]').onclick=()=>{if(!a.busy){element.remove();if(dialog?.element===element)dialog=null;}};
     if(kind==='driver'){element.querySelector('h2').textContent='Confirmar efectivo';mountDriverDialog(element,a);}
@@ -197,17 +232,18 @@ window.ElaraFinancialClose = (() => {
       if(kind==='driver'&&a.operationalDone){try{await window.ElaraDriver?.refreshFinancialClose?.();}catch(_){/* Context above remains authoritative; no operational mutation is retried. */}}
       const body=element.querySelector('[data-financial-body]');body.removeAttribute('role');
       let recovered=null;
-      if(a.sent){const receipt=await rpc('get_financial_close_receipt',{p_service_id:id,p_request_key:a.key});check(a);if(receipt.status==='applied'){const p=JSON.parse(a.sent);if(receipt.result?.service_id!==id||receipt.result.payment_result!==p.p_payment_result||Number(receipt.result.amount_received)!==p.p_amount_received)throw Error('Recibo incompatible; revisar estado del cobro.');recovered=receipt.result;a.result=recovered;}else if(receipt.status!=='not_found')throw Error('Estado ambiguo; revisar estado del cobro.');}
+      if(a.sent){const p=JSON.parse(a.sent),receipt=await rpc(p.p_financial?'get_customer_collection_receipt_0110':'get_financial_close_receipt',{p_service_id:id,p_request_key:a.key});check(a);if(receipt.status===(p.p_financial?'confirmed':'applied')){if(p.p_financial?!creditReceipt(receipt.result,p,id):receipt.result?.service_id!==id||receipt.result.payment_result!==p.p_payment_result||Number(receipt.result.amount_received)!==p.p_amount_received)throw Error('Recibo incompatible; revisar estado del cobro.');recovered=receipt.result;a.result=recovered;}else if(receipt.status!=='not_found')throw Error('Estado ambiguo; revisar estado del cobro.');}
       else if(!additional&&c.last_receipt)recovered=c.last_receipt.result;
       if(recovered){
-        if(kind==='driver'){body.innerHTML=driverSummary(c)+'<p>Cierre registrado. Los cobros posteriores corresponden a Administración.</p>';return;}
-        body.textContent=`${c.no_charge?'Sin importe a cobrar. ':''}Cierre financiero resuelto. Resultado remoto: ${recovered.payment_result}; recibido ${recovered.amount_received} ${c.currency_code}. Pendiente actual: ${c.pending_amount} ${c.currency_code}.`;
+        if(kind==='driver'){showDriverDetail(element,body,c);return;}
+        element.querySelector('h2').textContent='Detalle del cobro';body.innerHTML=driverSummary(c)+paymentHistory(c);const receiptStatus=document.createElement('p');receiptStatus.textContent=`${c.no_charge?'Sin importe a cobrar. ':''}${paymentResultLabel(recovered.payment_result)}. Efectivo registrado: ${money(recovered.amount_received,c.currency_code)}. Deuda actual: ${money(c.pending_amount,c.currency_code)}.`;body.append(receiptStatus);
         if(kind!=='driver'&&Number(c.pending_amount)>0){const next=document.createElement('button');next.type='button';next.textContent='Iniciar un nuevo cobro adicional sobre el saldo';body.append(next);next.onclick=async()=>{try{forgetAttempt(a);await open(requestedKind,id,requestedReceivableId,true,isCurrent);}catch(error){window.ElaraNotifications?.showToast(error.message,'error');}};}return;
       }
-      if(kind==='driver'&&(c.financial_close==='resolved'||Number(c.pending_amount)===0)&&c.pricing_status==='finalized'&&!c.no_charge&&!a.sent){body.innerHTML=driverSummary(c)+'<p>Sin cobro pendiente para el conductor. Los cobros posteriores corresponden a Administración.</p>';return;}
+      if(kind==='driver'&&(c.financial_close==='resolved'||Number(c.pending_amount)===0)&&c.pricing_status==='finalized'&&!c.no_charge&&!a.sent){showDriverDetail(element,body,c);return;}
+      if(Number(c.pending_amount)===0&&c.pricing_status==='finalized'&&!c.no_charge&&!a.sent){showDriverDetail(element,body,c);body.insertAdjacentHTML('beforeend',paymentHistory(c));return;}
       if(c.pricing_status!=='finalized'){
         if(kind==='driver'&&window.ElaraDriverPricing){await window.ElaraDriverPricing.render(body,id,a,()=>open('driver',id,null,false,isCurrent),()=>{try{check(a);return element.isConnected;}catch{return false;}});return;}
-        body.textContent=`${c.operational_status==='completed'?'Servicio completado; cierre financiero pendiente. ':''}Precio draft: Administración debe finalizar el precio. No se registrará ningún cobro.`;
+        body.textContent=`${c.operational_status==='completed'?'Servicio completado; cierre financiero pendiente. ':''}Precio en borrador: Administración debe finalizar el precio. No se registrará ningún cobro.`;
         if(kind==='driver'&&c.operational_status!=='completed'){
           const finish=document.createElement('button');finish.type='button';finish.textContent='Completar servicio; dejar cierre financiero pendiente';body.append(finish);
           finish.onclick=async()=>{if(writing)return;writing=true;a.busy=true;finish.disabled=true;try{check(a);await rpc('advance_driver_service_progress',{p_service_id:id,p_target_stage:'finished'});a.operationalDone=true;await window.ElaraDriver?.refreshFinancialClose?.();body.textContent='Servicio completado; cierre financiero pendiente de precio. Reabre desde Historial después de que Administración fije el precio.';}catch(error){body.textContent=(a.operationalDone?'Servicio completado; cierre financiero pendiente. Actualización de la vista pendiente. ':'Resultado operativo pendiente de comprobar. Reabre desde Historial o Servicios. ')+error.message;}finally{writing=false;a.busy=false;}};
@@ -222,35 +258,37 @@ window.ElaraFinancialClose = (() => {
       let accounts=[];if(kind!=='driver'){const op=window.ElaraOperationalData,rows=await op.readAll('cash_accounts');op.indexRecords({cash_accounts:rows});accounts=rows.filter(r=>op.isOperationalRecord(r)&&r.status==='active'&&['central','administrative'].includes(r.account_type)&&r.currency_code===c.currency_code);}
       check(a);if(!element.isConnected)return;
       const frozen=a.sent?JSON.parse(a.sent):null;
-      body.innerHTML=`<p data-financial-summary>Precio final: ${esc(c.total_amount)} ${esc(c.currency_code)} · Ya pagado: ${esc(c.paid_amount)} · Pendiente: ${esc(c.pending_amount)}</p>
-       <p data-financial-payments>Pagos registrados: ${esc((c.payments||[]).map(p=>`${p.payment_id}: ${p.amount} (${p.status})`).join(' · ')||'Ninguno')}</p>
+      body.innerHTML=`<details data-financial-summary><summary>Detalle de los cobros registrados</summary>${driverSummary(c)}<div data-financial-payments>${paymentHistory(c)}</div></details>
        <p>${kind==='driver'?'El efectivo queda en tu cuenta de conductor; no entra en central.':'Cobro administrativo en la cuenta central/administrativa receptora. No utilices este flujo para efectivo bajo custodia de un conductor.'}</p>
        ${kind==='driver'&&!c.cash_account_ready?'<p>Administración debe preparar tu cuenta driver antes de registrar efectivo. No cobrado no requiere cuenta.</p>':''}
-       <form data-financial-form><label>Resultado del cobro<select name="result"><option value="full">Cobrado completo</option><option value="partial">Cobrado parcialmente</option><option value="unpaid">No cobrado</option></select></label>
-       ${field('amount','Importe recibido si parcial','number',frozen?.p_amount_received??'')}
-       <p data-financial-pending></p>${field('reason','Motivo obligatorio si parcial/no cobrado','text',frozen?.p_reason_code||'')}
-       <label>Observaciones<textarea name="notes" maxlength="2000">${esc(frozen?.p_notes||'')}</textarea></label>
-       ${kind==='driver'?'':`<label>Cuenta receptora<select name="account"><option value="">Selecciona…</option>${accounts.map(r=>`<option value="${esc(r.id)}">${esc(r.name)} · ${esc(r.account_type)}</option>`).join('')}</select></label>`}
+       <form data-financial-form>${window.ElaraCustomerCredit.fields(c.customer_credit)}<label>Resultado del cobro<select name="result"><option value="full">Cobrado completo</option><option value="partial">Cobrado parcialmente</option><option value="unpaid">No cobrado</option><option value="different">Pago diferente</option></select></label>
+       ${field('amount','Efectivo declarado (€)','number',frozen?.p_amount_received??'')}
+       <div data-financial-pending aria-live="polite"></div>${field('reason','Motivo obligatorio si parcial/no cobrado','text',frozen?.p_reason_code||'')}
+       <details class="credit-0110-notes"><summary>Observaciones (opcional)</summary><label>Observaciones<textarea name="notes" maxlength="2000">${esc(frozen?.p_notes||'')}</textarea></label></details>
+       ${kind==='driver'?'':`<label>Cuenta receptora<select name="account"><option value="">Selecciona…</option>${accounts.map(r=>`<option value="${esc(r.id)}">${esc(r.name)} · ${esc(r.account_type==='central'?'Caja central':'Caja administrativa')}</option>`).join('')}</select></label>`}
        ${kind!=='driver'&&!accounts.length?'<p role="status">No hay cuentas centrales o administrativas admisibles en esta lectura. No registres el cobro en otra caja; revisa disponibilidad y permisos con Administración.</p>':''}
        <p data-financial-status role="status" aria-live="polite">${a.operationalDone?(c.financial_close==='resolved'?'Cierre inicial registrado; cobro adicional sobre el saldo.':'Servicio completado; cierre financiero pendiente.'):''}</p>
-       <button type="submit">${c.operational_status==='completed'?'Registrar / reintentar cierre financiero':'Finalizar servicio y registrar cierre'}</button></form>`;
+       <button type="submit" class="button button--primary">${c.operational_status==='completed'?'Registrar / reintentar cierre financiero':'Finalizar servicio y registrar cierre'}</button></form>`;
       const form=body.querySelector('form'),status=form.querySelector('[data-financial-status]');
-      if(frozen){form.elements.result.value=frozen.p_payment_result;if(form.elements.account)form.elements.account.value=frozen.p_cash_account_id||'';}
-      const update=()=>{const mode=form.elements.result.value,received=mode==='full'?Number(c.pending_amount):mode==='unpaid'?0:Number(form.elements.amount.value);form.querySelector('[data-financial-pending]').textContent=`Pendiente estimado: ${(Number(c.pending_amount)-received).toFixed(2)} ${c.currency_code}. El backend validará el saldo.`;form.elements.amount.disabled=mode!=='partial'||Boolean(a.sent);};
+      if(frozen){form.elements.result.value=frozen.p_financial?'different':frozen.p_payment_result;if(form.elements.account)form.elements.account.value=frozen.p_cash_account_id||'';}
+      const update=()=>{const mode=form.elements.result.value,use=form.elements.useCredit?.checked===true,extended=use||mode==='different';
+        form.elements.amount.disabled=!['partial','different'].includes(mode)||Boolean(a.sent);form.elements.amount.closest('label').hidden=!['partial','different'].includes(mode);
+        try{if(extended){const p=window.ElaraCustomerCredit.preview(c.pending_amount,c.customer_credit,use,mode==='full'?null:mode==='unpaid'?'0.00':form.elements.amount.value);const owes=window.ElaraCustomerCredit.cents(p.pending)>0n;form.elements.reason.closest('label').hidden=!owes;form.elements.reason.required=owes;if(!owes)form.elements.reason.value='';form.querySelector('[data-financial-pending]').innerHTML=window.ElaraCustomerCredit.summary(p,mode==='full'?'ordinary':'declared',true);}else{form.elements.reason.closest('label').hidden=mode==='full';form.elements.reason.required=['partial','unpaid'].includes(mode);if(mode==='full')form.elements.reason.value='';const received=mode==='full'?Number(c.pending_amount):mode==='unpaid'?0:Number(form.elements.amount.value);form.querySelector('[data-financial-pending]').innerHTML='<dl class="credit-0110-summary"><div><dt>Deuda actual antes del cobro</dt><dd>'+esc(money(c.pending_amount,c.currency_code))+'</dd></div><div><dt>Efectivo '+(mode==='full'?'a recibir':'declarado')+'</dt><dd>'+esc(money(received,c.currency_code))+'</dd></div><div><dt>Pendiente tras este cobro</dt><dd>'+esc(money((Number(c.pending_amount)-received).toFixed(2),c.currency_code))+'</dd></div></dl>';}form.querySelector('[type=submit]').disabled=false;}catch(error){form.querySelector('[data-financial-pending]').textContent=error.message;form.querySelector('[type=submit]').disabled=true;}};
+      if(form.elements.useCredit)form.elements.useCredit.onchange=update;
       form.elements.result.onchange=update;form.elements.amount.oninput=update;update();
       if(a.sent)form.querySelectorAll('input,select,textarea').forEach(el=>el.disabled=true);
       form.onsubmit=async event=>{
         event.preventDefault();if(writing||a.busy)return;
-        const values={result:form.elements.result.value,amount:form.elements.amount.value,reason:form.elements.reason.value,notes:form.elements.notes.value,account:form.elements.account?.value};
+        const values={result:form.elements.result.value,amount:form.elements.result.value==='unpaid'?'0.00':form.elements.amount.value,reason:form.elements.reason.value,notes:form.elements.notes.value,account:form.elements.account?.value,useCredit:form.elements.useCredit?.checked===true,creditVersion:c.customer_credit?.version,different:['different','partial','unpaid'].includes(form.elements.result.value)&&form.elements.useCredit?.checked===true||form.elements.result.value==='different'};
         const controls=[...element.querySelectorAll('button,input,select,textarea')];controls.forEach(el=>el.disabled=true);status.textContent='Esperando confirmación remota…';
-        try{const result=await execute(a,values,()=>reload(a),()=>window.ElaraDriver?.refreshFinancialClose?.());const current=a.latestContext||a.result;status.textContent=result.refreshPending?'Cierre confirmado; actualización pendiente. Reintenta para actualizar solo lecturas.':`Cierre confirmado. Pendiente actual: ${current.pending_amount} ${current.currency_code}.`;const summary=body.querySelector('[data-financial-summary]');if(summary)summary.textContent=`Precio final: ${current.total_amount} ${current.currency_code} · Ya pagado: ${current.paid_amount} · Pendiente: ${current.pending_amount}`;const payments=body.querySelector('[data-financial-payments]');if(payments&&current.payments)payments.textContent='Pagos registrados: '+(current.payments.map(p=>`${p.payment_id}: ${p.amount} (${p.status})`).join(' · ')||'Ninguno');form.querySelector('[type="submit"]').textContent='Actualizar lectura';}
+        try{const result=await execute(a,values,()=>reload(a),()=>window.ElaraDriver?.refreshFinancialClose?.());const current=a.latestContext||a.result;status.textContent=result.refreshPending?'Cierre confirmado; actualización pendiente. Reintenta para actualizar solo lecturas.':`Cierre confirmado. Pendiente actual: ${current.pending_amount} ${current.currency_code}.`;const summary=body.querySelector('[data-financial-summary]');if(summary)summary.innerHTML=(summary.tagName==='DETAILS'?'<summary>Detalle de los cobros registrados</summary>':'')+driverSummary(current)+'<div data-financial-payments>'+paymentHistory(current)+'</div>';const payments=body.querySelector('[data-financial-payments]');if(payments&&current.payments)payments.innerHTML=paymentHistory(current);form.querySelector('[type="submit"]').textContent='Actualizar lectura';if(Number(current.pending_amount)===0)presentPaidDetail(element,body,form,current);}
         catch(error){status.textContent=`${a.operationalDone?'Servicio completado; cierre financiero pendiente. ':''}${error.message} ${a.sent?'Reintenta este mismo intento; no registres otro cobro sin revisar el resultado.':''}`;}
         finally{
           controls.filter(el=>el.tagName==='BUTTON').forEach(el=>el.disabled=false);
           if(!a.sent){controls.forEach(el=>el.disabled=false);update();}
           if(a.rejected&&!body.querySelector('[data-financial-correct]')){
             const correct=document.createElement('button');correct.type='button';correct.dataset.financialCorrect='';correct.textContent='Corregir datos del intento rechazado';body.append(correct);
-            correct.onclick=async()=>{if(writing)return;try{const receipt=await rpc('get_financial_close_receipt',{p_service_id:id,p_request_key:a.key});if(receipt.status!=='not_found')return open(kind,id,receivableId,false,isCurrent);forgetAttempt(a);await open(requestedKind,id,requestedReceivableId,false,isCurrent);}catch(error){status.textContent=error.message;}};
+            correct.onclick=async()=>{if(writing)return;try{const receipt=await rpc(JSON.parse(a.sent).p_financial?'get_customer_collection_receipt_0110':'get_financial_close_receipt',{p_service_id:id,p_request_key:a.key});if(receipt.status!=='not_found')return open(kind,id,receivableId,false,isCurrent);forgetAttempt(a);await open(requestedKind,id,requestedReceivableId,false,isCurrent);}catch(error){status.textContent=error.message;}};
           }
         }
       };

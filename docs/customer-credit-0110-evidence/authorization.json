@@ -1,0 +1,23 @@
+{
+  "pass": true,
+  "results": [
+    {
+      "name": "another driver cannot close or spend customer credit",
+      "pass": true
+    },
+    {
+      "name": "caller cannot inject a different customer",
+      "pass": true
+    },
+    {
+      "name": "missing authenticated session rejected",
+      "pass": true
+    },
+    {
+      "name": "anon and service_role cannot execute credit RPC",
+      "pass": true
+    }
+  ],
+  "production_connections": 0,
+  "production_writes": 0
+}

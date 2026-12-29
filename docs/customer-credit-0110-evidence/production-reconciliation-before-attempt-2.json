@@ -1,0 +1,13 @@
+{
+  "pass": true,
+  "at": "2026-12-29T19:14:46.185Z",
+  "version": "20261228155635",
+  "migration_0110_present": false,
+  "receipt_table": null,
+  "permission_catalog": null,
+  "role_permission_catalog": null,
+  "read_only": "on",
+  "prior_attempt_rollback_confirmed": true,
+  "prior_ddl_attempts": 0,
+  "production_writes": 0
+}

@@ -1,0 +1,24 @@
+{
+  "pass": true,
+  "source": "isolated PostgreSQL only",
+  "results": {
+    "technical_invariants": [
+      {
+        "cron_installed": false,
+        "historical_offsets": 2,
+        "late_start_limit_enabled": false,
+        "historical_qa_settlements": 7,
+        "monthly_coordinator_enabled": false
+      }
+    ],
+    "empty_credit_installation": [
+      {
+        "receipts": 0,
+        "credit_movements": 0,
+        "private_tables_protected": 2,
+        "historical_payments_changed": 0
+      }
+    ]
+  },
+  "production_connections": 0
+}

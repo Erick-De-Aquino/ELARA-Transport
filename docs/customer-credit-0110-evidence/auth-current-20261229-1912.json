@@ -1,0 +1,15 @@
+{
+  "pass": true,
+  "project": "pfdvehcyauoncxeolcjc",
+  "source": "official_supabase_dashboard_read_only_native_accessibility_and_visual",
+  "observed_at": "2026-12-29T19:12:00.000Z",
+  "source_url": "https://supabase.com/dashboard/project/pfdvehcyauoncxeolcjc/auth/sessions",
+  "jwt_expiry_seconds": 3600,
+  "refresh_token_reuse_interval_seconds": 10,
+  "refresh_token_rotation_enabled": true,
+  "timebox_hours": 0,
+  "inactivity_timeout_hours": 0,
+  "single_session_per_user": false,
+  "settings_modified": false,
+  "secrets_read_or_exported": false
+}

@@ -1,0 +1,642 @@
+{
+  "pass": true,
+  "checks": [
+    {
+      "name": "scenario-ordinary",
+      "width": 390,
+      "input": "native keyboard"
+    },
+    {
+      "name": "scenario-credit",
+      "width": 390,
+      "input": "native keyboard"
+    },
+    {
+      "name": "scenario-partial",
+      "width": 390,
+      "input": "native keyboard"
+    },
+    {
+      "name": "scenario-decimal",
+      "width": 390,
+      "input": "native keyboard"
+    },
+    {
+      "name": "scenario-stale",
+      "width": 390,
+      "input": "native keyboard"
+    },
+    {
+      "name": "scenario-network",
+      "width": 390,
+      "input": "native keyboard"
+    },
+    {
+      "name": "scenario-empty",
+      "width": 390,
+      "input": "native keyboard"
+    },
+    {
+      "name": "scenario-error",
+      "width": 390,
+      "input": "native keyboard"
+    },
+    {
+      "name": "credit-plus-cash",
+      "width": 390,
+      "scroll": 390,
+      "modal": {
+        "x": 8,
+        "y": 88.359375,
+        "width": 374,
+        "height": 723.28125,
+        "top": 88.359375,
+        "right": 382,
+        "bottom": 811.640625,
+        "left": 8
+      }
+    },
+    {
+      "name": "different-partial",
+      "width": 390,
+      "scroll": 390,
+      "modal": {
+        "x": 8,
+        "y": 139.53125,
+        "width": 374,
+        "height": 620.9375,
+        "top": 139.53125,
+        "right": 382,
+        "bottom": 760.46875,
+        "left": 8
+      }
+    },
+    {
+      "name": "confirmed",
+      "width": 390,
+      "scroll": 390,
+      "modal": {
+        "x": 8,
+        "y": 251.59375,
+        "width": 374,
+        "height": 396.796875,
+        "top": 251.59375,
+        "right": 382,
+        "bottom": 648.390625,
+        "left": 8
+      }
+    },
+    {
+      "name": "customer-history",
+      "width": 390,
+      "scroll": 390
+    },
+    {
+      "name": "admin-current-debt",
+      "width": 390,
+      "scroll": 390,
+      "modal": {
+        "x": 8,
+        "y": 8,
+        "width": 374,
+        "height": 884,
+        "top": 8,
+        "right": 382,
+        "bottom": 892,
+        "left": 8
+      }
+    },
+    {
+      "name": "admin-credit-choice",
+      "width": 390,
+      "scroll": 390,
+      "modal": {
+        "x": 8,
+        "y": 155.25,
+        "width": 374,
+        "height": 589.5,
+        "top": 155.25,
+        "right": 382,
+        "bottom": 744.75,
+        "left": 8
+      }
+    },
+    {
+      "name": "stale-new-confirmation",
+      "width": 390,
+      "scroll": 390,
+      "modal": {
+        "x": 8,
+        "y": 197.109375,
+        "width": 374,
+        "height": 505.78125,
+        "top": 197.109375,
+        "right": 382,
+        "bottom": 702.890625,
+        "left": 8
+      }
+    },
+    {
+      "name": "lost-response-frozen",
+      "width": 390,
+      "scroll": 390,
+      "modal": {
+        "x": 8,
+        "y": 162.390625,
+        "width": 374,
+        "height": 575.21875,
+        "top": 162.390625,
+        "right": 382,
+        "bottom": 737.609375,
+        "left": 8
+      }
+    },
+    {
+      "name": "lost-response-no-duplicate",
+      "width": 390
+    },
+    {
+      "name": "case-credit-50.00-confirmation",
+      "width": 390,
+      "scroll": 390,
+      "modal": {
+        "x": 8,
+        "y": 376.84375,
+        "width": 374,
+        "height": 146.296875,
+        "top": 376.84375,
+        "right": 382,
+        "bottom": 523.140625,
+        "left": 8
+      }
+    },
+    {
+      "name": "case-credit-50.00-detail",
+      "width": 390,
+      "scroll": 390,
+      "modal": {
+        "x": 8,
+        "y": 260,
+        "width": 374,
+        "height": 380,
+        "top": 260,
+        "right": 382,
+        "bottom": 640,
+        "left": 8
+      }
+    },
+    {
+      "name": "exact-manual-case-credit-false-50.00",
+      "width": 390,
+      "persisted": "simulator; native PostgreSQL separately"
+    },
+    {
+      "name": "case-credit-0.00-confirmation",
+      "width": 390,
+      "scroll": 390,
+      "modal": {
+        "x": 8,
+        "y": 251.59375,
+        "width": 374,
+        "height": 396.796875,
+        "top": 251.59375,
+        "right": 382,
+        "bottom": 648.390625,
+        "left": 8
+      }
+    },
+    {
+      "name": "case-credit-0.00-detail",
+      "width": 390,
+      "scroll": 390,
+      "modal": {
+        "x": 8,
+        "y": 260,
+        "width": 374,
+        "height": 380,
+        "top": 260,
+        "right": 382,
+        "bottom": 640,
+        "left": 8
+      }
+    },
+    {
+      "name": "exact-manual-case-credit-true-0.00",
+      "width": 390,
+      "persisted": "simulator; native PostgreSQL separately"
+    },
+    {
+      "name": "case-partial-10.00-confirmation",
+      "width": 390,
+      "scroll": 390,
+      "modal": {
+        "x": 8,
+        "y": 251.59375,
+        "width": 374,
+        "height": 396.796875,
+        "top": 251.59375,
+        "right": 382,
+        "bottom": 648.390625,
+        "left": 8
+      }
+    },
+    {
+      "name": "case-partial-10.00-detail",
+      "width": 390,
+      "scroll": 390,
+      "modal": {
+        "x": 8,
+        "y": 260,
+        "width": 374,
+        "height": 380,
+        "top": 260,
+        "right": 382,
+        "bottom": 640,
+        "left": 8
+      }
+    },
+    {
+      "name": "exact-manual-case-partial-true-10.00",
+      "width": 390,
+      "persisted": "simulator; native PostgreSQL separately"
+    },
+    {
+      "name": "case-partial-40.00-confirmation",
+      "width": 390,
+      "scroll": 390,
+      "modal": {
+        "x": 8,
+        "y": 251.59375,
+        "width": 374,
+        "height": 396.796875,
+        "top": 251.59375,
+        "right": 382,
+        "bottom": 648.390625,
+        "left": 8
+      }
+    },
+    {
+      "name": "case-partial-40.00-detail",
+      "width": 390,
+      "scroll": 390,
+      "modal": {
+        "x": 8,
+        "y": 260,
+        "width": 374,
+        "height": 380,
+        "top": 260,
+        "right": 382,
+        "bottom": 640,
+        "left": 8
+      }
+    },
+    {
+      "name": "exact-manual-case-partial-true-40.00",
+      "width": 390,
+      "persisted": "simulator; native PostgreSQL separately"
+    },
+    {
+      "name": "admin-paid-detail",
+      "width": 390,
+      "scroll": 390,
+      "modal": {
+        "x": 8,
+        "y": 230.375,
+        "width": 374,
+        "height": 439.25,
+        "top": 230.375,
+        "right": 382,
+        "bottom": 669.625,
+        "left": 8
+      }
+    },
+    {
+      "name": "signed-credit-cycle",
+      "width": 390,
+      "scroll": 390
+    },
+    {
+      "name": "signed-cycle-and-admin-readonly",
+      "width": 390
+    },
+    {
+      "name": "scenario-ordinary",
+      "width": 1440,
+      "input": "native keyboard"
+    },
+    {
+      "name": "scenario-credit",
+      "width": 1440,
+      "input": "native keyboard"
+    },
+    {
+      "name": "scenario-partial",
+      "width": 1440,
+      "input": "native keyboard"
+    },
+    {
+      "name": "scenario-decimal",
+      "width": 1440,
+      "input": "native keyboard"
+    },
+    {
+      "name": "scenario-stale",
+      "width": 1440,
+      "input": "native keyboard"
+    },
+    {
+      "name": "scenario-network",
+      "width": 1440,
+      "input": "native keyboard"
+    },
+    {
+      "name": "scenario-empty",
+      "width": 1440,
+      "input": "native keyboard"
+    },
+    {
+      "name": "scenario-error",
+      "width": 1440,
+      "input": "native keyboard"
+    },
+    {
+      "name": "credit-plus-cash",
+      "width": 1440,
+      "scroll": 1440,
+      "modal": {
+        "x": 500,
+        "y": 70.03125,
+        "width": 440,
+        "height": 759.921875,
+        "top": 70.03125,
+        "right": 940,
+        "bottom": 829.953125,
+        "left": 500
+      }
+    },
+    {
+      "name": "different-partial",
+      "width": 1440,
+      "scroll": 1440,
+      "modal": {
+        "x": 500,
+        "y": 131.28125,
+        "width": 440,
+        "height": 637.4375,
+        "top": 131.28125,
+        "right": 940,
+        "bottom": 768.71875,
+        "left": 500
+      }
+    },
+    {
+      "name": "confirmed",
+      "width": 1440,
+      "scroll": 1440,
+      "modal": {
+        "x": 500,
+        "y": 242.59375,
+        "width": 440,
+        "height": 414.796875,
+        "top": 242.59375,
+        "right": 940,
+        "bottom": 657.390625,
+        "left": 500
+      }
+    },
+    {
+      "name": "customer-history",
+      "width": 1440,
+      "scroll": 1440
+    },
+    {
+      "name": "admin-current-debt",
+      "width": 1440,
+      "scroll": 1440,
+      "modal": {
+        "x": 410,
+        "y": 20,
+        "width": 620,
+        "height": 860,
+        "top": 20,
+        "right": 1030,
+        "bottom": 880,
+        "left": 410
+      }
+    },
+    {
+      "name": "admin-credit-choice",
+      "width": 1440,
+      "scroll": 1440,
+      "modal": {
+        "x": 410,
+        "y": 156,
+        "width": 620,
+        "height": 588,
+        "top": 156,
+        "right": 1030,
+        "bottom": 744,
+        "left": 410
+      }
+    },
+    {
+      "name": "stale-new-confirmation",
+      "width": 1440,
+      "scroll": 1440,
+      "modal": {
+        "x": 500,
+        "y": 182.53125,
+        "width": 440,
+        "height": 534.921875,
+        "top": 182.53125,
+        "right": 940,
+        "bottom": 717.453125,
+        "left": 500
+      }
+    },
+    {
+      "name": "lost-response-frozen",
+      "width": 1440,
+      "scroll": 1440,
+      "modal": {
+        "x": 500,
+        "y": 154.140625,
+        "width": 440,
+        "height": 591.71875,
+        "top": 154.140625,
+        "right": 940,
+        "bottom": 745.859375,
+        "left": 500
+      }
+    },
+    {
+      "name": "lost-response-no-duplicate",
+      "width": 1440
+    },
+    {
+      "name": "case-credit-50.00-confirmation",
+      "width": 1440,
+      "scroll": 1440,
+      "modal": {
+        "x": 500,
+        "y": 373.09375,
+        "width": 440,
+        "height": 153.796875,
+        "top": 373.09375,
+        "right": 940,
+        "bottom": 526.890625,
+        "left": 500
+      }
+    },
+    {
+      "name": "case-credit-50.00-detail",
+      "width": 1440,
+      "scroll": 1440,
+      "modal": {
+        "x": 410,
+        "y": 251,
+        "width": 620,
+        "height": 398,
+        "top": 251,
+        "right": 1030,
+        "bottom": 649,
+        "left": 410
+      }
+    },
+    {
+      "name": "exact-manual-case-credit-false-50.00",
+      "width": 1440,
+      "persisted": "simulator; native PostgreSQL separately"
+    },
+    {
+      "name": "case-credit-0.00-confirmation",
+      "width": 1440,
+      "scroll": 1440,
+      "modal": {
+        "x": 500,
+        "y": 242.59375,
+        "width": 440,
+        "height": 414.796875,
+        "top": 242.59375,
+        "right": 940,
+        "bottom": 657.390625,
+        "left": 500
+      }
+    },
+    {
+      "name": "case-credit-0.00-detail",
+      "width": 1440,
+      "scroll": 1440,
+      "modal": {
+        "x": 410,
+        "y": 251,
+        "width": 620,
+        "height": 398,
+        "top": 251,
+        "right": 1030,
+        "bottom": 649,
+        "left": 410
+      }
+    },
+    {
+      "name": "exact-manual-case-credit-true-0.00",
+      "width": 1440,
+      "persisted": "simulator; native PostgreSQL separately"
+    },
+    {
+      "name": "case-partial-10.00-confirmation",
+      "width": 1440,
+      "scroll": 1440,
+      "modal": {
+        "x": 500,
+        "y": 242.59375,
+        "width": 440,
+        "height": 414.796875,
+        "top": 242.59375,
+        "right": 940,
+        "bottom": 657.390625,
+        "left": 500
+      }
+    },
+    {
+      "name": "case-partial-10.00-detail",
+      "width": 1440,
+      "scroll": 1440,
+      "modal": {
+        "x": 410,
+        "y": 251,
+        "width": 620,
+        "height": 398,
+        "top": 251,
+        "right": 1030,
+        "bottom": 649,
+        "left": 410
+      }
+    },
+    {
+      "name": "exact-manual-case-partial-true-10.00",
+      "width": 1440,
+      "persisted": "simulator; native PostgreSQL separately"
+    },
+    {
+      "name": "case-partial-40.00-confirmation",
+      "width": 1440,
+      "scroll": 1440,
+      "modal": {
+        "x": 500,
+        "y": 242.59375,
+        "width": 440,
+        "height": 414.796875,
+        "top": 242.59375,
+        "right": 940,
+        "bottom": 657.390625,
+        "left": 500
+      }
+    },
+    {
+      "name": "case-partial-40.00-detail",
+      "width": 1440,
+      "scroll": 1440,
+      "modal": {
+        "x": 410,
+        "y": 251,
+        "width": 620,
+        "height": 398,
+        "top": 251,
+        "right": 1030,
+        "bottom": 649,
+        "left": 410
+      }
+    },
+    {
+      "name": "exact-manual-case-partial-true-40.00",
+      "width": 1440,
+      "persisted": "simulator; native PostgreSQL separately"
+    },
+    {
+      "name": "admin-paid-detail",
+      "width": 1440,
+      "scroll": 1440,
+      "modal": {
+        "x": 410,
+        "y": 220,
+        "width": 620,
+        "height": 459.984375,
+        "top": 220,
+        "right": 1030,
+        "bottom": 679.984375,
+        "left": 410
+      }
+    },
+    {
+      "name": "signed-credit-cycle",
+      "width": 1440,
+      "scroll": 1440
+    },
+    {
+      "name": "signed-cycle-and-admin-readonly",
+      "width": 1440
+    }
+  ],
+  "production_connections": 0
+}

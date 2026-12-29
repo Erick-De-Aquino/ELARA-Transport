@@ -1,0 +1,80 @@
+{
+  "pass": true,
+  "results": [
+    {
+      "name": "50/70: paid 50, physical custody 70, liability 20",
+      "pass": true
+    },
+    {
+      "name": "apply 20 and cash 30: no duplicated physical cash",
+      "pass": true
+    },
+    {
+      "name": "50/0 creates exactly 50 receivable and no cash",
+      "pass": true
+    },
+    {
+      "name": "ordinary 0071 contract remains unchanged without credit",
+      "pass": true
+    },
+    {
+      "name": "credit generation 70",
+      "pass": true
+    },
+    {
+      "name": "wallet larger than price; zero physical receipt",
+      "pass": true
+    },
+    {
+      "name": "available credit deliberately unused",
+      "pass": true
+    },
+    {
+      "name": "credit plus insufficient cash",
+      "pass": true
+    },
+    {
+      "name": "replenish wallet",
+      "pass": true
+    },
+    {
+      "name": "credit satisfies price, all physical cash becomes new liability",
+      "pass": true
+    },
+    {
+      "name": "decimal cash plus credit, exact cent liability",
+      "pass": true
+    },
+    {
+      "name": "one cent credit and remaining cash",
+      "pass": true
+    },
+    {
+      "name": "different cash shortfall without credit",
+      "pass": true
+    },
+    {
+      "name": "tampering, unknown fields, negative and fractional-cent cash reject atomically",
+      "pass": true
+    },
+    {
+      "name": "same-key payload change and different-key double-close cannot duplicate economics",
+      "pass": true
+    },
+    {
+      "name": "stale credit version requires new confirmation with no partial closure",
+      "pass": true
+    },
+    {
+      "name": "driver cannot read customer ledger or directly modify private balances",
+      "pass": true
+    },
+    {
+      "name": "administrative history is bounded, newest first and linked to its service",
+      "pass": true
+    }
+  ],
+  "historical_records_preserved": true,
+  "production_connections": 0,
+  "production_writes": 0
+}

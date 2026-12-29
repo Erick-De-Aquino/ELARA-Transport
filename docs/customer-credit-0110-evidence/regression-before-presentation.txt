@@ -1,0 +1,1114 @@
+TAP version 13
+# Subtest: 0110 administrative collection freezes credit choices and uses only the authorized account
+ok 1 - 0110 administrative collection freezes credit choices and uses only the authorized account
+  ---
+  duration_ms: 42.9393
+  type: 'test'
+  ...
+# Subtest: 0110 CxC uses the same service-locked administrative contract
+ok 2 - 0110 CxC uses the same service-locked administrative contract
+  ---
+  duration_ms: 15.4534
+  type: 'test'
+  ...
+# Subtest: 0110 stale wallet is rejected before any financial dispatch or retry envelope
+ok 3 - 0110 stale wallet is rejected before any financial dispatch or retry envelope
+  ---
+  duration_ms: 25.2816
+  type: 'test'
+  ...
+# Subtest: 0110 lost committed reply recovers the same receipt without another mutation
+ok 4 - 0110 lost committed reply recovers the same receipt without another mutation
+  ---
+  duration_ms: 14.7735
+  type: 'test'
+  ...
+# Subtest: 0110 invalid amounts, missing account, changed actor or context never dispatch
+ok 5 - 0110 invalid amounts, missing account, changed actor or context never dispatch
+  ---
+  duration_ms: 73.8276
+  type: 'test'
+  ...
+# Subtest: 0110 inconsistent response cannot confirm economic success
+ok 6 - 0110 inconsistent response cannot confirm economic success
+  ---
+  duration_ms: 42.9658
+  type: 'test'
+  ...
+# Subtest: 0110 actual CxC detail names customer credit and does not invent a physical cash entry
+ok 7 - 0110 actual CxC detail names customer credit and does not invent a physical cash entry
+  ---
+  duration_ms: 627.5421
+  type: 'test'
+  ...
+# Subtest: 0110 exact decimal previews preserve price and independent liability
+ok 8 - 0110 exact decimal previews preserve price and independent liability
+  ---
+  duration_ms: 51.2867
+  type: 'test'
+  ...
+# Subtest: 0110 rejects invalid cash and never opts into spending automatically
+ok 9 - 0110 rejects invalid cash and never opts into spending automatically
+  ---
+  duration_ms: 262.1502
+  type: 'test'
+  ...
+# Subtest: 0067 verifier allows legitimate nonzero cash and cash not remitted
+ok 10 - 0067 verifier allows legitimate nonzero cash and cash not remitted
+  ---
+  duration_ms: 19.1717
+  type: 'test'
+  ...
+# Subtest: 0067 verifier allows submitted remittance without premature transfers
+ok 11 - 0067 verifier allows submitted remittance without premature transfers
+  ---
+  duration_ms: 3.5322
+  type: 'test'
+  ...
+# Subtest: 0067 verifier allows received remittance without premature transfers
+ok 12 - 0067 verifier allows received remittance without premature transfers
+  ---
+  duration_ms: 2.5438
+  type: 'test'
+  ...
+# Subtest: 0067 verifier accepts verified remittance with exact paired transfer and applied sources
+ok 13 - 0067 verifier accepts verified remittance with exact paired transfer and applied sources
+  ---
+  duration_ms: 3.2228
+  type: 'test'
+  ...
+# Subtest: 0067 verifier detects duplicate payment effects
+ok 14 - 0067 verifier detects duplicate payment effects
+  ---
+  duration_ms: 4.6862
+  type: 'test'
+  ...
+# Subtest: 0067 verifier detects missing verified remittance movement
+ok 15 - 0067 verifier detects missing verified remittance movement
+  ---
+  duration_ms: 2.9221
+  type: 'test'
+  ...
+# Subtest: 0067 verifier detects movement on wrong account and holder
+ok 16 - 0067 verifier detects movement on wrong account and holder
+  ---
+  duration_ms: 4.5872
+  type: 'test'
+  ...
+# Subtest: 0067 verifier detects a real book mismatch
+ok 17 - 0067 verifier detects a real book mismatch
+  ---
+  duration_ms: 2.4943
+  type: 'test'
+  ...
+# Subtest: 0067 verifier detects REAL/QA crossing
+ok 18 - 0067 verifier detects REAL/QA crossing
+  ---
+  duration_ms: 4.3862
+  type: 'test'
+  ...
+# Subtest: 0067 verifier distinguishes physical count differences from book corruption
+ok 19 - 0067 verifier distinguishes physical count differences from book corruption
+  ---
+  duration_ms: 3.8133
+  type: 'test'
+  ...
+# Subtest: 0067 verifier rejects source overconsumption and invalid usage mirror
+ok 20 - 0067 verifier rejects source overconsumption and invalid usage mirror
+  ---
+  duration_ms: 5.5082
+  type: 'test'
+  ...
+# Subtest: 0067 verifier detects incorrect payment, pending and foreign source references
+ok 21 - 0067 verifier detects incorrect payment, pending and foreign source references
+  ---
+  duration_ms: 2.5555
+  type: 'test'
+  ...
+# Subtest: 0067 verifier allows only monotonic app-session heartbeat fields
+ok 22 - 0067 verifier allows only monotonic app-session heartbeat fields
+  ---
+  duration_ms: 2.1507
+  type: 'test'
+  ...
+# Subtest: 0067 verifier blocks session identity, context, expiry and row-set changes
+ok 23 - 0067 verifier blocks session identity, context, expiry and row-set changes
+  ---
+  duration_ms: 1.2602
+  type: 'test'
+  ...
+# Subtest: 0067 verifier rejects backwards, invalid and removed session timestamps
+ok 24 - 0067 verifier rejects backwards, invalid and removed session timestamps
+  ---
+  duration_ms: 2.2072
+  type: 'test'
+  ...
+# Subtest: 0110 common verifier reconciles physical cash, service allocation and customer liability
+ok 25 - 0110 common verifier reconciles physical cash, service allocation and customer liability
+  ---
+  duration_ms: 16.681
+  type: 'test'
+  ...
+# Subtest: 0110 common verifier rejects missing liability
+ok 26 - 0110 common verifier rejects missing liability
+  ---
+  duration_ms: 1.8654
+  type: 'test'
+  ...
+# Subtest: 0110 common verifier rejects wrong balance
+ok 27 - 0110 common verifier rejects wrong balance
+  ---
+  duration_ms: 1.974
+  type: 'test'
+  ...
+# Subtest: 0110 common verifier rejects physical allocation mismatch
+ok 28 - 0110 common verifier rejects physical allocation mismatch
+  ---
+  duration_ms: 3.0239
+  type: 'test'
+  ...
+# Subtest: 0110 common verifier rejects foreign customer
+ok 29 - 0110 common verifier rejects foreign customer
+  ---
+  duration_ms: 3.3802
+  type: 'test'
+  ...
+# Subtest: 0110 common verifier rejects missing receipt
+ok 30 - 0110 common verifier rejects missing receipt
+  ---
+  duration_ms: 1.3324
+  type: 'test'
+  ...
+# Subtest: 0110 common verifier rejects unfinished receipt
+ok 31 - 0110 common verifier rejects unfinished receipt
+  ---
+  duration_ms: 2.4155
+  type: 'test'
+  ...
+# Subtest: 0110 summary distinguishes physical cash and caps satisfaction at price
+ok 32 - 0110 summary distinguishes physical cash and caps satisfaction at price
+  ---
+  duration_ms: 4.1887
+  type: 'test'
+  ...
+# Subtest: 0110 preview labels distinguish ordinary declaration and recorded receipt
+ok 33 - 0110 preview labels distinguish ordinary declaration and recorded receipt
+  ---
+  duration_ms: 6.8042
+  type: 'test'
+  ...
+# Subtest: 0110 outstanding debt requires a reason; satisfied debt clears any residual reason
+ok 34 - 0110 outstanding debt requires a reason; satisfied debt clears any residual reason
+  ---
+  duration_ms: 2.4055
+  type: 'test'
+  ...
+# Subtest: explicit partial survives unknown quote and fiscal block without cash
+ok 35 - explicit partial survives unknown quote and fiscal block without cash
+  ---
+  duration_ms: 80.6746
+  type: 'test'
+  ...
+# Subtest: missing coordinator capacity fails closed without persisting or writing
+ok 36 - missing coordinator capacity fails closed without persisting or writing
+  ---
+  duration_ms: 8.6011
+  type: 'test'
+  ...
+# Subtest: fiscal block preserves unpaid explicitly
+ok 37 - fiscal block preserves unpaid explicitly
+  ---
+  duration_ms: 8.3692
+  type: 'test'
+  ...
+# Subtest: fiscal block preserves partial explicitly
+ok 38 - fiscal block preserves partial explicitly
+  ---
+  duration_ms: 7.9481
+  type: 'test'
+  ...
+# Subtest: quick close client standard makes one atomic write
+ok 39 - quick close client standard makes one atomic write
+  ---
+  duration_ms: 10.533
+  type: 'test'
+  ...
+# Subtest: quick close client increase makes one atomic write
+ok 40 - quick close client increase makes one atomic write
+  ---
+  duration_ms: 8.151
+  type: 'test'
+  ...
+# Subtest: quick close client reduction makes one atomic write
+ok 41 - quick close client reduction makes one atomic write
+  ---
+  duration_ms: 8.4188
+  type: 'test'
+  ...
+# Subtest: quick close client partial makes one atomic write
+ok 42 - quick close client partial makes one atomic write
+  ---
+  duration_ms: 18.6557
+  type: 'test'
+  ...
+# Subtest: quick close client unpaid makes one atomic write
+ok 43 - quick close client unpaid makes one atomic write
+  ---
+  duration_ms: 27.8386
+  type: 'test'
+  ...
+# Subtest: quick close client defer makes one atomic write
+ok 44 - quick close client defer makes one atomic write
+  ---
+  duration_ms: 43.7834
+  type: 'test'
+  ...
+# Subtest: quick close client rejects missing reason
+ok 45 - quick close client rejects missing reason
+  ---
+  duration_ms: 14.3345
+  type: 'test'
+  ...
+# Subtest: quick close client rejects excess
+ok 46 - quick close client rejects excess
+  ---
+  duration_ms: 23.289
+  type: 'test'
+  ...
+# Subtest: quick close client rejects empty received
+ok 47 - quick close client rejects empty received
+  ---
+  duration_ms: 18.5067
+  type: 'test'
+  ...
+# Subtest: quick close client rejects invalid cents
+ok 48 - quick close client rejects invalid cents
+  ---
+  duration_ms: 34.5958
+  type: 'test'
+  ...
+# Subtest: quick close client rejects negative
+ok 49 - quick close client rejects negative
+  ---
+  duration_ms: 55.5351
+  type: 'test'
+  ...
+# Subtest: quick close client rejects blank price
+ok 50 - quick close client rejects blank price
+  ---
+  duration_ms: 19.3265
+  type: 'test'
+  ...
+# Subtest: quick close client rejects stale version
+ok 51 - quick close client rejects stale version
+  ---
+  duration_ms: 30.4958
+  type: 'test'
+  ...
+# Subtest: quick close client rejects stale assignment
+ok 52 - quick close client rejects stale assignment
+  ---
+  duration_ms: 18.5708
+  type: 'test'
+  ...
+# Subtest: quick close client rejects stale quote
+ok 53 - quick close client rejects stale quote
+  ---
+  duration_ms: 11.1075
+  type: 'test'
+  ...
+# Subtest: lost committed response recovers receipt without second mutation
+ok 54 - lost committed response recovers receipt without second mutation
+  ---
+  duration_ms: 27.1082
+  type: 'test'
+  ...
+# Subtest: uncertain uncommitted reply consults receipt then retries identical frozen payload
+ok 55 - uncertain uncommitted reply consults receipt then retries identical frozen payload
+  ---
+  duration_ms: 23.4219
+  type: 'test'
+  ...
+# Subtest: double click blocks second request while first is in flight
+ok 56 - double click blocks second request while first is in flight
+  ---
+  duration_ms: 14.968
+  type: 'test'
+  ...
+# Subtest: scope change during reads prevents write
+ok 57 - scope change during reads prevents write
+  ---
+  duration_ms: 8.9456
+  type: 'test'
+  ...
+# Subtest: missing quote and fiscal block do not become zero; defer remains possible
+ok 58 - missing quote and fiscal block do not become zero; defer remains possible
+  ---
+  duration_ms: 39.391
+  type: 'test'
+  ...
+# Subtest: known domain errors never expose SQLSTATE or PostgreSQL text
+ok 59 - known domain errors never expose SQLSTATE or PostgreSQL text
+  ---
+  duration_ms: 13.9463
+  type: 'test'
+  ...
+# Subtest: gateway and unknown codes remain uncertain rather than claiming rollback
+ok 60 - gateway and unknown codes remain uncertain rather than claiming rollback
+  ---
+  duration_ms: 17.6337
+  type: 'test'
+  ...
+# Subtest: malformed receipt cannot become visual success or a second cash attempt
+ok 61 - malformed receipt cannot become visual success or a second cash attempt
+  ---
+  duration_ms: 17.9434
+  type: 'test'
+  ...
+# Subtest: absent estimate requires an explicit first price and reason rather than invented zero
+ok 62 - absent estimate requires an explicit first price and reason rather than invented zero
+  ---
+  duration_ms: 31.4386
+  type: 'test'
+  ...
+# Subtest: active view removes PAX/luggage and keeps a single planned price plus protected slider
+ok 63 - active view removes PAX/luggage and keeps a single planned price plus protected slider
+  ---
+  duration_ms: 10.4685
+  type: 'test'
+  ...
+# Subtest: legacy uncertain 0071 request uses original receipt without reinterpretation
+ok 64 - legacy uncertain 0071 request uses original receipt without reinterpretation
+  ---
+  duration_ms: 8.9033
+  type: 'test'
+  ...
+# Subtest: legacy uncertain 0077 request uses original receipt without reinterpretation
+ok 65 - legacy uncertain 0077 request uses original receipt without reinterpretation
+  ---
+  duration_ms: 7.6396
+  type: 'test'
+  ...
+# Subtest: unknown collection outcome is uncertain, not a confirmed UI result
+ok 66 - unknown collection outcome is uncertain, not a confirmed UI result
+  ---
+  duration_ms: 12.0708
+  type: 'test'
+  ...
+# Subtest: ordinary completion rejects a response without the new validation contract
+ok 67 - ordinary completion rejects a response without the new validation contract
+  ---
+  duration_ms: 12.7096
+  type: 'test'
+  ...
+# Subtest: ordinary partial validates decimal cents without binary rounding rejection
+ok 68 - ordinary partial validates decimal cents without binary rounding rejection
+  ---
+  duration_ms: 8.9816
+  type: 'test'
+  ...
+# Subtest: Services identity excludes cash accounts; fresh authorized rows populate selector without visiting Caja
+ok 69 - Services identity excludes cash accounts; fresh authorized rows populate selector without visiting Caja
+  ---
+  duration_ms: 1874.8299
+  type: 'test'
+  ...
+# Subtest: Fresh account list replaces stale identity account data
+ok 70 - Fresh account list replaces stale identity account data
+  ---
+  duration_ms: 50.5592
+  type: 'test'
+  ...
+# Subtest: Empty authorized result is explicit and never invents an account
+ok 71 - Empty authorized result is explicit and never invents an account
+  ---
+  duration_ms: 25.1725
+  type: 'test'
+  ...
+# Subtest: Driver custody, suspended, wrong currency and QA accounts cannot enter administrative selector
+ok 72 - Driver custody, suspended, wrong currency and QA accounts cannot enter administrative selector
+  ---
+  duration_ms: 33.5531
+  type: 'test'
+  ...
+# Subtest: Authorized administrative account is admitted without widening account types
+ok 73 - Authorized administrative account is admitted without widening account types
+  ---
+  duration_ms: 27.2228
+  type: 'test'
+  ...
+# Subtest: RLS/read failure cannot use a formerly loaded account
+ok 74 - RLS/read failure cannot use a formerly loaded account
+  ---
+  duration_ms: 18.4275
+  type: 'test'
+  ...
+# Subtest: Non administrative context cannot open the administrative collection form
+ok 75 - Non administrative context cannot open the administrative collection form
+  ---
+  duration_ms: 17.8385
+  type: 'test'
+  ...
+# Subtest: Closing and reopening fetches current accounts; removed accounts do not survive
+ok 76 - Closing and reopening fetches current accounts; removed accounts do not survive
+  ---
+  duration_ms: 43.582
+  type: 'test'
+  ...
+# Subtest: An empty selector cannot dispatch an administrative payment
+ok 77 - An empty selector cannot dispatch an administrative payment
+  ---
+  duration_ms: 34.3939
+  type: 'test'
+  ...
+# Subtest: 0050 UI: driver completion and financial RPC are separate, in order, cash account not caller-selectable
+ok 78 - 0050 UI: driver completion and financial RPC are separate, in order, cash account not caller-selectable
+  ---
+  duration_ms: 1939.6225
+  type: 'test'
+  ...
+# Subtest: 0050 UI: lost financial response retries same key/payload, never operational completion twice
+ok 79 - 0050 UI: lost financial response retries same key/payload, never operational completion twice
+  ---
+  duration_ms: 15.1547
+  type: 'test'
+  ...
+# Subtest: 0050 UI: lost operational response recovers completed state before financial close
+ok 80 - 0050 UI: lost operational response recovers completed state before financial close
+  ---
+  duration_ms: 13.5458
+  type: 'test'
+  ...
+# Subtest: 0050 UI: operational cache refresh runs even when financial recording fails
+ok 81 - 0050 UI: operational cache refresh runs even when financial recording fails
+  ---
+  duration_ms: 29.5516
+  type: 'test'
+  ...
+# Subtest: 0050 UI: busy guard blocks double submit before first await
+ok 82 - 0050 UI: busy guard blocks double submit before first await
+  ---
+  duration_ms: 21.0262
+  type: 'test'
+  ...
+# Subtest: 0050 UI: confirmed mutation plus failed refresh retries only reads
+ok 83 - 0050 UI: confirmed mutation plus failed refresh retries only reads
+  ---
+  duration_ms: 35.1103
+  type: 'test'
+  ...
+# Subtest: 0050 UI: draft and invalid amounts never send mutations; changed actor/context cannot replay
+ok 84 - 0050 UI: draft and invalid amounts never send mutations; changed actor/context cannot replay
+  ---
+  duration_ms: 41.2081
+  type: 'test'
+  ...
+# Subtest: 0050 UI: CxC uses shared contract with administrative account, no mock bookkeeping
+ok 85 - 0050 UI: CxC uses shared contract with administrative account, no mock bookkeeping
+  ---
+  duration_ms: 13.502
+  type: 'test'
+  ...
+# Subtest: 0050 UI: malformed financial response never confirms success
+ok 86 - 0050 UI: malformed financial response never confirms success
+  ---
+  duration_ms: 12.7864
+  type: 'test'
+  ...
+# Subtest: 0050 UI: static production wiring keeps completion legacy blocked and offers recovery from history
+ok 87 - 0050 UI: static production wiring keeps completion legacy blocked and offers recovery from history
+  ---
+  duration_ms: 31.3999
+  type: 'test'
+  ...
+# Subtest: 0050 UI: actual modal freezes values after transport loss and exposes financial-only recovery
+ok 88 - 0050 UI: actual modal freezes values after transport loss and exposes financial-only recovery
+  ---
+  duration_ms: 157.67
+  type: 'test'
+  ...
+# Subtest: 0050 UI: confirmed close refreshes the visible payment list and balance from remote context
+ok 89 - 0050 UI: confirmed close refreshes the visible payment list and balance from remote context
+  ---
+  duration_ms: 37.5884
+  type: 'test'
+  ...
+# Subtest: 0050 UI: reload recovers the same administrative receipt without minting a key or resending payment
+ok 90 - 0050 UI: reload recovers the same administrative receipt without minting a key or resending payment
+  ---
+  duration_ms: 46.889
+  type: 'test'
+  ...
+# Subtest: 0050 UI: acknowledged receipt across Services/CxC permits exactly one explicit new CxC attempt
+ok 91 - 0050 UI: acknowledged receipt across Services/CxC permits exactly one explicit new CxC attempt
+  ---
+  duration_ms: 81.7035
+  type: 'test'
+  ...
+# Subtest: 0050 UI: uncommitted restored attempt replays identical payload/key, ambiguous receipt blocks writes
+ok 92 - 0050 UI: uncommitted restored attempt replays identical payload/key, ambiguous receipt blocks writes
+  ---
+  duration_ms: 95.6848
+  type: 'test'
+  ...
+# Subtest: 0050 UI: zero price uses explicit no_charge, never full/partial/unpaid or a custody account
+ok 93 - 0050 UI: zero price uses explicit no_charge, never full/partial/unpaid or a custody account
+  ---
+  duration_ms: 17.0995
+  type: 'test'
+  ...
+# Subtest: 0050 UI: corrupt retry envelope exposes read-only review and never creates a new charge
+ok 94 - 0050 UI: corrupt retry envelope exposes read-only review and never creates a new charge
+  ---
+  duration_ms: 18.1961
+  type: 'test'
+  ...
+# Subtest: 0050 UI: completed financial indicators and the dedicated filter use real context, never balances as a substitute
+ok 95 - 0050 UI: completed financial indicators and the dedicated filter use real context, never balances as a substitute
+  ---
+  duration_ms: 17.3045
+  type: 'test'
+  ...
+# Subtest: cash UI: 20 full, 15 partial and zero derive contractual result; success is read-only and refresh is read-only
+ok 96 - cash UI: 20 full, 15 partial and zero derive contractual result; success is read-only and refresh is read-only
+  ---
+  duration_ms: 154.1639
+  type: 'test'
+  ...
+# Subtest: cash UI: excess, empty, sub-cent, missing reason, stale balance and changed session never dispatch
+ok 97 - cash UI: excess, empty, sub-cent, missing reason, stale balance and changed session never dispatch
+  ---
+  duration_ms: 52.9655
+  type: 'test'
+  ...
+# Subtest: cash UI: draft or already paid is read-only; missing driver account blocks cash but allows explained zero
+ok 98 - cash UI: draft or already paid is read-only; missing driver account blocks cash but allows explained zero
+  ---
+  duration_ms: 105.0012
+  type: 'test'
+  ...
+# Subtest: 0050 Caja UI: receive/verify and replay reread backend; no second mutation or customer payment
+ok 99 - 0050 Caja UI: receive/verify and replay reread backend; no second mutation or customer payment
+  ---
+  duration_ms: 25.3045
+  type: 'test'
+  ...
+# Subtest: 0050 Caja UI: double submit, invalid state and non-admin do not send extra mutations
+ok 100 - 0050 Caja UI: double submit, invalid state and non-admin do not send extra mutations
+  ---
+  duration_ms: 99.2392
+  type: 'test'
+  ...
+# Subtest: 0050 Caja UI: lost committed reply is resolved by authoritative state without another RPC
+ok 101 - 0050 Caja UI: lost committed reply is resolved by authoritative state without another RPC
+  ---
+  duration_ms: 18.1181
+  type: 'test'
+  ...
+# Subtest: 0050 CxC UI: navigation during context read blocks the payment before dispatch
+ok 102 - 0050 CxC UI: navigation during context read blocks the payment before dispatch
+  ---
+  duration_ms: 15.1348
+  type: 'test'
+  ...
+# Subtest: 0050 CxC UI: actual form retains its navigation guard and does not dispatch a stale submit
+ok 103 - 0050 CxC UI: actual form retains its navigation guard and does not dispatch a stale submit
+  ---
+  duration_ms: 30.9468
+  type: 'test'
+  ...
+# Subtest: 0050 CxC UI: confirmed payment invokes the preserving refresh hook without remounting the view
+ok 104 - 0050 CxC UI: confirmed payment invokes the preserving refresh hook without remounting the view
+  ---
+  duration_ms: 30.5506
+  type: 'test'
+  ...
+# Subtest: periodic reviews decrease from 24 to 8 logical reads per minute
+ok 105 - periodic reviews decrease from 24 to 8 logical reads per minute
+  ---
+  duration_ms: 447.429
+  type: 'test'
+  ...
+# Subtest: focus during a slow refresh does not overlap and mutations coalesce once
+ok 106 - focus during a slow refresh does not overlap and mutations coalesce once
+  ---
+  duration_ms: 42.4288
+  type: 'test'
+  ...
+# Subtest: hidden tabs stop polling and resume once for visibility plus focus
+ok 107 - hidden tabs stop polling and resume once for visibility plus focus
+  ---
+  duration_ms: 26.6071
+  type: 'test'
+  ...
+# Subtest: navigation and logout dispose review tasks
+ok 108 - navigation and logout dispose review tasks
+  ---
+  duration_ms: 27.3293
+  type: 'test'
+  ...
+# Subtest: monthly attention is single flight, hidden aware and stops on logout
+ok 109 - monthly attention is single flight, hidden aware and stops on logout
+  ---
+  duration_ms: 58.4777
+  type: 'test'
+  ...
+# Subtest: Administraci?n attention omits Super-only RPC and conductor polls nothing
+ok 110 - Administraci?n attention omits Super-only RPC and conductor polls nothing
+  ---
+  duration_ms: 31.6593
+  type: 'test'
+  ...
+# Subtest: rapid hide/show resumes exactly once without stranding timers
+ok 111 - rapid hide/show resumes exactly once without stranding timers
+  ---
+  duration_ms: 40.7378
+  type: 'test'
+  ...
+# Subtest: REC detail owns the sole ordinary collection action; list is not duplicated
+ok 112 - REC detail owns the sole ordinary collection action; list is not duplicated
+  ---
+  duration_ms: 706.5119
+  type: 'test'
+  ...
+# Subtest: capability stays disabled while unknown and after network failure
+ok 113 - capability stays disabled while unknown and after network failure
+  ---
+  duration_ms: 445.1095
+  type: 'test'
+  ...
+# Subtest: backend without 0081 and unreconciled balance cannot enable new action
+ok 114 - backend without 0081 and unreconciled balance cannot enable new action
+  ---
+  duration_ms: 575.1886
+  type: 'test'
+  ...
+# Subtest: late capability after close or session change cannot enable hidden action
+ok 115 - late capability after close or session change cannot enable hidden action
+  ---
+  duration_ms: 135.8194
+  type: 'test'
+  ...
+# Subtest: reopening REC preserves one action and never writes
+ok 116 - reopening REC preserves one action and never writes
+  ---
+  duration_ms: 206.1751
+  type: 'test'
+  ...
+# Subtest: new accounting timestamp is labelled separately from historical receipt dates
+ok 117 - new accounting timestamp is labelled separately from historical receipt dates
+  ---
+  duration_ms: 272.3745
+  type: 'test'
+  ...
+# Subtest: ordinary form and backend do not accept invented effective time or mandatory evidence
+ok 118 - ordinary form and backend do not accept invented effective time or mandatory evidence
+  ---
+  duration_ms: 6.2272
+  type: 'test'
+  ...
+# Subtest: ordinary authorized list uses only dedicated RPC and escapes customer content
+ok 119 - ordinary authorized list uses only dedicated RPC and escapes customer content
+  ---
+  duration_ms: 162.3603
+  type: 'test'
+  ...
+# Subtest: no read or direct editor for unauthorized context administrativo
+ok 120 - no read or direct editor for unauthorized context administrativo
+  ---
+  duration_ms: 17.2423
+  type: 'test'
+  ...
+# Subtest: no read or direct editor for unauthorized context cliente
+ok 121 - no read or direct editor for unauthorized context cliente
+  ---
+  duration_ms: 5.5843
+  type: 'test'
+  ...
+# Subtest: no read or direct editor for unauthorized context null
+ok 122 - no read or direct editor for unauthorized context null
+  ---
+  duration_ms: 8.6826
+  type: 'test'
+  ...
+# Subtest: network or unknown contract cannot enable any collection action
+ok 123 - network or unknown contract cannot enable any collection action
+  ---
+  duration_ms: 25.7267
+  type: 'test'
+  ...
+# Subtest: late response after identity switch cannot render another collectors debt
+ok 124 - late response after identity switch cannot render another collectors debt
+  ---
+  duration_ms: 9.4565
+  type: 'test'
+  ...
+# Subtest: out of order manual refresh never restores stale debt
+ok 125 - out of order manual refresh never restores stale debt
+  ---
+  duration_ms: 12.358
+  type: 'test'
+  ...
+# Subtest: paid history and paging are explicit reads, never financial operations
+ok 126 - paid history and paging are explicit reads, never financial operations
+  ---
+  duration_ms: 49.1744
+  type: 'test'
+  ...
+# Subtest: integration uses REC detail and driver finances without changing old close routes
+ok 127 - integration uses REC detail and driver finances without changing old close routes
+  ---
+  duration_ms: 44.7628
+  type: 'test'
+  ...
+# Subtest: empty receivable summary keeps its titles and displays five numeric zeros
+ok 128 - empty receivable summary keeps its titles and displays five numeric zeros
+  ---
+  duration_ms: 486.9293
+  type: 'test'
+  ...
+# Subtest: receivables: restores original nodes with 25 rows and no legacy reads or duplicate IDs
+ok 129 - receivables: restores original nodes with 25 rows and no legacy reads or duplicate IDs
+  ---
+  duration_ms: 443.3142
+  type: 'test'
+  ...
+# Subtest: receivables: exact cents and separate currencies, no payment/ledger double counting
+ok 130 - receivables: exact cents and separate currencies, no payment/ledger double counting
+  ---
+  duration_ms: 176.9717
+  type: 'test'
+  ...
+# Subtest: receivables: exact parser rejects uncertain amounts and retains large decimals
+ok 131 - receivables: exact parser rejects uncertain amounts and retains large decimals
+  ---
+  duration_ms: 189.9188
+  type: 'test'
+  ...
+# Subtest: receivables: invalid balance never produces confirmed summary totals or collect action
+ok 132 - receivables: invalid balance never produces confirmed summary totals or collect action
+  ---
+  duration_ms: 214.9983
+  type: 'test'
+  ...
+# Subtest: receivables: due dates only from recorded dates, partial balances can be overdue
+ok 133 - receivables: due dates only from recorded dates, partial balances can be overdue
+  ---
+  duration_ms: 125.3149
+  type: 'test'
+  ...
+# Subtest: receivables: all backend statuses remain distinct
+ok 134 - receivables: all backend statuses remain distinct
+  ---
+  duration_ms: 224.1861
+  type: 'test'
+  ...
+# Subtest: receivables: search, filters and pagination survive confirmed refresh
+ok 135 - receivables: search, filters and pagination survive confirmed refresh
+  ---
+  duration_ms: 324.0291
+  type: 'test'
+  ...
+# Subtest: receivables: detail reads origin, reversed payment history and verified current balance
+ok 136 - receivables: detail reads origin, reversed payment history and verified current balance
+  ---
+  duration_ms: 300.2916
+  type: 'test'
+  ...
+# Subtest: receivables: paid, cancelled and written-off accounts cannot collect
+ok 137 - receivables: paid, cancelled and written-off accounts cannot collect
+  ---
+  duration_ms: 498.2406
+  type: 'test'
+  ...
+# Subtest: receivables: unauthorized role never loads accounts
+ok 138 - receivables: unauthorized role never loads accounts
+  ---
+  duration_ms: 394.6688
+  type: 'test'
+  ...
+# Subtest: receivables: late detail after closing cannot repopulate modal
+ok 139 - receivables: late detail after closing cannot repopulate modal
+  ---
+  duration_ms: 470.397
+  type: 'test'
+  ...
+# Subtest: receivables: changed session or navigation rejects late detail
+ok 140 - receivables: changed session or navigation rejects late detail
+  ---
+  duration_ms: 336.8707
+  type: 'test'
+  ...
+# Subtest: receivables: empty and read errors do not fall back to mock financial data
+ok 141 - receivables: empty and read errors do not fall back to mock financial data
+  ---
+  duration_ms: 247.146
+  type: 'test'
+  ...
+# Subtest: receivables: repeated opens preserve a single modal and action
+ok 142 - receivables: repeated opens preserve a single modal and action
+  ---
+  duration_ms: 354.4105
+  type: 'test'
+  ...
+# Subtest: receivables: a customer without debt stays filtered to an empty list
+ok 143 - receivables: a customer without debt stays filtered to an empty list
+  ---
+  duration_ms: 166.1651
+  type: 'test'
+  ...
+# Subtest: receivables: reentry after a failed reload restores the original detached components
+ok 144 - receivables: reentry after a failed reload restores the original detached components
+  ---
+  duration_ms: 314.2739
+  type: 'test'
+  ...
+# Subtest: 0109 Mis finanzas distinguishes own compensation and physical cash with date and references
+ok 145 - 0109 Mis finanzas distinguishes own compensation and physical cash with date and references
+  ---
+  duration_ms: 33.2393
+  type: 'test'
+  ...
+# Subtest: 0109 Mis finanzas discards a late response from a previous identity
+ok 146 - 0109 Mis finanzas discards a late response from a previous identity
+  ---
+  duration_ms: 5.0405
+  type: 'test'
+  ...
+# Subtest: 0109 missing or malformed payment history stays unavailable
+ok 147 - 0109 missing or malformed payment history stays unavailable
+  ---
+  duration_ms: 8.2009
+  type: 'test'
+  ...
+# Subtest: 0109 cash-only receipt never represents a zero compensation rendition
+ok 148 - 0109 cash-only receipt never represents a zero compensation rendition
+  ---
+  duration_ms: 6.7382
+  type: 'test'
+  ...
+# Subtest: 0109 rendition history projects positive offsets once, linked and distinct from physical deliveries
+ok 149 - 0109 rendition history projects positive offsets once, linked and distinct from physical deliveries
+  ---
+  duration_ms: 8.6948
+  type: 'test'
+  ...
+# Subtest: 0109 rendition history rejects unavailable or malformed compensation instead of claiming empty
+ok 150 - 0109 rendition history rejects unavailable or malformed compensation instead of claiming empty
+  ---
+  duration_ms: 6.9443
+  type: 'test'
+  ...
+# Subtest: one unified RPC lists ordinary and complementary with linked reference and signed amounts
+ok 151 - one unified RPC lists ordinary and complementary with linked reference and signed amounts
+  ---
+  duration_ms: 446.7944
+  type: 'test'
+  ...
+# Subtest: filters and period are sent to PostgreSQL; indicators retain global monthly values
+ok 152 - filters and period are sent to PostgreSQL; indicators retain global monthly values
+  ---
+  duration_ms: 362.3312
+  type: 'test'
+  ...
+# Subtest: select all excludes complementaries without simulating an atomic batch
+ok 153 - select all excludes complementaries without simulating an atomic batch
+  ---
+  duration_ms: 163.0119
+  type: 'test'
+  ...
+# Subtest: complementary individual approval uses only 0095 with version and explicit confirmation
+ok 154 - complementary individual approval uses only 0095 with version and explicit confirmation
+  ---
+  duration_ms: 267.684
+  type: 'test'
+  ...
+# Subtest: mixed or complementary multiple approval is refused rather than partially executed
+ok 155 - mixed or complementary multiple approval is refused rather than partially executed
+  ---
+  duration_ms: 157.0348
+  type: 'test'
+  ...
+# Subtest: review requires reason and Admin cannot resolve an in-review complementary
+ok 156 - review requires reason and Admin cannot resolve an in-review complementary
+  ---
+  duration_ms: 259.431
+  type: 'test'
+  ...
+# Subtest: Super review note uses unified detail then versioned 0095 review_note
+ok 157 - Super review note uses unified detail then versioned 0095 review_note
+  ---
+  duration_ms: 390.9233
+  type: 'test'
+  ...
+# Subtest: detail includes exact assigned events, service, snapshot and zero audit without payment buttons
+ok 158 - detail includes exact assigned events, service, snapshot and zero audit without payment buttons
+  ---
+  duration_ms: 153.2989
+  type: 'test'
+  ...
+# Subtest: full reversal requires reason and confirm, accepts source ID only and keeps request on uncertain result
+ok 159 - full reversal requires reason and confirm, accepts source ID only and keeps request on uncertain result
+  ---
+  duration_ms: 341.5122
+  type: 'test'
+  ...
+# Subtest: Admin and driver have no reversal control and no actions on approved documents
+ok 160 - Admin and driver have no reversal control and no actions on approved documents
+  ---
+  duration_ms: 392.421
+  type: 'test'
+  ...
+# Subtest: stale version and permission rejection stop writes and require refresh
+ok 161 - stale version and permission rejection stop writes and require refresh
+  ---
+  duration_ms: 489.9678
+  type: 'test'
+  ...
+# Subtest: missing new backend fails closed; no old-list or financial-table fallback
+ok 162 - missing new backend fails closed; no old-list or financial-table fallback
+  ---
+  duration_ms: 135.3589
+  type: 'test'
+  ...
+# Subtest: duplicate documents or unauthorized driver state fail closed
+ok 163 - duplicate documents or unauthorized driver state fail closed
+  ---
+  duration_ms: 331.317
+  type: 'test'
+  ...
+# Subtest: late response after identity change is discarded
+ok 164 - late response after identity change is discarded
+  ---
+  duration_ms: 163.9085
+  type: 'test'
+  ...
+# Subtest: ordinary approvals keep the existing atomic 0093 contract
+ok 165 - ordinary approvals keep the existing atomic 0093 contract
+  ---
+  duration_ms: 188.7738
+  type: 'test'
+  ...
+# Subtest: ordinary notes retain the 0093 write contract through the new authorized detail
+ok 166 - ordinary notes retain the 0093 write contract through the new authorized detail
+  ---
+  duration_ms: 504.0409
+  type: 'test'
+  ...
+# Subtest: references and regularization reasons are escaped without generating HTML
+ok 167 - references and regularization reasons are escaped without generating HTML
+  ---
+  duration_ms: 122.9046
+  type: 'test'
+  ...
+# Subtest: new unified pagination requests only the page and retains the document filter
+ok 168 - new unified pagination requests only the page and retains the document filter
+  ---
+  duration_ms: 338.783
+  type: 'test'
+  ...
+# Subtest: reconciliation zero result is audit-only and never triggers approval or payment
+ok 169 - reconciliation zero result is audit-only and never triggers approval or payment
+  ---
+  duration_ms: 184.6089
+  type: 'test'
+  ...
+# Subtest: new review attention is Super-only and clears when no reviews remain
+ok 170 - new review attention is Super-only and clears when no reviews remain
+  ---
+  duration_ms: 128.2131
+  type: 'test'
+  ...
+# Subtest: draft detail distinguishes calculated amount from effective approval and complementary services
+ok 171 - draft detail distinguishes calculated amount from effective approval and complementary services
+  ---
+  duration_ms: 200.4978
+  type: 'test'
+  ...
+# Subtest: a reversed source cannot expose a second reversal control
+ok 172 - a reversed source cannot expose a second reversal control
+  ---
+  duration_ms: 455.6864
+  type: 'test'
+  ...
+# Subtest: complementary review notes require a reason before submitting the existing 0095 contract
+ok 173 - complementary review notes require a reason before submitting the existing 0095 contract
+  ---
+  duration_ms: 116.4679
+  type: 'test'
+  ...
+# Subtest: 0109 100 debt, 70 custody and 20 cash displays 90 settled and 10 approved for both roles and document kinds
+ok 174 - 0109 100 debt, 70 custody and 20 cash displays 90 settled and 10 approved for both roles and document kinds
+  ---
+  duration_ms: 693.4803
+  type: 'test'
+  ...
+# Subtest: 0109 custody excess is capped at debt and cash defaults to zero
+ok 175 - 0109 custody excess is capped at debt and cash defaults to zero
+  ---
+  duration_ms: 163.3366
+  type: 'test'
+  ...
+# Subtest: 0109 no custody cannot offer an invalid compensation, cash zero disables empty payment
+ok 176 - 0109 no custody cannot offer an invalid compensation, cash zero disables empty payment
+  ---
+  duration_ms: 162.1687
+  type: 'test'
+  ...
+# Subtest: 0109 invalid monetary precision, negative, excessive and zero totals never reach RPC
+ok 177 - 0109 invalid monetary precision, negative, excessive and zero totals never reach RPC
+  ---
+  duration_ms: 823.4825
+  type: 'test'
+  ...
+# Subtest: 0109 deselection recomputes proposed cash and manual reduction produces a partial payment
+ok 178 - 0109 deselection recomputes proposed cash and manual reduction produces a partial payment
+  ---
+  duration_ms: 144.0017
+  type: 'test'
+  ...
+# Subtest: 0109 uncertain response freezes exact proposal and reuses persistent key after reopening modal
+ok 179 - 0109 uncertain response freezes exact proposal and reuses persistent key after reopening modal
+  ---
+  duration_ms: 137.7831
+  type: 'test'
+  ...
+# Subtest: 0109 stale balances are reloaded and require another explicit submit
+ok 180 - 0109 stale balances are reloaded and require another explicit submit
+  ---
+  duration_ms: 141.127
+  type: 'test'
+  ...
+# Subtest: 0109 driver sees own cash/compensation history without central balance context or payment controls
+ok 181 - 0109 driver sees own cash/compensation history without central balance context or payment controls
+  ---
+  duration_ms: 97.2568
+  type: 'test'
+  ...
+# Subtest: 0109 pending full payment can be replayed after the refreshed document is paid
+ok 182 - 0109 pending full payment can be replayed after the refreshed document is paid
+  ---
+  duration_ms: 1402.1483
+  type: 'test'
+  ...
+# Subtest: 0109 double submit while backend response is pending sends only one request
+ok 183 - 0109 double submit while backend response is pending sends only one request
+  ---
+  duration_ms: 153.8457
+  type: 'test'
+  ...
+# Subtest: 0109 cash-only 40.12 debt suggests 20 and visibly blocks excess
+ok 184 - 0109 cash-only 40.12 debt suggests 20 and visibly blocks excess
+  ---
+  duration_ms: 202.1662
+  type: 'test'
+  ...
+1..184
+# tests 184
+# suites 0
+# pass 184
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 15246.5809

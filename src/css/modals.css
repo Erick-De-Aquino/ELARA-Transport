@@ -55,6 +55,10 @@
 .cash-close-summary dd { margin: 6px 0 0; font-size: 1.3rem; font-weight: 700; }
 .financial-close-modal .cash-close-confirm { display: flex; align-items: flex-start; gap: 10px; }
 .financial-close-modal .cash-close-confirm input { width: auto; margin-top: 4px; flex-shrink: 0; }
+.driver-quick-close .cash-close-confirm,
+.service-resolution-modal .cash-close-confirm { display: flex; align-items: center; gap: 10px; }
+.driver-quick-close .cash-close-confirm input,
+.service-resolution-modal .cash-close-confirm input { width: 20px; height: 20px; min-height: 20px; flex-shrink: 0; }
 .financial-close-modal [hidden] { display: none; }
 .financial-close-modal input, .financial-close-modal textarea { padding: 12px; font: inherit; border: 1px solid var(--color-border); border-radius: 8px; }
 .financial-close-modal button { min-height: 44px; }
@@ -1536,3 +1540,18 @@
 @media (max-width:480px) { .monthly-payment-heading { gap:.6rem; } .monthly-payment-heading > div:first-child { min-width:0; overflow-wrap:anywhere; } }
 
 [data-monthly-payment] button:disabled { opacity:.45; cursor:not-allowed; filter:grayscale(1); }
+
+/* 0110 monetary rows, separate from legacy cash-close cards. */
+.credit-0110-summary {display:flex;flex-direction:column;gap:0;margin:8px 0;width:100%;}
+.credit-0110-summary > div {display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:5px 0;border:0;border-bottom:1px solid var(--border-color,#e4e8ec);border-radius:0;background:transparent;min-width:0;}
+.credit-0110-summary dt {font-size:inherit;font-weight:400;min-width:0;}
+.credit-0110-summary dd {margin:0;text-align:right;font-weight:600;white-space:nowrap;}
+.credit-0110-presentation .modal__header {display:flex;align-items:center;gap:12px;}
+.credit-0110-presentation .modal__header h2 {flex:1;min-width:0;}
+.credit-0110-presentation .modal__header button {flex:0 0 auto;width:auto;}
+.credit-0110-presentation [data-financial-summary] > summary {cursor:pointer;padding:6px 0;}
+.credit-0110-payments > div {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 12px;padding:7px 0;border-bottom:1px solid var(--border-color,#e4e8ec);}
+.credit-0110-payments small {grid-column:1/-1;overflow-wrap:anywhere;}
+.credit-0110-history__amount {white-space:nowrap;}
+.credit-0110-history[data-credit-kind="generation"] .credit-0110-history__amount {color:#17643b;}
+.credit-0110-history[data-credit-kind="application"] .credit-0110-history__amount {color:#234e78;}

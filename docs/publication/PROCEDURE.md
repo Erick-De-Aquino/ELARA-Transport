@@ -59,6 +59,21 @@ Ensayo local completo y regresiones permanentes:
 node tests/publication/validate.cjs
 ```
 
+Auditoría integral de respaldo/restauración, sin migración, Git ni despliegue:
+
+```powershell
+node scripts/publication.cjs restore-check --manifest FILE --authorization AUTH.json --credentials CONNECTION.dpapi --output temp/publications/NEW-RESTORE-AUDIT
+```
+
+La autorización específica usa `scope: backup-restore-security`, `authorized:true`,
+proyecto y SHA-256 exactos del manifiesto, `toolchain_sha256`, fecha menor de una
+hora, referencia a la orden explícita y `actions:[backup,restore]`. Esta entrada
+no reutiliza una autorización de publicación caducada. No acepta una referencia
+defectuosa como excepción: sólo produce un catálogo de referencia nuevo después
+de demostrar equivalencia de la copia con la instantánea productiva leída.
+No ejecuta el SQL de la migración ni permite commit/push/deploy. La ejecución
+productiva posterior conserva todos sus gates y un respaldo fresco propio.
+
 ## Disparadores de GitHub Pages
 
 El push a `main` publica únicamente cuando cambia una de las entradas públicas
@@ -141,6 +156,46 @@ como probes productivos.
    DPAPI, verificar descifrado/hashes. Mantener viva la instantánea sin cambiar
    límites. Restaurar en PostgreSQL desechable network none, sin TCP/puertos,
    con roles sin contraseñas reutilizables. Comparar todas las tablas y ledger.
+   El respaldo incluye obligatoriamente `security-capsule.json.dpapi`, capturado
+   en la misma transacción/instantánea exportada del dump. Conserva catálogo,
+   propietarios, extensiones/versiones/dependencias/miembros, ACL nativas actuales
+   e iniciales, roles/membresías, permisos por rol/objeto y columnas con ACL,
+   permisos de base de datos y referencias a componentes gestionados. Su hash y
+   descifrado se verifican igual que los del dump. Un respaldo histórico sin
+   cápsula no se presume completo para reconstruir seguridad.
+   La copia se inicializa con el propietario capturado de plpgsql y un rol
+   superusuario de restauración ya existente en la referencia. Las extensiones
+   se precrean en orden de dependencia con su versión/propietario exactos, usando
+   CREATE EXTENSION y SET ROLE. Cuando la creación exige superusuario, sólo en
+   ese bootstrap aislado se aplica ALTER ROLE y se restaura inmediatamente el
+   atributo original. La igualdad final de todos los roles es obligatoria.
+   El índice pg_restore conserva el resto del archivo; sólo marca las entradas
+   de extensión/esquema ya reproducidas. No se suprimen objetos del comparador.
+   Tras restaurar, ALTER OWNER, GRANT y REVOKE soportados reproducen exclusivamente
+   los metadatos de la cápsula en la copia, incluidos grantor y grant option.
+   Nunca se escribe directamente pg_catalog ni se ejecuta esta reparación sobre
+   una conexión productiva. La API sólo la usa Runtime.restore tras crear su
+   propio contenedor network none.
+   Una comparación integral acumula todas las discrepancias de catálogo,
+   versiones, miembros, propietarios, grants, roles, RLS, SECURITY DEFINER,
+   defaults y permisos efectivos antes de permitir el ensayo de la migración.
+   Tanto pérdidas como ampliaciones de privilegios bloquean. No se acepta una
+   lectura como segura por su prefijo ni una ACL como equivalente por su texto.
+   pg_init_privs no tiene una API SQL de escritura/restauración independiente:
+   se conserva íntegro como procedencia. Una diferencia de ese historial o de
+   ACL NULL frente a su default explícito sólo es representacional si TODO el
+   catálogo actual, propietarios, grantors, grant options, miembros/versiones,
+   roles y permisos efectivos coinciden exactamente. Se registra por objeto,
+   nunca se oculta. La cápsula vuelve autosuficiente el próximo respaldo aunque
+   pg_dump omita grants iniciales del proveedor. No afirma igualdad física de
+   catálogos internos ni replica el plano de control de Supabase.
+   Claves JWT/API, SMTP, OAuth, servicios externos y configuración del proveedor
+   se verifican por sus controles específicos, no se inventan en la copia. Si
+   Vault contiene secretos, el adaptador lógico se detiene con
+   MANAGED_VAULT_KEY_VERIFICATION_REQUIRED: falta acreditar la clave raíz y su
+   funcionamiento mediante un mecanismo soportado. Evaluar restauración física
+   a proyecto aislado de Supabase y soporte oficial; no extraer claves desde
+   archivos del servidor, desactivar RLS o sustituir secretos por fixtures.
 4. Ensayar el mismo cuerpo SQL, catálogo y conservación; confirmar rollback
    exacto. Aplicar sólo en la copia y comprobar probes READ ONLY, dependencias
    y persistencia. El catálogo esperado deriva de esa copia, no de relajar
@@ -187,12 +242,34 @@ ACL se leen como conjuntos nativos con aclexplode: grantor, grantee, privilegio
 y grant option conservados; las pertenencias y atributos de roles siguen
 estrictos. No se separan strings ACL por comas. El contexto del catálogo fija
 search_path bajo savepoint y restaura el del llamante, sin cambiar funciones.
+El fallback de ACL de secuencias usa `acldefault('s',owner)`, no el tipo de
+tabla. El diagnóstico común `catalog.securityDetails` exige READ ONLY y
+conserva ACL cruda, nulidad, privilegios predeterminados, `pg_init_privs`,
+pertenencia a extensiones, roles, membresías y consultas nativas de privilegio
+y opción de concesión. Es evidencia de diagnóstico, nunca un sustituto del
+comparador ni autorización para adoptar permisos nuevos. Las consultas nativas
+de privilegio de objeto no acreditan por sí solas el acceso completo a una RPC.
+Una restauración puede recrear miembros de extensiones bajo otro propietario
+u omitir ACL iniciales que pg_dump no serializa. No declarar equivalencia por
+ese motivo: conservar el bloqueo hasta acreditar y reproducir los metadatos y
+permisos efectivos originales en la copia, sin modificar producción. No omitir
+objetos ni normalizar propietarios o ACL para superar este control. Regresiones
+específicas: `node --test tests/publication/catalog-security.test.cjs`, incluidas
+también en la validación oficial completa.
 Las representaciones decimales se normalizan exactamente, sin Number para
 comparar dinero; fechas con zona conservan microsegundos. Los fingerprints de
 filas se calculan nativamente, en UTC y con normalización numérica explícita;
 la proyección elimina sólo columnas técnicas declaradas y validadas por separado.
 La fila de ledger nueva se excluye de la huella antigua sólo después de validar
 su versión, nombre, sentencia exacta y toda la historia anterior.
+
+El grafo de seguridad exige las relaciones de identidad, roles y vínculos que
+usa ELARA. Los catálogos adicionales `public.permissions` y
+`public.role_permissions` se inspeccionan cuando existen; su ausencia se registra
+explícitamente con `present:false`, nunca se omite del contraste. Su aparición,
+desaparición o cambio de filas bloquea el comparador estricto del grafo. El
+catálogo aprobado y las ACL continúan contrastándose íntegramente; no se admite
+la ausencia de una relación obligatoria ni un inventario incompleto.
 
 El clasificador existente exige PID/identidad/transacción, dirección de espera,
 grafo, objeto, lock mode y tiempos. Una lectura sólo pasa con contrato READ ONLY
@@ -248,3 +325,36 @@ rechaza NULL SQL, objetos y otros tipos no acreditados. La cadena `NULL` es
 texto. Los probes Auth serializan sus claims como JSON de texto. El conector
 remoto pg conserva su binding nativo; no se interpolan credenciales ni claims
 en sentencias SQL.
+
+
+## Actividad de sesiones durante una publicación
+
+El invariante APP_INVARIANT_active_context permanece obligatorio. La captura
+nativa incorpora las asignaciones de roles con sus intervalos, los límites
+Auth y el inventario completo de auditoría por ID y hash de fila. Un cambio
+de contexto sólo se acepta con cadena íntegra de eventos del trigger, misma
+identidad y sesión, roles previamente asignados y vigentes para origen y
+destino, renovación Auth acreditada cuando sea necesaria y sesión no revocada.
+El contrato RPC y sus permisos siguen sujetos al catálogo aprobado. Las ACL
+efectivas deben impedir escrituras directas o invocar el escritor de auditoría
+a anon/authenticated; los privilegios de infraestructura no se convierten en
+autorización de una sesión de aplicación.
+
+La reconciliación verifica también transiciones múltiples y vueltas al perfil
+inicial. Ningún evento histórico puede modificarse ni desaparecer. Un nuevo
+evento sin linaje probado bloquea; tampoco se aceptan asignaciones de roles,
+cambios de identidad, permisos, ámbito operativo, límites Auth o campos
+desconocidos como navegación ordinaria. La existencia del perfil de destino
+no acredita autorización. La igualdad económica y el control de concurrencia
+son gates independientes y permanecen estrictos.
+
+Los heartbeats deben avanzar sin retroceder; la vigencia nativa incluye
+not_after. Se conservan las comprobaciones de rotación, login/logout auditados,
+credenciales, membresías, revocaciones, RLS y SECURITY DEFINER. No se termina
+ninguna sesión ni se exige inmovilizar la navegación para publicar. Ante una
+actividad que no pueda explicarse con evidencia suficiente, se detiene el
+intento para reconciliarla; no se amplían ventanas ni se omiten invariantes.
+
+Regresiones específicas: node --test tests/publication/session-activity.test.cjs.
+La validación oficial incluye estas pruebas. Los snapshots anteriores sin
+evidencia de actividad no habilitan cambios de contexto por sí solos.

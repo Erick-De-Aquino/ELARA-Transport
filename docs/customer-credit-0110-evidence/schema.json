@@ -1,0 +1,10 @@
+{
+  "pass": true,
+  "ddl_rollback_exact": true,
+  "commit_acknowledged": true,
+  "rls_policies_preserved": 141,
+  "roles_unchanged": true,
+  "memberships_unchanged": true,
+  "new_functions": 13,
+  "private_tables_unavailable_to_api_roles": true
+}

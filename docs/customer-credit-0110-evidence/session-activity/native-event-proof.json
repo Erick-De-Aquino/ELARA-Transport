@@ -1,0 +1,53 @@
+{
+  "pass": true,
+  "at": "2026-12-29T20:37:24.043Z",
+  "source": "native_postgresql_repeatable_read_read_only",
+  "source_capture": "2026-12-29 20:12:24.145966+00",
+  "destination_capture": "2026-12-29 20:17:51.385994+00",
+  "event_at": "2026-12-29T20:14:36.719735Z",
+  "transaction_id": 27834,
+  "event_source": "database_trigger",
+  "action": "login_context_change",
+  "session_hash": "168177f38061b064f4adfc833c9a8212caf48a31a13e7dff8f86ca473ac14dbd",
+  "auth_session_hash": "316d5fbec811d6c47430ff817904a1f9c03c56c8c8ddcb34423e7607d3388e37",
+  "auth_identity_hash": "c1774e1d2736dd63315a31b3b6ea8659070e1dce78855579bc5a8fbfd82c7e66",
+  "app_identity_hash": "cff684f11d07661ca49da00f2e135ddcd4dcb978c55bf3c31432f5f206a0fc9c",
+  "from": "conductor",
+  "to": "superadmin",
+  "roles_predate_captures": true,
+  "identity_session_security_graph_unchanged": true,
+  "all_prior_audit_records_exact": true,
+  "audit_before": {
+    "n": 1864,
+    "hash": "07000a79e25d3e62b76f2f8640e29ef9"
+  },
+  "audit_after": {
+    "n": 1865,
+    "hash": "5c733ea4abe02415ba380789c97df6d0"
+  },
+  "native_acl_and_timebox_verified": true,
+  "renewal_at": "2026-12-29T20:14:15.757930Z",
+  "mechanism": "Unchanged authenticated context RPC/register contracts, native database trigger; no RPC request-id or application access log available to distinguish the invoking RPC.",
+  "request_id": null,
+  "economic_exact": true,
+  "production_writes": 0,
+  "record": {
+    "file": "temp/publications/customer-credit-0110-attempt-3/context-event-native-reconciliation-final.dpapi",
+    "plaintext_sha256": "fc9b8b66c26876330d18f94114c23dcb80ef1bdc692b7885987cba50a596638a",
+    "encrypted_sha256": "0c605fb394578c5eff7e8982159f607a38a7150c2a75e76d51c92ca978cdfd67"
+  },
+  "findings": [
+    {
+      "risk": "operational",
+      "check": "AUTHORIZED_CONTEXT_TRANSITION",
+      "session_hash": "168177f38061b064f4adfc833c9a8212caf48a31a13e7dff8f86ca473ac14dbd"
+    },
+    {
+      "risk": "operational",
+      "check": "ACTIVITY_METADATA_CHANGED",
+      "session_hash": "168177f38061b064f4adfc833c9a8212caf48a31a13e7dff8f86ca473ac14dbd"
+    }
+  ],
+  "final_classifier_sha256": "759c827df4fe8d121377c32b18741405908b6946036b96179cc9d84e14f7fc21",
+  "final_classifier_replay_pass": true
+}
