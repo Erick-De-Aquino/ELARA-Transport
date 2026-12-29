@@ -15,6 +15,12 @@ function setup({rows=fixtureRows(),beforeRead,detail}={}){
  for(const view of document.querySelectorAll('.view'))view.hidden=true;document.getElementById('servicios').hidden=false;
  window.ElaraAuth={getCurrentUser:()=>({id:uuid(900)}),getActiveContext:()=> 'administrativo'};
  window.ElaraSupabase={client:readClient(tables,calls,beforeRead)};
+ window.ElaraSupabase.client.rpc=async(name,args)=>{
+  if(name==='get_service_start_windows')return {data:{contract:'0106',enabled:false,max_minutes:60,as_of:'2026-11-10T09:00:00Z',services:args.p_service_ids.map(service_id=>{const s=tables.services.find(x=>x.id===service_id)||tables.v_admin_service_overview.find(x=>x.service_id===service_id);return {service_id,start_blocked:false,requires_resolution:['pending','confirmed'].includes(s?.operational_status)&&Date.parse(s.scheduled_start_at)<Date.parse('2026-11-10T09:00:00Z')};})}};
+  if(name!=='get_service_financial_close_summaries')throw Error('Unexpected presentation RPC');
+  calls.push({rpc:name,ids:args.p_service_ids});
+  return {data:{contract:'0098',items:args.p_service_ids.map(service_id=>({service_id,financial_close:service_id.endsWith('4')?'pending':'resolved',no_charge:false}))}};
+ };
  window.ElaraFinancialClose={context:async id=>({financial_close:id.endsWith('4')?'pending':'resolved',no_charge:false})};
  window.ElaraServicesMock={};Object.defineProperty(window.ElaraServicesMock,'services',{get(){throw Error('Mock services used');}});
  const context={window,document,console,Intl,Set,Map,Date};vm.createContext(context);

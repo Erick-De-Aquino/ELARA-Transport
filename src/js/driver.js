@@ -6185,36 +6185,64 @@ function itineraryRequestKey(service) {
 function getPendingItineraryRequest(service) {
   try { return JSON.parse(window.sessionStorage.getItem(itineraryRequestKey(service)) || 'null'); } catch { return null; }
 }
+function driverProgressOwner() {
+  const user=window.ElaraAuth?.getCurrentUser?.();
+  return JSON.stringify([user?.id,user?.appSessionId,window.ElaraAuth?.getActiveContext?.()]);
+}
+function applyConfirmedDriverItinerary(service, context) {
+  if(context?.contract!=='0105'||context.service_id!==service.centralServiceId||!context.version||!Array.isArray(context.route)||
+    (context.status==='in_progress'&&context.assignment_id!==service.assignmentId))throw Error('No se pudo confirmar el itinerario vigente.');
+  driverItineraryGeneration++;
+  service.itineraryContext=context;
+  if(context.status)service.operationalStatus=context.status;
+  const stages={on_way:'on_way',waiting_pickup:'waiting_passenger',on_board:'passenger_on_board',waiting_stop:'passenger_on_board',at_destination:'finishing'};
+  if(stages[context.phase])service.driverStage=stages[context.phase];
+  service.status=getDriverStatusFromServiceOverview({operational_status:service.operationalStatus,assignment_status:service.assignmentStatus,driver_stage:service.driverStage});
+  service.displayStatus=driverStatusLabels[service.status]||service.displayStatus;
+  service.destination=context.route.find(row=>row.location_type==='destination')?.label||service.destination;
+  service.stops=context.route.filter(row=>row.location_type==='stop').map(row=>row.label||row.address);
+  if(context.agreed_total!=null)service.plannedPrice={...(service.plannedPrice||{}),totalAmount:context.agreed_total,currencyCode:'EUR',notEstablished:false};
+  // Navigation still reloads authoritative lists; only this confirmed card is patched now.
+  driverServicesLoadState.status='idle';driverServicesLoadState.services=[];
+}
 async function advanceRealItinerary(service, action) {
   if(advancingRealDriverServiceIds.has(service.id))return;
   const c=service.itineraryContext;
   if(!c||getNextRealDriverServiceStage(service)!==action)return;
   if(action==='finished')return window.ElaraDriverQuickClose.open(service.centralServiceId);
-  const key=itineraryRequestKey(service),owner=JSON.stringify([window.ElaraAuth?.getCurrentUser?.()?.id,window.ElaraAuth?.getActiveContext?.()]);
+  if(window.navigator?.onLine===false){window.ElaraNotifications.showToast('Sin conexión. No se ha enviado la acción.','warning');return;}
+  const key=itineraryRequestKey(service),owner=driverProgressOwner(),client=window.ElaraSupabase.client,view=driverViewRevision;
+  const current=()=>owner===driverProgressOwner()&&client===window.ElaraSupabase?.client&&getServiceById(service.id)===service;
+  const render=()=>{if(current()&&view===driverViewRevision)renderDriverServices();};
+  const readCurrent=async()=>{const r=await client.rpc('get_driver_itinerary_context',{p_service_id:service.centralServiceId});if(r.error)throw r.error;if(current())applyConfirmedDriverItinerary(service,r.data);};
   let request=getPendingItineraryRequest(service);
   if(!request){
     request={p_request_key:window.crypto.randomUUID(),p_service_id:service.centralServiceId,p_assignment_id:service.assignmentId,p_expected_version:c.version,p_location_id:c.current_point?.id,p_action:action};
-    window.sessionStorage.setItem(key,JSON.stringify(request));
+    try{window.sessionStorage.setItem(key,JSON.stringify(request));}catch{window.ElaraNotifications.showToast('No se puede conservar la solicitud. No se ha enviado.','error');return;}
   }
-  advancingRealDriverServiceIds.add(service.id);renderDriverServices();
+  advancingRealDriverServiceIds.add(service.id);driverItineraryGeneration++;render();
+  const slow=window.setTimeout(()=>{if(current())window.ElaraNotifications.showToast('La confirmación está tardando. No repitas la acción; se conserva la solicitud.','info');},8000);
   try {
-    const r=await window.ElaraSupabase.client.rpc('advance_driver_itinerary',request);
+    const r=await client.rpc('advance_driver_itinerary',request);
+    if(!current())return;
     if(r.error)throw r.error;
     if(r.data?.contract!=='0105'||r.data.persisted!==true||r.data.request_key!==request.p_request_key||r.data.service_id!==service.centralServiceId)throw Error('No se pudo confirmar la persistencia del progreso.');
+    // Receipts may predate route edits. Read only the current authorized itinerary,
+    // including on replay; do not reload every service, price and contact.
+    await readCurrent();if(!current())return;
     window.sessionStorage.removeItem(key);
-    if(owner!==JSON.stringify([window.ElaraAuth?.getCurrentUser?.()?.id,window.ElaraAuth?.getActiveContext?.()]))return;
-    // A replay receipt can predate a subsequent route edit: always read current progress.
-    driverServices=await loadDriverServices({force:true});
     window.ElaraNotifications.showToast('Progreso guardado.','success');
   } catch(error) {
-    if(owner!==JSON.stringify([window.ElaraAuth?.getCurrentUser?.()?.id,window.ElaraAuth?.getActiveContext?.()]))return;
+    if(!current())return;
     if(['28000','42501','40001','23514','22023','23505'].includes(error?.code)) {
       window.sessionStorage.removeItem(key);
-      try {driverServices=await loadDriverServices({force:true});}catch{}
+      if(!['28000','42501'].includes(error.code))try{await readCurrent();}catch{service.itineraryContext=null;}
+      else service.itineraryContext=null;
       window.ElaraNotifications.showToast('El servicio cambió o no permite esta acción. Actualiza el itinerario.','error');
     }else window.ElaraNotifications.showToast('No se pudo confirmar el progreso. Consulta la misma acción antes de continuar.','warning');
-  } finally {advancingRealDriverServiceIds.delete(service.id);renderDriverServices();}
+  } finally {window.clearTimeout(slow);advancingRealDriverServiceIds.delete(service.id);render();}
 }
+
 function getNextRealDriverServiceStage(service) {
   if(service?.isRealDriverService && service.itineraryContext?.contract!=='0105')return '';
   if (service?.itineraryContext?.contract === '0105') {
@@ -8374,6 +8402,7 @@ function endFinishSlide(event) {
   slider.classList.remove("is-dragging");
 
   if (completed) {
+    if(getServiceById(serviceId)?.isRealDriverService){void completeActiveSlide(serviceId);return;}
     slider.classList.add("is-complete");
     updateFinishSlide(slider, maxOffset);
     window.setTimeout(() => {

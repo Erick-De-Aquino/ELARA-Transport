@@ -1,0 +1,148 @@
+{
+  "pass": true,
+  "source_backup_encrypted_sha256": "47a4852f7a53919bb6d334c2f250f76036bccc5dfbeff6341b295befc412925e",
+  "backend": "0109 isolated restored copy",
+  "sql_changed": false,
+  "results": [
+    {
+      "name": "start_stops_0",
+      "sql_ms": 91.453
+    },
+    {
+      "name": "initial_context_stops_0",
+      "sql_ms": 285.06
+    },
+    {
+      "name": "advance_0_on_way",
+      "sql_ms": 749.798
+    },
+    {
+      "name": "current_0_waiting_pickup",
+      "sql_ms": 291.874
+    },
+    {
+      "name": "replay_0_on_way",
+      "sql_ms": 493.415
+    },
+    {
+      "name": "advance_0_waiting_pickup",
+      "sql_ms": 1126.909
+    },
+    {
+      "name": "current_0_on_board",
+      "sql_ms": 518.365
+    },
+    {
+      "name": "replay_0_waiting_pickup",
+      "sql_ms": 588.292
+    },
+    {
+      "name": "advance_0_on_board",
+      "sql_ms": 908.95
+    },
+    {
+      "name": "current_0_at_destination",
+      "sql_ms": 352.526
+    },
+    {
+      "name": "replay_0_on_board",
+      "sql_ms": 598.88
+    },
+    {
+      "name": "start_stops_2",
+      "sql_ms": 126.902
+    },
+    {
+      "name": "initial_context_stops_2",
+      "sql_ms": 293.657
+    },
+    {
+      "name": "advance_2_on_way",
+      "sql_ms": 623.655
+    },
+    {
+      "name": "current_2_waiting_pickup",
+      "sql_ms": 260.256
+    },
+    {
+      "name": "replay_2_on_way",
+      "sql_ms": 457.719
+    },
+    {
+      "name": "advance_2_waiting_pickup",
+      "sql_ms": 724.911
+    },
+    {
+      "name": "current_2_on_board",
+      "sql_ms": 303.042
+    },
+    {
+      "name": "replay_2_waiting_pickup",
+      "sql_ms": 391.275
+    },
+    {
+      "name": "advance_2_on_board",
+      "sql_ms": 636.58
+    },
+    {
+      "name": "current_2_waiting_stop",
+      "sql_ms": 267.156
+    },
+    {
+      "name": "replay_2_on_board",
+      "sql_ms": 336.037
+    },
+    {
+      "name": "advance_2_waiting_stop",
+      "sql_ms": 605.506
+    },
+    {
+      "name": "current_2_on_board",
+      "sql_ms": 256.737
+    },
+    {
+      "name": "replay_2_waiting_stop",
+      "sql_ms": 400.424
+    },
+    {
+      "name": "advance_2_on_board",
+      "sql_ms": 622.432
+    },
+    {
+      "name": "current_2_waiting_stop",
+      "sql_ms": 252.366
+    },
+    {
+      "name": "replay_2_on_board",
+      "sql_ms": 308.632
+    },
+    {
+      "name": "advance_2_waiting_stop",
+      "sql_ms": 554.73
+    },
+    {
+      "name": "current_2_on_board",
+      "sql_ms": 295.956
+    },
+    {
+      "name": "replay_2_waiting_stop",
+      "sql_ms": 321.062
+    },
+    {
+      "name": "advance_2_on_board",
+      "sql_ms": 705.46
+    },
+    {
+      "name": "current_2_at_destination",
+      "sql_ms": 333.927
+    },
+    {
+      "name": "replay_2_on_board",
+      "sql_ms": 704.516
+    }
+  ],
+  "locks": "3s lock_timeout; no lock wait observed in these sequential synthetic cases",
+  "original_records_preserved": true,
+  "economic_rows_unchanged": true,
+  "production_connections": 0
+}

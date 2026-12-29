@@ -1,0 +1,16 @@
+{
+  "pass": true,
+  "out": "temp/operational-performance/validation-lnWgPo",
+  "browser": "temp/operational-performance/browser-5C8apJ",
+  "sql": "temp/operational-performance/sql-JREBYh",
+  "sql_reused": true,
+  "production_connections": 0,
+  "git_mutations": 0,
+  "unit_revalidated_after_test_adaptation": {
+    "pass": true,
+    "cases": 122,
+    "source": "tests/dashboard-collection-followup.test.cjs",
+    "report": "docs/operational-performance-evidence/unit.txt",
+    "browser_and_sql_unchanged_dependencies": true
+  }
+}

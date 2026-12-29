@@ -1,0 +1,30 @@
+{
+  "format": 1,
+  "pass": true,
+  "incident": "Git could not write the alternate index before commit; no ordinary index, HEAD or remote change",
+  "first_attempt": "temp/publications/operational-performance-attempt-1",
+  "first_attempt_sha256": "d1386f98f58e6e0b8ad76ca3e95bf2a352c65f06f03f60facbdb97814470028c",
+  "immediate_cause": "Failure to write the temporary Git index",
+  "operating_system_actor": "Not identified; no attribution to OneDrive, antivirus or another process is claimed",
+  "available_bytes": 40699691008,
+  "isolated_reproductions": [
+    {
+      "location": "workspace",
+      "out": "C:\\Users\\erick\\OneDrive\\Documentos\\Elara\\PagWeb\\ELARA-Transport\\temp\\publications\\elara-index-probe-KybLMj",
+      "pass": true,
+      "updates": 53,
+      "tree": "fd97aa105b71873a90f112c9326c5b76d2691a7a"
+    },
+    {
+      "location": "temporary",
+      "out": "C:\\Users\\erick\\AppData\\Local\\Temp\\elara-index-probe-c0zSIo",
+      "pass": true,
+      "updates": 53,
+      "tree": "fd97aa105b71873a90f112c9326c5b76d2691a7a"
+    }
+  ],
+  "action": "No code change or safety relaxation. Reconcile HEAD, empty ordinary index and all pins; permit one new common-procedure attempt in a new directory after two successful isolated preparations of the identical tree.",
+  "commit": false,
+  "push": false,
+  "production_connections": 0
+}

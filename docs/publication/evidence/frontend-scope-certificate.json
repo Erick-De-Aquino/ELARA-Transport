@@ -1,0 +1,25 @@
+{
+  "format": 1,
+  "id": "common-scope-extension",
+  "pass": true,
+  "fingerprint": "c4086c1c8ce07a4a6034ed56b9a978997f6dc5ef775a7ff22cef7598b53d420c",
+  "results": [
+    {
+      "id": "185 publisher and workflow unit tests",
+      "pass": true
+    },
+    {
+      "id": "10 isolated PostgreSQL scenarios",
+      "pass": true
+    },
+    {
+      "id": "Approved 22 files and 20 dependencies unchanged",
+      "pass": true
+    },
+    {
+      "id": "93 historical migration hashes unchanged",
+      "pass": true
+    }
+  ],
+  "source_result_sha256": "1c5b9144ef1a6e2af2905be1c6cff7ab204ea5215b3271e7e8e3ce48b8c8df17"
+}

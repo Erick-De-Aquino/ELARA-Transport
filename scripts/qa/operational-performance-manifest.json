@@ -1,0 +1,238 @@
+{
+  "format": 1,
+  "result": "APTO LOCAL",
+  "date": "2026-12-29",
+  "baseline_commit": "1c09faaa0ff6405a58f2efdc4117898429985e98",
+  "approved_business_sources": [
+    {
+      "file": "src/js/driver.js",
+      "before_sha256": "36f82df929792e90d950aac62ba80998e2a0f8dbb0de2e74946e90c25ad8c886",
+      "after_sha256": "6a696c34fc583e5a1694e71c1784bc530d3713783d6d4d17f0f1e2010a9584fb"
+    },
+    {
+      "file": "src/js/collection-reviews.js",
+      "before_sha256": "a60b73bcbedb2e02102540ce4359694e01860510133d16546261fa46c7abd065",
+      "after_sha256": "313de108276fedcb25328f6fb74c94a8e67e520231aff0abd472116ddbf1bb0c"
+    },
+    {
+      "file": "src/js/settlements.js",
+      "before_sha256": "2ab443dceb05174e90794b4545155033328561dc14a2bc3b426dfd4e0a0fd82c",
+      "after_sha256": "e2627b8c74ea44852b98d3508e76f70ada26d203bfeb74add9fd54af46b56d25"
+    }
+  ],
+  "files": [
+    {
+      "file": "src/js/driver.js",
+      "sha256": "6a696c34fc583e5a1694e71c1784bc530d3713783d6d4d17f0f1e2010a9584fb"
+    },
+    {
+      "file": "src/js/collection-reviews.js",
+      "sha256": "313de108276fedcb25328f6fb74c94a8e67e520231aff0abd472116ddbf1bb0c"
+    },
+    {
+      "file": "src/js/settlements.js",
+      "sha256": "e2627b8c74ea44852b98d3508e76f70ada26d203bfeb74add9fd54af46b56d25"
+    },
+    {
+      "file": "scripts/qa/review-operational-performance.cjs",
+      "sha256": "4f4471f7198ba73afa41c313e1850623cee9dc949033f27bff28643f311ffe9c"
+    },
+    {
+      "file": "docs/operational-performance-local-report.md",
+      "sha256": "1e499cb046f38adaad23a2eb01fd8b102c81daa578cd3ada87a3c69c4092c0b6"
+    },
+    {
+      "file": "tests/operational-performance/browser.cjs",
+      "sha256": "ebcff90be9f5f98ebbb1b040d5256f6f580a14450f401297b9e052756527cf22"
+    },
+    {
+      "file": "tests/operational-performance/browser.test.cjs",
+      "sha256": "080d85a94f5f3e47619bb0f4994eb01b6165fef67abe01e6bc5a2b8055f8ff59"
+    },
+    {
+      "file": "tests/operational-performance/polling.test.cjs",
+      "sha256": "0969d97a404faeddc5f3b6df12aeb36785895aee5cd7b278ff3bfd0c7c896b23"
+    },
+    {
+      "file": "tests/operational-performance/sql.cjs",
+      "sha256": "899b98aeba0e0b4d055899195e6db960dde147310b6968b734fe14919326b2c2"
+    },
+    {
+      "file": "tests/operational-performance/transport-fixture.js",
+      "sha256": "18bf8a38d1ff3d9b05326b7e879e0c065e67e38caac234373be46c0c4ca49659"
+    },
+    {
+      "file": "tests/operational-performance/validate.cjs",
+      "sha256": "568db4fc71ea51a4affce7a45801bc493589d534ad45672a49eddc1be0edfd2a"
+    },
+    {
+      "file": "docs/operational-performance-evidence/1440-destination.png",
+      "sha256": "1482fe3215b5798629a5956d8d8ebaeaa59283f0a8705acc7a1d390e823153f4"
+    },
+    {
+      "file": "docs/operational-performance-evidence/390-waiting.png",
+      "sha256": "7c11fc32f50c1dcb03a2158e2d68b9244faa8da0c6d0ca0d8a0cb0a41f104228"
+    },
+    {
+      "file": "docs/operational-performance-evidence/browser.json",
+      "sha256": "3f8293b6003fdaeb2e8044ddf73452ac970ba568edefdd9e3c0946c872cfb052"
+    },
+    {
+      "file": "docs/operational-performance-evidence/itinerary-visual.json",
+      "sha256": "e8246592abc731f5a5d0bad2af74c02e946b339f2f6fa928a3914a0a67ccc0c0"
+    },
+    {
+      "file": "docs/operational-performance-evidence/polling.json",
+      "sha256": "b9785ced597f3abca5754ca88679e9b16c4b0e12647901a52f71873c33713d85"
+    },
+    {
+      "file": "docs/operational-performance-evidence/sql-functions-direct.json",
+      "sha256": "2bfb2adba94be4eae1b7476ce45cd1757e92e5efdd180128682fdeabcf950843"
+    },
+    {
+      "file": "docs/operational-performance-evidence/sql-functions-stops.json",
+      "sha256": "800e2e21007582fe4af6ee491b6d75121ca088aa33b5df0a861fd1addfbf4159"
+    },
+    {
+      "file": "docs/operational-performance-evidence/sql.json",
+      "sha256": "9486856ad9dc31ce0de4b080a8f87d5f00fe768a98e7339f07cd62dc586df0b0"
+    },
+    {
+      "file": "docs/operational-performance-evidence/unit.txt",
+      "sha256": "ecf77b49769c714598a5d72b499d4d08a61e98e873023be7c9fcdfd0e36dd124"
+    },
+    {
+      "file": "docs/operational-performance-evidence/validation.json",
+      "sha256": "b3f2e789b92b181ffdeb008c8d7c4cfcbc304ba20ea6613cdac9a07864257db4"
+    },
+    {
+      "file": "tests/dashboard-collection-followup.test.cjs",
+      "sha256": "86bb68394918a5475f02912c232dbad97ebdfd4d1135af8cf44e09a9d943c1ac"
+    }
+  ],
+  "dependencies": [
+    {
+      "file": "src/js/driver-route.js",
+      "sha256": "dcda7c44715a890b20701920d96d1b7568b5b31c12ccc377dd8a9d0f4692f755"
+    },
+    {
+      "file": "src/js/service-pricing.js",
+      "sha256": "687d4b9e2326dde00f664bb7a10b472213934f557033bd7c515f04ea115e2e47"
+    },
+    {
+      "file": "src/js/financial-close.js",
+      "sha256": "1f31287a38aa2510492b217c52bd00f8ea95609529204999d300d597fc10dd45"
+    },
+    {
+      "file": "src/js/auth.js",
+      "sha256": "bce7d6b449b12e103c03a721acc73ca14c85650bc792d6621d189318f2eb9c94"
+    },
+    {
+      "file": "src/js/supabase.js",
+      "sha256": "ba2452b621b9c8611e2665ab8df86426c32514da5c436fdfeba67fc195eefdd8"
+    },
+    {
+      "file": "src/js/operational-data.js",
+      "sha256": "d18384049b68542a3844d5e093e37c6a6d0b09a88c166f0030d0798f31d3a235"
+    },
+    {
+      "file": "src/index.html",
+      "sha256": "4322c3a4175becc25326b6aacb094305668587c8ff2f57be4dc9782f65dfe546"
+    },
+    {
+      "file": "scripts/pages-package.json",
+      "sha256": "ef8ffdea1711afc6b8c8d0232889d7c84a60215ae49156ba68d308d69bc538d5"
+    },
+    {
+      "file": ".github/workflows/pages.yml",
+      "sha256": "26bbf06fd3024bcaf0db13048b6cf915927e546bf6c619a12dab9e71cf011963"
+    },
+    {
+      "file": "tests/itinerary-progress-0105.frontend.test.cjs",
+      "sha256": "2a0f86b868f01caf9bec9185055996debd24d42c7fe28c7984ff1955db046b7a"
+    },
+    {
+      "file": "tests/itinerary-progress-0105.visual.cjs",
+      "sha256": "d709fb8cc3409c99237fdb9457bcbc70432e270a7466cc9f7962777d76c0a3bc"
+    },
+    {
+      "file": "tests/itinerary-progress-0105.browser-fixture.js",
+      "sha256": "2b3a467e03a99d9fe19ff42ba3a3fd26c417bc63b9fe86b0b4806df24cc4f65f"
+    },
+    {
+      "file": "tests/monthly-settlements-read-0096-ui.test.cjs",
+      "sha256": "5f9d2c29666bdc6b80fb3967ca399d5699e604a751ad147351e0453835140314"
+    },
+    {
+      "file": "tests/driver-quick-close.test.cjs",
+      "sha256": "9e24c3cac4cea325241b2eebbae45661a07622a5561910d62b84058b3b4ec17a"
+    },
+    {
+      "file": "tests/settlement-cash-payment-0109-driver-ui.test.cjs",
+      "sha256": "c2c0fa225ed1ae117058f03de66424b67b1bb7440ed4f82192cce4348a2a6241"
+    },
+    {
+      "file": "tests/settlement-cash-payment-0109-ui.test.cjs",
+      "sha256": "caa54f06d39030a609789efee501f6049c2f2478cf0fcfa806691a1ca35ffddc"
+    },
+    {
+      "file": "tests/services-presentation-harness.cjs",
+      "sha256": "ee196cfc3420b47374baeede30a5555814a7669eb765ac39f00d90868ff4ff37"
+    },
+    {
+      "file": "tests/receivables-presentation-harness.cjs",
+      "sha256": "0d214c59f51d842ff9365de9160fe0548d1549dcd603ad04eef3e0ffb5612887"
+    },
+    {
+      "file": "temp/itinerary-progress-0105-native-safe.json",
+      "sha256": "6ef3bd8acb45a2076b691e03a13daa0a9356df37cf92a70c600e72e42ede968a"
+    },
+    {
+      "file": "docs/publication/integrity.json",
+      "sha256": "b0ef0836beeb386464a77079e662015447be8215640bfedff381b3411f6d5dc2"
+    }
+  ],
+  "package": {
+    "pass": true,
+    "output": "dist/operational-performance-3nr2Ia",
+    "files": 62,
+    "artifact_sha256": "7fa348a2c43fdc939abce462496412eb777b43f5f5ac50416f05ad3282af468c",
+    "source_commit": "1c09faaa0ff6405a58f2efdc4117898429985e98",
+    "untracked_required": []
+  },
+  "validation": {
+    "pass": true,
+    "unit_cases": 122,
+    "browser_comparisons": 8,
+    "sql_measurements": 34,
+    "sql_reused": true,
+    "prior_native_cases_reused": 32,
+    "sql_0105_sha256": "295636fca751c4edfdac0e7422d9732f5ee50a23de1b5ed23455e013a53207f5",
+    "direct_and_two_stops": true,
+    "original_records_preserved": true,
+    "economic_rows_unchanged": true,
+    "unit_final_report": "docs/operational-performance-evidence/unit.txt"
+  },
+  "publication_procedure_unchanged": true,
+  "public_composition_unchanged": true,
+  "workflow_filters_unchanged": true,
+  "historical_migrations_unchanged": 93,
+  "unrelated_files_preserved": 382,
+  "production_connections": 0,
+  "production_writes": 0,
+  "real_economic_operations": 0,
+  "git_mutations": 0,
+  "remote_deployments": 0,
+  "limitations": [
+    "Subsecond production latency is not established; unchanged SQL can exceed one second.",
+    "Frontend-only publication scope must be supported by the common run procedure before deployment.",
+    "SQL reproduction needs the original user DPAPI backup and local PostgreSQL image."
+  ],
+  "preexisting_test_adaptation": {
+    "file": "tests/dashboard-collection-followup.test.cjs",
+    "before_sha256": "dadad1db0c87efbc04e6bc8eb3006ccb22a67d6e606022d5d567df1cf00b4b3a",
+    "after_sha256": "86bb68394918a5475f02912c232dbad97ebdfd4d1135af8cf44e09a9d943c1ac",
+    "only_one_case_changed": true,
+    "archive": "temp/operational-performance/review-regression-before.cjs"
+  }
+}

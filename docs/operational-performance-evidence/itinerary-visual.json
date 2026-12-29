@@ -1,0 +1,27 @@
+{
+  "pass": true,
+  "out": "C:\\Users\\erick\\AppData\\Local\\Temp\\elara-itinerary-0105-KdIDMQ",
+  "results": [
+    {
+      "width": 390,
+      "height": 844,
+      "phase_reload": true,
+      "wait_preserved_on_edit": true,
+      "no_repeated_completed_stop": true,
+      "lost_response_replay_once": true,
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "phase_reload": true,
+      "wait_preserved_on_edit": true,
+      "no_repeated_completed_stop": true,
+      "lost_response_replay_once": true,
+      "overflow": false
+    }
+  ],
+  "production_connections": 0,
+  "fixture_only": true,
+  "backend_simulated": true
+}

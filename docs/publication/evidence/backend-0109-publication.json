@@ -1,0 +1,280 @@
+{
+  "conclusion": "PUBLICADO Y VERIFICADO",
+  "at": "2026-12-28T19:14:46.246Z",
+  "backend": "0109",
+  "migration": "20261228155635",
+  "commit": "894843b35c7e0aa51801ecae39c4d70d653369cf",
+  "workflow": {
+    "pass": true,
+    "commit": "894843b35c7e0aa51801ecae39c4d70d653369cf",
+    "id": 52365825865,
+    "status": "completed",
+    "conclusion": "success",
+    "url": "https://github.com/Erick-De-Aquino/ELARA-Transport/actions/runs/52365825865",
+    "checked_at": "2026-12-28T19:12:04.306Z"
+  },
+  "package_sha256": "c864756dc0852bf6dfd17c57090a4726f879b68b073db5599bec742c99bd2646",
+  "public_resources_verified": 62,
+  "approved_manifest_files_unchanged": 73,
+  "commit_files": [
+    "src/css/modals.css",
+    "src/js/cash.js",
+    "src/js/driver.js",
+    "src/js/settlements.js",
+    "supabase/migrations/20261228155635_settlement_cash_payment_0109.sql"
+  ],
+  "commit_sent": true,
+  "committed": true,
+  "commit_at": "2026-12-28T19:10:33.948Z",
+  "all_gates_passed": true,
+  "gates": [
+    {
+      "id": "installer_backend_contracts_acl_rls",
+      "pass": true,
+      "ms": 1840
+    },
+    {
+      "id": "economic_activity_and_consistent_reference",
+      "pass": true,
+      "ms": 1409
+    },
+    {
+      "id": "current_auth_roles_revocation",
+      "pass": true,
+      "ms": 2439
+    },
+    {
+      "id": "scheduler_late_start_disabled_and_policy_count",
+      "pass": true,
+      "ms": 380
+    },
+    {
+      "id": "no_incompatible_transactions",
+      "pass": true,
+      "ms": 388
+    },
+    {
+      "id": "exact_authorized_catalog",
+      "pass": true,
+      "ms": 2292
+    },
+    {
+      "id": "authorization_orphan_denial_and_monthly_read",
+      "pass": true,
+      "ms": 3027
+    },
+    {
+      "id": "all_original_records_and_economy_preserved",
+      "pass": true,
+      "ms": 1522
+    },
+    {
+      "id": "security_and_concurrency_before_commit",
+      "pass": true,
+      "ms": 484
+    },
+    {
+      "id": "post_installed_catalog_data_configuration",
+      "pass": true,
+      "ms": 2766
+    },
+    {
+      "id": "post_auth_and_protected_reads",
+      "pass": true,
+      "ms": 3383
+    }
+  ],
+  "backup": {
+    "pass": true,
+    "restored": true,
+    "date": "2026-12-28 19:05:19.034212+00",
+    "backend": "0108",
+    "file": "temp/0109deploy-2026-12-28T19-05-17-302Z-database.dump.dpapi",
+    "plaintext_sha256": "375aaabf7906fd3a80339510cd421aa9e8f63861fc11acf5be5ef91c18388948",
+    "encrypted_sha256": "47a4852f7a53919bb6d334c2f250f76036bccc5dfbeff6341b295befc412925e",
+    "roles": {
+      "file": "temp/0109deploy-2026-12-28T19-05-17-302Z-roles.sql.dpapi",
+      "plaintext_sha256": "4804075a7d6187870ba95dc25ef2dc6137db32fca95abd716156a210f563eb5b",
+      "encrypted_sha256": "1bc7e51e1e8610cc6bef2eb865dd4c2f611be6c3c7b6b1db527ab600adaec09c"
+    },
+    "source_evidence_file": "temp/0109deploy-2026-12-28T19-05-17-302Z-evidence.json.dpapi",
+    "source_evidence_sha256": "7d1ccbcaa8dac410c30ce634fc2ddf2dc9bd04d9e8e8b30170f981feb33de8aa",
+    "table_count": 168,
+    "exported_snapshot": true,
+    "tls": "verify-full",
+    "preflight_pass": true,
+    "approved_for_installation": true,
+    "pending": [],
+    "production_writes": 0,
+    "restore_verified": true
+  },
+  "economic_integrity": true,
+  "auth_findings": [],
+  "technical": {
+    "workers": "off",
+    "no_cron": true,
+    "enabled": false,
+    "historical": 7,
+    "offsets": 2
+  },
+  "late_start_enabled": false,
+  "real_economic_tests": 0,
+  "activation": false,
+  "prior_attempt_preserved": true,
+  "new_attempts": 1,
+  "new_attempt_rollbacks": 0,
+  "files": [
+    {
+      "file": "src/js/settlements.js",
+      "sha256": "2ab443dceb05174e90794b4545155033328561dc14a2bc3b426dfd4e0a0fd82c"
+    },
+    {
+      "file": "src/js/cash.js",
+      "sha256": "0f43cce7d1a92084f01f1be0464d37111a0e05ddf5e42197fed0579d95cda8aa"
+    },
+    {
+      "file": "src/js/driver.js",
+      "sha256": "36f82df929792e90d950aac62ba80998e2a0f8dbb0de2e74946e90c25ad8c886"
+    },
+    {
+      "file": "src/css/modals.css",
+      "sha256": "415532f323ce3f4ba7a2372377b56eb375e0e7431924f85588e1eaeb3dac6629"
+    },
+    {
+      "file": "supabase/migrations/20261228155635_settlement_cash_payment_0109.sql",
+      "sha256": "b761cff4184c1fa13df34eb0d6dfa07cab381d2fa696b32f98a448648edbc075"
+    },
+    {
+      "file": "docs/settlement-cash-payment-0109-publication-report.md",
+      "sha256": "77831b75a9f40b0fbe28bcf2ac558b46a11d1cccd22425bf260065a11e73cdcb"
+    },
+    {
+      "file": "scripts/qa/publication-concurrency.cjs",
+      "sha256": "a6765a681d9b694ac274442f4c5b1a7bcc7d067f170b97dd22a250460be5ac29"
+    },
+    {
+      "file": "temp/0109deploy-install.cjs",
+      "sha256": "62d775833cf75dbe5024c4f1e2799c1a846ec88a21de38e75c3e491e19773809"
+    },
+    {
+      "file": "temp/0109deploy-preflight.cjs",
+      "sha256": "c4967a9f39788bf1796e058d7f3f8759e16c30bd947382fc670079b89c9673bf"
+    },
+    {
+      "file": "tests/publication-preflight-integration.test.cjs",
+      "sha256": "d50230b41d27c4a0040e91e6df7f214c20721133799541d18fa8c2256222685a"
+    },
+    {
+      "file": "temp/0109resume-history/manifest.json",
+      "sha256": "d42c3d3c143ef1081f86fde38cfe768b8d13cf967f773598baab7f7b86e9d8c5"
+    },
+    {
+      "file": "temp/0109resume-history/settlement-cash-payment-0109-publication-report-before.md",
+      "sha256": "7d863faead697e418d4421f5d16c7a8d7aca15f7492bb8d585d18f3a9d69ad6f"
+    },
+    {
+      "file": "temp/0109resume-reconciliation-safe.json",
+      "sha256": "e740a72480518fa18b334617edb3527cdbc7f0a7c1d25dc6564ca4d6baeb90ac"
+    },
+    {
+      "file": "temp/0109resume-preflight-equivalence-safe.json",
+      "sha256": "e37c267f8fee482d8734df15704624f1397545fe84f55a2ac33a38474ff628d8"
+    },
+    {
+      "file": "temp/0109deploy-backup-safe.json",
+      "sha256": "50d994f89d3521981241585d85088e486868fe88d4467cc0fe8d6b4dc5a3ba1c"
+    },
+    {
+      "file": "temp/0109deploy-current-read-safe.json",
+      "sha256": "4baccc5d934b6aaf8e928377c001f0ff98aa229f6f4930a2c98c4b063d0e558b"
+    },
+    {
+      "file": "temp/0109deploy-auth-config-safe.json",
+      "sha256": "b877c04dfa417944245b76367c9571c8eec50c0aeb1571b888846b917fa59c09"
+    },
+    {
+      "file": "temp/0109deploy-fresh-restore-safe.json",
+      "sha256": "7185c59b981e4f118d9a4fea71e37d37e464f440393ec1dfbc7a2f1511c44585"
+    },
+    {
+      "file": "temp/0109deploy-rehearsal-safe.json",
+      "sha256": "6277c5914449f0a027267ea94f58e18f064d1056d2128ed032610ee962f64315"
+    },
+    {
+      "file": "temp/0109deploy-preflight-safe.json",
+      "sha256": "f0f5d89c7253bb1dffce331eb40ea35f1cf3ae037fdde6c691d275ec802f2371"
+    },
+    {
+      "file": "temp/0109deploy-reference-certificate-safe.json",
+      "sha256": "0fe56db750c1e5a28ce8c2d5cb0f42ca6f37dc9dcb9db713253ae71ddf76ebc9"
+    },
+    {
+      "file": "temp/0109resume-install-result-safe.json",
+      "sha256": "3a77b2358f875bf316704133b8f170ba72b15f6fcb5c7d009816151849bb9483"
+    },
+    {
+      "file": "temp/0109resume-precommit-safe.json",
+      "sha256": "3d9cf40489f186aed31b1120c7a4b3f857dae01158213568eb0f7b26d374206c"
+    },
+    {
+      "file": "temp/0109resume-attempt-safe.json",
+      "sha256": "caf5faa194c77ca150d35fce3f8d9dd7aacdbe397b6862602a6f158b8c9b1bcf"
+    },
+    {
+      "file": "temp/0109release-attempt-safe.json",
+      "sha256": "7af32be2ac13d1a588321c562ba0129c97ef1568b5f2c8e9a36c18ea5886ec6e"
+    },
+    {
+      "file": "temp/0109release-install-result-safe.json",
+      "sha256": "d08a3d007c6a7618ea3867be9180fd3e00d088b7d5bdfde56cdd606632a12191"
+    },
+    {
+      "file": "temp/0109release-git-safe.json",
+      "sha256": "1f67280354c392b9afd769186713e95a515b7cb39b2e27162052d74b3785b0ba"
+    },
+    {
+      "file": "temp/0109resume-public-safe.json",
+      "sha256": "5e34af2082fa61027f5a3a5c808c3abde3d1585e744591541b94309af17d0883"
+    },
+    {
+      "file": "temp/0109resume-workflow-safe.json",
+      "sha256": "7312516ce77558eded055d64db0f8a4a0d83d35a156b98662d7ee8f24c559677"
+    },
+    {
+      "file": "temp/0109resume-final-read-safe.json",
+      "sha256": "7a3297e3560476f5029c2e0bc9f702eb0d303ecb128612ca723073951205f491"
+    },
+    {
+      "file": "temp/0109resume-final-read.cjs",
+      "sha256": "e655ad0f049e03222cac7e2d4e5f6bc78480f7dd2c6b60805787a3bf775980b0"
+    },
+    {
+      "file": "temp/0109resume-public-verify.cjs",
+      "sha256": "2632f7d41af8a8d8b70c55c184f1586d47fe4ee7190554afa4de933806e802aa"
+    },
+    {
+      "file": "temp/0109resume-advisors-before-safe.json",
+      "sha256": "c6f98377892533cfc9e2b8877e4698f22109d734198eee12ae8df6ebd8dec2f0"
+    },
+    {
+      "file": "temp/0109resume-advisors-after-safe.json",
+      "sha256": "296b7967da57897e90129a4bfe3d87a8bec75de573cef60c01da86f0ed10e193"
+    },
+    {
+      "file": "temp/0109resume-advisors-comparison-safe.json",
+      "sha256": "da82d7ef5f6db38b22dd2931d498a1572d05eb454a5539ed835189fcb313f6ba"
+    },
+    {
+      "file": "temp/0109deploy-2026-12-28T19-05-17-302Z-database.dump.dpapi",
+      "sha256": "47a4852f7a53919bb6d334c2f250f76036bccc5dfbeff6341b295befc412925e"
+    },
+    {
+      "file": "temp/0109deploy-2026-12-28T19-05-17-302Z-roles.sql.dpapi",
+      "sha256": "1bc7e51e1e8610cc6bef2eb865dd4c2f611be6c3c7b6b1db527ab600adaec09c"
+    },
+    {
+      "file": "temp/0109deploy-2026-12-28T19-05-17-302Z-evidence.json.dpapi",
+      "sha256": "0d7560034178f55335442b530dc55f10077b8c37a658819b84bbf3eb28b89713"
+    }
+  ]
+}

@@ -1,0 +1,269 @@
+{
+  "pass": true,
+  "checks": [
+    {
+      "code": null,
+      "probe": "direct_current_sequence",
+      "allowed": true,
+      "pass": true
+    },
+    {
+      "code": null,
+      "probe": "one_stop_wait_continue_destination",
+      "allowed": true,
+      "pass": true
+    },
+    {
+      "code": null,
+      "probe": "three_stops_sequential",
+      "allowed": true,
+      "pass": true
+    },
+    {
+      "code": "23514",
+      "probe": "legacy_finishing_cannot_skip_stops",
+      "allowed": false,
+      "pass": true
+    },
+    {
+      "code": null,
+      "probe": "scheduled_stops_work",
+      "allowed": true,
+      "pass": true
+    },
+    {
+      "code": null,
+      "probe": "reorder_pending_stops",
+      "allowed": true,
+      "pass": true
+    },
+    {
+      "code": null,
+      "probe": "remove_pending",
+      "allowed": true,
+      "pass": true
+    },
+    {
+      "code": null,
+      "probe": "modify_pending_identity",
+      "allowed": true,
+      "pass": true
+    },
+    {
+      "code": null,
+      "probe": "waiting_preserved_while_add_pending",
+      "allowed": true,
+      "pass": true
+    },
+    {
+      "code": "23514",
+      "probe": "waiting_current_cannot_edit",
+      "allowed": false,
+      "pass": true
+    },
+    {
+      "code": "23514",
+      "probe": "waiting_current_cannot_remove",
+      "allowed": false,
+      "pass": true
+    },
+    {
+      "code": "23514",
+      "probe": "completed_cannot_remove",
+      "allowed": false,
+      "pass": true
+    },
+    {
+      "code": null,
+      "probe": "completed_not_repeated_after_add",
+      "allowed": true,
+      "pass": true
+    },
+    {
+      "code": "40001",
+      "probe": "stale_progress",
+      "allowed": false,
+      "pass": true
+    },
+    {
+      "code": "40001",
+      "probe": "stale_route",
+      "allowed": false,
+      "pass": true
+    },
+    {
+      "code": "23514",
+      "probe": "wrong_point",
+      "allowed": false,
+      "pass": true
+    },
+    {
+      "code": "23514",
+      "probe": "wrong_transition",
+      "allowed": false,
+      "pass": true
+    },
+    {
+      "code": null,
+      "probe": "lost_response_replay_once",
+      "allowed": true,
+      "pass": true
+    },
+    {
+      "code": "42501",
+      "probe": "admin_denied",
+      "allowed": false,
+      "pass": true
+    },
+    {
+      "code": "42501",
+      "probe": "other_conductor_denied",
+      "allowed": false,
+      "pass": true
+    },
+    {
+      "code": "28000",
+      "probe": "revoked_auth_denied",
+      "allowed": false,
+      "pass": true
+    },
+    {
+      "code": "42501",
+      "probe": "private_state_denied",
+      "allowed": false,
+      "pass": true
+    },
+    {
+      "code": null,
+      "probe": "post_arrival_new_stop_requires_another_destination_arrival",
+      "allowed": true,
+      "pass": true
+    },
+    {
+      "code": null,
+      "probe": "ordinary_close_exactly_once",
+      "allowed": true,
+      "pass": true
+    },
+    {
+      "code": "23514",
+      "probe": "cannot_repeat_completed_point",
+      "allowed": false,
+      "pass": true
+    },
+    {
+      "code": null,
+      "probe": "reload_new_session_during_stop_wait",
+      "allowed": true,
+      "pass": true
+    },
+    {
+      "code": "23514",
+      "probe": "legacy_uncertain_stop_history_denied",
+      "allowed": false,
+      "pass": true
+    },
+    {
+      "code": null,
+      "probe": "legacy_direct_remains_usable",
+      "allowed": true,
+      "pass": true
+    },
+    {
+      "code": "23503",
+      "probe": "qa_is_not_visible",
+      "allowed": false,
+      "pass": true
+    },
+    {
+      "code": "23514",
+      "probe": "point_progress_history_immutable",
+      "allowed": false,
+      "pass": true
+    },
+    {
+      "code": "23514",
+      "probe": "ordinary_close_cannot_skip_pending_stops",
+      "allowed": false,
+      "pass": true
+    },
+    {
+      "code": "28000",
+      "probe": "expired_app_session_denied",
+      "allowed": false,
+      "pass": true
+    },
+    {
+      "code": null,
+      "probe": "original_service_with_two_stops",
+      "allowed": true,
+      "pass": true
+    }
+  ],
+  "failures": [],
+  "concurrency": [
+    {
+      "order": "edit_then_arrive",
+      "observed_lock": true,
+      "second_rejected": "40001",
+      "cash": 0,
+      "payments": 0
+    },
+    {
+      "order": "arrive_then_edit",
+      "observed_lock": true,
+      "second_rejected": "40001",
+      "cash": 0,
+      "payments": 0
+    },
+    {
+      "order": "arrive_then_finish",
+      "observed_lock": true,
+      "second_rejected": "23514",
+      "cash": 0,
+      "payments": 0
+    }
+  ],
+  "acl": [
+    {
+      "proname": "update_driver_itinerary",
+      "anon": false,
+      "service": false,
+      "auth": true,
+      "owner": "postgres",
+      "proconfig": [
+        "search_path=pg_catalog"
+      ]
+    },
+    {
+      "proname": "get_driver_itinerary_context",
+      "anon": false,
+      "service": false,
+      "auth": true,
+      "owner": "postgres",
+      "proconfig": [
+        "search_path=pg_catalog"
+      ]
+    },
+    {
+      "proname": "advance_driver_itinerary",
+      "anon": false,
+      "service": false,
+      "auth": true,
+      "owner": "postgres",
+      "proconfig": [
+        "search_path=pg_catalog"
+      ]
+    }
+  ],
+  "original_tables": 164,
+  "rollback_exact": true,
+  "historical": {
+    "historical": 7,
+    "offsets": 2
+  },
+  "compatible_0104_installed": true,
+  "reused_passed_cases": 32,
+  "production_connections": 0,
+  "sql_sha256": "295636fca751c4edfdac0e7422d9732f5ee50a23de1b5ed23455e013a53207f5"
+}

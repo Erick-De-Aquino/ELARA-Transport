@@ -2363,11 +2363,22 @@ window.ElaraMonthlySettlements=(()=>{
     await refresh();refreshNotifications();
   }
   function dot(route,on,text){const link=document.querySelector(`[data-route="${route}"]`);if(!link)return;let d=link.querySelector('[data-monthly-dot]');if(!on){d?.remove();return;}if(!d){d=document.createElement('span');d.className='monthly-notification-dot';d.setAttribute('data-monthly-dot','');d.setAttribute('role','img');link.append(d);}d.setAttribute('aria-label',text);}
-  async function refreshNotifications(){const n=++notificationSequence,owner=scope();if(typeof clearTimeout==='function')clearTimeout(timer);dot('liquidaciones',false);dot('cuentas-por-cobrar',false);if(!administrative()||!window.ElaraAuth?.getCurrentUser?.())return;
-    try{const tasks=[context()==='superadmin'?rpc('get_settlement_attention_0096'):Promise.resolve(null),window.ElaraSupabase.client.from('v_admin_receivable_overview').select('receivable_id').in('status',['open','overdue','partial']).gt('pending_amount',0).limit(1)];const [a,b]=await Promise.allSettled(tasks);if(n!==notificationSequence||owner!==scope())return;if(a.status==='fulfilled'&&a.value?.contract==='0096')dot('liquidaciones',a.value.requires_attention===true,'Liquidaciones en revisión');if(b.status==='fulfilled'&&!b.value.error)dot('cuentas-por-cobrar',b.value.data?.length>0,'Cuentas por cobrar pendientes');}
-    catch{/* A failed attention read leaves the indicator cleared. */}
-    finally{if(n===notificationSequence&&owner===scope()&&typeof setTimeout==='function')timer=setTimeout(refreshNotifications,45000);}}
-  window.addEventListener('elara:auth-session-updated',()=>{sequence++;close();selected.clear();if(root){root.querySelector('[data-monthly-results]')?.replaceChildren();summary?.replaceChildren();}refreshNotifications();});
-  window.addEventListener('elara:service-admin-confirmed',()=>refreshNotifications());window.addEventListener('elara:cash-updated',()=>refreshNotifications());
+  let notificationTask=null,notificationDirty=false,notificationOwner=null,notificationStarted=-Infinity;
+  function refreshNotifications(reason='access'){
+    if(typeof clearTimeout==='function')clearTimeout(timer);
+    const owner=scope(),client=window.ElaraSupabase?.client;
+    if(!administrative()||!window.ElaraAuth?.getCurrentUser?.()||document.visibilityState==='hidden'){notificationSequence++;dot('liquidaciones',false);dot('cuentas-por-cobrar',false);return Promise.resolve();}
+    if(reason==='resume'&&Date.now()-notificationStarted<1000)return notificationTask||Promise.resolve();
+    if(notificationTask){if(['mutation','resume'].includes(reason)||notificationOwner!==owner)notificationDirty=true;if(reason==='mutation')notificationSequence++;return notificationTask;}
+    notificationDirty=false;const n=++notificationSequence;notificationOwner=owner;notificationStarted=Date.now();dot('liquidaciones',false);dot('cuentas-por-cobrar',false);
+    notificationTask=(async()=>{
+      try{const tasks=[context()==='superadmin'?rpc('get_settlement_attention_0096'):Promise.resolve(null),client.from('v_admin_receivable_overview').select('receivable_id').in('status',['open','overdue','partial']).gt('pending_amount',0).limit(1)];const [a,b]=await Promise.allSettled(tasks);if(n!==notificationSequence||owner!==scope()||client!==window.ElaraSupabase?.client||document.visibilityState==='hidden')return;if(a.status==='fulfilled'&&a.value?.contract==='0096')dot('liquidaciones',a.value.requires_attention===true,'Liquidaciones en revisión');if(b.status==='fulfilled'&&!b.value.error)dot('cuentas-por-cobrar',b.value.data?.length>0,'Cuentas por cobrar pendientes');}
+      catch{/* A failed attention read leaves the indicator cleared. */}
+    })().finally(()=>{notificationTask=null;if(!administrative()||!window.ElaraAuth?.getCurrentUser?.()||document.visibilityState==='hidden')return;if(notificationDirty){notificationDirty=false;void refreshNotifications();}else if(typeof setTimeout==='function')timer=setTimeout(()=>refreshNotifications('periodic'),30000);});return notificationTask;
+  }
+  window.addEventListener('focus',()=>refreshNotifications('resume'));
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){notificationSequence++;notificationStarted=-Infinity;if(typeof clearTimeout==='function')clearTimeout(timer);}else refreshNotifications('resume');});
+  window.addEventListener('elara:auth-session-updated',()=>{sequence++;close();selected.clear();if(root){root.querySelector('[data-monthly-results]')?.replaceChildren();summary?.replaceChildren();}refreshNotifications('mutation');});
+  window.addEventListener('elara:service-admin-confirmed',()=>refreshNotifications('mutation'));window.addEventListener('elara:cash-updated',()=>refreshNotifications('mutation'));window.addEventListener('elara:receivables-updated',()=>refreshNotifications('mutation'));
   return Object.freeze({showAdmin:()=>show(false),showDriver:()=>show(true),refresh,detail,act,payment,generate,close,selectAll,refreshNotifications});
 })();

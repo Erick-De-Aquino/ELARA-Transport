@@ -1,0 +1,93 @@
+{
+  "format": 1,
+  "pass": true,
+  "at": "2026-12-29T10:37:30.948Z",
+  "results": [
+    {
+      "name": "185 publisher and workflow unit tests",
+      "pass": true
+    },
+    {
+      "name": "10 isolated PostgreSQL scenarios",
+      "pass": true
+    },
+    {
+      "name": "Approved 22 files and 20 dependencies unchanged",
+      "pass": true
+    },
+    {
+      "name": "93 historical migration hashes unchanged",
+      "pass": true
+    }
+  ],
+  "files": [
+    {
+      "file": "AGENTS.md",
+      "sha256": "5c2a3e1ebacaa1f4d3bfefa532f47cbbd50cc28e35c21bd96a60d5df9f46494b"
+    },
+    {
+      "file": "docs/publication/PROCEDURE.md",
+      "sha256": "8e1746a01b50bbfea2c45e7ac4c8f2624c127dbc3c2863dd214f10aaf38cc8b1"
+    },
+    {
+      "file": "scripts/publication.cjs",
+      "sha256": "1fc585b3953eba4f49183e1861355b10b9f5d67d25904cb1b71ebf42d2a6919a"
+    },
+    {
+      "file": "scripts/publication/manifest.cjs",
+      "sha256": "e3fd9057d19530e3ae064ef9dbb6197661d8c900b9b35de3be1d072db538ef12"
+    },
+    {
+      "file": "scripts/publication/engine.cjs",
+      "sha256": "a426eac0a3238ab7c0d1abcce52bf451f2be2ccbeb11c965c96bbf5e0c1a5beb"
+    },
+    {
+      "file": "scripts/publication/publish.cjs",
+      "sha256": "bccb809dd38914baf25e880f02ce119e6d220d88b751180f403e131f2d37693b"
+    },
+    {
+      "file": "scripts/publication/scope.cjs",
+      "sha256": "2b8994e4795b25e88edecc9f42fd3fcc6e37be613588ded3a8e94cc6d59f6caf"
+    },
+    {
+      "file": "tests/publication/local.cjs",
+      "sha256": "d2206625ecf3945387a0d99bdce951fc55430b552fa34e68429e8248d88462bf"
+    },
+    {
+      "file": "tests/publication/validate.cjs",
+      "sha256": "0393ad0481e93f2c0519cc0faed70e599ffc20d9d5a0c03be03a4f32abf5dd71"
+    },
+    {
+      "file": "tests/publication/scope.test.cjs",
+      "sha256": "aed6004a798e5e5d5152e953f809728bc163035f6585b868b812c2d707bb94b3"
+    }
+  ],
+  "toolchain_sha256": "7d848a0d226122f57d31914909d37c0df410c9395e80b080ca4c58c12e0251dc",
+  "unit": {
+    "file": "docs/publication/evidence/frontend-scope-unit.txt",
+    "sha256": "2f280e57a728243794f00deef8c3115b9c9caecabe6017885006a492a3ca702d"
+  },
+  "native": {
+    "file": "docs/publication/evidence/frontend-scope-native.json",
+    "sha256": "c41816aad241f806de5e5e57073d60820ed2d6dac9bb0f0e395d3415ca90aa70"
+  },
+  "approved_performance": {
+    "file": "scripts/qa/operational-performance-manifest.json",
+    "sha256": "bcff5315cd82d7fc344db66ca6cb16e7085a5854492983eff7a6f12efa58ca9c"
+  },
+  "functional_tests_reused": {
+    "pass": true,
+    "unit_cases": 122,
+    "browser_comparisons": 8,
+    "sql_measurements": 34,
+    "sql_reused": true,
+    "prior_native_cases_reused": 32,
+    "sql_0105_sha256": "295636fca751c4edfdac0e7422d9732f5ee50a23de1b5ed23455e013a53207f5",
+    "direct_and_two_stops": true,
+    "original_records_preserved": true,
+    "economic_rows_unchanged": true,
+    "unit_final_report": "docs/operational-performance-evidence/unit.txt"
+  },
+  "production_connections": 0,
+  "production_writes": 0
+}

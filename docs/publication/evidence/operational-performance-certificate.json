@@ -1,0 +1,25 @@
+{
+  "format": 1,
+  "id": "approved-operational-performance",
+  "pass": true,
+  "fingerprint": "c02a79f46e67735221abce17e6bc9fac17934630808a9d99b8f234f8aee3ada5",
+  "results": [
+    {
+      "id": "122 approved unit cases reused",
+      "pass": true
+    },
+    {
+      "id": "8 approved Chromium comparisons reused",
+      "pass": true
+    },
+    {
+      "id": "34 isolated SQL measurements reused",
+      "pass": true
+    },
+    {
+      "id": "22 files and 20 dependency hashes unchanged",
+      "pass": true
+    }
+  ],
+  "source_result_sha256": "16f192a64abd7fc08b4c290a5e3a8b81a49a1086d9651b78421ffe11efd23e15"
+}

@@ -127,14 +127,21 @@ window.ElaraCollectionReviews=(()=>{
   if(previous){window.clearTimeout(previous.reviewTimer);previous.reviewHelpButton?.remove();previous.remove();}if(!admin())return;
   const box=document.createElement('section');box.dataset.collectionReviews='';box.className='new-customer-form__section';host.append(box);
   box.reviewOwner=scope();box.reviewClient=window.ElaraSupabase?.client;box.reviewCurrent=isCurrent;
-  const owner=scope(),client=box.reviewClient,valid=()=>box.isConnected&&owner===scope()&&client===window.ElaraSupabase?.client&&admin()&&box.reviewCurrent();
+  const owner=scope(),client=box.reviewClient,valid=()=>box.isConnected&&owner===scope()&&client===window.ElaraSupabase?.client&&admin()&&box.reviewCurrent()&&host.closest?.('[data-view]')?.hidden!==true;
   box.innerHTML='<div data-review-content><h3>Declaraciones pendientes de revisión</h3><p role="status">Consultando declaraciones de cobro…</p></div><p data-review-warning role="status" hidden></p>'+(options.receivables?'<div data-debt-content><h3>Deudas confirmadas pendientes de cobro</h3><p role="status">Consultando deudas confirmadas…</p></div><p data-debt-warning role="status" hidden></p>':'');
   const reviewBox=box.querySelector('[data-review-content]'),debtBox=box.querySelector('[data-debt-content]');let ticket=0,reviewGood=false,debtGood=false;
   const warning=(selector,failed,good)=>{const n=box.querySelector(selector);n.hidden=!failed;n.textContent=failed?(good?'No se ha podido actualizar. Se conserva el último resultado; podría estar desactualizado.':'La consulta no está disponible. Actualiza para volver a consultar.'):'';};
-  const schedule=()=>{window.clearTimeout(box.reviewTimer);if(!valid())return;box.reviewTimer=window.setTimeout(()=>{if(!valid())return;if(document.visibilityState==='hidden'){schedule();return;}void box.refreshReview();},10000);box.reviewTimer?.unref?.();};
-  box.refreshReview=async()=>{
+  const schedule=()=>{window.clearTimeout(box.reviewTimer);if(!valid()||document.visibilityState==='hidden')return;box.reviewTimer=window.setTimeout(()=>void box.refreshReview('periodic'),30000);box.reviewTimer?.unref?.();};
+  box.disposeReview=()=>{ticket++;window.clearTimeout(box.reviewTimer);box.reviewDirty=false;box.reviewHelpButton?.remove();box.remove();};
+  box.refreshReview=(reason='access')=>{
+   if(!valid()){if(owner!==scope()||client!==window.ElaraSupabase?.client)box.disposeReview();return Promise.resolve();}
+   if(document.visibilityState==='hidden')return Promise.resolve();
+   if(box.reviewPromise){if(['mutation','resume'].includes(reason))box.reviewDirty=true;if(reason==='mutation')ticket++;return box.reviewPromise;}
+   box.reviewDirty=false;box.reviewPromise=runRefresh().finally(()=>{box.reviewPromise=null;if(box.reviewDirty&&valid()&&document.visibilityState!=='hidden'){box.reviewDirty=false;void box.refreshReview();}else schedule();});return box.reviewPromise;
+  };
+  const runRefresh=async()=>{
    if(!valid()){if(owner!==scope()||client!==window.ElaraSupabase?.client){window.clearTimeout(box.reviewTimer);box.reviewHelpButton?.remove();box.remove();}return;}
-   const request=++ticket;window.clearTimeout(box.reviewTimer);const current=()=>valid()&&request===ticket;
+   const request=++ticket;window.clearTimeout(box.reviewTimer);const current=()=>valid()&&document.visibilityState!=='hidden'&&request===ticket;
    const loadReviews=async()=>{
     const rows=[],ids=new Set(),states=new Map();let offset=0,capable=true;
     for(;;){const r=await client.rpc('get_collection_review_cases',{p_offset:offset,p_limit:100});if(!current())return null;
@@ -172,12 +179,17 @@ window.ElaraCollectionReviews=(()=>{
    if(debtBox){if(debts){patch(debtBox,'<h3>Deudas confirmadas pendientes de cobro</h3>'+(debts.length?debts.map(r=>`<article class="incident-item" data-debt-key="${esc(r.receivable_id)}"><div class="incident-item__content"><strong>${esc(r.human_code)} · ${esc(r.service_human_code)}</strong><span>${esc(r.customer_display_name||r.customer_human_code||'Cliente no disponible')}</span><span>Deuda confirmada pendiente de cobro · ${esc(money(r.pending_amount,r.currency_code))}</span><button type="button" class="button button--compact button--muted" data-debt-open="${esc(r.receivable_id)}">Ver cuenta por cobrar</button></div></article>`).join(''):'<p role="status">Sin deudas confirmadas pendientes de cobro.</p>'));debtGood=true;
      for(const b of debtBox.querySelectorAll('[data-debt-open]'))b.onclick=()=>{if(valid())window.ElaraReceivables?.navigateToReceivable?.(b.dataset.debtOpen);};
     }if(debtResult.status==='rejected'&&!debtGood)patch(debtBox,'<h3>Deudas confirmadas pendientes de cobro</h3>');warning('[data-debt-warning]',debtResult.status==='rejected',debtGood);
-   }schedule();
+   }
   };const actions=host.querySelector('.incident-panel-actions');if(actions){const helpButton=document.createElement('button');helpButton.type='button';helpButton.className='button button--compact button--muted';helpButton.setAttribute('aria-label','Información sobre alertas administrativas');helpButton.dataset.collectionHelp='';helpButton.textContent='ⓘ';helpButton.onclick=()=>{if(valid())showHelp(helpButton);};actions.insertBefore(helpButton,actions.querySelector('#incidents-history-action'));box.reviewHelpButton=helpButton;}return box.refreshReview();
  }
- window.addEventListener('focus',()=>document.querySelectorAll('[data-collection-reviews]').forEach(x=>x.refreshReview?.()));
- window.addEventListener('elara:service-admin-confirmed',()=>document.querySelectorAll('[data-collection-reviews]').forEach(x=>x.refreshReview?.()));
- window.addEventListener('elara:auth-session-updated',()=>{if(editor){editor.busy=false;editor.close();}document.querySelectorAll('[data-collection-reviews]').forEach(x=>{window.clearTimeout(x.reviewTimer);x.reviewHelpButton?.remove();x.remove();});});
+ const boxes=()=>document.querySelectorAll('[data-collection-reviews]');
+ let resumedAt=-Infinity;
+ const resume=()=>{if(document.visibilityState==='hidden'||Date.now()-resumedAt<1000)return;resumedAt=Date.now();boxes().forEach(x=>x.refreshReview?.('resume'));};
+ window.addEventListener('focus',resume);
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){resumedAt=-Infinity;boxes().forEach(x=>window.clearTimeout(x.reviewTimer));}else resume();});
+ window.addEventListener('hashchange',()=>window.setTimeout(()=>boxes().forEach(x=>{if(!x.reviewCurrent?.()||x.closest?.('[data-view]')?.hidden)x.disposeReview?.();}),0));
+ for(const event of ['elara:service-admin-confirmed','elara:cash-updated','elara:receivables-updated'])window.addEventListener(event,()=>boxes().forEach(x=>x.refreshReview?.('mutation')));
+ window.addEventListener('elara:auth-session-updated',()=>{if(editor){editor.busy=false;editor.close();}boxes().forEach(x=>x.disposeReview?.());});
  window.addEventListener('elara:auth-session-updated',closeHelp);
  return Object.freeze({mount,open});
 })();

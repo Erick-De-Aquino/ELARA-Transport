@@ -1,0 +1,14 @@
+{
+  "pass": true,
+  "results": [
+    {
+      "before": true,
+      "review_reads_per_minute": 24
+    },
+    {
+      "before": false,
+      "review_reads_per_minute": 8
+    }
+  ],
+  "synthetic_clock": true
+}

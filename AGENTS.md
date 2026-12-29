@@ -1,5 +1,14 @@
 # Procedimiento obligatorio de publicación de ELARA Transport
 
+Declarar `scope: frontend`, `backend` o `mixed` en nuevas publicaciones.
+Frontend exige prueba pinada de compatibilidad con el backend publicado,
+conservación de sus fuentes y sincronización del paquete con el workflow;
+no admite migraciones, credenciales ni conexiones a la base de datos. No
+fabricar una migración vacía para publicar frontend. Las comprobaciones
+temporales SQL, respaldo y restauración descritas abajo corresponden a los
+alcances backend y mixto. La prueba histórica de compatibilidad frontend no
+debe presentarse como una consulta nueva de la versión productiva.
+
 Para preparar, auditar, ensayar o ejecutar publicaciones, leer primero
 [docs/publication/PROCEDURE.md](docs/publication/PROCEDURE.md) y utilizar
 `node scripts/publication.cjs` con un manifiesto `elara.publication.v1`.

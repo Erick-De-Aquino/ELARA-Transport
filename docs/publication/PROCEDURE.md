@@ -8,6 +8,37 @@ vía alternativa.
 
 ## Comando de publicación futura
 
+Las nuevas declaraciones incluyen `scope: frontend`, `backend` o `mixed`.
+Los manifiestos anteriores sin scope conservan el circuito mixto completo.
+`frontend` publica únicamente el paquete estático y los auxiliares internos
+autorizados: no instancia Runtime SQL, no acepta credenciales ni campos de
+migración, Auth, respaldo o probes SQL. Usa una prueba de compatibilidad
+pinada (`compatibility`) con proyecto, versión, evidencia de publicación
+confirmada, fuentes backend y pruebas aisladas válidas. Comprueba también que
+el backend del árbol Git base sigue siendo el publicado. Esta acreditación
+no equivale a consultar de nuevo la base de datos productiva.
+
+```powershell
+node scripts/publication.cjs run --manifest docs/releases/FRONTEND.json --authorization temp/FRONTEND-authorization.json --output temp/publications/FRONTEND-attempt-1
+```
+
+Las acciones exactas de autorización frontend son `[commit,push,deploy]`.
+Backend conserva respaldo cifrado, restauración, seguridad, concurrencia,
+transacción, COMMIT y lectura posterior, con acciones
+`[backup,migrate,commit,push]`; no declara package/deployment ni publica Pages.
+Mixto conserva `[backup,migrate,commit,push,deploy]` y la secuencia completa.
+Una publicación frontend comprueba en tiempo de ejecución la igualdad exacta
+entre las entradas del paquete y los filtros del workflow. Los cambios de
+dependencias de construcción o configuración del workflow requieren ampliar
+explícitamente su política y regresiones; no se aceptan como simples cambios
+internos. Los simuladores, pruebas y documentación siguen fuera del paquete.
+
+El resultado frontend registra `committed:false` para la transacción SQL
+inexistente y `git.commit` para el commit Git. Un workflow todavía pendiente
+deja PUBLICACIÓN PARCIAL; continuar únicamente con `verify`, que es de lectura,
+sin repetir commit, push ni ninguna operación SQL. Las comprobaciones SQL y
+requisitos de respaldo de las secciones siguientes sólo aplican a backend/mixto.
+
 ```powershell
 node scripts/publication.cjs run --manifest docs/releases/RELEASE.json --authorization temp/RELEASE-authorization.json --credentials temp/RELEASE-connection.dpapi --output temp/publications/RELEASE-attempt-1
 ```
@@ -15,7 +46,8 @@ node scripts/publication.cjs run --manifest docs/releases/RELEASE.json --authori
 Sólo después de autorización explícita del usuario. La autorización registra
 `format:1`, `release_id`, `manifest_sha256`, `project`, `scope:production-publication`,
 `authorized:true`, hora y referencia de la orden, y las acciones exactas
-`[backup,migrate,commit,push,deploy]`. Caduca a la hora. No la genera el programa
+`[backup,migrate,commit,push,deploy]` para alcance mixto (las variantes se indican
+arriba). Caduca a la hora. No la genera el programa
 ni sustituye la orden del usuario. El directorio de intento debe ser nuevo.
 Las credenciales se suministran como JSON protegido con DPAPI CurrentUser;
 no se imprimen ni se incluyen en manifiestos, argumentos, Git o paquetes.

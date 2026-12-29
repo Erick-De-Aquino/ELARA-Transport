@@ -1,0 +1,77 @@
+[
+  {
+    "function": "current_auth_session_id",
+    "calls": 22888,
+    "total_ms": 2309.415066
+  },
+  {
+    "function": "rls_current_app_user_id",
+    "calls": 9466,
+    "total_ms": 9162.265911
+  },
+  {
+    "function": "rls_current_active_context",
+    "calls": 2603,
+    "total_ms": 9233.351198
+  },
+  {
+    "function": "rls_has_active_context",
+    "calls": 375,
+    "total_ms": 9971.119859
+  },
+  {
+    "function": "rls_current_driver_id",
+    "calls": 184,
+    "total_ms": 7516.535593
+  },
+  {
+    "function": "rls_is_admin",
+    "calls": 96,
+    "total_ms": 3003.305225
+  },
+  {
+    "function": "rls_is_superadmin",
+    "calls": 96,
+    "total_ms": 1545.449386
+  },
+  {
+    "function": "rls_is_administrativo",
+    "calls": 95,
+    "total_ms": 1455.062124
+  },
+  {
+    "function": "get_driver_itinerary_context",
+    "calls": 29,
+    "total_ms": 8295.737305
+  },
+  {
+    "function": "advance_driver_itinerary",
+    "calls": 14,
+    "total_ms": 7390.626109
+  },
+  {
+    "function": "initialize_itinerary_0105",
+    "calls": 8,
+    "total_ms": 5.078797
+  },
+  {
+    "function": "itinerary_start_0105",
+    "calls": 4,
+    "total_ms": 1.681282
+  },
+  {
+    "function": "itinerary_finish_guard_0105",
+    "calls": 3,
+    "total_ms": 91.088763
+  },
+  {
+    "function": "itinerary_location_guard_0105",
+    "calls": 1,
+    "total_ms": 0.15598
+  },
+  {
+    "function": "admin_create_service_with_itinerary",
+    "calls": 1,
+    "total_ms": 29.248505
+  }
+]
