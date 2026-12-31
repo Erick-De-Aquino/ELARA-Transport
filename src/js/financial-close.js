@@ -32,6 +32,7 @@ window.ElaraFinancialClose = (() => {
   function check(a){if(a.isCurrent&&!a.isCurrent())throw Error('La vista cambió. Vuelve a consultar la cuenta antes de cobrar.');if(a.actor!==actor()||a.context!==auth()?.getActiveContext?.())throw Error('La sesión/contexto cambió. Vuelve a la misma sesión y revisa el intento.');if(a.kind==='driver'?auth().getActiveContext()!=='conductor':!isAdmin())throw Error('Contexto no autorizado.');}
   function args(a,v,c){
     if(c.pricing_status!=='finalized')throw Error('Precio pendiente de Administración. El cierre financiero está bloqueado.');
+    if(v.expectedPending!==undefined&&Number(v.expectedPending)!==Number(c.pending_amount)||v.expectedTotal!==undefined&&Number(v.expectedTotal)!==Number(c.total_amount))throw Object.assign(Error('La deuda o el precio cambiaron. Revisa los valores actualizados y confirma de nuevo.'),{code:'40001'});
     if(v.useCredit===true||v.different===true){
       const credit=window.ElaraCustomerCredit;
       if(v.useCredit===true&&v.creditVersion!==c.customer_credit?.version)throw Object.assign(Error('El saldo del cliente cambió. Actualiza el formulario y confirma de nuevo.'),{code:'40001'});
@@ -100,6 +101,17 @@ window.ElaraFinancialClose = (() => {
       try{await refresh(a.result);a.refreshPending=false;}catch(_){a.refreshPending=true;}
       return {result:a.result,refreshPending:a.refreshPending};
     }finally{writing=false;a.busy=false;}
+  }
+  async function reconfirmChangedContext(a,error,reopen){
+    if(error.code!=='40001'||a.sent&&!a.rejected)return false;
+    if(a.sent){
+      const sent=JSON.parse(a.sent),receipt=await rpc(sent.p_financial?'get_customer_collection_receipt_0110':'get_financial_close_receipt',{p_service_id:a.id,p_request_key:a.key});
+      if(receipt.status!=='not_found')return false;
+    }
+    forgetAttempt(a);await reopen();
+    const status=dialog?.element?.querySelector('[data-financial-status]');
+    if(status)status.textContent='Los saldos cambiaron. Se han actualizado los valores; revísalos y confirma de nuevo expresamente. No se ha registrado este intento.';
+    return true;
   }
   function creditReceipt(r,p,id){
     try{const x=window.ElaraCustomerCredit.cents,f=p.p_financial;
@@ -185,7 +197,7 @@ window.ElaraFinancialClose = (() => {
     form.onsubmit=async event=>{
       event.preventDefault();if(writing||a.busy||submit.disabled)return;
       if(!a.sent&&(!form.elements.confirmed.checked||!form.reportValidity())){status.textContent='Revisa el importe, indica el motivo si queda pendiente y confirma la recepción real.';return;}
-      const values={cashAmount:form.elements.amount.value,amount:form.elements.amount.value,expectedPending:Number(c.pending_amount),reason:form.elements.reason.value,notes:form.elements.notes.value,useCredit:form.elements.useCredit?.checked===true,creditVersion:c.customer_credit?.version,different};
+      const values={expectedTotal:Number(c.total_amount),cashAmount:form.elements.amount.value,amount:form.elements.amount.value,expectedPending:Number(c.pending_amount),reason:form.elements.reason.value,notes:form.elements.notes.value,useCredit:form.elements.useCredit?.checked===true,creditVersion:c.customer_credit?.version,different};
       const controls=[...element.querySelectorAll('button,input,textarea')];controls.forEach(n=>n.disabled=true);status.textContent='Registrando efectivo… Espera la confirmación.';
       try{
         const outcome=await execute(a,values,()=>reload(a),()=>window.ElaraDriver?.refreshFinancialClose?.());
@@ -195,6 +207,7 @@ window.ElaraFinancialClose = (() => {
         status.textContent=outcome.refreshPending?'Recepción confirmada. La actualización de las consultas está pendiente.':'Cierre registrado. '+collectionStatus(a.latestContext||outcome.result);
         submit.textContent='Actualizar información';if(Number((a.latestContext||outcome.result).pending_amount)===0)presentPaidDetail(element,body,form,a.latestContext||outcome.result);
       }catch(error){
+        try{if(await reconfirmChangedContext(a,error,()=>open('driver',a.id,null,false,isCurrent)))return;}catch(refreshError){status.textContent=refreshError.message;return;}
         status.textContent=error.message+(a.sent?' Respuesta sin confirmar: comprueba o reintenta este mismo registro.':' No se ha registrado efectivo.');
         if(!a.sent){form.querySelectorAll('input,textarea').forEach(n=>n.disabled=false);update();}
         else form.querySelectorAll('input,textarea').forEach(n=>n.disabled=true);
@@ -271,18 +284,28 @@ window.ElaraFinancialClose = (() => {
        <button type="submit" class="button button--primary">${c.operational_status==='completed'?'Registrar / reintentar cierre financiero':'Finalizar servicio y registrar cierre'}</button></form>`;
       const form=body.querySelector('form'),status=form.querySelector('[data-financial-status]');
       if(frozen){form.elements.result.value=frozen.p_financial?'different':frozen.p_payment_result;if(form.elements.account)form.elements.account.value=frozen.p_cash_account_id||'';}
-      const update=()=>{const mode=form.elements.result.value,use=form.elements.useCredit?.checked===true,extended=use||mode==='different';
+      const update=()=>{
+        const mode=form.elements.result.value,use=form.elements.useCredit?.checked===true,extended=use||mode==='different',submit=form.querySelector('[type=submit]');
         form.elements.amount.disabled=!['partial','different'].includes(mode)||Boolean(a.sent);form.elements.amount.closest('label').hidden=!['partial','different'].includes(mode);
-        try{if(extended){const p=window.ElaraCustomerCredit.preview(c.pending_amount,c.customer_credit,use,mode==='full'?null:mode==='unpaid'?'0.00':form.elements.amount.value);const owes=window.ElaraCustomerCredit.cents(p.pending)>0n;form.elements.reason.closest('label').hidden=!owes;form.elements.reason.required=owes;if(!owes)form.elements.reason.value='';form.querySelector('[data-financial-pending]').innerHTML=window.ElaraCustomerCredit.summary(p,mode==='full'?'ordinary':'declared',true);}else{form.elements.reason.closest('label').hidden=mode==='full';form.elements.reason.required=['partial','unpaid'].includes(mode);if(mode==='full')form.elements.reason.value='';const received=mode==='full'?Number(c.pending_amount):mode==='unpaid'?0:Number(form.elements.amount.value);form.querySelector('[data-financial-pending]').innerHTML='<dl class="credit-0110-summary"><div><dt>Deuda actual antes del cobro</dt><dd>'+esc(money(c.pending_amount,c.currency_code))+'</dd></div><div><dt>Efectivo '+(mode==='full'?'a recibir':'declarado')+'</dt><dd>'+esc(money(received,c.currency_code))+'</dd></div><div><dt>Pendiente tras este cobro</dt><dd>'+esc(money((Number(c.pending_amount)-received).toFixed(2),c.currency_code))+'</dd></div></dl>';}form.querySelector('[type=submit]').disabled=false;}catch(error){form.querySelector('[data-financial-pending]').textContent=error.message;form.querySelector('[type=submit]').disabled=true;}};
+        try{
+          let cash,owes;
+          if(extended){const p=window.ElaraCustomerCredit.preview(c.pending_amount,c.customer_credit,use,mode==='full'?null:mode==='unpaid'?'0.00':form.elements.amount.value);cash=window.ElaraCustomerCredit.cents(p.cash);owes=window.ElaraCustomerCredit.cents(p.pending)>0n;form.querySelector('[data-financial-pending]').innerHTML=window.ElaraCustomerCredit.summary(p,mode==='full'?'ordinary':'declared',true);}
+          else{const received=mode==='full'?Number(c.pending_amount):mode==='unpaid'?0:Number(form.elements.amount.value);if(!Number.isFinite(received)||received<0||received>Number(c.pending_amount)||mode==='partial'&&(received<=0||received>=Number(c.pending_amount)))throw Error('Revisa el importe del cobro.');cash=window.ElaraCustomerCredit.cents(received.toFixed(2));owes=mode!=='full';form.querySelector('[data-financial-pending]').innerHTML='<dl class="credit-0110-summary"><div><dt>Deuda actual antes del cobro</dt><dd>'+esc(money(c.pending_amount,c.currency_code))+'</dd></div><div><dt>Efectivo '+(mode==='full'?'a recibir':'declarado')+'</dt><dd>'+esc(money(received,c.currency_code))+'</dd></div><div><dt>Pendiente tras este cobro</dt><dd>'+esc(money((Number(c.pending_amount)-received).toFixed(2),c.currency_code))+'</dd></div></dl>';}
+          form.elements.reason.closest('label').hidden=!owes;form.elements.reason.required=owes;if(!owes)form.elements.reason.value='';
+          const account=form.elements.account;if(account){account.closest('label').hidden=cash===0n;account.required=cash>0n;account.disabled=cash===0n||Boolean(a.sent);}
+          submit.disabled=!a.sent&&(cash>0n&&account&&!uuid(account.value)||owes&&!form.elements.reason.value.trim());
+          if(!a.sent)status.textContent=submit.disabled?(cash>0n&&account&&!uuid(account.value)?'Selecciona la cuenta receptora del efectivo.':'Indica el motivo del importe pendiente.'):'';
+        }catch(error){form.querySelector('[data-financial-pending]').textContent=error.message;submit.disabled=!a.sent;}
+      };
       if(form.elements.useCredit)form.elements.useCredit.onchange=update;
-      form.elements.result.onchange=update;form.elements.amount.oninput=update;update();
+      form.elements.result.onchange=update;form.elements.amount.oninput=update;if(form.elements.account)form.elements.account.onchange=update;form.elements.reason.oninput=update;update();
       if(a.sent)form.querySelectorAll('input,select,textarea').forEach(el=>el.disabled=true);
       form.onsubmit=async event=>{
-        event.preventDefault();if(writing||a.busy)return;
-        const values={result:form.elements.result.value,amount:form.elements.result.value==='unpaid'?'0.00':form.elements.amount.value,reason:form.elements.reason.value,notes:form.elements.notes.value,account:form.elements.account?.value,useCredit:form.elements.useCredit?.checked===true,creditVersion:c.customer_credit?.version,different:['different','partial','unpaid'].includes(form.elements.result.value)&&form.elements.useCredit?.checked===true||form.elements.result.value==='different'};
+        event.preventDefault();if(writing||a.busy||form.querySelector('[type=submit]').disabled)return;
+        const values={result:form.elements.result.value,amount:form.elements.result.value==='unpaid'?'0.00':form.elements.amount.value,reason:form.elements.reason.value,notes:form.elements.notes.value,account:form.elements.account?.value,useCredit:form.elements.useCredit?.checked===true,creditVersion:c.customer_credit?.version,expectedPending:Number(c.pending_amount),expectedTotal:Number(c.total_amount),different:['different','partial','unpaid'].includes(form.elements.result.value)&&form.elements.useCredit?.checked===true||form.elements.result.value==='different'};
         const controls=[...element.querySelectorAll('button,input,select,textarea')];controls.forEach(el=>el.disabled=true);status.textContent='Esperando confirmación remota…';
         try{const result=await execute(a,values,()=>reload(a),()=>window.ElaraDriver?.refreshFinancialClose?.());const current=a.latestContext||a.result;status.textContent=result.refreshPending?'Cierre confirmado; actualización pendiente. Reintenta para actualizar solo lecturas.':`Cierre confirmado. Pendiente actual: ${current.pending_amount} ${current.currency_code}.`;const summary=body.querySelector('[data-financial-summary]');if(summary)summary.innerHTML=(summary.tagName==='DETAILS'?'<summary>Detalle de los cobros registrados</summary>':'')+driverSummary(current)+'<div data-financial-payments>'+paymentHistory(current)+'</div>';const payments=body.querySelector('[data-financial-payments]');if(payments&&current.payments)payments.innerHTML=paymentHistory(current);form.querySelector('[type="submit"]').textContent='Actualizar lectura';if(Number(current.pending_amount)===0)presentPaidDetail(element,body,form,current);}
-        catch(error){status.textContent=`${a.operationalDone?'Servicio completado; cierre financiero pendiente. ':''}${error.message} ${a.sent?'Reintenta este mismo intento; no registres otro cobro sin revisar el resultado.':''}`;}
+        catch(error){try{if(await reconfirmChangedContext(a,error,()=>open(requestedKind,id,requestedReceivableId,false,isCurrent)))return;}catch(refreshError){status.textContent=refreshError.message;return;}status.textContent=`${a.operationalDone?'Servicio completado; cierre financiero pendiente. ':''}${error.message} ${a.sent?'Reintenta este mismo intento; no registres otro cobro sin revisar el resultado.':''}`;}
         finally{
           controls.filter(el=>el.tagName==='BUTTON').forEach(el=>el.disabled=false);
           if(!a.sent){controls.forEach(el=>el.disabled=false);update();}

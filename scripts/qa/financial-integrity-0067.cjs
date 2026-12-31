@@ -2,6 +2,12 @@
 // Read-only snapshot + pure verifier. No business RPC or mutation is executed.
 const crypto=require('node:crypto');
 const tables=['cash_accounts','cash_movements','cash_remittances','cash_remittance_items','cash_counts','cash_discrepancies','service_payments','service_payment_allocations','service_financials','driver_cash_source_allocations','settlements','drivers','services'];
+// Full-row collection keys, including private relations whose JSON key is an alias.
+// Kept with the collector rather than release-specific publication exceptions.
+const snapshotSources=Object.freeze({...Object.fromEntries(tables.map(t=>['public.'+t,t])),
+ 'elara_private.driver_cash_source_usage':'usage',
+ 'elara_private.customer_collection_receipts_0110':'customerCreditReceipts',
+ 'elara_private.customer_credit_movements_0110':'customerCreditMovements'});
 const canonical=x=>JSON.stringify(x,(_,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.keys(v).sort().map(k=>[k,v[k]])):v);
 const hash=x=>crypto.createHash('sha256').update(canonical(x)).digest('hex');
 function cents(value){const m=/^(-?)(\d+)(?:\.(\d{1,2}))?$/.exec(String(value));if(!m)throw Error('Invalid monetary value');return (m[1]?-1n:1n)*(BigInt(m[2])*100n+BigInt((m[3]||'').padEnd(2,'0')));}
@@ -162,4 +168,4 @@ function compareSessionHeartbeats(before,after){
  }
  return {pass:blockers.length===0,blockers,updates};
 }
-module.exports={tables,collect,verify,cents,canonical,hash,compareSessionHeartbeats};
+module.exports={tables,snapshotSources,collect,verify,cents,canonical,hash,compareSessionHeartbeats};

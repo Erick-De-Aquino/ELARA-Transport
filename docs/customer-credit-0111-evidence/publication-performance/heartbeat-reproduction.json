@@ -1,0 +1,10 @@
+{
+  "pass": true,
+  "source": "run-1798727533227",
+  "gap_after_last_successful_query_ms": 56681.03080000001,
+  "server_evidence": "2026-12-31 14:33:24.641 UTC [34916] FATAL: terminating connection due to idle-in-transaction timeout",
+  "idle_limit_ms": 30000,
+  "root_cause": "Synchronous encryption blocks coordinator timers; pending adapter state then masks original closed connection with ONE_QUERY_PER_CONNECTION.",
+  "fixed_by": "Existing DPAPI implementation off coordinator thread; heartbeat remains active through encrypted reference roundtrip.",
+  "production_connections": 0
+}

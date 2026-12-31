@@ -13,7 +13,7 @@ const currentAuditSql=`select s.id::text id,
   (s.ended_at is not null and s.ended_at>=s.created_at
    and s.ended_at<=transaction_timestamp())) revocation_consistent,
  (s.ended_at is not null or s.expires_at<=transaction_timestamp() or
-  (a.id is not null and a.user_id=s.auth_user_id and u.status='active'
+  (a.id is not null and a.user_id=s.auth_user_id and (a.not_after is null or a.not_after>transaction_timestamp()) and u.status='active'
    and public.user_has_active_role(u.id,s.active_context)
    and exists(select 1 from auth.users au where au.id=s.auth_user_id
      and (to_jsonb(au)->>'deleted_at') is null
@@ -33,6 +33,8 @@ function auditSessions(before,after,current){
  run('CURRENT_AUDIT_CONTEXT',()=>{assert.equal(current.at,after.at);assert.equal(current.source,'native_postgresql_read_only');assert.equal(current.contracts_verified,true);assert.equal(current.auth_configuration_verified,true);assert.equal(current.direct_write_acl_verified,true);assert(Array.isArray(current.rows));});
  run('SECURITY_GRAPH',()=>assert.deepEqual(after.security,before.security));
  run('AUTH',()=>{const b=structuredClone(before.auth),old=index(b.sessions);for(const n of after.auth.sessions){const p=old.get(n.id);if(p&&p.protected_fields.ip!==n.protected_fields.ip){p.protected_fields.ip=n.protected_fields.ip;add('operational','IP_METADATA_CHANGED',n.id);}}const result=auth.compare(b,after.auth);for(const r of result.reasons)add('blocker','AUTH_'+r.kind,r.id);});
+ let transitions=new Map();
+ if(before.activity||after.activity||after.app.rows.some(n=>before.app.rows.some(p=>p.id===n.id&&p.active_context!==n.active_context)))run('SESSION_ACTIVITY',()=>{transitions=require('../publication/session-activity.cjs').reconcile(before,after).changes;});
  run('APP_SESSIONS',()=>{
   const b=index(before.app.rows),n=index(after.app.rows),observed=index(current.rows);
   assert.equal(observed.size,n.size,'AUDIT_COVERAGE');
@@ -44,8 +46,10 @@ function auditSessions(before,after,current){
    for(const name of ['identity_consistent','time_consistent','revocation_consistent','authorized_when_live','expiry_within_config'])if(o[name]!==true)add('blocker','CURRENT_'+name,row.id);
    if(prior){
     assert.deepEqual(Object.keys(row).sort(),Object.keys(prior).sort(),'COLUMN_SET');
-    for(const k of Object.keys(row))if(!DYNAMIC.includes(k)&&!['ended_at','ended_reason'].includes(k)&&canonical(row[k])!==canonical(prior[k]))add('blocker','APP_INVARIANT_'+k,row.id);
+    for(const k of Object.keys(row))if(!DYNAMIC.includes(k)&&!['ended_at','ended_reason'].includes(k)&&!(k==='active_context'&&transitions.has(row.id))&&canonical(row[k])!==canonical(prior[k]))add('blocker','APP_INVARIANT_'+k,row.id);
     if(prior.ended_at!==null&&canonical([prior.ended_at,prior.ended_reason])!==canonical([row.ended_at,row.ended_reason]))add('blocker','REVOCATION_CHANGED_OR_REACTIVATED',row.id);
+    if(transitions.has(row.id))add('operational','AUTHORIZED_CONTEXT_TRANSITION',row.id);
+    for(const k of DYNAMIC)if(timestamp(row[k])<timestamp(prior[k]))add('blocker','ACTIVITY_TIME_REGRESSION_'+k,row.id);
     if(DYNAMIC.some(k=>row[k]!==prior[k]))add('operational','ACTIVITY_METADATA_CHANGED',row.id);
     if(prior.ended_at===null&&row.ended_at!==null)add('operational','SESSION_ENDED',row.id);
    }else add('operational','NEW_SESSION_CURRENT_AUTHORIZATION_VERIFIED',row.id);

@@ -1,0 +1,20 @@
+{
+  "pass": true,
+  "at": "2026-12-31T13:40:42.305Z",
+  "finished_at": "2026-12-31T13:43:40.994Z",
+  "version": "20261229121938",
+  "table_rows_verified": 170,
+  "baseline_sha256": "081ba660f6c62e6f359dea4eea7170b2baa72b636030ff0b6c772d82e3166ba3",
+  "equivalence": {
+    "pass": true,
+    "objects": 1111,
+    "effective_rows": 35552,
+    "differences": [],
+    "initial_metadata_equivalent": true
+  },
+  "production_connections": 0,
+  "production_writes": 0,
+  "ddl_attempts": 0,
+  "git_mutations": 0,
+  "prior_docker_failure": "isolated only, not reproduced in dedicated restore-check; preserved without claiming an unproven cause"
+}

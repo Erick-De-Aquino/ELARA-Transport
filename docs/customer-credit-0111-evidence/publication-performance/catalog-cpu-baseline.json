@@ -1,0 +1,20 @@
+[
+  {
+    "normalized_ms": 1024.6906999999999,
+    "compare_ms": 3321.1202000000003,
+    "functions": 842,
+    "bytes": 3675443
+  },
+  {
+    "normalized_ms": 1370.5913,
+    "compare_ms": 1644.7568999999994,
+    "functions": 842,
+    "bytes": 3675443
+  },
+  {
+    "normalized_ms": 785.0350999999991,
+    "compare_ms": 1251.1899999999987,
+    "functions": 842,
+    "bytes": 3675443
+  }
+]

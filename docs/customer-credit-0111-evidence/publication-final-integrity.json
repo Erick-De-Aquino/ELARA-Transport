@@ -1,0 +1,63 @@
+{
+  "at": "2026-12-31T11:38:39.766Z",
+  "pass": true,
+  "functional_and_simulator_intact": [
+    {
+      "file": "supabase/migrations/20261230192544_direct_customer_credit_0111.sql",
+      "sha256": "b25497cac6b9d12f6826f370f359238d9d4e70ea6e4d376ae339e70e9738579b",
+      "pass": true
+    },
+    {
+      "file": "src/js/customer-credit-management.js",
+      "sha256": "3e3b78d8fc045be30480fa031767964b104bc8806eff8f85a6211d9960e7ba58",
+      "pass": true
+    },
+    {
+      "file": "src/js/financial-close.js",
+      "sha256": "669ae0efb8ccfe223b18e41404403cfd829fd3758256aadad0e7f0ee110b3474",
+      "pass": true
+    },
+    {
+      "file": "src/css/modals.css",
+      "sha256": "c5dcc3d7764b02fce292b4dc83aa587febc4573aef91bfa78f5ff3eb0b4d8372",
+      "pass": true
+    },
+    {
+      "file": "src/js/service-pricing.js",
+      "sha256": "6ab9d808d0b30e8a5e435bc87f609193f822faaa33ee2146a5d3ba0f0e8f4e7e",
+      "pass": true
+    },
+    {
+      "file": "src/index.html",
+      "sha256": "c5f09da261865547d0d6041c1a54f583bdd3c1c9f73c944d1036d22d5fedd5cd",
+      "pass": true
+    },
+    {
+      "file": "scripts/qa/customer-credit-0111.browser.js",
+      "sha256": "03d8cf22722d8f1e1f9c58e2545a8001a8c52e35ddff170fedb0ace69de6a2d7",
+      "pass": true
+    },
+    {
+      "file": "scripts/qa/review-customer-credit-0111.cjs",
+      "sha256": "e0e3de886ec1ab74012a91d67ff8dfab52ff619384bd4a37f346c10e6192f10b",
+      "pass": true
+    }
+  ],
+  "approved_evidence": [
+    {
+      "id": "customer-credit-0111-approved-functional-reuse",
+      "pass": true,
+      "reused": true,
+      "fingerprint": "f889628cb9e2cf0f8843796515d4b03e2307006ea98964c22a1e565f8e0b629e"
+    }
+  ],
+  "package": {
+    "resources": 63,
+    "sha256": "d18ca2fdedc271c0c7d480a3c7997a867415e622a7b5bdeb16a6742db0432956"
+  },
+  "production_ddl_attempts": 0,
+  "production_commit": false,
+  "git_commit": false,
+  "push": false,
+  "deployment": false
+}

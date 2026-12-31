@@ -1,0 +1,45 @@
+{
+  "format": 1,
+  "id": "publication-performance-regressions-20261231",
+  "pass": true,
+  "fingerprint": "30b1f41022a6895d2877b9d247e0e5d04a90086ed4b45e3fd91d613dc1d5796c",
+  "results": [
+    {
+      "id": "common_unit_regressions_275",
+      "pass": true
+    },
+    {
+      "id": "catalog_security_native_2",
+      "pass": true
+    },
+    {
+      "id": "restore_security_tests_4_and_native_checks_11",
+      "pass": true
+    },
+    {
+      "id": "publication_native_scenarios_11",
+      "pass": true
+    },
+    {
+      "id": "complete_representative_rehearsal_all_gates_and_63_resources",
+      "pass": true
+    },
+    {
+      "id": "native_reads_all_profiles_equal_and_session_fixture_exact_rollback",
+      "pass": true
+    },
+    {
+      "id": "async_dpapi_roundtrip_tamper_rejection_and_timers",
+      "pass": true
+    },
+    {
+      "id": "immutable_catalog_equivalence_and_external_fail_closed",
+      "pass": true
+    },
+    {
+      "id": "transaction_budget_identity_and_expiry_rejected",
+      "pass": true
+    }
+  ],
+  "source_result_sha256": "51706d8a66788a3792b6402c4a655b2d636c1938edbbf6914d4635b77a885b52"
+}

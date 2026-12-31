@@ -1,0 +1,73 @@
+{
+  "format": 1,
+  "at": "2026-12-31T11:40:35.069Z",
+  "result": "BLOQUEADO",
+  "functional_concurrency_accredited": true,
+  "production": {
+    "attempt": "temp/publications/customer-credit-0111-attempt-1",
+    "baseline_observed": "20261229121938",
+    "ddl_attempts": 0,
+    "committed": false,
+    "rollback_confirmed": true,
+    "production_business_writes": 0,
+    "security_equivalent": true,
+    "security_objects": 1111,
+    "effective_rows": 35552
+  },
+  "pending": {
+    "attempt": "temp/customer-credit-0111/production-projection-diagnosis/run-1798716651552",
+    "stage": "fresh_encrypted_backup",
+    "sqlstate": "57014",
+    "statement": "complete effective privileges capture over all roles and objects",
+    "postgres_log_evidence": "canceling statement due to statement timeout; 2026-12-31 11:31:52.925 UTC, isolated PID 4091",
+    "limits_unchanged": true,
+    "ddl_attempts": 0,
+    "rollback_confirmed": true,
+    "classification": "isolated auxiliary validation incomplete; no production retry"
+  },
+  "auxiliary_files": [
+    {
+      "file": "scripts/publication/engine.cjs",
+      "sha256": "c21df93f72d6a2c933693b417c667f3482355bc53f28ace9ee1234b28eb1dd72"
+    },
+    {
+      "file": "scripts/qa/financial-integrity-0067.cjs",
+      "sha256": "a0289b96ccd772f6d1e6e12f1099c47d9b149d10bcbf4b9c186c0ab1957cd18a"
+    },
+    {
+      "file": "tests/publication/financial-projection.test.cjs",
+      "sha256": "70ebbb9b893076623caa968a02cbe31fbe79131ab29c1ba95ae441637ef17ce3"
+    },
+    {
+      "file": "tests/publication/financial-projection.local.cjs",
+      "sha256": "c23743d8b8218aff75eb8ff857972f8d34286e3d5016c4f06c699f74a2afd66a"
+    },
+    {
+      "file": "tests/publication/backup-heartbeat.test.cjs",
+      "sha256": "5760414a1d88752fc5335f7905f25f370b33d15ad2c1f262f94c6f53d918c546"
+    },
+    {
+      "file": "tests/publication/scope.test.cjs",
+      "sha256": "ca1fc656a2a07cab1df540fcfcb419abdbf9321389040b70fd5a0c1a729aa06d"
+    },
+    {
+      "file": "tests/publication/validate.cjs",
+      "sha256": "610e93192a604ad7b0c4e908ae2880ccf08cf740aabb6ca5e352545fdcffd6b6"
+    },
+    {
+      "file": "tests/customer-credit-0111/setup.cjs",
+      "sha256": "6e9840449936c0e68709f2718f2552871c02c744da6590e3cba0ad00a7e636c0"
+    },
+    {
+      "file": "tests/customer-credit-0111/publication-local.cjs",
+      "sha256": "f4026e7c7b1c52ddbbe60812ec7c4ef7a1dcabfa515a98ad4c75d0a6bc048bf4"
+    },
+    {
+      "file": "docs/publication/PROCEDURE.md",
+      "sha256": "7cbbeef570c8e296ea0f5417f1acfeeb0f360325eb69e7034f1cf5352b028dc3"
+    }
+  ],
+  "git_commit": false,
+  "push": false,
+  "deployment": false
+}

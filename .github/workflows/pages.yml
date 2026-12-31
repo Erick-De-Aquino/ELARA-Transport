@@ -36,6 +36,7 @@ on:
       - 'src/js/collection-reviews.js'
       - 'src/js/config.js'
       - 'src/js/customers.js'
+      - 'src/js/customer-credit-management.js'
       - 'src/js/dashboard.js'
       - 'src/js/driver-route.js'
       - 'src/js/driver.js'

@@ -1,0 +1,75 @@
+{
+  "result": "BLOQUEADO",
+  "isolated": true,
+  "stage": "precommit_integrity_security_concurrency",
+  "finished_at": "2026-12-31T14:00:15.648Z",
+  "gates": [
+    {
+      "id": "artifacts_and_package",
+      "pass": true,
+      "ms": 850
+    },
+    {
+      "id": "production_version_and_reference",
+      "pass": true,
+      "ms": 10004
+    },
+    {
+      "id": "fresh_encrypted_backup",
+      "pass": true,
+      "ms": 54182
+    },
+    {
+      "id": "isolated_restore_and_rehearsal",
+      "pass": true,
+      "ms": 94671
+    },
+    {
+      "id": "fresh_readonly_preflight",
+      "pass": true,
+      "ms": 22675
+    },
+    {
+      "id": "authorized_commit_tree",
+      "pass": true,
+      "ms": 0
+    },
+    {
+      "id": "transaction_preflight",
+      "pass": true,
+      "ms": 8908
+    },
+    {
+      "id": "apply_ddl",
+      "pass": true,
+      "ms": 1386
+    },
+    {
+      "id": "precommit_integrity_security_concurrency",
+      "pass": false,
+      "code": "PUBLICATION_CONCURRENCY",
+      "ms": 36404
+    }
+  ],
+  "restore_verified": true,
+  "restore_security_equivalence": {
+    "pass": true,
+    "differences": [],
+    "provenance": [],
+    "objects": 1111,
+    "effective_rows": 35552,
+    "initial_metadata_equivalent": true,
+    "method": "native-current-security-exact-with-retained-initial-provenance"
+  },
+  "ddl_attempts_isolated": 1,
+  "committed": false,
+  "rollback_confirmed": true,
+  "error": {
+    "code": "PUBLICATION_CONCURRENCY",
+    "check": "PUBLICATION_GATE_FAILED"
+  },
+  "production_connections": 0,
+  "production_ddl_attempts": 0,
+  "production_writes": 0,
+  "git_mutations": 0
+}

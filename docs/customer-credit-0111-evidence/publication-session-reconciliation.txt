@@ -1,0 +1,52 @@
+{"pass":true,"checks":1,"all_other_preflight_controls_exact":true,"production_connections":0}
+✔ tests\publication-preflight-integration.test.cjs (210.1878ms)
+✔ preauthorized context transition with native audit lineage passes (12.9878ms)
+✔ expired prior app JWT with independently audited native renewal passes (0.9846ms)
+✔ no change preserves all history and needs no transition event (1.1428ms)
+✔ multiple authorized transitions retain the full chain, including round trips (1.6944ms)
+✔ later Auth refresh does not erase the earlier independently verified rotation chain (1.36ms)
+✔ new app session requires native lineage and a preexisting role (4.4011ms)
+✔ integrated security gate and audit coverage accept only the verified transition (30.628ms)
+✔ integrated gate rejects protected Auth changes despite valid context audit (2.2288ms)
+✔ audit fingerprint changes without corresponding native evidence stay blocked (3.2167ms)
+✔ READ COMMITTED capture binds audit aggregate to the same statement as its full row proof (31.8943ms)
+✔ blocks missing_proof (0.5298ms)
+✔ blocks writable_session (0.3588ms)
+✔ blocks callable_audit_writer (0.348ms)
+✔ blocks role_elevation (0.5895ms)
+✔ blocks scope_change (0.4226ms)
+✔ blocks identity_graph_change (0.476ms)
+✔ blocks role_assignment_change (0.9343ms)
+✔ blocks destination_only (0.5815ms)
+✔ blocks future_grant (1.8537ms)
+✔ blocks expired_grant (0.4158ms)
+✔ blocks wrong_actor (0.3422ms)
+✔ blocks wrong_session (0.3174ms)
+✔ blocks changed_identity (0.3347ms)
+✔ blocks source_revoked (0.3309ms)
+✔ blocks target_revoked (0.3191ms)
+✔ blocks target_expired (0.3278ms)
+✔ blocks missing_native_session (0.3231ms)
+✔ blocks expired_native_session (0.3181ms)
+✔ blocks invalid_native_authorization (0.3117ms)
+✔ blocks expired_without_renewal (0.3646ms)
+✔ blocks future_renewal (0.3565ms)
+✔ blocks old_audit_modified (0.4712ms)
+✔ blocks old_audit_removed (0.4372ms)
+✔ blocks unknown_audit_append (0.3194ms)
+✔ blocks missing_event (0.3737ms)
+✔ blocks wrong_old_context (0.4187ms)
+✔ blocks extra_changed_field (0.3687ms)
+✔ blocks event_before_capture (0.3299ms)
+✔ blocks fake_origin (0.3802ms)
+✔ blocks ambiguous_order (40.1727ms)
+✔ blocks final_context_mismatch (0.6815ms)
+✔ evidence query never writes or locks and checks native effective ACL (1.2764ms)
+ℹ tests 43
+ℹ suites 0
+ℹ pass 43
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 622.2593

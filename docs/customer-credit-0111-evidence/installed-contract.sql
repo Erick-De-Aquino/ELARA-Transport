@@ -1,0 +1,6 @@
+select
+ (select count(*)::int from elara_private.customer_credit_operations_0111) direct_operations,
+ (select count(*)::int from pg_class where oid='elara_private.customer_credit_operations_0111'::regclass and relrowsecurity and not has_table_privilege('authenticated',oid,'SELECT,INSERT,UPDATE,DELETE') and not has_table_privilege('anon',oid,'SELECT,INSERT,UPDATE,DELETE') and not has_table_privilege('service_role',oid,'SELECT,INSERT,UPDATE,DELETE')) private_table_protected,
+ (select count(*)::int from public.cash_movements where source_type='direct_customer_credit_0111') direct_cash_movements,
+ (select count(*)::int from elara_private.customer_credit_movements_0110 where direct_operation_id is not null) direct_credit_movements,
+ (select count(*)::int from pg_proc where oid in('public.get_customer_credit_management_context_0111(uuid)'::regprocedure,'public.get_customer_credit_operation_receipt_0111(uuid)'::regprocedure,'public.manage_customer_credit_0111(uuid,uuid,text,jsonb)'::regprocedure) and prosecdef and proowner='postgres'::regrole and proconfig=array['search_path=pg_catalog'] and has_function_privilege('authenticated',oid,'EXECUTE') and not has_function_privilege('anon',oid,'EXECUTE') and not has_function_privilege('service_role',oid,'EXECUTE')) protected_public_contracts;

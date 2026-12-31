@@ -1,0 +1,22 @@
+{
+  "pass": true,
+  "source_bytes": 3675443,
+  "functions": 842,
+  "same_normalized_inputs": true,
+  "immutable": true,
+  "measurements": [
+    {
+      "original_ms": 1564.6750000000002,
+      "optimized_ms": 437.06500000000005
+    },
+    {
+      "original_ms": 1402.5427999999997,
+      "optimized_ms": 271.71259999999984
+    },
+    {
+      "original_ms": 1181.9790000000003,
+      "optimized_ms": 244.26730000000043
+    }
+  ],
+  "production_connections": 0
+}

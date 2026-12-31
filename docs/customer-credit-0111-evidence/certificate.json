@@ -1,0 +1,273 @@
+{
+  "format": 1,
+  "id": "customer-credit-0111-local",
+  "pass": true,
+  "fingerprint": "4b6cc4faff233328d24e40fcbf0c6fd7f290d85931f862df1f2143746c1ec408",
+  "results": [
+    {
+      "id": "deposit from zero: one cash inflow, one liability, no service/CxC/remuneration/custody effects",
+      "pass": true
+    },
+    {
+      "id": "deposit with positive balance",
+      "pass": true
+    },
+    {
+      "id": "partial refund and total refund use one physical outflow each",
+      "pass": true
+    },
+    {
+      "id": "refund service-generated excess independently of service",
+      "pass": true
+    },
+    {
+      "id": "direct deposit reused by unchanged 0110 service collection",
+      "pass": true
+    },
+    {
+      "id": "legacy service excess/application cycle and exact monetary amounts remain intact",
+      "pass": true
+    },
+    {
+      "id": "refund over available liability is rejected atomically",
+      "pass": true
+    },
+    {
+      "id": "refund over physical central cash is rejected despite sufficient liability",
+      "pass": true
+    },
+    {
+      "id": "backend rejects invalid amount \"0\"",
+      "pass": true
+    },
+    {
+      "id": "backend rejects invalid amount \"-1\"",
+      "pass": true
+    },
+    {
+      "id": "backend rejects invalid amount \"1.001\"",
+      "pass": true
+    },
+    {
+      "id": "backend rejects invalid amount \"NaN\"",
+      "pass": true
+    },
+    {
+      "id": "backend rejects invalid amount \"Infinity\"",
+      "pass": true
+    },
+    {
+      "id": "backend rejects invalid amount \"1e2\"",
+      "pass": true
+    },
+    {
+      "id": "backend rejects invalid amount \"\"",
+      "pass": true
+    },
+    {
+      "id": "backend rejects invalid amount \"1000000000000.00\"",
+      "pass": true
+    },
+    {
+      "id": "backend rejects invalid amount \"1,00\"",
+      "pass": true
+    },
+    {
+      "id": "backend rejects disabled method/account/operation or spoofed responsible method",
+      "pass": true
+    },
+    {
+      "id": "backend rejects disabled method/account/operation or spoofed responsible kind",
+      "pass": true
+    },
+    {
+      "id": "backend rejects disabled method/account/operation or spoofed responsible actor_id",
+      "pass": true
+    },
+    {
+      "id": "backend rejects disabled method/account/operation or spoofed responsible responsible",
+      "pass": true
+    },
+    {
+      "id": "backend rejects disabled method/account/operation or spoofed responsible cash_account_id",
+      "pass": true
+    },
+    {
+      "id": "changed customer credit requires a new explicit confirmation",
+      "pass": true
+    },
+    {
+      "id": "changed central cash requires a new explicit confirmation",
+      "pass": true
+    },
+    {
+      "id": "same request key with different economic instruction is rejected",
+      "pass": true
+    },
+    {
+      "id": "both administrative profiles allowed; responsible and historical context immutable",
+      "pass": true
+    },
+    {
+      "id": "driver cannot read or execute direct management contracts",
+      "pass": true
+    },
+    {
+      "id": "confirmed receipt, liability and cash cannot be edited or deleted; no legacy reversal",
+      "pass": true
+    },
+    {
+      "id": "late audit failure rolls back cash, liability, receipt and audit together",
+      "pass": true
+    },
+    {
+      "id": "cross-origin customer is denied even with a valid administrative session",
+      "pass": true
+    },
+    {
+      "id": "non-string monetary payload rejected: 100",
+      "pass": true
+    },
+    {
+      "id": "non-string monetary payload rejected: null",
+      "pass": true
+    },
+    {
+      "id": "non-string monetary payload rejected: true",
+      "pass": true
+    },
+    {
+      "id": "non-string monetary payload rejected: {}",
+      "pass": true
+    },
+    {
+      "id": "non-string monetary payload rejected: []",
+      "pass": true
+    },
+    {
+      "id": "receipt and request key cannot be taken over by another authorized identity",
+      "pass": true
+    },
+    {
+      "id": "revoked application session cannot initiate a direct movement",
+      "pass": true
+    },
+    {
+      "id": "missing native Auth session cannot initiate a direct movement",
+      "pass": true
+    },
+    {
+      "id": "two refunds cannot consume the same customer credit",
+      "pass": true
+    },
+    {
+      "id": "concurrent identical request replays one receipt without duplicate economics",
+      "pass": true
+    },
+    {
+      "id": "concurrent deposits require reconfirmation after balance changes",
+      "pass": true
+    },
+    {
+      "id": "refund and 0110 service application share the same wallet lock",
+      "pass": true
+    },
+    {
+      "id": "unrelated central cash outflow serializes with a customer refund",
+      "pass": true
+    },
+    {
+      "id": "both cancellations, default chip, dynamic preview, no early dispatch",
+      "pass": true
+    },
+    {
+      "id": "direct deposit, central cash and unified history",
+      "pass": true
+    },
+    {
+      "id": "partial/total refunds and immutable historical responsible after profile switch",
+      "pass": true
+    },
+    {
+      "id": "cash, customer credit and invalid monetary input block registration visibly",
+      "pass": true
+    },
+    {
+      "id": "changed data between confirmations requires new express confirmation",
+      "pass": true
+    },
+    {
+      "id": "lost committed response recovers receipt without duplicate operation",
+      "pass": true
+    },
+    {
+      "id": "deposit reused through real 0110 frontend without driver custody duplication",
+      "pass": true
+    },
+    {
+      "id": "driver denial and session state preserved across navigation and profiles",
+      "pass": true
+    },
+    {
+      "id": "viewport bounds and exclusively loopback resources",
+      "pass": true
+    },
+    {
+      "id": "real double mouse press creates exactly one operation",
+      "pass": true
+    },
+    {
+      "id": "both cancellations, default chip, dynamic preview, no early dispatch",
+      "pass": true
+    },
+    {
+      "id": "direct deposit, central cash and unified history",
+      "pass": true
+    },
+    {
+      "id": "partial/total refunds and immutable historical responsible after profile switch",
+      "pass": true
+    },
+    {
+      "id": "cash, customer credit and invalid monetary input block registration visibly",
+      "pass": true
+    },
+    {
+      "id": "changed data between confirmations requires new express confirmation",
+      "pass": true
+    },
+    {
+      "id": "lost committed response recovers receipt without duplicate operation",
+      "pass": true
+    },
+    {
+      "id": "deposit reused through real 0110 frontend without driver custody duplication",
+      "pass": true
+    },
+    {
+      "id": "driver denial and session state preserved across navigation and profiles",
+      "pass": true
+    },
+    {
+      "id": "viewport bounds and exclusively loopback resources",
+      "pass": true
+    },
+    {
+      "id": "real double mouse press creates exactly one operation",
+      "pass": true
+    },
+    {
+      "id": "64 unit, 0110 frontend/history and package/workflow regressions",
+      "pass": true
+    },
+    {
+      "id": "DDL rollback exact, 141 RLS policies and role graph preserved",
+      "pass": true
+    },
+    {
+      "id": "common publisher isolated backup, restore, rollback, COMMIT and 63 loopback resources",
+      "pass": true
+    }
+  ],
+  "source_result_sha256": "62ae21c5d9a35f2fbb45a58815e17c57b58eda0b5d510c912a0eba25ae0dd4a3"
+}

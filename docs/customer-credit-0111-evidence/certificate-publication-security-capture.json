@@ -1,0 +1,25 @@
+{
+  "format": 1,
+  "id": "publication-security-capture-regressions-20261231",
+  "pass": true,
+  "fingerprint": "2b90fe2393be883fa237368aadb2fc74dd9f182302da3be2ca50d5b07118d362",
+  "results": [
+    {
+      "id": "270 unit regressions including 7 bounded native capture regressions",
+      "pass": true
+    },
+    {
+      "id": "native catalog security and diagnostics",
+      "pass": true
+    },
+    {
+      "id": "fresh restore equality, native SQL oracle equivalence and permission losses/expansions rejection",
+      "pass": true
+    },
+    {
+      "id": "11 consolidated publisher PostgreSQL scenarios",
+      "pass": true
+    }
+  ],
+  "source_result_sha256": "5cbceb5e13ece5d1e4bdc9c894bfbb4adf0d2c19b33d9296bead3eb1c8cae122"
+}

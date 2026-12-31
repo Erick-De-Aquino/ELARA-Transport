@@ -1,0 +1,301 @@
+[
+  {
+    "id": "publication-performance-regressions-20261231",
+    "kind": "regression",
+    "coverage": [
+      "publication-helper-regression",
+      "security-restoration",
+      "permission-matrix-equivalence",
+      "publication-performance",
+      "transaction-budget"
+    ],
+    "inputs": [
+      {
+        "file": "docs/customer-credit-0111-evidence/publication-performance/catalog-comparison.json",
+        "sha256": "15c1dd2346222a0452a2deabb92af1e0497eae90e9bd65346d4fc896098bcb93"
+      },
+      {
+        "file": "docs/customer-credit-0111-evidence/publication-performance/catalog-cpu-baseline.json",
+        "sha256": "24a143912c43472a6e68bfa674095675c95eed47e540ebc4e4a6748d3b7a3b2f"
+      },
+      {
+        "file": "docs/customer-credit-0111-evidence/publication-performance/catalog-security.txt",
+        "sha256": "7d81f32f2bb1fa710500beec30536fcbbeaf338ad74c25bc4118ea65e6dc6234"
+      },
+      {
+        "file": "docs/customer-credit-0111-evidence/publication-performance/heartbeat-reproduction.json",
+        "sha256": "38f24ef12fc46ca02def2266dc625490f112a04184e32aada50005add6cfc87c"
+      },
+      {
+        "file": "docs/customer-credit-0111-evidence/publication-performance/independent-restore.json",
+        "sha256": "33b267807e169185fa1e81d67729822913088c815406bf603a7060e0c38acead"
+      },
+      {
+        "file": "docs/customer-credit-0111-evidence/publication-performance/installer-baseline-performance.json",
+        "sha256": "26b0cc3a1ddbb2b2dcd37aab0da368f5ce585216b10db312e9caecea0af427de"
+      },
+      {
+        "file": "docs/customer-credit-0111-evidence/publication-performance/installer-baseline-result.json",
+        "sha256": "2a497a721e5079e6e4ebc2bdfc9305b0bd4b31f00b98fcd717fc8df2e53eec60"
+      },
+      {
+        "file": "docs/customer-credit-0111-evidence/publication-performance/native-result.json",
+        "sha256": "09b51dffb180a554ae5b18b2c76de01fbce9510df2ef2b565c602dec0cde2f1d"
+      },
+      {
+        "file": "docs/customer-credit-0111-evidence/publication-performance/native.txt",
+        "sha256": "dc1856504ca3d9a4bfb4949b87a02ba68611af9dac2682945b7ecfa036abca3c"
+      },
+      {
+        "file": "docs/customer-credit-0111-evidence/publication-performance/pin-io-baseline.json",
+        "sha256": "7d8208327b05ed507c0c03ea6c4bd8a188780b380c3b2ec841f6c5d6110f2cea"
+      },
+      {
+        "file": "docs/customer-credit-0111-evidence/publication-performance/reads-equivalence.json",
+        "sha256": "1f0aea597fe39027f6c4b32d35951bfa52f977181edf707d9f769f4b22363e98"
+      },
+      {
+        "file": "docs/customer-credit-0111-evidence/publication-performance/reads-final-performance.json",
+        "sha256": "d06fbb54f2c027b3a6b2b6c456c60882d142fee8f8e699c64231e1842b060cc7"
+      },
+      {
+        "file": "docs/customer-credit-0111-evidence/publication-performance/reads-final-result.json",
+        "sha256": "758cd130dbd7f4de2c1be03b2294bd975be3e25433f9a76610d00eab051775f0"
+      },
+      {
+        "file": "docs/customer-credit-0111-evidence/publication-performance/reads-performance.json",
+        "sha256": "81ed4aa4534a202a78b2f36803c5d8af6790dcdec2aafa8b81d26c075d2bc5f6"
+      },
+      {
+        "file": "docs/customer-credit-0111-evidence/publication-performance/representative-performance.json",
+        "sha256": "6e2203cc411b6dea07c0ff9a1474e3023efd18c2ec0639e9b3463875470fc853"
+      },
+      {
+        "file": "docs/customer-credit-0111-evidence/publication-performance/representative-result.json",
+        "sha256": "9daf47c6afa7c859dcab2e54faf2f8447d89bceb6d2bb5b804b81b62de0f6277"
+      },
+      {
+        "file": "docs/customer-credit-0111-evidence/publication-performance/restore-security.txt",
+        "sha256": "148f3be1ba6a8f177e424d08055dd35391ff82ffe0f289fbc271496d4fdbbf84"
+      },
+      {
+        "file": "docs/customer-credit-0111-evidence/publication-performance/result.json",
+        "sha256": "51706d8a66788a3792b6402c4a655b2d636c1938edbbf6914d4635b77a885b52"
+      },
+      {
+        "file": "docs/customer-credit-0111-evidence/publication-performance/unit.txt",
+        "sha256": "6a89ad5f904cf329a5af0e728657da019538db17e53494a5324574eca660ea34"
+      },
+      {
+        "file": "package-lock.json",
+        "sha256": "e44207ce663cf07c9a10f12a303cf6e5fbc8a47b4532f5b11b4fcb23b8425fa5"
+      },
+      {
+        "file": "package.json",
+        "sha256": "df9e5f28b13056dce54ef51cf2fc5ca237522217e9d5ee7f2a2e63bff3baa6d3"
+      },
+      {
+        "file": "scripts/package-pages.cjs",
+        "sha256": "3d93224f399629760e9eca09b97e0cfa7266cead88009a83e79ec1ff32ee8b90"
+      },
+      {
+        "file": "scripts/pages-package.json",
+        "sha256": "fb0dda487d7f7c396396f06c35562ebc324cc3f57cddf8463f8e3d530f3d6d90"
+      },
+      {
+        "file": "scripts/publication.cjs",
+        "sha256": "cc5c5240252cd5c16e5d68f513dc4b8217669a952687617416a5ded6ec0e45a2"
+      },
+      {
+        "file": "scripts/publication/async-vault.cjs",
+        "sha256": "3bfd9d62bf23f30e5f0d9926b0a8dc77f9f14ecfc41911c5823cfa768d5fae2f"
+      },
+      {
+        "file": "scripts/publication/auth-coverage.cjs",
+        "sha256": "3bf4c8694366c26408f0361a9a64f13b5f21a353adb340262e0683cde5a7adf7"
+      },
+      {
+        "file": "scripts/publication/catalog.cjs",
+        "sha256": "e50e5b2e9e8560917543cf4efcccf39a6c6c0e6bdc78eda6edb9703abb507198"
+      },
+      {
+        "file": "scripts/publication/core.cjs",
+        "sha256": "8fe26a65d48c173bebc15c09f52f8bac8ee00fada3e1ae8dc37faa85d744c393"
+      },
+      {
+        "file": "scripts/publication/docker.cjs",
+        "sha256": "379f132d262ba4f33ae2d301c9644b80e53a9737a94ae0af8df8f986df2c6c5f"
+      },
+      {
+        "file": "scripts/publication/effective-privileges.cjs",
+        "sha256": "d8221fcee9bd323d452acf0d36792108aa6defc82b592192237c08434695d7e6"
+      },
+      {
+        "file": "scripts/publication/engine.cjs",
+        "sha256": "0a6f28720a98a8dd707e17efb8f620d76151b6d2d74bde0ec8466364350bff9c"
+      },
+      {
+        "file": "scripts/publication/evidence.cjs",
+        "sha256": "ca9e88b77016afaf2bee4d37b5de8ea8b7531ff4d0444e8a730212130988f8dc"
+      },
+      {
+        "file": "scripts/publication/inventory.cjs",
+        "sha256": "7163bf71b48d3b0efa8cf0aa69f3b69f239f1bed04bd4392c4a932ac2084fdb0"
+      },
+      {
+        "file": "scripts/publication/manifest.cjs",
+        "sha256": "e3fd9057d19530e3ae064ef9dbb6197661d8c900b9b35de3be1d072db538ef12"
+      },
+      {
+        "file": "scripts/publication/performance.cjs",
+        "sha256": "3eda8958093bf95ef9b50494aabfabe75e82ebb7d540d40b6d1017f94a6d84bc"
+      },
+      {
+        "file": "scripts/publication/publish.cjs",
+        "sha256": "bccb809dd38914baf25e880f02ce119e6d220d88b751180f403e131f2d37693b"
+      },
+      {
+        "file": "scripts/publication/reads.cjs",
+        "sha256": "a34026e43e72ae9a1029c088c979e5963de6d675abc7eae2f1cf73680b261a7d"
+      },
+      {
+        "file": "scripts/publication/restore-check.cjs",
+        "sha256": "b658c80b7e7fa5dc387c1d11a33f1f0f6d45463cb1d112f5b5b143c3d6ea4159"
+      },
+      {
+        "file": "scripts/publication/restore-security.cjs",
+        "sha256": "c4a9134456c59d19defd9093defded996b4a1442662cfc9e7a6e38b647796eb6"
+      },
+      {
+        "file": "scripts/publication/runtime.cjs",
+        "sha256": "d7ea8a69a943654c8bbf11d02ad42d34a97335cba9961ee7ac3ec3cc345e2d3a"
+      },
+      {
+        "file": "scripts/publication/scope.cjs",
+        "sha256": "2b8994e4795b25e88edecc9f42fd3fcc6e37be613588ded3a8e94cc6d59f6caf"
+      },
+      {
+        "file": "scripts/publication/security.cjs",
+        "sha256": "ae081a2aef3c9054ef0c64cef6d242a6b0be07ba810ffc6aeb33d4384273e644"
+      },
+      {
+        "file": "scripts/publication/session-activity.cjs",
+        "sha256": "759c827df4fe8d121377c32b18741405908b6946036b96179cc9d84e14f7fc21"
+      },
+      {
+        "file": "scripts/publication/toolchain.cjs",
+        "sha256": "62d2215a1f2a8b63f301f5fe710005e0d5094d9ffdfe768336168dc25cfc69b1"
+      },
+      {
+        "file": "scripts/publication/vault.cjs",
+        "sha256": "b5936900315ea413030f0f80b2bcb17efbc9b5aa5c5920764c7a3687b2c9c692"
+      },
+      {
+        "file": "scripts/qa/app-sessions-0093.cjs",
+        "sha256": "104ed8a5f96f32fa7e8b68bd963c2c493986fff7c52792344594aaa8a6cfe4a2"
+      },
+      {
+        "file": "scripts/qa/financial-integrity-0067.cjs",
+        "sha256": "a0289b96ccd772f6d1e6e12f1099c47d9b149d10bcbf4b9c186c0ab1957cd18a"
+      },
+      {
+        "file": "scripts/qa/publication-concurrency.cjs",
+        "sha256": "a6765a681d9b694ac274442f4c5b1a7bcc7d067f170b97dd22a250460be5ac29"
+      },
+      {
+        "file": "scripts/qa/publication-preflight-policy.cjs",
+        "sha256": "43c62574e42b3b1c5bf750842fe6b93332d2c637db8a9bc62688dfbb949a9098"
+      },
+      {
+        "file": "tests/customer-credit-0111/publication-local.cjs",
+        "sha256": "f4026e7c7b1c52ddbbe60812ec7c4ef7a1dcabfa515a98ad4c75d0a6bc048bf4"
+      },
+      {
+        "file": "tests/fixtures/publication-reads-before-batching.cjs",
+        "sha256": "bfe83b682e1e593df616e529ce819b8d365593c3c162aee4fd1fe470beb42e2b"
+      },
+      {
+        "file": "tests/publication/async-vault.test.cjs",
+        "sha256": "e3ba313b155e3691fa2bace504edd376822219f980224e3ddf0e03ee08c89573"
+      },
+      {
+        "file": "tests/publication/auth-coverage.test.cjs",
+        "sha256": "159eff8a1b00c6ecfe0198884a6681ffc7634648ff675dae2716bf72f150417e"
+      },
+      {
+        "file": "tests/publication/backup-heartbeat.test.cjs",
+        "sha256": "5760414a1d88752fc5335f7905f25f370b33d15ad2c1f262f94c6f53d918c546"
+      },
+      {
+        "file": "tests/publication/catalog-security.test.cjs",
+        "sha256": "bd8ea413749c199af0b9c3c36e7aaf9ea507b766f7dea39f08d3dc70386f5802"
+      },
+      {
+        "file": "tests/publication/concurrency.test.cjs",
+        "sha256": "a086941abb9cbead42064af0eeb59399900332f521b7c3a979360cf2b5ee0e4a"
+      },
+      {
+        "file": "tests/publication/effective-privileges.test.cjs",
+        "sha256": "0ce389ad67dfa86f7f734e77f55bf358215cec82f7e394bf128908a89023e7e9"
+      },
+      {
+        "file": "tests/publication/financial-projection.local.cjs",
+        "sha256": "c23743d8b8218aff75eb8ff857972f8d34286e3d5016c4f06c699f74a2afd66a"
+      },
+      {
+        "file": "tests/publication/financial-projection.test.cjs",
+        "sha256": "70ebbb9b893076623caa968a02cbe31fbe79131ab29c1ba95ae441637ef17ce3"
+      },
+      {
+        "file": "tests/publication/installer-performance.local.cjs",
+        "sha256": "7018ab528b5ac2d12a8e537d18c21dcd331463df6479cd1f11290fa839d01fa4"
+      },
+      {
+        "file": "tests/publication/local.cjs",
+        "sha256": "450567aea2a64d9a445583ee217ab69d1afb5cb37ac045bad95f76e0e4d06261"
+      },
+      {
+        "file": "tests/publication/performance.test.cjs",
+        "sha256": "b67238dc60e97534fb16e5443cda2e82130650e9fb8bbd509c319fa76710f180"
+      },
+      {
+        "file": "tests/publication/reads-performance.local.cjs",
+        "sha256": "4fdf4275a12d20160a31f8dea2e23e12128f02307aec9200ddc2b4842240dd0f"
+      },
+      {
+        "file": "tests/publication/restore-performance.local.cjs",
+        "sha256": "2f2eb4c5c5f6d90149d3dd3cf455ddacdd1e2833539fcca7ed773e5aa4f5f8c8"
+      },
+      {
+        "file": "tests/publication/restore-security.test.cjs",
+        "sha256": "5b3cbd843dceb97542af17cf2cf9899f75668d19ef64a615e6327de06f97afe1"
+      },
+      {
+        "file": "tests/publication/scope.test.cjs",
+        "sha256": "ca1fc656a2a07cab1df540fcfcb419abdbf9321389040b70fd5a0c1a729aa06d"
+      },
+      {
+        "file": "tests/publication/security-capture.local.cjs",
+        "sha256": "be03f3bf997d5c0a86d8376394fe54cce8b7173fc934f6cf9c78a054a87dc865"
+      },
+      {
+        "file": "tests/publication/session-activity.test.cjs",
+        "sha256": "bfca6dd79c32932fe49490f23a8c194b93f6cab77f4ee98b8487f71c46449e30"
+      },
+      {
+        "file": "tests/publication/unit.test.cjs",
+        "sha256": "4b249c15db9cdba7be1b3457039a95405dcc7068e734ea0bd7baeeb5782b0e5e"
+      },
+      {
+        "file": "tests/publication/validate.cjs",
+        "sha256": "d2b732589ed5841eea5b6029209730d431e48e1fdfc8a2accb0f96458d1d9569"
+      }
+    ],
+    "runtime": {
+      "node": "v24.19.0",
+      "postgres": "17.6.1.165",
+      "network": "none",
+      "toolchain_sha256": "c4b2e0ede724f00e812f04b250aa34823422bb6946cd1a2ff0a18a36066c04aa"
+    }
+  }
+]

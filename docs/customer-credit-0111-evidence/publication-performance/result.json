@@ -1,0 +1,134 @@
+{
+  "pass": true,
+  "at": "2026-12-31T15:03:53.347Z",
+  "toolchain_sha256": "c4b2e0ede724f00e812f04b250aa34823422bb6946cd1a2ff0a18a36066c04aa",
+  "functional_evidence_reused": true,
+  "representative_source": "run-1798728529879",
+  "validation_source": "temp/publication-regression-BfEISm",
+  "checks": [
+    {
+      "id": "common_unit_regressions_275",
+      "pass": true
+    },
+    {
+      "id": "catalog_security_native_2",
+      "pass": true
+    },
+    {
+      "id": "restore_security_tests_4_and_native_checks_11",
+      "pass": true
+    },
+    {
+      "id": "publication_native_scenarios_11",
+      "pass": true
+    },
+    {
+      "id": "complete_representative_rehearsal_all_gates_and_63_resources",
+      "pass": true
+    },
+    {
+      "id": "native_reads_all_profiles_equal_and_session_fixture_exact_rollback",
+      "pass": true
+    },
+    {
+      "id": "async_dpapi_roundtrip_tamper_rejection_and_timers",
+      "pass": true
+    },
+    {
+      "id": "immutable_catalog_equivalence_and_external_fail_closed",
+      "pass": true
+    },
+    {
+      "id": "transaction_budget_identity_and_expiry_rejected",
+      "pass": true
+    }
+  ],
+  "sources": [
+    {
+      "file": "scripts/publication/async-vault.cjs",
+      "sha256": "3bfd9d62bf23f30e5f0d9926b0a8dc77f9f14ecfc41911c5823cfa768d5fae2f"
+    },
+    {
+      "file": "scripts/publication/auth-coverage.cjs",
+      "sha256": "3bf4c8694366c26408f0361a9a64f13b5f21a353adb340262e0683cde5a7adf7"
+    },
+    {
+      "file": "scripts/publication/catalog.cjs",
+      "sha256": "e50e5b2e9e8560917543cf4efcccf39a6c6c0e6bdc78eda6edb9703abb507198"
+    },
+    {
+      "file": "scripts/publication/core.cjs",
+      "sha256": "8fe26a65d48c173bebc15c09f52f8bac8ee00fada3e1ae8dc37faa85d744c393"
+    },
+    {
+      "file": "scripts/publication/docker.cjs",
+      "sha256": "379f132d262ba4f33ae2d301c9644b80e53a9737a94ae0af8df8f986df2c6c5f"
+    },
+    {
+      "file": "scripts/publication/effective-privileges.cjs",
+      "sha256": "d8221fcee9bd323d452acf0d36792108aa6defc82b592192237c08434695d7e6"
+    },
+    {
+      "file": "scripts/publication/engine.cjs",
+      "sha256": "0a6f28720a98a8dd707e17efb8f620d76151b6d2d74bde0ec8466364350bff9c"
+    },
+    {
+      "file": "scripts/publication/evidence.cjs",
+      "sha256": "ca9e88b77016afaf2bee4d37b5de8ea8b7531ff4d0444e8a730212130988f8dc"
+    },
+    {
+      "file": "scripts/publication/inventory.cjs",
+      "sha256": "7163bf71b48d3b0efa8cf0aa69f3b69f239f1bed04bd4392c4a932ac2084fdb0"
+    },
+    {
+      "file": "scripts/publication/manifest.cjs",
+      "sha256": "e3fd9057d19530e3ae064ef9dbb6197661d8c900b9b35de3be1d072db538ef12"
+    },
+    {
+      "file": "scripts/publication/performance.cjs",
+      "sha256": "3eda8958093bf95ef9b50494aabfabe75e82ebb7d540d40b6d1017f94a6d84bc"
+    },
+    {
+      "file": "scripts/publication/publish.cjs",
+      "sha256": "bccb809dd38914baf25e880f02ce119e6d220d88b751180f403e131f2d37693b"
+    },
+    {
+      "file": "scripts/publication/reads.cjs",
+      "sha256": "a34026e43e72ae9a1029c088c979e5963de6d675abc7eae2f1cf73680b261a7d"
+    },
+    {
+      "file": "scripts/publication/restore-check.cjs",
+      "sha256": "b658c80b7e7fa5dc387c1d11a33f1f0f6d45463cb1d112f5b5b143c3d6ea4159"
+    },
+    {
+      "file": "scripts/publication/restore-security.cjs",
+      "sha256": "c4a9134456c59d19defd9093defded996b4a1442662cfc9e7a6e38b647796eb6"
+    },
+    {
+      "file": "scripts/publication/runtime.cjs",
+      "sha256": "d7ea8a69a943654c8bbf11d02ad42d34a97335cba9961ee7ac3ec3cc345e2d3a"
+    },
+    {
+      "file": "scripts/publication/scope.cjs",
+      "sha256": "2b8994e4795b25e88edecc9f42fd3fcc6e37be613588ded3a8e94cc6d59f6caf"
+    },
+    {
+      "file": "scripts/publication/security.cjs",
+      "sha256": "ae081a2aef3c9054ef0c64cef6d242a6b0be07ba810ffc6aeb33d4384273e644"
+    },
+    {
+      "file": "scripts/publication/session-activity.cjs",
+      "sha256": "759c827df4fe8d121377c32b18741405908b6946036b96179cc9d84e14f7fc21"
+    },
+    {
+      "file": "scripts/publication/toolchain.cjs",
+      "sha256": "62d2215a1f2a8b63f301f5fe710005e0d5094d9ffdfe768336168dc25cfc69b1"
+    },
+    {
+      "file": "scripts/publication/vault.cjs",
+      "sha256": "b5936900315ea413030f0f80b2bcb17efbc9b5aa5c5920764c7a3687b2c9c692"
+    }
+  ],
+  "production_connections": 0,
+  "production_writes": 0
+}

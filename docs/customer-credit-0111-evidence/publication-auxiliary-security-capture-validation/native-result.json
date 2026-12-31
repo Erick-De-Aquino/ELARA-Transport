@@ -1,0 +1,516 @@
+{
+  "pass": true,
+  "results": [
+    {
+      "name": "success",
+      "pass": true,
+      "result": "APTO LOCAL",
+      "ddl_attempts": 1,
+      "committed": true,
+      "stage": "COMPLETE",
+      "gates": [
+        {
+          "id": "artifacts_and_package",
+          "pass": true,
+          "ms": 433
+        },
+        {
+          "id": "production_version_and_reference",
+          "pass": true,
+          "ms": 520
+        },
+        {
+          "id": "fresh_encrypted_backup",
+          "pass": true,
+          "ms": 15300
+        },
+        {
+          "id": "isolated_restore_and_rehearsal",
+          "pass": true,
+          "ms": 22985
+        },
+        {
+          "id": "fresh_readonly_preflight",
+          "pass": true,
+          "ms": 409
+        },
+        {
+          "id": "authorized_commit_tree",
+          "pass": true,
+          "ms": 1
+        },
+        {
+          "id": "transaction_preflight",
+          "pass": true,
+          "ms": 219
+        },
+        {
+          "id": "apply_ddl",
+          "pass": true,
+          "ms": 30
+        },
+        {
+          "id": "precommit_integrity_security_concurrency",
+          "pass": true,
+          "ms": 417
+        },
+        {
+          "id": "commit",
+          "pass": true,
+          "ms": 56
+        },
+        {
+          "id": "independent_postcommit_read",
+          "pass": true,
+          "ms": 904
+        },
+        {
+          "id": "commit_and_push",
+          "pass": true,
+          "ms": 0
+        },
+        {
+          "id": "deployment_and_all_public_resources",
+          "pass": true,
+          "ms": 1203
+        }
+      ],
+      "report": "temp/publication-validation-ygSi9n/success/run/report.md"
+    },
+    {
+      "name": "economic_mutation_blocked",
+      "pass": true,
+      "result": "BLOQUEADO",
+      "ddl_attempts": 0,
+      "committed": false,
+      "stage": "isolated_restore_and_rehearsal",
+      "gates": [
+        {
+          "id": "artifacts_and_package",
+          "pass": true,
+          "ms": 489
+        },
+        {
+          "id": "production_version_and_reference",
+          "pass": true,
+          "ms": 499
+        },
+        {
+          "id": "fresh_encrypted_backup",
+          "pass": true,
+          "ms": 13397
+        },
+        {
+          "id": "isolated_restore_and_rehearsal",
+          "pass": false,
+          "code": "ERR_ASSERTION",
+          "ms": 20548
+        }
+      ],
+      "report": "temp/publication-validation-ygSi9n/economic_mutation_blocked/run/report.md"
+    },
+    {
+      "name": "missing_helper_blocked",
+      "pass": true,
+      "result": "BLOQUEADO",
+      "ddl_attempts": 0,
+      "committed": false,
+      "stage": "isolated_restore_and_rehearsal",
+      "gates": [
+        {
+          "id": "artifacts_and_package",
+          "pass": true,
+          "ms": 716
+        },
+        {
+          "id": "production_version_and_reference",
+          "pass": true,
+          "ms": 1014
+        },
+        {
+          "id": "fresh_encrypted_backup",
+          "pass": true,
+          "ms": 13348
+        },
+        {
+          "id": "isolated_restore_and_rehearsal",
+          "pass": false,
+          "code": "ERR_ASSERTION",
+          "ms": 25308
+        }
+      ],
+      "report": "temp/publication-validation-ygSi9n/missing_helper_blocked/run/report.md"
+    },
+    {
+      "name": "mutating_read_probe_blocked",
+      "pass": true,
+      "result": "BLOQUEADO",
+      "ddl_attempts": 0,
+      "committed": false,
+      "stage": "isolated_restore_and_rehearsal",
+      "gates": [
+        {
+          "id": "artifacts_and_package",
+          "pass": true,
+          "ms": 972
+        },
+        {
+          "id": "production_version_and_reference",
+          "pass": true,
+          "ms": 1484
+        },
+        {
+          "id": "fresh_encrypted_backup",
+          "pass": true,
+          "ms": 15227
+        },
+        {
+          "id": "isolated_restore_and_rehearsal",
+          "pass": false,
+          "code": "25006",
+          "ms": 19737
+        }
+      ],
+      "report": "temp/publication-validation-ygSi9n/mutating_read_probe_blocked/run/report.md"
+    },
+    {
+      "name": "commit_ack_loss_stops",
+      "pass": true,
+      "result": "BLOQUEADO",
+      "ddl_attempts": 1,
+      "committed": false,
+      "stage": "commit",
+      "gates": [
+        {
+          "id": "artifacts_and_package",
+          "pass": true,
+          "ms": 988
+        },
+        {
+          "id": "production_version_and_reference",
+          "pass": true,
+          "ms": 1002
+        },
+        {
+          "id": "fresh_encrypted_backup",
+          "pass": true,
+          "ms": 12684
+        },
+        {
+          "id": "isolated_restore_and_rehearsal",
+          "pass": true,
+          "ms": 16637
+        },
+        {
+          "id": "fresh_readonly_preflight",
+          "pass": true,
+          "ms": 262
+        },
+        {
+          "id": "authorized_commit_tree",
+          "pass": true,
+          "ms": 0
+        },
+        {
+          "id": "transaction_preflight",
+          "pass": true,
+          "ms": 220
+        },
+        {
+          "id": "apply_ddl",
+          "pass": true,
+          "ms": 39
+        },
+        {
+          "id": "precommit_integrity_security_concurrency",
+          "pass": true,
+          "ms": 255
+        },
+        {
+          "id": "commit",
+          "pass": false,
+          "code": "ACK_LOST",
+          "ms": 29
+        }
+      ],
+      "report": "temp/publication-validation-ygSi9n/commit_ack_loss_stops/run/report.md"
+    },
+    {
+      "name": "search_path_context",
+      "pass": true,
+      "result": "APTO LOCAL",
+      "ddl_attempts": 1,
+      "committed": true,
+      "stage": "COMPLETE",
+      "gates": [
+        {
+          "id": "artifacts_and_package",
+          "pass": true,
+          "ms": 531
+        },
+        {
+          "id": "production_version_and_reference",
+          "pass": true,
+          "ms": 568
+        },
+        {
+          "id": "fresh_encrypted_backup",
+          "pass": true,
+          "ms": 14734
+        },
+        {
+          "id": "isolated_restore_and_rehearsal",
+          "pass": true,
+          "ms": 21568
+        },
+        {
+          "id": "fresh_readonly_preflight",
+          "pass": true,
+          "ms": 594
+        },
+        {
+          "id": "authorized_commit_tree",
+          "pass": true,
+          "ms": 0
+        },
+        {
+          "id": "transaction_preflight",
+          "pass": true,
+          "ms": 190
+        },
+        {
+          "id": "apply_ddl",
+          "pass": true,
+          "ms": 27
+        },
+        {
+          "id": "precommit_integrity_security_concurrency",
+          "pass": true,
+          "ms": 209
+        },
+        {
+          "id": "commit",
+          "pass": true,
+          "ms": 30
+        },
+        {
+          "id": "independent_postcommit_read",
+          "pass": true,
+          "ms": 598
+        },
+        {
+          "id": "commit_and_push",
+          "pass": true,
+          "ms": 0
+        },
+        {
+          "id": "deployment_and_all_public_resources",
+          "pass": true,
+          "ms": 444
+        }
+      ],
+      "report": "temp/publication-validation-ygSi9n/search_path_context/run/report.md"
+    },
+    {
+      "name": "postcommit_public_mismatch",
+      "pass": true,
+      "result": "PUBLICACIÓN PARCIAL",
+      "ddl_attempts": 1,
+      "committed": true,
+      "stage": "deployment_and_all_public_resources",
+      "gates": [
+        {
+          "id": "artifacts_and_package",
+          "pass": true,
+          "ms": 574
+        },
+        {
+          "id": "production_version_and_reference",
+          "pass": true,
+          "ms": 931
+        },
+        {
+          "id": "fresh_encrypted_backup",
+          "pass": true,
+          "ms": 17288
+        },
+        {
+          "id": "isolated_restore_and_rehearsal",
+          "pass": true,
+          "ms": 19269
+        },
+        {
+          "id": "fresh_readonly_preflight",
+          "pass": true,
+          "ms": 372
+        },
+        {
+          "id": "authorized_commit_tree",
+          "pass": true,
+          "ms": 0
+        },
+        {
+          "id": "transaction_preflight",
+          "pass": true,
+          "ms": 270
+        },
+        {
+          "id": "apply_ddl",
+          "pass": true,
+          "ms": 34
+        },
+        {
+          "id": "precommit_integrity_security_concurrency",
+          "pass": true,
+          "ms": 281
+        },
+        {
+          "id": "commit",
+          "pass": true,
+          "ms": 55
+        },
+        {
+          "id": "independent_postcommit_read",
+          "pass": true,
+          "ms": 738
+        },
+        {
+          "id": "commit_and_push",
+          "pass": true,
+          "ms": 0
+        },
+        {
+          "id": "deployment_and_all_public_resources",
+          "pass": false,
+          "code": "ERR_ASSERTION",
+          "ms": 172
+        }
+      ],
+      "report": "temp/publication-validation-ygSi9n/postcommit_public_mismatch/run/report.md"
+    },
+    {
+      "name": "backend_only",
+      "pass": true,
+      "result": "APTO LOCAL",
+      "ddl_attempts": 1,
+      "committed": true,
+      "stage": "COMPLETE",
+      "gates": [
+        {
+          "id": "artifacts_and_package",
+          "pass": true,
+          "ms": 33
+        },
+        {
+          "id": "production_version_and_reference",
+          "pass": true,
+          "ms": 939
+        },
+        {
+          "id": "fresh_encrypted_backup",
+          "pass": true,
+          "ms": 11775
+        },
+        {
+          "id": "isolated_restore_and_rehearsal",
+          "pass": true,
+          "ms": 14839
+        },
+        {
+          "id": "fresh_readonly_preflight",
+          "pass": true,
+          "ms": 302
+        },
+        {
+          "id": "authorized_commit_tree",
+          "pass": true,
+          "ms": 0
+        },
+        {
+          "id": "transaction_preflight",
+          "pass": true,
+          "ms": 418
+        },
+        {
+          "id": "apply_ddl",
+          "pass": true,
+          "ms": 36
+        },
+        {
+          "id": "precommit_integrity_security_concurrency",
+          "pass": true,
+          "ms": 361
+        },
+        {
+          "id": "commit",
+          "pass": true,
+          "ms": 30
+        },
+        {
+          "id": "independent_postcommit_read",
+          "pass": true,
+          "ms": 834
+        },
+        {
+          "id": "commit_and_push",
+          "pass": true,
+          "ms": 0
+        }
+      ],
+      "report": "temp/publication-validation-ygSi9n/backend_only/run/report.md"
+    },
+    {
+      "name": "native ordinary RPC waits exclusively on own DDL",
+      "pass": true,
+      "decision": {
+        "compatible": true,
+        "action": "CONTINUE",
+        "category": "COMPATIBLE",
+        "issues": [],
+        "readers": [
+          {
+            "pid": 92,
+            "blocker": 77,
+            "relation": "16392",
+            "database": "5",
+            "mode": "AccessShareLock",
+            "wait_ms": 12,
+            "rpc": "public.read_sample",
+            "query_sha256": "75152fe06f54b01aaddbe39676e3b54bc70bd399b3206f155b4d9b5fce6fca67",
+            "function_sha256": "40dd930ae2d881f350ce875b96e7709c94a9dd072a2657993602b009571b4796",
+            "read_only_proof": "PostgREST STABLE/IMMUTABLE transaction contract + verified catalog"
+          }
+        ]
+      },
+      "ddl_persisted": true
+    },
+    {
+      "name": "native incompatible writer preserves full rollback",
+      "pass": true,
+      "decision": {
+        "compatible": false,
+        "action": "ROLLBACK",
+        "category": "RISK",
+        "issues": [
+          {
+            "category": "RISK",
+            "code": "INCOMPATIBLE_LOCK_REQUEST",
+            "pid": 99
+          }
+        ],
+        "readers": []
+      }
+    },
+    {
+      "name": "native security graph: absent optional catalogs, appearance, protected rows and missing mandatory catalog",
+      "pass": true,
+      "network": "none"
+    }
+  ],
+  "network": "none",
+  "public_ports": 0,
+  "production_connections": 0,
+  "production_writes": 0,
+  "git_mutations": 0,
+  "containers_removed": true
+}

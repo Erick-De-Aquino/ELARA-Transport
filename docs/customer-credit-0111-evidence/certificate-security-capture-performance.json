@@ -1,0 +1,25 @@
+{
+  "format": 1,
+  "id": "security-capture-performance-20261231",
+  "pass": true,
+  "fingerprint": "e07824c8364159fefda1b9d0a7cfec2c1c300f00c2293fd8e1c621371cc74778",
+  "results": [
+    {
+      "id": "complete effective native privilege matrix unchanged",
+      "pass": true
+    },
+    {
+      "id": "all objects and roles retained",
+      "pass": true
+    },
+    {
+      "id": "all effective batches below unchanged statement limit",
+      "pass": true
+    },
+    {
+      "id": "no blocking PID in observed samples",
+      "pass": true
+    }
+  ],
+  "source_result_sha256": "9d6f6954bcb9a1dd7f2d6d5f269cd8319d288dbccc0c59610dbea3f61af2a7a8"
+}

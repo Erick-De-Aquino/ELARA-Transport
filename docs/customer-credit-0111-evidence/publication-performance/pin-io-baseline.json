@@ -1,0 +1,1020 @@
+{
+  "entries": [
+    {
+      "group": "artifacts",
+      "file": "docs/customer-credit-0111-evidence/security-capture-performance/batched-effective.sql",
+      "bytes": 3291,
+      "ms": 9.024500000000046,
+      "matches": true
+    },
+    {
+      "group": "artifacts",
+      "file": "docs/customer-credit-0111-evidence/baseline-0110-catalog.json",
+      "bytes": 4749277,
+      "ms": 8.847800000000007,
+      "matches": true
+    },
+    {
+      "group": "artifacts",
+      "file": "docs/customer-credit-0111-evidence/publication-auxiliary-validation/unit.txt",
+      "bytes": 16266,
+      "ms": 2.8474999999999966,
+      "matches": true
+    },
+    {
+      "group": "artifacts",
+      "file": "supabase/migrations/20261230192544_direct_customer_credit_0111.sql",
+      "bytes": 21159,
+      "ms": 2.6184000000000083,
+      "matches": true
+    },
+    {
+      "group": "artifacts",
+      "file": "docs/customer-credit-0111-evidence/publication-final-integrity.json",
+      "bytes": 1918,
+      "ms": 2.5183000000000106,
+      "matches": true
+    },
+    {
+      "group": "artifacts",
+      "file": "docs/customer-credit-0111-evidence/certificate.json",
+      "bytes": 7501,
+      "ms": 2.427199999999999,
+      "matches": true
+    },
+    {
+      "group": "artifacts",
+      "file": ".github/workflows/pages.yml",
+      "bytes": 3580,
+      "ms": 2.3225000000000193,
+      "matches": true
+    },
+    {
+      "group": "artifacts",
+      "file": "src/index.html",
+      "bytes": 238658,
+      "ms": 2.2719000000000165,
+      "matches": true
+    },
+    {
+      "group": "artifacts",
+      "file": "docs/customer-credit-0111-evidence/publication-auxiliary-validation/catalog-security.txt",
+      "bytes": 480,
+      "ms": 2.2040999999999826,
+      "matches": true
+    },
+    {
+      "group": "dependencies",
+      "file": "supabase/migrations/20261229121938_customer_credit_and_different_payment_0110.sql",
+      "bytes": 87373,
+      "ms": 2.148400000000038,
+      "matches": true
+    },
+    {
+      "group": "artifacts",
+      "file": "docs/customer-credit-0111-evidence/browser-result.json",
+      "bytes": 4425,
+      "ms": 2.1456000000000017,
+      "matches": true
+    },
+    {
+      "group": "artifacts",
+      "file": "docs/customer-credit-0111-evidence/publication-blocker-summary.json",
+      "bytes": 2634,
+      "ms": 2.1381000000000085,
+      "matches": true
+    },
+    {
+      "group": "artifacts",
+      "file": "src/css/modals.css",
+      "bytes": 49620,
+      "ms": 2.09110000000004,
+      "matches": true
+    },
+    {
+      "group": "artifacts",
+      "file": "docs/customer-credit-0111-evidence/publication-auxiliary-validation/native-result.json",
+      "bytes": 12138,
+      "ms": 2.0836000000000183,
+      "matches": true
+    },
+    {
+      "group": "artifacts",
+      "file": "docs/customer-credit-0111-evidence/results.json",
+      "bytes": 13700,
+      "ms": 2.0823000000000036,
+      "matches": true
+    },
+    {
+      "group": "artifacts",
+      "file": "docs/customer-credit-0111-evidence/certificate-publication-security-capture.json",
+      "bytes": 732,
+      "ms": 2.0557000000000016,
+      "matches": true
+    },
+    {
+      "group": "artifacts",
+      "file": "docs/customer-credit-0111-evidence/security-capture-performance/summary.json",
+      "bytes": 2121,
+      "ms": 2.015699999999981,
+      "matches": true
+    },
+    {
+      "group": "artifacts",
+      "file": "docs/customer-credit-0111-evidence/review-native-result.json",
+      "bytes": 689,
+      "ms": 1.997000000000014,
+      "matches": true
+    },
+    {
+      "group": "artifacts",
+      "file": "docs/customer-credit-0111-evidence/publication-auxiliary-security-capture-validation/unit.txt",
+      "bytes": 16885,
+      "ms": 1.9954999999999927,
+      "matches": true
+    },
+    {
+      "group": "artifacts",
+      "file": "docs/customer-credit-0111-evidence/public-package.json",
+      "bytes": 10122,
+      "ms": 1.9909000000000106,
+      "matches": true
+    },
+    {
+      "group": "artifacts",
+      "file": "docs/customer-credit-0111-evidence/certificate-review-20261231.json",
+      "bytes": 10046,
+      "ms": 1.9536999999999978,
+      "matches": true
+    },
+    {
+      "group": "artifacts",
+      "file": "docs/customer-credit-0111-evidence/security-capture-retained-toolchain.json",
+      "bytes": 3074,
+      "ms": 1.9528000000000247,
+      "matches": true
+    },
+    {
+      "group": "artifacts",
+      "file": "docs/customer-credit-0111-evidence/security-capture-performance/baseline-effective-analyze.json",
+      "bytes": 27470,
+      "ms": 1.9495999999999754,
+      "matches": true
+    },
+    {
+      "group": "artifacts",
+      "file": "docs/customer-credit-0111-evidence/security-capture-performance/batched-result.json",
+      "bytes": 17486,
+      "ms": 1.9279000000000224,
+      "matches": true
+    },
+    {
+      "group": "artifacts",
+      "file": "docs/customer-credit-0111-evidence/security-capture-performance/baseline-result.json",
+      "bytes": 9979,
+      "ms": 1.886000000000024,
+      "matches": true
+    },
+    {
+      "group": "artifacts",
+      "file": "docs/customer-credit-0111-evidence/publication-auxiliary-security-capture-validation/restore-security.txt",
+      "bytes": 608,
+      "ms": 1.8804000000000087,
+      "matches": true
+    },
+    {
+      "group": "artifacts",
+      "file": "src/js/service-pricing.js",
+      "bytes": 56997,
+      "ms": 1.8531999999999584,
+      "matches": true
+    },
+    {
+      "group": "artifacts",
+      "file": "docs/customer-credit-0111-evidence/security-capture-performance/compact-effective.sql",
+      "bytes": 3182,
+      "ms": 1.8519000000000005,
+      "matches": true
+    },
+    {
+      "group": "artifacts",
+      "file": "docs/customer-credit-0111-evidence/publication-readiness.json",
+      "bytes": 1953,
+      "ms": 1.8485000000000014,
+      "matches": true
+    },
+    {
+      "group": "artifacts",
+      "file": "docs/customer-credit-0111-evidence/security-result.json",
+      "bytes": 919,
+      "ms": 1.8438000000000443,
+      "matches": true
+    },
+    {
+      "group": "artifacts",
+      "file": "docs/customer-credit-0111-evidence/publication-auxiliary-security-capture-validation/native-result.json",
+      "bytes": 12132,
+      "ms": 1.8041000000000054,
+      "matches": true
+    },
+    {
+      "group": "artifacts",
+      "file": "docs/customer-credit-0111-evidence/certificate-functional-reuse.json",
+      "bytes": 9923,
+      "ms": 1.7905000000000086,
+      "matches": true
+    },
+    {
+      "group": "artifacts",
+      "file": "docs/customer-credit-0111-evidence/security-capture-performance/baseline-effective.sql",
+      "bytes": 2339,
+      "ms": 1.7869999999999777,
+      "matches": true
+    },
+    {
+      "group": "artifacts",
+      "file": "docs/customer-credit-0111-evidence/security-capture-performance/compact-effective-analyze.json",
+      "bytes": 32153,
+      "ms": 1.786200000000008,
+      "matches": true
+    },
+    {
+      "group": "artifacts",
+      "file": "docs/customer-credit-0111-evidence/security-capture-performance/batched-effective-analyze.json",
+      "bytes": 35549,
+      "ms": 1.7830000000000155,
+      "matches": true
+    },
+    {
+      "group": "artifacts",
+      "file": "scripts/publication/engine.cjs",
+      "bytes": 23391,
+      "ms": 1.7783000000000015,
+      "matches": false
+    },
+    {
+      "group": "artifacts",
+      "file": "docs/customer-credit-0111-evidence/isolated-restore-diagnostic-summary.json",
+      "bytes": 636,
+      "ms": 1.7627999999999986,
+      "matches": true
+    },
+    {
+      "group": "artifacts",
+      "file": "docs/customer-credit-0111-evidence/certificate-security-capture-performance.json",
+      "bytes": 642,
+      "ms": 1.7538999999999874,
+      "matches": true
+    },
+    {
+      "group": "artifacts",
+      "file": "docs/customer-credit-0111-evidence/publication-session-reconciliation.txt",
+      "bytes": 2540,
+      "ms": 1.7439999999999998,
+      "matches": true
+    },
+    {
+      "group": "artifacts",
+      "file": "docs/customer-credit-0111-evidence/recipes-publication-security-capture.json",
+      "bytes": 5730,
+      "ms": 1.7364000000000033,
+      "matches": true
+    },
+    {
+      "group": "artifacts",
+      "file": "docs/customer-credit-0111-evidence/backend-result.json",
+      "bytes": 3442,
+      "ms": 1.7302999999999997,
+      "matches": true
+    },
+    {
+      "group": "artifacts",
+      "file": "tests/pages-package.test.cjs",
+      "bytes": 3197,
+      "ms": 1.7302999999999997,
+      "matches": true
+    },
+    {
+      "group": "artifacts",
+      "file": "docs/customer-credit-0111-evidence/concurrency-result.json",
+      "bytes": 1348,
+      "ms": 1.705299999999994,
+      "matches": true
+    },
+    {
+      "group": "artifacts",
+      "file": "docs/customer-credit-0111-evidence/recipes-security-capture-performance.json",
+      "bytes": 3388,
+      "ms": 1.6979000000000042,
+      "matches": true
+    },
+    {
+      "group": "artifacts",
+      "file": "docs/customer-credit-0111-evidence/publication-local-result.json",
+      "bytes": 420,
+      "ms": 1.6918000000000006,
+      "matches": true
+    },
+    {
+      "group": "artifacts",
+      "file": "docs/customer-credit-0111-evidence/security-capture-performance/compact-effective-plan.json",
+      "bytes": 13718,
+      "ms": 1.6802999999999884,
+      "matches": true
+    },
+    {
+      "group": "artifacts",
+      "file": "docs/customer-credit-0111-hashes.json",
+      "bytes": 21734,
+      "ms": 1.6789999999999736,
+      "matches": true
+    },
+    {
+      "group": "artifacts",
+      "file": "scripts/qa/customer-credit-0111.browser.js",
+      "bytes": 12225,
+      "ms": 1.673400000000015,
+      "matches": true
+    },
+    {
+      "group": "artifacts",
+      "file": "docs/customer-credit-0111-evidence/installed-contract.sql",
+      "bytes": 1299,
+      "ms": 1.6670000000000016,
+      "matches": true
+    },
+    {
+      "group": "artifacts",
+      "file": "docs/customer-credit-0111-evidence/unit.txt",
+      "bytes": 5679,
+      "ms": 1.651299999999992,
+      "matches": true
+    },
+    {
+      "group": "artifacts",
+      "file": "docs/customer-credit-0111-evidence/publication-auxiliary-security-capture-validation/catalog-security.txt",
+      "bytes": 481,
+      "ms": 1.632000000000005,
+      "matches": true
+    },
+    {
+      "group": "artifacts",
+      "file": "docs/customer-credit-0111-evidence/publication-auxiliary-validation/result.json",
+      "bytes": 2751,
+      "ms": 1.6287000000000091,
+      "matches": true
+    },
+    {
+      "group": "artifacts",
+      "file": "docs/customer-credit-0111-evidence/publication-auxiliary-security-capture-validation/result.json",
+      "bytes": 3015,
+      "ms": 1.6180000000000234,
+      "matches": true
+    },
+    {
+      "group": "artifacts",
+      "file": "tests/customer-credit-0110/backend.cjs",
+      "bytes": 17102,
+      "ms": 1.608699999999999,
+      "matches": true
+    },
+    {
+      "group": "artifacts",
+      "file": "src/js/customer-credit-management.js",
+      "bytes": 19306,
+      "ms": 1.6052000000000248,
+      "matches": true
+    },
+    {
+      "group": "artifacts",
+      "file": "docs/customer-credit-0111-evidence/security-capture-performance/baseline-effective-plan.json",
+      "bytes": 11809,
+      "ms": 1.6002000000000294,
+      "matches": true
+    },
+    {
+      "group": "artifacts",
+      "file": "docs/customer-credit-0111-evidence/security-capture-performance/compact-result.json",
+      "bytes": 9424,
+      "ms": 1.599999999999966,
+      "matches": true
+    },
+    {
+      "group": "artifacts",
+      "file": "docs/customer-credit-0111-evidence/publication-auxiliary-validation/restore-security.txt",
+      "bytes": 607,
+      "ms": 1.599599999999981,
+      "matches": true
+    },
+    {
+      "group": "artifacts",
+      "file": "docs/customer-credit-0111-evidence/representative-rehearsal-result.json",
+      "bytes": 1613,
+      "ms": 1.5815999999999804,
+      "matches": true
+    },
+    {
+      "group": "artifacts",
+      "file": "docs/customer-credit-0111-evidence/auth-pending.json",
+      "bytes": 303,
+      "ms": 1.5352000000000032,
+      "matches": true
+    },
+    {
+      "group": "dependencies",
+      "file": "scripts/publication/engine.cjs",
+      "bytes": 23391,
+      "ms": 1.495299999999986,
+      "matches": false
+    },
+    {
+      "group": "artifacts",
+      "file": "docs/customer-credit-0111-evidence/publication-auxiliary-validation/native.txt",
+      "bytes": 75,
+      "ms": 1.4467000000000212,
+      "matches": true
+    },
+    {
+      "group": "artifacts",
+      "file": "docs/customer-credit-0111-evidence/schema-result.json",
+      "bytes": 257,
+      "ms": 1.4295000000000186,
+      "matches": true
+    },
+    {
+      "group": "artifacts",
+      "file": "docs/customer-credit-0111-evidence/publication-auxiliary-security-capture-validation/native.txt",
+      "bytes": 75,
+      "ms": 1.3917999999999893,
+      "matches": true
+    },
+    {
+      "group": "artifacts",
+      "file": "scripts/pages-package.json",
+      "bytes": 1860,
+      "ms": 1.3342999999999847,
+      "matches": true
+    },
+    {
+      "group": "dependencies",
+      "file": "scripts/publication/docker.cjs",
+      "bytes": 5253,
+      "ms": 1.2282000000000153,
+      "matches": false
+    },
+    {
+      "group": "artifacts",
+      "file": "docs/customer-credit-0111-evidence/approved-functional-reuse.json",
+      "bytes": 14207,
+      "ms": 1.0912999999999897,
+      "matches": true
+    },
+    {
+      "group": "artifacts",
+      "file": "docs/customer-credit-0111-evidence/visual/fixed-footer-short-viewport-1440.png",
+      "bytes": 58692,
+      "ms": 1.0194000000000187,
+      "matches": true
+    },
+    {
+      "group": "artifacts",
+      "file": "docs/customer-credit-0111-evidence/visual/fixed-footer-short-viewport-390.png",
+      "bytes": 30108,
+      "ms": 0.9949000000000296,
+      "matches": true
+    },
+    {
+      "group": "artifacts",
+      "file": "docs/customer-credit-0111-evidence/auxiliary-projection-diagnosis.json",
+      "bytes": 2644,
+      "ms": 0.9039999999999964,
+      "matches": true
+    },
+    {
+      "group": "artifacts",
+      "file": "src/js/financial-close.js",
+      "bytes": 50189,
+      "ms": 0.9039000000000215,
+      "matches": true
+    },
+    {
+      "group": "artifacts",
+      "file": "docs/customer-credit-0111-evidence/visual/cash-insufficient-1440.png",
+      "bytes": 79770,
+      "ms": 0.8847000000000094,
+      "matches": true
+    },
+    {
+      "group": "artifacts",
+      "file": "scripts/publication/effective-privileges.cjs",
+      "bytes": 3225,
+      "ms": 0.8829999999999814,
+      "matches": true
+    },
+    {
+      "group": "artifacts",
+      "file": "docs/customer-credit-0111-evidence/visual/second-confirmation-1440.png",
+      "bytes": 84799,
+      "ms": 0.8665999999999485,
+      "matches": true
+    },
+    {
+      "group": "artifacts",
+      "file": "docs/customer-credit-0111-evidence/visual/credit-only-administrativo-1440.png",
+      "bytes": 78733,
+      "ms": 0.8543999999999983,
+      "matches": true
+    },
+    {
+      "group": "artifacts",
+      "file": "docs/customer-credit-0111-evidence/visual/service-consumes-deposit-390.png",
+      "bytes": 47887,
+      "ms": 0.8534999999999968,
+      "matches": true
+    },
+    {
+      "group": "artifacts",
+      "file": "docs/customer-credit-0111-evidence/visual/second-confirmation-390.png",
+      "bytes": 44271,
+      "ms": 0.8447999999999638,
+      "matches": true
+    },
+    {
+      "group": "artifacts",
+      "file": "docs/customer-credit-0111-evidence/visual/service_race-reconfirmation-1440.png",
+      "bytes": 75021,
+      "ms": 0.8233999999999924,
+      "matches": true
+    },
+    {
+      "group": "artifacts",
+      "file": "docs/customer-credit-0111-evidence/visual/service-consumes-deposit-1440.png",
+      "bytes": 79977,
+      "ms": 0.8045999999999935,
+      "matches": true
+    },
+    {
+      "group": "artifacts",
+      "file": "docs/customer-credit-0111-evidence/security-capture-performance/batched-effective-plan.json",
+      "bytes": 15272,
+      "ms": 0.7948000000000093,
+      "matches": true
+    },
+    {
+      "group": "artifacts",
+      "file": "docs/customer-credit-0111-evidence/visual/unified-history-1440.png",
+      "bytes": 64713,
+      "ms": 0.7894000000000005,
+      "matches": true
+    },
+    {
+      "group": "artifacts",
+      "file": "scripts/publication/runtime.cjs",
+      "bytes": 6515,
+      "ms": 0.7876999999999725,
+      "matches": false
+    },
+    {
+      "group": "artifacts",
+      "file": "docs/customer-credit-0111-evidence/visual/service_stale-reconfirmation-1440.png",
+      "bytes": 74992,
+      "ms": 0.7836999999999534,
+      "matches": true
+    },
+    {
+      "group": "artifacts",
+      "file": "tests/customer-credit-0111/review-native.cjs",
+      "bytes": 5417,
+      "ms": 0.7835000000000036,
+      "matches": true
+    },
+    {
+      "group": "artifacts",
+      "file": "docs/customer-credit-0111-evidence/visual/cash-insufficient-390.png",
+      "bytes": 43570,
+      "ms": 0.7689000000000306,
+      "matches": true
+    },
+    {
+      "group": "artifacts",
+      "file": "docs/customer-credit-0111-evidence/visual/deposit-form-1440.png",
+      "bytes": 73805,
+      "ms": 0.7548999999999637,
+      "matches": true
+    },
+    {
+      "group": "artifacts",
+      "file": "tests/customer-credit-0111/review.test.cjs",
+      "bytes": 1905,
+      "ms": 0.7502999999999815,
+      "matches": true
+    },
+    {
+      "group": "artifacts",
+      "file": "docs/customer-credit-0111-evidence/visual/service_race-reconfirmation-390.png",
+      "bytes": 41695,
+      "ms": 0.7461999999999875,
+      "matches": true
+    },
+    {
+      "group": "artifacts",
+      "file": "docs/customer-credit-0111-evidence/visual/changed-before-execution-1440.png",
+      "bytes": 77389,
+      "ms": 0.7445000000000164,
+      "matches": true
+    },
+    {
+      "group": "artifacts",
+      "file": "docs/customer-credit-0111-evidence/visual/changed-before-execution-390.png",
+      "bytes": 42945,
+      "ms": 0.7438999999999965,
+      "matches": true
+    },
+    {
+      "group": "artifacts",
+      "file": "tests/customer-credit-0111/backend.cjs",
+      "bytes": 11346,
+      "ms": 0.7436999999999898,
+      "matches": true
+    },
+    {
+      "group": "artifacts",
+      "file": "docs/customer-credit-0111-evidence/recipes-functional-reuse.json",
+      "bytes": 9226,
+      "ms": 0.7379999999999995,
+      "matches": true
+    },
+    {
+      "group": "artifacts",
+      "file": "scripts/publication/restore-security.cjs",
+      "bytes": 12992,
+      "ms": 0.7356000000000336,
+      "matches": true
+    },
+    {
+      "group": "artifacts",
+      "file": "docs/customer-credit-0111-evidence/visual/service_stale-reconfirmation-390.png",
+      "bytes": 41633,
+      "ms": 0.7282000000000153,
+      "matches": true
+    },
+    {
+      "group": "artifacts",
+      "file": "docs/customer-credit-0111-evidence/visual/credit-only-conductor-1440.png",
+      "bytes": 75420,
+      "ms": 0.7248000000000161,
+      "matches": true
+    },
+    {
+      "group": "artifacts",
+      "file": "docs/customer-credit-0111-evidence/visual/deposit-form-390.png",
+      "bytes": 42770,
+      "ms": 0.7192000000000007,
+      "matches": true
+    },
+    {
+      "group": "artifacts",
+      "file": "docs/customer-credit-0111-evidence/auth-current-20261231-1320.json",
+      "bytes": 832,
+      "ms": 0.7117000000000075,
+      "matches": true
+    },
+    {
+      "group": "artifacts",
+      "file": "docs/customer-credit-0111-evidence/visual/unified-history-390.png",
+      "bytes": 40430,
+      "ms": 0.7111999999999625,
+      "matches": true
+    },
+    {
+      "group": "artifacts",
+      "file": "tests/customer-credit-0111/concurrency.cjs",
+      "bytes": 5777,
+      "ms": 0.7089999999999463,
+      "matches": true
+    },
+    {
+      "group": "artifacts",
+      "file": "docs/customer-credit-0111-evidence/visual/credit-only-conductor-390.png",
+      "bytes": 41158,
+      "ms": 0.7041999999999575,
+      "matches": true
+    },
+    {
+      "group": "artifacts",
+      "file": "docs/customer-credit-0111-evidence/auth-current-20261231-1055.json",
+      "bytes": 722,
+      "ms": 0.7025999999999897,
+      "matches": true
+    },
+    {
+      "group": "artifacts",
+      "file": "docs/customer-credit-0111-evidence/visual/credit-only-administrativo-390.png",
+      "bytes": 46516,
+      "ms": 0.7020999999999731,
+      "matches": true
+    },
+    {
+      "group": "dependencies",
+      "file": "scripts/publication/evidence.cjs",
+      "bytes": 1873,
+      "ms": 0.700999999999965,
+      "matches": true
+    },
+    {
+      "group": "artifacts",
+      "file": "docs/customer-credit-0111-evidence/representative-rehearsal-blocker.json",
+      "bytes": 812,
+      "ms": 0.6963999999999828,
+      "matches": true
+    },
+    {
+      "group": "artifacts",
+      "file": "tests/publication/scope.test.cjs",
+      "bytes": 8566,
+      "ms": 0.6935000000000286,
+      "matches": true
+    },
+    {
+      "group": "artifacts",
+      "file": "tests/customer-credit-0111/browser.cjs",
+      "bytes": 15719,
+      "ms": 0.6864000000000487,
+      "matches": true
+    },
+    {
+      "group": "artifacts",
+      "file": "docs/customer-credit-0111-local-report.md",
+      "bytes": 12466,
+      "ms": 0.6852000000000089,
+      "matches": true
+    },
+    {
+      "group": "artifacts",
+      "file": "tests/customer-credit-0111/publication-local.cjs",
+      "bytes": 5459,
+      "ms": 0.6836000000000126,
+      "matches": true
+    },
+    {
+      "group": "artifacts",
+      "file": "docs/customer-credit-0111-evidence/recipes.json",
+      "bytes": 11767,
+      "ms": 0.6817000000000064,
+      "matches": true
+    },
+    {
+      "group": "artifacts",
+      "file": "tests/publication/financial-projection.test.cjs",
+      "bytes": 3472,
+      "ms": 0.669399999999996,
+      "matches": true
+    },
+    {
+      "group": "artifacts",
+      "file": "tests/publication/backup-heartbeat.test.cjs",
+      "bytes": 3612,
+      "ms": 0.6626999999999725,
+      "matches": true
+    },
+    {
+      "group": "dependencies",
+      "file": "scripts/publication/manifest.cjs",
+      "bytes": 4590,
+      "ms": 0.6607999999999947,
+      "matches": true
+    },
+    {
+      "group": "dependencies",
+      "file": "scripts/publication/toolchain.cjs",
+      "bytes": 754,
+      "ms": 0.6505000000000223,
+      "matches": true
+    },
+    {
+      "group": "artifacts",
+      "file": "tests/publication/effective-privileges.test.cjs",
+      "bytes": 3513,
+      "ms": 0.648399999999981,
+      "matches": true
+    },
+    {
+      "group": "artifacts",
+      "file": "tests/publication/restore-security.test.cjs",
+      "bytes": 7559,
+      "ms": 0.6479999999999677,
+      "matches": true
+    },
+    {
+      "group": "artifacts",
+      "file": "tests/publication/validate.cjs",
+      "bytes": 2161,
+      "ms": 0.6410999999999945,
+      "matches": true
+    },
+    {
+      "group": "artifacts",
+      "file": "tests/customer-credit-0111/unit.test.cjs",
+      "bytes": 4083,
+      "ms": 0.6404999999999745,
+      "matches": true
+    },
+    {
+      "group": "artifacts",
+      "file": "tests/customer-credit-0111/setup.cjs",
+      "bytes": 2830,
+      "ms": 0.6388000000000034,
+      "matches": true
+    },
+    {
+      "group": "dependencies",
+      "file": "scripts/publication/inventory.cjs",
+      "bytes": 2524,
+      "ms": 0.6387000000000285,
+      "matches": true
+    },
+    {
+      "group": "artifacts",
+      "file": "tests/publication/security-capture.local.cjs",
+      "bytes": 3974,
+      "ms": 0.6230999999999653,
+      "matches": true
+    },
+    {
+      "group": "artifacts",
+      "file": "tests/customer-credit-0111/security.cjs",
+      "bytes": 4587,
+      "ms": 0.6139999999999759,
+      "matches": true
+    },
+    {
+      "group": "artifacts",
+      "file": "scripts/qa/review-customer-credit-0111.cjs",
+      "bytes": 2801,
+      "ms": 0.608099999999979,
+      "matches": true
+    },
+    {
+      "group": "dependencies",
+      "file": "scripts/publication.cjs",
+      "bytes": 6663,
+      "ms": 0.5978000000000065,
+      "matches": true
+    },
+    {
+      "group": "artifacts",
+      "file": "tests/publication/financial-projection.local.cjs",
+      "bytes": 2982,
+      "ms": 0.5875000000000341,
+      "matches": true
+    },
+    {
+      "group": "artifacts",
+      "file": "tests/customer-credit-0111/schema.cjs",
+      "bytes": 2658,
+      "ms": 0.585899999999981,
+      "matches": true
+    },
+    {
+      "group": "dependencies",
+      "file": "scripts/publication/restore-check.cjs",
+      "bytes": 3593,
+      "ms": 0.5319000000000074,
+      "matches": true
+    },
+    {
+      "group": "artifacts",
+      "file": "docs/customer-credit-0111-evidence/technical-invariants.sql",
+      "bytes": 769,
+      "ms": 0.45340000000004466,
+      "matches": true
+    },
+    {
+      "group": "artifacts",
+      "file": "scripts/qa/financial-integrity-0067.cjs",
+      "bytes": 22842,
+      "ms": 0.45299999999997453,
+      "matches": true
+    },
+    {
+      "group": "artifacts",
+      "file": "docs/customer-credit-0111-publication-preparation.md",
+      "bytes": 5539,
+      "ms": 0.38690000000002556,
+      "matches": true
+    },
+    {
+      "group": "dependencies",
+      "file": "scripts/publication/publish.cjs",
+      "bytes": 4398,
+      "ms": 0.3725000000000023,
+      "matches": true
+    },
+    {
+      "group": "artifacts",
+      "file": "docs/publication/PROCEDURE.md",
+      "bytes": 26074,
+      "ms": 0.35950000000002547,
+      "matches": true
+    },
+    {
+      "group": "dependencies",
+      "file": "scripts/publication/auth-coverage.cjs",
+      "bytes": 10662,
+      "ms": 0.35890000000000555,
+      "matches": true
+    },
+    {
+      "group": "dependencies",
+      "file": "scripts/package-pages.cjs",
+      "bytes": 5780,
+      "ms": 0.35719999999997754,
+      "matches": true
+    },
+    {
+      "group": "dependencies",
+      "file": "scripts/publication/catalog.cjs",
+      "bytes": 12405,
+      "ms": 0.332300000000032,
+      "matches": true
+    },
+    {
+      "group": "dependencies",
+      "file": "scripts/publication/restore-security.cjs",
+      "bytes": 12992,
+      "ms": 0.33039999999999736,
+      "matches": true
+    },
+    {
+      "group": "dependencies",
+      "file": "scripts/publication/vault.cjs",
+      "bytes": 1483,
+      "ms": 0.32740000000001146,
+      "matches": true
+    },
+    {
+      "group": "dependencies",
+      "file": "scripts/publication/scope.cjs",
+      "bytes": 4947,
+      "ms": 0.3077000000000112,
+      "matches": true
+    },
+    {
+      "group": "artifacts",
+      "file": "scripts/qa/publication-preflight-policy.cjs",
+      "bytes": 6332,
+      "ms": 0.30299999999999727,
+      "matches": true
+    },
+    {
+      "group": "dependencies",
+      "file": "scripts/publication/reads.cjs",
+      "bytes": 3989,
+      "ms": 0.3018000000000143,
+      "matches": false
+    },
+    {
+      "group": "dependencies",
+      "file": "scripts/publication/security.cjs",
+      "bytes": 3762,
+      "ms": 0.286200000000008,
+      "matches": true
+    },
+    {
+      "group": "dependencies",
+      "file": "scripts/publication/runtime.cjs",
+      "bytes": 6515,
+      "ms": 0.2767000000000053,
+      "matches": false
+    },
+    {
+      "group": "dependencies",
+      "file": "scripts/qa/publication-preflight-policy.cjs",
+      "bytes": 6332,
+      "ms": 0.2767000000000053,
+      "matches": true
+    },
+    {
+      "group": "dependencies",
+      "file": "scripts/publication/core.cjs",
+      "bytes": 4768,
+      "ms": 0.2728999999999928,
+      "matches": true
+    },
+    {
+      "group": "dependencies",
+      "file": "scripts/qa/financial-integrity-0067.cjs",
+      "bytes": 22842,
+      "ms": 0.27129999999999654,
+      "matches": true
+    },
+    {
+      "group": "dependencies",
+      "file": "scripts/publication/session-activity.cjs",
+      "bytes": 7167,
+      "ms": 0.25839999999999463,
+      "matches": true
+    }
+  ],
+  "toolchain": "23ef3474b358b7ff80bc2c1224e0358da592b8288b892161be583b2ec96f2ac0"
+}

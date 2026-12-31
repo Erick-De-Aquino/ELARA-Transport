@@ -1,0 +1,83 @@
+{
+  "pass": true,
+  "cause": "Publication economics assumed public table names were JSON snapshot keys, so it did not project declared constant additions on a populated private alias.",
+  "production_attempt": {
+    "directory": "temp/publications/customer-credit-0111-attempt-1",
+    "baseline_observed": "20261229121938",
+    "gate": "isolated_restore_and_rehearsal",
+    "ddl_attempts": 0,
+    "committed": false,
+    "rollback_confirmed": true
+  },
+  "old_native_reproduction": {
+    "pass": true,
+    "checks": [
+      {
+        "name": "original false positive reproduced against populated native snapshot",
+        "pass": true
+      },
+      {
+        "name": "all original records and catalog unchanged after isolated rollback",
+        "pass": true
+      }
+    ],
+    "differences": [
+      {
+        "snapshot_key": "customerCreditMovements",
+        "rows": 2,
+        "added_fields": [
+          "actor_snapshot_0111",
+          "direct_operation_id"
+        ],
+        "values": "all null",
+        "original_fields_unchanged": true
+      }
+    ],
+    "old_comparator_reproduced": true,
+    "production_connections": 0,
+    "production_writes": 0
+  },
+  "corrected_native_preservation": {
+    "pass": true,
+    "checks": [
+      {
+        "name": "full strict preservation gate accepts only declared null columns",
+        "pass": true
+      },
+      {
+        "name": "all original records and catalog unchanged after isolated rollback",
+        "pass": true
+      }
+    ],
+    "differences": [
+      {
+        "snapshot_key": "customerCreditMovements",
+        "rows": 2,
+        "added_fields": [
+          "actor_snapshot_0111",
+          "direct_operation_id"
+        ],
+        "values": "all null",
+        "original_fields_unchanged": true
+      }
+    ],
+    "old_comparator_reproduced": false,
+    "production_connections": 0,
+    "production_writes": 0
+  },
+  "original_fields_rows_and_economic_values_unchanged": true,
+  "collector_queries_and_economic_verifier_unchanged": true,
+  "correction": "General collector source-to-snapshot metadata; project only declared new columns with exact constant values. Reject existing columns, unknown differences, shape changes and economic changes; run full verifier on the unmodified post-DDL snapshot.",
+  "functional_changes": 0,
+  "simulator_changes": 0,
+  "source_files": [
+    {
+      "file": "scripts/publication/engine.cjs",
+      "sha256": "5f6f98b5ac37ba9a4de9db38b1cc7c83139a1dde6bc209d6ae6e031f66f1ed07"
+    },
+    {
+      "file": "scripts/qa/financial-integrity-0067.cjs",
+      "sha256": "a0289b96ccd772f6d1e6e12f1099c47d9b149d10bcbf4b9c186c0ab1957cd18a"
+    }
+  ]
+}

@@ -1,0 +1,142 @@
+[
+  {
+    "id": "publication-security-capture-regressions-20261231",
+    "kind": "regression",
+    "coverage": [
+      "publication-helper-regression",
+      "security-restoration",
+      "permission-matrix-equivalence"
+    ],
+    "inputs": [
+      {
+        "file": "docs/customer-credit-0111-evidence/publication-auxiliary-security-capture-validation/catalog-security.txt",
+        "sha256": "e03e8c1833d2d69335f76eb7348b048c6ab9034c1ae84a9b51992c20a89936cc"
+      },
+      {
+        "file": "docs/customer-credit-0111-evidence/publication-auxiliary-security-capture-validation/native-result.json",
+        "sha256": "8b0923216ad54c1bc1d32a83f26fda400f6158b1a0e1cbb4ba45f3d72881781d"
+      },
+      {
+        "file": "docs/customer-credit-0111-evidence/publication-auxiliary-security-capture-validation/native.txt",
+        "sha256": "602f546a6373a772e37d8afd09c014891be3dced90acef204501cbf03e907a59"
+      },
+      {
+        "file": "docs/customer-credit-0111-evidence/publication-auxiliary-security-capture-validation/restore-security.txt",
+        "sha256": "a554f24fccde39e818c30fc2b888a1ea48423bd7f23b81737f75a08529ce1088"
+      },
+      {
+        "file": "docs/customer-credit-0111-evidence/publication-auxiliary-security-capture-validation/result.json",
+        "sha256": "5cbceb5e13ece5d1e4bdc9c894bfbb4adf0d2c19b33d9296bead3eb1c8cae122"
+      },
+      {
+        "file": "docs/customer-credit-0111-evidence/publication-auxiliary-security-capture-validation/unit.txt",
+        "sha256": "43f4afd9c4bc86e2a7faa935ec57e5d624bf73de5570c4d8d1bfd1b71addec0f"
+      },
+      {
+        "file": "docs/customer-credit-0111-evidence/security-capture-retained-toolchain.json",
+        "sha256": "5ccfdeba07679b12db35694bfe8152b3546d026a9da375176cf16a015c710577"
+      },
+      {
+        "file": "docs/publication/PROCEDURE.md",
+        "sha256": "bf6281f8e194d2569f01f8f68ae1621ce471942a5b79fd3d7b22a148de727eec"
+      },
+      {
+        "file": "scripts/publication/auth-coverage.cjs",
+        "sha256": "3bf4c8694366c26408f0361a9a64f13b5f21a353adb340262e0683cde5a7adf7"
+      },
+      {
+        "file": "scripts/publication/catalog.cjs",
+        "sha256": "e50e5b2e9e8560917543cf4efcccf39a6c6c0e6bdc78eda6edb9703abb507198"
+      },
+      {
+        "file": "scripts/publication/core.cjs",
+        "sha256": "8fe26a65d48c173bebc15c09f52f8bac8ee00fada3e1ae8dc37faa85d744c393"
+      },
+      {
+        "file": "scripts/publication/docker.cjs",
+        "sha256": "379f132d262ba4f33ae2d301c9644b80e53a9737a94ae0af8df8f986df2c6c5f"
+      },
+      {
+        "file": "scripts/publication/effective-privileges.cjs",
+        "sha256": "d8221fcee9bd323d452acf0d36792108aa6defc82b592192237c08434695d7e6"
+      },
+      {
+        "file": "scripts/publication/engine.cjs",
+        "sha256": "c21df93f72d6a2c933693b417c667f3482355bc53f28ace9ee1234b28eb1dd72"
+      },
+      {
+        "file": "scripts/publication/evidence.cjs",
+        "sha256": "ca9e88b77016afaf2bee4d37b5de8ea8b7531ff4d0444e8a730212130988f8dc"
+      },
+      {
+        "file": "scripts/publication/inventory.cjs",
+        "sha256": "7163bf71b48d3b0efa8cf0aa69f3b69f239f1bed04bd4392c4a932ac2084fdb0"
+      },
+      {
+        "file": "scripts/publication/manifest.cjs",
+        "sha256": "e3fd9057d19530e3ae064ef9dbb6197661d8c900b9b35de3be1d072db538ef12"
+      },
+      {
+        "file": "scripts/publication/publish.cjs",
+        "sha256": "bccb809dd38914baf25e880f02ce119e6d220d88b751180f403e131f2d37693b"
+      },
+      {
+        "file": "scripts/publication/reads.cjs",
+        "sha256": "bfe83b682e1e593df616e529ce819b8d365593c3c162aee4fd1fe470beb42e2b"
+      },
+      {
+        "file": "scripts/publication/restore-check.cjs",
+        "sha256": "b658c80b7e7fa5dc387c1d11a33f1f0f6d45463cb1d112f5b5b143c3d6ea4159"
+      },
+      {
+        "file": "scripts/publication/restore-security.cjs",
+        "sha256": "c4a9134456c59d19defd9093defded996b4a1442662cfc9e7a6e38b647796eb6"
+      },
+      {
+        "file": "scripts/publication/runtime.cjs",
+        "sha256": "e2960d93df45e2740dd38acf61a9843cda1d9ad6fb1a5bcc993fa087bf52487d"
+      },
+      {
+        "file": "scripts/publication/scope.cjs",
+        "sha256": "2b8994e4795b25e88edecc9f42fd3fcc6e37be613588ded3a8e94cc6d59f6caf"
+      },
+      {
+        "file": "scripts/publication/security.cjs",
+        "sha256": "ae081a2aef3c9054ef0c64cef6d242a6b0be07ba810ffc6aeb33d4384273e644"
+      },
+      {
+        "file": "scripts/publication/session-activity.cjs",
+        "sha256": "759c827df4fe8d121377c32b18741405908b6946036b96179cc9d84e14f7fc21"
+      },
+      {
+        "file": "scripts/publication/toolchain.cjs",
+        "sha256": "62d2215a1f2a8b63f301f5fe710005e0d5094d9ffdfe768336168dc25cfc69b1"
+      },
+      {
+        "file": "scripts/publication/vault.cjs",
+        "sha256": "b5936900315ea413030f0f80b2bcb17efbc9b5aa5c5920764c7a3687b2c9c692"
+      },
+      {
+        "file": "tests/publication/effective-privileges.test.cjs",
+        "sha256": "0ce389ad67dfa86f7f734e77f55bf358215cec82f7e394bf128908a89023e7e9"
+      },
+      {
+        "file": "tests/publication/restore-security.test.cjs",
+        "sha256": "5b3cbd843dceb97542af17cf2cf9899f75668d19ef64a615e6327de06f97afe1"
+      },
+      {
+        "file": "tests/publication/validate.cjs",
+        "sha256": "07357a0cf37bc9a98a3a777b28a396454997a4ced8cab0ee199a05ef8688ffdb"
+      }
+    ],
+    "runtime": {
+      "node": "v24.19.0",
+      "postgres": "17.6.1.165",
+      "network": "none",
+      "production_connections": 0,
+      "toolchain_sha256": "0ce040daba9aaa32a4061057cf47ab85bfc003fb42be0fca5604e044a635730e",
+      "scope": "retained successful common regression suite only; representative full rehearsal remains BLOCKED"
+    },
+    "depends": []
+  }
+]

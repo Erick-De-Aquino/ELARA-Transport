@@ -1,0 +1,72 @@
+{
+  "pass": true,
+  "at": "2026-12-31T13:27:39.128Z",
+  "checks": [
+    {
+      "name": "complete effective native privilege matrix unchanged",
+      "pass": true
+    },
+    {
+      "name": "all objects and roles retained",
+      "pass": true
+    },
+    {
+      "name": "all effective batches below unchanged statement limit",
+      "pass": true
+    },
+    {
+      "name": "no blocking PID in observed samples",
+      "pass": true
+    }
+  ],
+  "objects": 1111,
+  "roles": 32,
+  "pairs": 35552,
+  "object_kinds": {
+    "schema": 13,
+    "function": 842,
+    "table": 170,
+    "sequence": 6,
+    "view": 80
+  },
+  "native_privilege_and_grant_option_inquiries": 184704,
+  "column_permission_pairs": 544,
+  "effective_result_sha256": "0d214e0d7dbb96a218af85aa575ba9fb4b3c9f8915fdc7d28de285f35dd7f588",
+  "baseline": {
+    "queries": 33,
+    "effective_ms": 9172.856499999998,
+    "effective_server_ms": 4059.99
+  },
+  "compact_intermediate": {
+    "effective_ms": 5753.1314999999995,
+    "server_ms": 1576.507,
+    "insufficient_in_full_rehearsal": true,
+    "failure": "SQLSTATE 57014 at 2026-12-31T13:21:21.762Z; isolated only"
+  },
+  "batched": {
+    "queries": 64,
+    "effective_queries": 32,
+    "total_effective_ms": 7421.079699999993,
+    "min_batch_ms": 106.48270000000048,
+    "max_batch_ms": 391.54129999999714,
+    "statement_ms": 8000,
+    "lock_ms": 3000,
+    "idle_ms": 30000,
+    "first_batch_server_ms": 252.056
+  },
+  "production_connections": 0,
+  "production_writes": 0,
+  "coverage": {
+    "original_object_native_checks": 184704,
+    "batched_object_native_checks": 184704,
+    "old_repeated_schema_usage": 35552,
+    "new_schema_role_usage": 416,
+    "columns_unchanged": true,
+    "all_acl_owner_membership_rls_definer_gates_retained": true
+  },
+  "notes": [
+    "Elapsed client includes JSON transport and adapter overhead; EXPLAIN ANALYZE is server timing and is recorded separately.",
+    "Compact-only intermediate improvement failed the full isolated rehearsal; bounded capture is the final candidate.",
+    "No claim that a completed local benchmark substitutes production temporal gates."
+  ]
+}

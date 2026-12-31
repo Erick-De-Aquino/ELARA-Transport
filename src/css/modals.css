@@ -1555,3 +1555,29 @@
 .credit-0110-history__amount {white-space:nowrap;}
 .credit-0110-history[data-credit-kind="generation"] .credit-0110-history__amount {color:#17643b;}
 .credit-0110-history[data-credit-kind="application"] .credit-0110-history__amount {color:#234e78;}
+.credit-management-0111 {z-index:2300;padding:12px;}
+.credit-management-0111--confirm {z-index:2400;}
+.credit-management-0111 .modal {width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);margin:0;}
+.credit-management-0111 .modal {display:flex;flex-direction:column;overflow:hidden;}
+.credit-management-0111 .modal__body {padding:12px;overflow-y:auto;min-height:0;overscroll-behavior:contain;}
+.credit-management-0111 .modal__header {padding:12px;flex-shrink:0;}
+.credit-management-0111 .modal__body p {margin:4px 0;}
+.credit-management-0111 form {display:grid;gap:6px;overflow:visible;}
+.credit-management-0111 .modal__grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+.credit-management-0111 .credit-0110-summary {margin:4px 0;}
+.credit-management-0111 .credit-0110-summary > div {padding:3px 0;}
+.credit-management-0111 button:disabled,.credit-0110-presentation button:disabled {opacity:.45;cursor:not-allowed;filter:grayscale(1);box-shadow:none;}
+.credit-management-0111 [data-credit-status]:empty {display:none;}
+.credit-management-0111 .field {min-width:0;margin:0;}
+.credit-management-0111 .field input,.credit-management-0111 .field select,.credit-management-0111 .field textarea {width:100%;min-width:0;box-sizing:border-box;}
+.credit-management-0111 .field input,.credit-management-0111 .field select {padding:8px 10px;min-height:40px;}
+.credit-management-0111 .field textarea {min-height:52px;max-height:100px;padding:8px 10px;resize:vertical;}
+.credit-management-0111__chips {display:flex;gap:8px;}
+.credit-management-0111__chips button {flex:1;}
+.credit-management-0111__chips [aria-pressed="true"] {background:var(--primary-color,#234e78);color:#fff;border-color:var(--primary-color,#234e78);}
+.credit-management-0111__heading {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;}
+.credit-management-0111__reference {overflow-wrap:anywhere;}
+.credit-management-0111 .modal__actions {display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;position:sticky;bottom:-12px;background:var(--surface-color,#fff);border-top:1px solid var(--border-color,#e4e8ec);padding:10px 12px;margin:2px -12px -12px;z-index:1;}
+.credit-management-0111 .modal__actions .button {flex:1 1 0;width:auto;min-width:0;white-space:normal;}
+.credit-management-0111--confirm .modal {width:min(440px,calc(100vw - 24px));}
+@media(max-width:500px){.credit-management-0111 .modal__grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}.credit-management-0111 .modal__body,.credit-management-0111 .modal__header {padding:12px;}.credit-management-0111 .modal__header h2 {font-size:1.15rem;}.credit-management-0111 .modal__grid .field > span {font-size:.7rem;}}

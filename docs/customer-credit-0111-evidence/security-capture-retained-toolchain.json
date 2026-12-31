@@ -1,0 +1,85 @@
+{
+  "pass": true,
+  "at": "2026-12-31T13:57:02.718Z",
+  "checks": [
+    {
+      "name": "retained toolchain exactly matches all 8 migration scenario manifests in successful 11-scenario validation",
+      "pass": true
+    },
+    {
+      "name": "functional evidence certificate remains valid with original Docker hash",
+      "pass": true
+    }
+  ],
+  "toolchain_sha256": "0ce040daba9aaa32a4061057cf47ab85bfc003fb42be0fca5604e044a635730e",
+  "validated_at": "2026-12-31T13:36:26.369Z",
+  "validation_result": "temp/publication-regression-UfBkZp/result.json",
+  "manifests": [
+    {
+      "scenario": "backend_only",
+      "toolchain": "0ce040daba9aaa32a4061057cf47ab85bfc003fb42be0fca5604e044a635730e"
+    },
+    {
+      "scenario": "commit_ack_loss_stops",
+      "toolchain": "0ce040daba9aaa32a4061057cf47ab85bfc003fb42be0fca5604e044a635730e"
+    },
+    {
+      "scenario": "economic_mutation_blocked",
+      "toolchain": "0ce040daba9aaa32a4061057cf47ab85bfc003fb42be0fca5604e044a635730e"
+    },
+    {
+      "scenario": "missing_helper_blocked",
+      "toolchain": "0ce040daba9aaa32a4061057cf47ab85bfc003fb42be0fca5604e044a635730e"
+    },
+    {
+      "scenario": "mutating_read_probe_blocked",
+      "toolchain": "0ce040daba9aaa32a4061057cf47ab85bfc003fb42be0fca5604e044a635730e"
+    },
+    {
+      "scenario": "postcommit_public_mismatch",
+      "toolchain": "0ce040daba9aaa32a4061057cf47ab85bfc003fb42be0fca5604e044a635730e"
+    },
+    {
+      "scenario": "search_path_context",
+      "toolchain": "0ce040daba9aaa32a4061057cf47ab85bfc003fb42be0fca5604e044a635730e"
+    },
+    {
+      "scenario": "success",
+      "toolchain": "0ce040daba9aaa32a4061057cf47ab85bfc003fb42be0fca5604e044a635730e"
+    }
+  ],
+  "retained_sources": [
+    {
+      "file": "scripts/publication/effective-privileges.cjs",
+      "sha256": "d8221fcee9bd323d452acf0d36792108aa6defc82b592192237c08434695d7e6"
+    },
+    {
+      "file": "scripts/publication/restore-security.cjs",
+      "sha256": "c4a9134456c59d19defd9093defded996b4a1442662cfc9e7a6e38b647796eb6"
+    },
+    {
+      "file": "scripts/publication/runtime.cjs",
+      "sha256": "e2960d93df45e2740dd38acf61a9843cda1d9ad6fb1a5bcc993fa087bf52487d"
+    },
+    {
+      "file": "tests/publication/effective-privileges.test.cjs",
+      "sha256": "0ce389ad67dfa86f7f734e77f55bf358215cec82f7e394bf128908a89023e7e9"
+    },
+    {
+      "file": "tests/publication/restore-security.test.cjs",
+      "sha256": "5b3cbd843dceb97542af17cf2cf9899f75668d19ef64a615e6327de06f97afe1"
+    },
+    {
+      "file": "tests/publication/validate.cjs",
+      "sha256": "07357a0cf37bc9a98a3a777b28a396454997a4ced8cab0ee199a05ef8688ffdb"
+    }
+  ],
+  "discarded_diagnostic_candidate": {
+    "reason": "temporary instrumentation archived; original Docker retained to preserve approved functional dependencies",
+    "archive": "temp/customer-credit-0111/*-diagnostic-candidate.cjs",
+    "additional_validation": "temp/publication-regression-cpIMzd",
+    "not_reused": true,
+    "stop": "TOOLCHAIN_CHANGED after candidate was discarded"
+  },
+  "production_connections": 0
+}

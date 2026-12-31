@@ -1,0 +1,40 @@
+{
+  "pass": true,
+  "results": [
+    {
+      "name": "non-string monetary payload rejected: 100",
+      "pass": true
+    },
+    {
+      "name": "non-string monetary payload rejected: null",
+      "pass": true
+    },
+    {
+      "name": "non-string monetary payload rejected: true",
+      "pass": true
+    },
+    {
+      "name": "non-string monetary payload rejected: {}",
+      "pass": true
+    },
+    {
+      "name": "non-string monetary payload rejected: []",
+      "pass": true
+    },
+    {
+      "name": "receipt and request key cannot be taken over by another authorized identity",
+      "pass": true
+    },
+    {
+      "name": "revoked application session cannot initiate a direct movement",
+      "pass": true
+    },
+    {
+      "name": "missing native Auth session cannot initiate a direct movement",
+      "pass": true
+    }
+  ],
+  "production_connections": 0,
+  "production_writes": 0,
+  "rolled_back": true
+}

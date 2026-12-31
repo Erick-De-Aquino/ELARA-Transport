@@ -1,0 +1,372 @@
+{
+  "pass": true,
+  "at": "2026-12-31T13:12:56.525Z",
+  "network": "none",
+  "production_connections": 0,
+  "measurements": [
+    {
+      "id": 1,
+      "label": "metadata",
+      "ms": 6.493200000000115,
+      "pass": true,
+      "rows": 0,
+      "sql_sha256": "fc1e8b94b597ff356a6c7213bef349c2d04b3493bfc1ee637a0ac00bd2dd9468"
+    },
+    {
+      "id": 2,
+      "label": "metadata",
+      "ms": 7.137699999999995,
+      "pass": true,
+      "rows": 0,
+      "sql_sha256": "73a307e52f6a0913a7d511caf6cc2ab80d3e22d673e759a6ac6d5a6d8490f50f"
+    },
+    {
+      "id": 3,
+      "label": "metadata",
+      "ms": 31.51780000000008,
+      "pass": true,
+      "rows": 1,
+      "sql_sha256": "bcb79c77913c32cb25e2f7878a0d6af9d2431fa0b2eb397e2b8c5cb2c03bd214"
+    },
+    {
+      "id": 4,
+      "label": "metadata",
+      "ms": 68.08709999999996,
+      "pass": true,
+      "rows": 1,
+      "sql_sha256": "55beb7b1ae2040bf246191be5b5a7639238a1f94109059ff0bb440e7b62dd5d9"
+    },
+    {
+      "id": 5,
+      "label": "metadata",
+      "ms": 193.17799999999988,
+      "pass": true,
+      "rows": 1,
+      "sql_sha256": "d53c2cc31673e594cee9d2da3b3bfcda68de75cfb9ef0f86aab8e55c191eefe3"
+    },
+    {
+      "id": 6,
+      "label": "metadata",
+      "ms": 10.000200000000177,
+      "pass": true,
+      "rows": 1,
+      "sql_sha256": "ccce5abff8404c74e5a7d548d8f23dbb4e4de4e1ea240851358f932c8d155fbe"
+    },
+    {
+      "id": 7,
+      "label": "metadata",
+      "ms": 86.32510000000002,
+      "pass": true,
+      "rows": 1,
+      "sql_sha256": "5d8a5e895581c7b1b5ec99cbfe4813668460058406e1eed067fce3cad3be0683"
+    },
+    {
+      "id": 8,
+      "label": "metadata",
+      "ms": 22.28580000000011,
+      "pass": true,
+      "rows": 1,
+      "sql_sha256": "fca6306a3d703e5801e3c714581d4e8747f38db4132218d7f96479af049a285a"
+    },
+    {
+      "id": 9,
+      "label": "metadata",
+      "ms": 19.090000000000146,
+      "pass": true,
+      "rows": 1,
+      "sql_sha256": "e6ad6afa6ddab474503d3a6c3a6a622b6095178ab16f81ae030af02938a4314f"
+    },
+    {
+      "id": 10,
+      "label": "metadata",
+      "ms": 20.207299999999805,
+      "pass": true,
+      "rows": 1,
+      "sql_sha256": "ed81b91fb4f8b5ca41f1e82230ac5facf98b03732d0fb20550ccdba4f8e65d01"
+    },
+    {
+      "id": 11,
+      "label": "metadata",
+      "ms": 1107.2257000000002,
+      "pass": true,
+      "rows": 1,
+      "sql_sha256": "b253af9a4e95bb221aff91524136453f24b115ab579abd81d70740b66a00cb6c"
+    },
+    {
+      "id": 12,
+      "label": "metadata",
+      "ms": 440.08110000000033,
+      "pass": true,
+      "rows": 1,
+      "sql_sha256": "02b04c7709684463177e5d8c4bdf2bb196b1863856a005696c87c6896dbd3181"
+    },
+    {
+      "id": 13,
+      "label": "metadata",
+      "ms": 11.826600000000326,
+      "pass": true,
+      "rows": 1,
+      "sql_sha256": "a0be7a939ea2bd774e00101aca299e9a9014bc9d6956bc9dee62423ef27a0f54"
+    },
+    {
+      "id": 14,
+      "label": "metadata",
+      "ms": 124.47260000000006,
+      "pass": true,
+      "rows": 1,
+      "sql_sha256": "6da5445094ee972dc1af232910b50e64d8f51c4e0c5228335724b0ff3905f9f0"
+    },
+    {
+      "id": 15,
+      "label": "metadata",
+      "ms": 46.73810000000003,
+      "pass": true,
+      "rows": 1,
+      "sql_sha256": "140b878b3c8a2fe4b084ec0b8345abf01364a6049fe5eb69569570e5cecf5362"
+    },
+    {
+      "id": 16,
+      "label": "metadata",
+      "ms": 159.28189999999995,
+      "pass": true,
+      "rows": 1,
+      "sql_sha256": "ffff08f5168d6a1deddf7e90ab040ab9b3dd085a91f40d64564d6993e945aaeb"
+    },
+    {
+      "id": 17,
+      "label": "metadata",
+      "ms": 243.3796000000002,
+      "pass": true,
+      "rows": 1,
+      "sql_sha256": "1da317e7628493be02b6729a76fdd43a580744308ff6e9e88aa1c329ebcee29e"
+    },
+    {
+      "id": 18,
+      "label": "metadata",
+      "ms": 588.4893999999995,
+      "pass": true,
+      "rows": 1,
+      "sql_sha256": "43ca5e3e84bcfafe4817925a78906635e123510f05dc7028d9fd17384ed8caa3"
+    },
+    {
+      "id": 19,
+      "label": "metadata",
+      "ms": 262.3044999999993,
+      "pass": true,
+      "rows": 1,
+      "sql_sha256": "c7d3ad94c50d6db5336a688a6db00405b42b76b362635609df23d435274c3858"
+    },
+    {
+      "id": 20,
+      "label": "metadata",
+      "ms": 18.68960000000061,
+      "pass": true,
+      "rows": 1,
+      "sql_sha256": "5c7d5d912091afa915e7265f3c82086937bc53ca317b15607a89b2beda77e6dc"
+    },
+    {
+      "id": 21,
+      "label": "metadata",
+      "ms": 12.99120000000039,
+      "pass": true,
+      "rows": 1,
+      "sql_sha256": "8951f23858ed14ccb59fe2f1a0c31fbddff9549140d3aa682b2f981d5533f3e6"
+    },
+    {
+      "id": 22,
+      "label": "metadata",
+      "ms": 198.48209999999926,
+      "pass": true,
+      "rows": 1,
+      "sql_sha256": "b8683d9854be7204fbbd4654286901007d7294a8b84f063dd26a17d7e7e4fd02"
+    },
+    {
+      "id": 23,
+      "label": "metadata",
+      "ms": 53.96759999999995,
+      "pass": true,
+      "rows": 1,
+      "sql_sha256": "390dad09bebb2cb62d0489383525791a7f64c181b8c91d190387d83f7608a52f"
+    },
+    {
+      "id": 24,
+      "label": "metadata",
+      "ms": 15.658199999999852,
+      "pass": true,
+      "rows": 0,
+      "sql_sha256": "8f903916e2d9d700008fc02d9dd04034f7dc9b073efd053ea10701b9f7cf5811"
+    },
+    {
+      "id": 25,
+      "label": "metadata",
+      "ms": 8.083000000000538,
+      "pass": true,
+      "rows": 0,
+      "sql_sha256": "38b9941c98eb4e68816905a10937a927ec31fc2087dd1f4a8db1ef63acab338c"
+    },
+    {
+      "id": 26,
+      "label": "metadata",
+      "ms": 5.455299999999625,
+      "pass": true,
+      "rows": 1,
+      "sql_sha256": "b3714ec41e17a8f503caaf38fc2ece2bb2bc9dddc325dc15111e3edfbc82b913"
+    },
+    {
+      "id": 27,
+      "label": "metadata",
+      "ms": 9.08770000000004,
+      "pass": true,
+      "rows": 1,
+      "sql_sha256": "7e5f9c8213f3b60e729055bc7c380eb705810af08ef6e94179811927e8d2971f"
+    },
+    {
+      "id": 28,
+      "label": "inventory",
+      "ms": 1019.5365000000002,
+      "pass": true,
+      "rows": 1,
+      "sql_sha256": "1f2430d4a79b23611e2e82c1bf41b9b339c76a89397221c047979f93913ca186"
+    },
+    {
+      "id": 29,
+      "label": "effective",
+      "ms": 5753.1314999999995,
+      "pass": true,
+      "rows": 1,
+      "sql_sha256": "eb76466002de460d93c5fc2c7f246b5bd087a2ffb3d4cb1f602698258af69294"
+    },
+    {
+      "id": 30,
+      "label": "columns",
+      "ms": 222.57930000000124,
+      "pass": true,
+      "rows": 1,
+      "sql_sha256": "4a65970912e9c87ac6acbceaa64718d1f5648f8a6040e709f921113e517f2168"
+    },
+    {
+      "id": 31,
+      "label": "metadata",
+      "ms": 17.799799999998868,
+      "pass": true,
+      "rows": 1,
+      "sql_sha256": "6862c3e6e4ca19df80ea50e1ca68805dfe893baa48c44c6b3e0e26eeff352785"
+    },
+    {
+      "id": 32,
+      "label": "metadata",
+      "ms": 28.354299999999057,
+      "pass": true,
+      "rows": 1,
+      "sql_sha256": "dc7c3f26a781eaaee111e9e9e715dde0322d8a77a9534fbcdf0c70f63f4cf41e"
+    },
+    {
+      "id": 33,
+      "label": "metadata",
+      "ms": 24.5640999999996,
+      "pass": true,
+      "rows": 1,
+      "sql_sha256": "99580c03bc6a561a3fc6e8a458fd2dc4e8934eb6fdb69781dcd79be8f90e5bf7"
+    }
+  ],
+  "samples": [
+    {
+      "pid": 21654,
+      "state": "active",
+      "blockers": [],
+      "wait_event": null,
+      "wait_event_type": null,
+      "at": "2026-12-31T13:12:58.313Z"
+    },
+    {
+      "pid": 21654,
+      "state": "idle in transaction",
+      "blockers": [],
+      "wait_event": "ClientRead",
+      "wait_event_type": "Client",
+      "at": "2026-12-31T13:12:59.303Z"
+    },
+    {
+      "pid": 21654,
+      "state": "active",
+      "blockers": [],
+      "wait_event": null,
+      "wait_event_type": null,
+      "at": "2026-12-31T13:13:00.307Z"
+    },
+    {
+      "pid": 21654,
+      "state": "idle in transaction",
+      "blockers": [],
+      "wait_event": "ClientRead",
+      "wait_event_type": "Client",
+      "at": "2026-12-31T13:13:03.353Z"
+    },
+    {
+      "pid": 21654,
+      "state": "idle in transaction",
+      "blockers": [],
+      "wait_event": "ClientRead",
+      "wait_event_type": "Client",
+      "at": "2026-12-31T13:13:04.345Z"
+    },
+    {
+      "pid": 21654,
+      "state": "active",
+      "blockers": [],
+      "wait_event": null,
+      "wait_event_type": null,
+      "at": "2026-12-31T13:13:05.342Z"
+    },
+    {
+      "pid": 21654,
+      "state": "active",
+      "blockers": [],
+      "wait_event": null,
+      "wait_event_type": null,
+      "at": "2026-12-31T13:13:06.380Z"
+    },
+    {
+      "pid": 21654,
+      "state": "active",
+      "blockers": [],
+      "wait_event": null,
+      "wait_event_type": null,
+      "at": "2026-12-31T13:13:07.468Z"
+    },
+    {
+      "pid": 21654,
+      "state": "active",
+      "blockers": [],
+      "wait_event": null,
+      "wait_event_type": null,
+      "at": "2026-12-31T13:13:08.383Z"
+    },
+    {
+      "pid": 21654,
+      "state": "idle in transaction",
+      "blockers": [],
+      "wait_event": "ClientRead",
+      "wait_event_type": "Client",
+      "at": "2026-12-31T13:13:09.448Z"
+    },
+    {
+      "pid": 21654,
+      "state": "active",
+      "blockers": [],
+      "wait_event": null,
+      "wait_event_type": null,
+      "at": "2026-12-31T13:13:10.896Z"
+    }
+  ],
+  "limits": {
+    "statement_ms": 8000,
+    "lock_ms": 3000,
+    "idle_ms": 30000
+  },
+  "catalog_queries": 25,
+  "objects": 1111,
+  "effective_rows": 35552,
+  "effective_sha256": "0d214e0d7dbb96a218af85aa575ba9fb4b3c9f8915fdc7d28de285f35dd7f588",
+  "column_rows": 544
+}

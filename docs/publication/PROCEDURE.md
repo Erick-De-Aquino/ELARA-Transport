@@ -1,5 +1,45 @@
 # Procedimiento oficial de publicación — ELARA v1
 
+## Rendimiento, tiempos y atomicidad
+
+El circuito backend/mixto genera `performance.json` en cada intento. Registra
+tiempos de gates, consultas identificadas por hash, spans anidados y duración
+cliente de las transacciones. No conserva SQL, parámetros, identidades ni
+resultados. Los spans anidados se solapan y no deben sumarse. El tiempo de
+consulta incluye servidor, transporte, serialización y decodificación: no se
+presenta como tiempo puro de PostgreSQL ni como tiempo de bloqueo.
+
+La duración nativa previa al COMMIT se conserva en `transaction_timing`.
+Además del clasificador, una última lectura comprueba PID, transacción y
+presupuesto después de verificar artefactos/toolchain. El límite instalador
+sigue en 30.000 ms, por sentencia en 8.000 ms y por espera en 3.000 ms.
+`idle_in_transaction_session_timeout` limita inactividad, no sustituye el
+presupuesto total comprobado expresamente. La marca previa al DDL sólo permite
+calcular una cota superior de retención de sus bloqueos; no acredita el instante
+exacto de adquisición/liberación ni la ausencia de esperas entre muestras.
+
+El respaldo/exportación READ ONLY puede durar más que la transacción
+instaladora. El cifrado y su verificación DPAPI se ejecutan mediante
+`async-vault.cjs`, que usa la implementación existente en un worker y mantiene
+libre el coordinador para el heartbeat de la instantánea. El heartbeat continúa
+hasta terminar también el cifrado/verificación de la referencia y se drena antes
+del ROLLBACK. No se amplía el límite de inactividad para compensar trabajo local.
+
+Las capturas de catálogo siguen usando todas las consultas y la normalización
+originales. Sólo los resultados normalizados por el capturador común y
+congelados recursivamente pueden compararse directamente en formato canónico,
+evitando normalizarlos de nuevo. Una referencia externa usa siempre el
+comparador original. No se reutilizan entre fases resultados de Auth, economía,
+RLS, datos, ledger ni actividad concurrente. Las lecturas por perfil agrupan SET
+y limpieza de savepoints, preservan el contexto nativo y materializan una sola
+vez la muestra de servicios dentro de la misma sentencia.
+
+Permanecen dentro de la transacción las comprobaciones de catálogo, datos,
+economía, Auth, permisos/RLS, probes, ledger y concurrencia necesarias antes
+del COMMIT. Preparación Git, respaldo, restauración y cifrado permanecen fuera
+del instalador. Una mejora auxiliar exige regresión de equivalencia y ensayo
+integral representativo; una medición rápida aislada no habilita producción.
+
 Única entrada: **node scripts/publication.cjs**. Implementación estable en
 scripts/publication; estado y contrato `elara.publication.v1`. Este procedimiento
 sustituye operativamente las familias temporales de publicación, sin borrar ni
@@ -189,6 +229,22 @@ como probes productivos.
    nunca se oculta. La cápsula vuelve autosuficiente el próximo respaldo aunque
    pg_dump omita grants iniciales del proveedor. No afirma igualdad física de
    catálogos internos ni replica el plano de control de Supabase.
+   La captura de permisos efectivos usa `effective-privileges.cjs`: materializa
+   el inventario por lote, calcula USAGE por esquema/rol y devuelve
+   vectores booleanos nativos para cada privilegio y WITH GRANT OPTION. La
+   reconstrucción del mismo contrato JSON se hace en memoria, evitando miles
+   de agregaciones correlacionadas. Cada consulta cubre un rol y hasta 2.048
+   objetos ordenados por classid/OID; recorre todos los roles y todas las páginas,
+   sin truncamiento ni reintentos. La captura exige READ ONLY y una instantánea
+   REPEATABLE READ o SERIALIZABLE; el respaldo ya usa REPEATABLE READ y la
+   restauración aislada usa ahora el mismo aislamiento para su captura.
+   Se exige el producto completo objetos ×
+   roles, sin duplicados, objetos/roles desconocidos ni vectores incompletos.
+   No se deducen privilegios de ACL ni se exceptúan superusuarios. Catálogo,
+   columnas con ACL, RLS, membresías y propietarios conservan sus controles.
+   Los límites siguen intactos. Las regresiones contrastan todas las filas
+   contra el SQL nativo anterior; el arnés aislado de medición es
+   `tests/publication/security-capture.local.cjs`, nunca una ruta productiva.
    Claves JWT/API, SMTP, OAuth, servicios externos y configuración del proveedor
    se verifican por sus controles específicos, no se inventan en la copia. Si
    Vault contiene secretos, el adaptador lógico se detiene con
@@ -230,6 +286,28 @@ causa/corrección/seguridad vigente y autorizar otra ejecución en otro director
 No se borra el lock ni se sobreescribe una marca anterior.
 
 ## Comparaciones y evidencia reutilizable
+
+La comparación económica usa las relaciones y alias de filas completas
+declarados por el colector común `snapshotSources`, tanto públicos como privados.
+Sólo proyecta columnas nuevas de `appendedColumns`: no deben existir en las
+filas anteriores y todas las filas posteriores deben contener exactamente su
+valor constante declarado. Antes del DDL su ausencia es normal. El resto de
+campos, filas y colecciones se compara íntegramente; relaciones desconocidas,
+valores distintos, formas incompletas y alteraciones económicas bloquean.
+El verificador económico independiente recibe siempre la fotografía posterior
+completa, sin quitar columnas. Catálogo, constantes técnicas y conservación de
+las filas originales se comprueban además por sus gates propios. No hay
+excepciones por publicación o por tabla. Las regresiones están en
+`tests/publication/financial-projection.test.cjs` y la validación oficial.
+
+El heartbeat del respaldo conserva su intervalo de 15 segundos. Sus consultas
+y las del colector de metadatos comparten una cola de conexión durante el
+respaldo, preservando parámetros, resultados y errores de cada llamada. No se
+solapa con una consulta activa ni con otro heartbeat; una consulta activa ya
+mantiene ocupada la conexión. Antes del ROLLBACK espera
+el heartbeat propio pendiente. Registra fallos síncronos y asíncronos como
+bloqueantes, sin reintentarlos ni alterar tiempos de espera. Regresiones:
+`tests/publication/backup-heartbeat.test.cjs`.
 
 Se mantienen inventarios y filas anteriores estrictos. Las cinco tablas
 dinámicas Auth/app_sessions tienen la auditoría nativa existente; no se omiten.

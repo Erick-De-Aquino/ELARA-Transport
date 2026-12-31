@@ -1,0 +1,15 @@
+{
+  "pass": true,
+  "result": "APTO LOCAL",
+  "folder": "temp/customer-credit-0111/review-20261231-publication/run-1798706125108",
+  "profile": "isolated-fixture",
+  "auth_live_checks_not_run": true,
+  "workflow_simulated": true,
+  "resources": 63,
+  "backup_encrypted": true,
+  "restoration_equivalent": true,
+  "committed_isolated": true,
+  "production_connections": 0,
+  "production_writes": 0,
+  "git_mutations": 0
+}

@@ -1,0 +1,103 @@
+{
+  "pass": true,
+  "result": "APTO LOCAL",
+  "source": "temp/customer-credit-0111/production-projection-diagnosis/run-1798728529879",
+  "isolated": true,
+  "network": "none",
+  "version_before": "20261229121938",
+  "version_after": "20261230192544",
+  "gates": [
+    {
+      "id": "artifacts_and_package",
+      "pass": true,
+      "ms": 754
+    },
+    {
+      "id": "production_version_and_reference",
+      "pass": true,
+      "ms": 6473
+    },
+    {
+      "id": "fresh_encrypted_backup",
+      "pass": true,
+      "ms": 45195
+    },
+    {
+      "id": "isolated_restore_and_rehearsal",
+      "pass": true,
+      "ms": 93831
+    },
+    {
+      "id": "fresh_readonly_preflight",
+      "pass": true,
+      "ms": 9545
+    },
+    {
+      "id": "authorized_commit_tree",
+      "pass": true,
+      "ms": 1
+    },
+    {
+      "id": "transaction_preflight",
+      "pass": true,
+      "ms": 5461
+    },
+    {
+      "id": "apply_ddl",
+      "pass": true,
+      "ms": 604
+    },
+    {
+      "id": "precommit_integrity_security_concurrency",
+      "pass": true,
+      "ms": 5840
+    },
+    {
+      "id": "commit",
+      "pass": true,
+      "ms": 442
+    },
+    {
+      "id": "independent_postcommit_read",
+      "pass": true,
+      "ms": 9528
+    },
+    {
+      "id": "commit_and_push",
+      "pass": true,
+      "ms": 0
+    },
+    {
+      "id": "deployment_and_all_public_resources",
+      "pass": true,
+      "ms": 605
+    }
+  ],
+  "transaction_timing": {
+    "at": "2026-12-31 14:51:47.712325+00",
+    "pid": 37749,
+    "elapsed_ms": 12362.721,
+    "xact_start": "2026-12-31 14:51:35.349647+00",
+    "limit_ms": 30000,
+    "ddl_started_at": "2026-12-31 14:51:41.275093+00",
+    "ddl_lock_upper_bound_ms": 6437,
+    "interpretation": "Native pre-COMMIT age; DDL lock bound starts before DDL and does not claim an exact acquisition/release time."
+  },
+  "restore_security_equivalence": {
+    "pass": true,
+    "differences": [],
+    "provenance": [],
+    "objects": 1111,
+    "effective_rows": 35552,
+    "initial_metadata_equivalent": true,
+    "method": "native-current-security-exact-with-retained-initial-provenance"
+  },
+  "committed_isolated": true,
+  "resources": 63,
+  "public_resources_verified_on_loopback": true,
+  "workflow_simulated": true,
+  "git_simulated": true,
+  "production_connections": 0,
+  "production_writes": 0,
+  "transaction_budget_ms": 30000
+}

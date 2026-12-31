@@ -1,0 +1,304 @@
+[
+  {
+    "id": "customer-credit-0111-review-20261231",
+    "kind": "regression",
+    "coverage": [
+      "authorization",
+      "economy",
+      "idempotency",
+      "concurrency",
+      "history",
+      "mobile",
+      "desktop",
+      "package"
+    ],
+    "inputs": [
+      {
+        "file": ".github/workflows/pages.yml",
+        "sha256": "aa33710809d50c9f93029cd14b8b9cb34dc81e48daa53bb11ddb1e3380361a47"
+      },
+      {
+        "file": "docs/customer-credit-0111-evidence/auth-pending.json",
+        "sha256": "130a198250e08865a901f4f098183aae5ccdfa3ea67b769d2f850b544ecfd89e"
+      },
+      {
+        "file": "docs/customer-credit-0111-evidence/backend-result.json",
+        "sha256": "c1ef59d11fadf6f360412dd50e4c524d7296dd88ee55da554d78e6d719ca394c"
+      },
+      {
+        "file": "docs/customer-credit-0111-evidence/baseline-0110-catalog.json",
+        "sha256": "081ba660f6c62e6f359dea4eea7170b2baa72b636030ff0b6c772d82e3166ba3"
+      },
+      {
+        "file": "docs/customer-credit-0111-evidence/browser-result.json",
+        "sha256": "9fec6f58220e1c4504a2044531f7e37cb268e8f264bea5e83f409d1da65a27c2"
+      },
+      {
+        "file": "docs/customer-credit-0111-evidence/concurrency-result.json",
+        "sha256": "d60c9934343f610e9b7d8500c37ac51158d82a88a791f5d0e1d13c21224c50da"
+      },
+      {
+        "file": "docs/customer-credit-0111-evidence/installed-contract.sql",
+        "sha256": "c099356798539e2d3db1d0fcd8a08d56edf4a51fe82c6b462bb7dbd564e59f46"
+      },
+      {
+        "file": "docs/customer-credit-0111-evidence/public-package.json",
+        "sha256": "dfdf5e5cfb2a5db104793130026553f0cf1c0b41faa6f0fe3218180d4f8728ae"
+      },
+      {
+        "file": "docs/customer-credit-0111-evidence/publication-local-result.json",
+        "sha256": "392fb0ca8e1794b3f6646dd92a20efe6b9095aa0b75f80e60dba4dfd61022732"
+      },
+      {
+        "file": "docs/customer-credit-0111-evidence/results.json",
+        "sha256": "26902d6c12820555887036ef7cbbbdcb04213d31f99088da34690b955cf6fa9c"
+      },
+      {
+        "file": "docs/customer-credit-0111-evidence/review-native-result.json",
+        "sha256": "d01bb71f67feabf36bcb2f8ee4eb338f76aa6fbcc04d2a49495f65819536715f"
+      },
+      {
+        "file": "docs/customer-credit-0111-evidence/schema-result.json",
+        "sha256": "f21475c659d008725bd5186a7801bb5f6220812f6b732019febb1c30115941e9"
+      },
+      {
+        "file": "docs/customer-credit-0111-evidence/security-result.json",
+        "sha256": "9a884bcf426a664adf3ed4279d06c3ba529507bef4c5b69182fd9597a20ae910"
+      },
+      {
+        "file": "docs/customer-credit-0111-evidence/technical-invariants.sql",
+        "sha256": "71bac3eba31542119e72a86efc6fdb71c7ac54a1f321c4d276cfdcc1de6d9615"
+      },
+      {
+        "file": "docs/customer-credit-0111-evidence/unit.txt",
+        "sha256": "5e5e02e4096f3ceb2941b7fc1b6a5ff67656f34d48df6b21555cf115def1851f"
+      },
+      {
+        "file": "scripts/package-pages.cjs",
+        "sha256": "3d93224f399629760e9eca09b97e0cfa7266cead88009a83e79ec1ff32ee8b90"
+      },
+      {
+        "file": "scripts/pages-package.json",
+        "sha256": "fb0dda487d7f7c396396f06c35562ebc324cc3f57cddf8463f8e3d530f3d6d90"
+      },
+      {
+        "file": "scripts/publication.cjs",
+        "sha256": "cc5c5240252cd5c16e5d68f513dc4b8217669a952687617416a5ded6ec0e45a2"
+      },
+      {
+        "file": "scripts/publication/auth-coverage.cjs",
+        "sha256": "3bf4c8694366c26408f0361a9a64f13b5f21a353adb340262e0683cde5a7adf7"
+      },
+      {
+        "file": "scripts/publication/catalog.cjs",
+        "sha256": "e50e5b2e9e8560917543cf4efcccf39a6c6c0e6bdc78eda6edb9703abb507198"
+      },
+      {
+        "file": "scripts/publication/core.cjs",
+        "sha256": "8fe26a65d48c173bebc15c09f52f8bac8ee00fada3e1ae8dc37faa85d744c393"
+      },
+      {
+        "file": "scripts/publication/docker.cjs",
+        "sha256": "379f132d262ba4f33ae2d301c9644b80e53a9737a94ae0af8df8f986df2c6c5f"
+      },
+      {
+        "file": "scripts/publication/engine.cjs",
+        "sha256": "c32b05c7565b0bdd2ebe159232ed5a06cd406065a08e7a541b6dbaf4f3bea5c4"
+      },
+      {
+        "file": "scripts/publication/evidence.cjs",
+        "sha256": "ca9e88b77016afaf2bee4d37b5de8ea8b7531ff4d0444e8a730212130988f8dc"
+      },
+      {
+        "file": "scripts/publication/inventory.cjs",
+        "sha256": "7163bf71b48d3b0efa8cf0aa69f3b69f239f1bed04bd4392c4a932ac2084fdb0"
+      },
+      {
+        "file": "scripts/publication/manifest.cjs",
+        "sha256": "e3fd9057d19530e3ae064ef9dbb6197661d8c900b9b35de3be1d072db538ef12"
+      },
+      {
+        "file": "scripts/publication/publish.cjs",
+        "sha256": "bccb809dd38914baf25e880f02ce119e6d220d88b751180f403e131f2d37693b"
+      },
+      {
+        "file": "scripts/publication/reads.cjs",
+        "sha256": "bfe83b682e1e593df616e529ce819b8d365593c3c162aee4fd1fe470beb42e2b"
+      },
+      {
+        "file": "scripts/publication/restore-check.cjs",
+        "sha256": "b658c80b7e7fa5dc387c1d11a33f1f0f6d45463cb1d112f5b5b143c3d6ea4159"
+      },
+      {
+        "file": "scripts/publication/restore-security.cjs",
+        "sha256": "a40660e501e245cdf97abda518f0b48fe058f876c12ab55a36d89abf8b512aa8"
+      },
+      {
+        "file": "scripts/publication/runtime.cjs",
+        "sha256": "2afe3dbced60761344f317c47a7f67bd38e48b6698849c0df566f932e97bb671"
+      },
+      {
+        "file": "scripts/publication/scope.cjs",
+        "sha256": "2b8994e4795b25e88edecc9f42fd3fcc6e37be613588ded3a8e94cc6d59f6caf"
+      },
+      {
+        "file": "scripts/publication/security.cjs",
+        "sha256": "ae081a2aef3c9054ef0c64cef6d242a6b0be07ba810ffc6aeb33d4384273e644"
+      },
+      {
+        "file": "scripts/publication/session-activity.cjs",
+        "sha256": "759c827df4fe8d121377c32b18741405908b6946036b96179cc9d84e14f7fc21"
+      },
+      {
+        "file": "scripts/publication/toolchain.cjs",
+        "sha256": "62d2215a1f2a8b63f301f5fe710005e0d5094d9ffdfe768336168dc25cfc69b1"
+      },
+      {
+        "file": "scripts/publication/vault.cjs",
+        "sha256": "b5936900315ea413030f0f80b2bcb17efbc9b5aa5c5920764c7a3687b2c9c692"
+      },
+      {
+        "file": "scripts/qa/customer-credit-0111.browser.js",
+        "sha256": "03d8cf22722d8f1e1f9c58e2545a8001a8c52e35ddff170fedb0ace69de6a2d7"
+      },
+      {
+        "file": "scripts/qa/publication-preflight-policy.cjs",
+        "sha256": "43c62574e42b3b1c5bf750842fe6b93332d2c637db8a9bc62688dfbb949a9098"
+      },
+      {
+        "file": "scripts/qa/review-customer-credit-0110.cjs",
+        "sha256": "75ece9fb9ead2175efd54d6687ea24feeda2b0492c57d47724c99a304f5471cd"
+      },
+      {
+        "file": "scripts/qa/review-customer-credit-0111.cjs",
+        "sha256": "e0e3de886ec1ab74012a91d67ff8dfab52ff619384bd4a37f346c10e6192f10b"
+      },
+      {
+        "file": "src/css/modals.css",
+        "sha256": "c5dcc3d7764b02fce292b4dc83aa587febc4573aef91bfa78f5ff3eb0b4d8372"
+      },
+      {
+        "file": "src/index.html",
+        "sha256": "c5f09da261865547d0d6041c1a54f583bdd3c1c9f73c944d1036d22d5fedd5cd"
+      },
+      {
+        "file": "src/js/customer-credit-management.js",
+        "sha256": "3e3b78d8fc045be30480fa031767964b104bc8806eff8f85a6211d9960e7ba58"
+      },
+      {
+        "file": "src/js/financial-close.js",
+        "sha256": "669ae0efb8ccfe223b18e41404403cfd829fd3758256aadad0e7f0ee110b3474"
+      },
+      {
+        "file": "src/js/service-pricing.js",
+        "sha256": "6ab9d808d0b30e8a5e435bc87f609193f822faaa33ee2146a5d3ba0f0e8f4e7e"
+      },
+      {
+        "file": "supabase/migrations/20261229121938_customer_credit_and_different_payment_0110.sql",
+        "sha256": "11c95e2880d64c477a28e50d882a2528d923acc02a4c70acaccf2bbb6e7418df"
+      },
+      {
+        "file": "supabase/migrations/20261230192544_direct_customer_credit_0111.sql",
+        "sha256": "b25497cac6b9d12f6826f370f359238d9d4e70ea6e4d376ae339e70e9738579b"
+      },
+      {
+        "file": "tests/customer-credit-0110/audit.cjs",
+        "sha256": "b45ac6cb66571637669aea32996bc901235a3cb3a35b0fbea89524f7cc19dacc"
+      },
+      {
+        "file": "tests/customer-credit-0110/authorization.cjs",
+        "sha256": "88c34770b0822720933849d33c21dcd2b728f6df02d8742b1658c1570abd4fc9"
+      },
+      {
+        "file": "tests/customer-credit-0110/backend.cjs",
+        "sha256": "d403426da48ea649e111fbe478de8b9b030c0740c82a59670c63286f30e8c5c3"
+      },
+      {
+        "file": "tests/customer-credit-0110/browser.cjs",
+        "sha256": "8e64b3adf5bf982993e0efba50749fad640eb1a1b00af27bb91c92c9756005ce"
+      },
+      {
+        "file": "tests/customer-credit-0110/concurrency.cjs",
+        "sha256": "2d5e37e2256476218d122e7c764ccc7f3e6de1e8d319a58dd0a6d181f1fa2780"
+      },
+      {
+        "file": "tests/customer-credit-0110/frontend.test.cjs",
+        "sha256": "5b4bab3e1cb52fc7190b3f2c2e1a61027d1bb95d7af49bdfaa72f6448d86db2a"
+      },
+      {
+        "file": "tests/customer-credit-0110/history.test.cjs",
+        "sha256": "c6263bcc8c9f79113cff9c399b2ea6f7be3b9547c920c27e16a6e965eef4f679"
+      },
+      {
+        "file": "tests/customer-credit-0110/integration.cjs",
+        "sha256": "f14650afeb256e58a3f6f73216db585244670d0dbdd453a5d2a4e131b69ea85f"
+      },
+      {
+        "file": "tests/customer-credit-0110/manual-review.cjs",
+        "sha256": "9fb9024b8e2f7c3ac46150f3d5bff074c41d7176d1a0f5037ae02beca96c6e16"
+      },
+      {
+        "file": "tests/customer-credit-0110/unit.test.cjs",
+        "sha256": "13a1318c648acb20585bfde93e70dac170bf9ce51a48fca7ef1891fa5a47ab96"
+      },
+      {
+        "file": "tests/customer-credit-0111/backend.cjs",
+        "sha256": "b94ac7565cbf120d5688b06dca9c1b0ffb668886fdb8487febed4e0bd1d93873"
+      },
+      {
+        "file": "tests/customer-credit-0111/browser.cjs",
+        "sha256": "834b041b7535e0e54c8f0f375fda27e95eaf16a2d8dd8ee38c455dcc90942949"
+      },
+      {
+        "file": "tests/customer-credit-0111/concurrency.cjs",
+        "sha256": "85d090a54a5034ca12e8bbf0a80fc5bcac5519fd2bec54f5337a2d8ab52d9a69"
+      },
+      {
+        "file": "tests/customer-credit-0111/publication-local.cjs",
+        "sha256": "79da604f4c25e3e35c79a7cfb848ff5320330ccfdffa6b19b85d544057e498c7"
+      },
+      {
+        "file": "tests/customer-credit-0111/review-native.cjs",
+        "sha256": "7f7d1a0f3e8f73e3165e55dafd5ac2cedc8b6fb6c280c7bc788a8971296fddef"
+      },
+      {
+        "file": "tests/customer-credit-0111/review.test.cjs",
+        "sha256": "e39bff8afcaad10a31a3a3eac48c23f6c5f9657e08f36d23bb7d15c73a635d2e"
+      },
+      {
+        "file": "tests/customer-credit-0111/schema.cjs",
+        "sha256": "c023b1d55364abd1f339f12e89964e1a03cebdc64fa4bccba4be85e6b63af16e"
+      },
+      {
+        "file": "tests/customer-credit-0111/security.cjs",
+        "sha256": "9e6b8adcaefc6714e8df036384728a368b8af0c6dacea4f3d6350fdfe7519957"
+      },
+      {
+        "file": "tests/customer-credit-0111/setup.cjs",
+        "sha256": "13ef8e44f9558a82be30bfb1ebf449fa887f13e91e59071097f4e4b22c112a2d"
+      },
+      {
+        "file": "tests/customer-credit-0111/unit.test.cjs",
+        "sha256": "5b99fb3d9e58e83aeb69cdbc4544530698fffea6e190d8370f8f48422d9994e3"
+      },
+      {
+        "file": "tests/operational-performance/browser.cjs",
+        "sha256": "ebcff90be9f5f98ebbb1b040d5256f6f580a14450f401297b9e052756527cf22"
+      },
+      {
+        "file": "tests/pages-package.test.cjs",
+        "sha256": "bec86e91e68c74938a1ac566c4aadc6b19f492f5db10104aa19b9662c934ed60"
+      },
+      {
+        "file": "tests/pages-workflow-triggers.test.cjs",
+        "sha256": "cbf049c642e7421f192f7419785171f931c10d17c957e0f0b4b881f5a5ad309b"
+      }
+    ],
+    "runtime": {
+      "node": "v24.19.0",
+      "postgres": "17.6.1.165",
+      "production_access": false
+    },
+    "depends": []
+  }
+]

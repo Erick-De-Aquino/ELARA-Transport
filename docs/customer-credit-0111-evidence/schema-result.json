@@ -1,0 +1,9 @@
+{
+  "pass": true,
+  "migration": "supabase/migrations/20261230192544_direct_customer_credit_0111.sql",
+  "ddl_rollback_exact": true,
+  "policies_unchanged": 141,
+  "roles_unchanged": true,
+  "api_private_writes_denied": true,
+  "production_connections": 0
+}

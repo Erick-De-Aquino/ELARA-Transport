@@ -1,0 +1,59 @@
+{
+  "pass": true,
+  "results": [
+    {
+      "name": "two refunds cannot consume the same customer credit",
+      "pass": true,
+      "native_wait": true,
+      "blocked_pid": 1236,
+      "blockers": [
+        1242
+      ],
+      "result": "40001"
+    },
+    {
+      "name": "concurrent identical request replays one receipt without duplicate economics",
+      "pass": true,
+      "native_wait": true,
+      "blocked_pid": 1236,
+      "blockers": [
+        1242
+      ],
+      "result": "one operation, identical receipt"
+    },
+    {
+      "name": "concurrent deposits require reconfirmation after balance changes",
+      "pass": true,
+      "native_wait": true,
+      "blocked_pid": 1236,
+      "blockers": [
+        1242
+      ],
+      "result": "40001"
+    },
+    {
+      "name": "refund and 0110 service application share the same wallet lock",
+      "pass": true,
+      "native_wait": true,
+      "blocked_pid": 1236,
+      "blockers": [
+        1242
+      ],
+      "result": "40001"
+    },
+    {
+      "name": "unrelated central cash outflow serializes with a customer refund",
+      "pass": true,
+      "native_wait": true,
+      "blocked_pid": 1236,
+      "blockers": [
+        1242
+      ],
+      "result": "40001"
+    }
+  ],
+  "network": "none",
+  "production_connections": 0,
+  "production_writes": 0,
+  "synthetic_commits_only": true
+}

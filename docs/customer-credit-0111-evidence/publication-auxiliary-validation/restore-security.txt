@@ -1,0 +1,13 @@
+✔ security bootstrap and replay reject remote or unknown connections before SQL (13.3106ms)
+✔ security report accumulates losses and expansions without masking ownership or roles (17.179ms)
+✔ initial provenance is retained and cannot excuse changed current grants (6.4294ms)
+{"pass":true,"evidence":"temp/publication-restore-security-Qhv01s","checks":11}
+✔ fresh isolated backup restores exact security, then rejects grant, revoke, owner, role, RLS and definer changes (60354.4781ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 61226.7433

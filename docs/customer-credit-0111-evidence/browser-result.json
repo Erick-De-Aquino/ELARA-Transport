@@ -1,0 +1,151 @@
+{
+  "pass": true,
+  "checks": [
+    {
+      "name": "both cancellations, default chip, dynamic preview, no early dispatch",
+      "width": 390
+    },
+    {
+      "name": "direct deposit, central cash and unified history",
+      "width": 390
+    },
+    {
+      "name": "partial/total refunds and immutable historical responsible after profile switch",
+      "width": 390
+    },
+    {
+      "name": "cash, customer credit and invalid monetary input block registration visibly",
+      "width": 390
+    },
+    {
+      "name": "changed data between confirmations requires new express confirmation",
+      "width": 390
+    },
+    {
+      "name": "lost committed response recovers receipt without duplicate operation",
+      "width": 390
+    },
+    {
+      "name": "deposit reused through real 0110 frontend without driver custody duplication",
+      "width": 390
+    },
+    {
+      "name": "driver denial and session state preserved across navigation and profiles",
+      "width": 390
+    },
+    {
+      "name": "viewport bounds and exclusively loopback resources",
+      "width": 390
+    },
+    {
+      "name": "real double mouse press creates exactly one operation",
+      "width": 390
+    },
+    {
+      "name": "disabled visual style and accessible footer at 600px height without nested scroll",
+      "width": 390
+    },
+    {
+      "name": "administrativo full credit service without account or fictitious cash, one receipt",
+      "width": 390
+    },
+    {
+      "name": "conductor full credit service without account or fictitious cash, one receipt",
+      "width": 390
+    },
+    {
+      "name": "service_stale refreshes obsolete values and requires a separate explicit confirmation",
+      "width": 390
+    },
+    {
+      "name": "service_race refreshes obsolete values and requires a separate explicit confirmation",
+      "width": 390
+    },
+    {
+      "name": "driver partial credit records only the actual 30 cash in custody",
+      "width": 390
+    },
+    {
+      "name": "driver service_stale updates the context and never auto-executes",
+      "width": 390
+    },
+    {
+      "name": "driver service_race updates the context and never auto-executes",
+      "width": 390
+    },
+    {
+      "name": "both cancellations, default chip, dynamic preview, no early dispatch",
+      "width": 1440
+    },
+    {
+      "name": "direct deposit, central cash and unified history",
+      "width": 1440
+    },
+    {
+      "name": "partial/total refunds and immutable historical responsible after profile switch",
+      "width": 1440
+    },
+    {
+      "name": "cash, customer credit and invalid monetary input block registration visibly",
+      "width": 1440
+    },
+    {
+      "name": "changed data between confirmations requires new express confirmation",
+      "width": 1440
+    },
+    {
+      "name": "lost committed response recovers receipt without duplicate operation",
+      "width": 1440
+    },
+    {
+      "name": "deposit reused through real 0110 frontend without driver custody duplication",
+      "width": 1440
+    },
+    {
+      "name": "driver denial and session state preserved across navigation and profiles",
+      "width": 1440
+    },
+    {
+      "name": "viewport bounds and exclusively loopback resources",
+      "width": 1440
+    },
+    {
+      "name": "real double mouse press creates exactly one operation",
+      "width": 1440
+    },
+    {
+      "name": "disabled visual style and accessible footer at 600px height without nested scroll",
+      "width": 1440
+    },
+    {
+      "name": "administrativo full credit service without account or fictitious cash, one receipt",
+      "width": 1440
+    },
+    {
+      "name": "conductor full credit service without account or fictitious cash, one receipt",
+      "width": 1440
+    },
+    {
+      "name": "service_stale refreshes obsolete values and requires a separate explicit confirmation",
+      "width": 1440
+    },
+    {
+      "name": "service_race refreshes obsolete values and requires a separate explicit confirmation",
+      "width": 1440
+    },
+    {
+      "name": "driver partial credit records only the actual 30 cash in custody",
+      "width": 1440
+    },
+    {
+      "name": "driver service_stale updates the context and never auto-executes",
+      "width": 1440
+    },
+    {
+      "name": "driver service_race updates the context and never auto-executes",
+      "width": 1440
+    }
+  ],
+  "production_connections": 0,
+  "simulator_only": true
+}

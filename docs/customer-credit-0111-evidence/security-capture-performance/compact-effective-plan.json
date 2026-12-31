@@ -1,0 +1,335 @@
+[
+  {
+    "Plan": {
+      "Node Type": "Aggregate",
+      "Strategy": "Plain",
+      "Partial Mode": "Simple",
+      "Parallel Aware": false,
+      "Async Capable": false,
+      "Startup Cost": 943.12,
+      "Total Cost": 943.13,
+      "Plan Rows": 1,
+      "Plan Width": 32,
+      "Plans": [
+        {
+          "Node Type": "Subquery Scan",
+          "Parent Relationship": "Outer",
+          "Parallel Aware": false,
+          "Async Capable": false,
+          "Alias": "t",
+          "Startup Cost": 847.83,
+          "Total Cost": 943.02,
+          "Plan Rows": 20,
+          "Plan Width": 281,
+          "Plans": [
+            {
+              "Node Type": "Hash Join",
+              "Parent Relationship": "Subquery",
+              "Parallel Aware": false,
+              "Async Capable": false,
+              "Join Type": "Inner",
+              "Startup Cost": 847.83,
+              "Total Cost": 942.82,
+              "Plan Rows": 20,
+              "Plan Width": 289,
+              "Inner Unique": false,
+              "Hash Cond": "(o.schema = su.schema)",
+              "Plans": [
+                {
+                  "Node Type": "Append",
+                  "Parent Relationship": "InitPlan",
+                  "Subplan Name": "CTE o",
+                  "Parallel Aware": false,
+                  "Async Capable": false,
+                  "Startup Cost": 0,
+                  "Total Cost": 622.68,
+                  "Plan Rows": 3924,
+                  "Plan Width": 260,
+                  "Subplans Removed": 0,
+                  "Plans": [
+                    {
+                      "Node Type": "Seq Scan",
+                      "Parent Relationship": "Member",
+                      "Parallel Aware": false,
+                      "Async Capable": false,
+                      "Relation Name": "pg_namespace",
+                      "Alias": "n",
+                      "Startup Cost": 0,
+                      "Total Cost": 1.28,
+                      "Plan Rows": 14,
+                      "Plan Width": 295,
+                      "Filter": "((nspname <> ALL ('{pg_catalog,information_schema}'::name[])) AND (nspname !~~ 'pg_toast%'::text) AND (nspname !~~ 'pg_temp_%'::text))"
+                    },
+                    {
+                      "Node Type": "Hash Join",
+                      "Parent Relationship": "Member",
+                      "Parallel Aware": false,
+                      "Async Capable": false,
+                      "Join Type": "Inner",
+                      "Startup Cost": 1.46,
+                      "Total Cost": 496.64,
+                      "Plan Rows": 3500,
+                      "Plan Width": 259,
+                      "Inner Unique": true,
+                      "Hash Cond": "(p.pronamespace = n_1.oid)",
+                      "Plans": [
+                        {
+                          "Node Type": "Seq Scan",
+                          "Parent Relationship": "Outer",
+                          "Parallel Aware": false,
+                          "Async Capable": false,
+                          "Relation Name": "pg_proc",
+                          "Alias": "p",
+                          "Startup Cost": 0,
+                          "Total Cost": 473.15,
+                          "Plan Rows": 4000,
+                          "Plan Width": 130,
+                          "Filter": "(prokind = 'f'::\"char\")"
+                        },
+                        {
+                          "Node Type": "Hash",
+                          "Parent Relationship": "Inner",
+                          "Parallel Aware": false,
+                          "Async Capable": false,
+                          "Startup Cost": 1.28,
+                          "Total Cost": 1.28,
+                          "Plan Rows": 14,
+                          "Plan Width": 68,
+                          "Plans": [
+                            {
+                              "Node Type": "Seq Scan",
+                              "Parent Relationship": "Outer",
+                              "Parallel Aware": false,
+                              "Async Capable": false,
+                              "Relation Name": "pg_namespace",
+                              "Alias": "n_1",
+                              "Startup Cost": 0,
+                              "Total Cost": 1.28,
+                              "Plan Rows": 14,
+                              "Plan Width": 68,
+                              "Filter": "((nspname <> ALL ('{pg_catalog,information_schema}'::name[])) AND (nspname !~~ 'pg_toast%'::text) AND (nspname !~~ 'pg_temp_%'::text))"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "Node Type": "Hash Join",
+                      "Parent Relationship": "Member",
+                      "Parallel Aware": false,
+                      "Async Capable": false,
+                      "Join Type": "Inner",
+                      "Startup Cost": 1.46,
+                      "Total Cost": 105.14,
+                      "Plan Rows": 410,
+                      "Plan Width": 263,
+                      "Inner Unique": true,
+                      "Hash Cond": "(p_1.relnamespace = n_2.oid)",
+                      "Plans": [
+                        {
+                          "Node Type": "Seq Scan",
+                          "Parent Relationship": "Outer",
+                          "Parallel Aware": false,
+                          "Async Capable": false,
+                          "Relation Name": "pg_class",
+                          "Alias": "p_1",
+                          "Startup Cost": 0,
+                          "Total Cost": 98.03,
+                          "Plan Rows": 468,
+                          "Plan Width": 135,
+                          "Filter": "(relkind = ANY ('{r,p,v,m,S}'::\"char\"[]))"
+                        },
+                        {
+                          "Node Type": "Hash",
+                          "Parent Relationship": "Inner",
+                          "Parallel Aware": false,
+                          "Async Capable": false,
+                          "Startup Cost": 1.28,
+                          "Total Cost": 1.28,
+                          "Plan Rows": 14,
+                          "Plan Width": 68,
+                          "Plans": [
+                            {
+                              "Node Type": "Seq Scan",
+                              "Parent Relationship": "Outer",
+                              "Parallel Aware": false,
+                              "Async Capable": false,
+                              "Relation Name": "pg_namespace",
+                              "Alias": "n_2",
+                              "Startup Cost": 0,
+                              "Total Cost": 1.28,
+                              "Plan Rows": 14,
+                              "Plan Width": 68,
+                              "Filter": "((nspname <> ALL ('{pg_catalog,information_schema}'::name[])) AND (nspname !~~ 'pg_toast%'::text) AND (nspname !~~ 'pg_temp_%'::text))"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "Node Type": "Seq Scan",
+                  "Parent Relationship": "InitPlan",
+                  "Subplan Name": "CTE r",
+                  "Parallel Aware": false,
+                  "Async Capable": false,
+                  "Relation Name": "pg_authid",
+                  "Alias": "pg_authid",
+                  "Startup Cost": 0,
+                  "Total Cost": 1.16,
+                  "Plan Rows": 16,
+                  "Plan Width": 68
+                },
+                {
+                  "Node Type": "Nested Loop",
+                  "Parent Relationship": "InitPlan",
+                  "Subplan Name": "CTE su",
+                  "Parallel Aware": false,
+                  "Async Capable": false,
+                  "Join Type": "Inner",
+                  "Startup Cost": 88.29,
+                  "Total Cost": 147.11,
+                  "Plan Rows": 3200,
+                  "Plan Width": 69,
+                  "Inner Unique": false,
+                  "Plans": [
+                    {
+                      "Node Type": "CTE Scan",
+                      "Parent Relationship": "Outer",
+                      "Parallel Aware": false,
+                      "Async Capable": false,
+                      "CTE Name": "r",
+                      "Alias": "r_1",
+                      "Startup Cost": 0,
+                      "Total Cost": 0.32,
+                      "Plan Rows": 16,
+                      "Plan Width": 4
+                    },
+                    {
+                      "Node Type": "Materialize",
+                      "Parent Relationship": "Inner",
+                      "Parallel Aware": false,
+                      "Async Capable": false,
+                      "Startup Cost": 88.29,
+                      "Total Cost": 91.29,
+                      "Plan Rows": 200,
+                      "Plan Width": 64,
+                      "Plans": [
+                        {
+                          "Node Type": "Aggregate",
+                          "Strategy": "Hashed",
+                          "Partial Mode": "Simple",
+                          "Parent Relationship": "Outer",
+                          "Parallel Aware": false,
+                          "Async Capable": false,
+                          "Startup Cost": 88.29,
+                          "Total Cost": 90.29,
+                          "Plan Rows": 200,
+                          "Plan Width": 64,
+                          "Group Key": [
+                            "o_1.schema"
+                          ],
+                          "Planned Partitions": 0,
+                          "Plans": [
+                            {
+                              "Node Type": "CTE Scan",
+                              "Parent Relationship": "Outer",
+                              "Parallel Aware": false,
+                              "Async Capable": false,
+                              "CTE Name": "o",
+                              "Alias": "o_1",
+                              "Startup Cost": 0,
+                              "Total Cost": 78.48,
+                              "Plan Rows": 3924,
+                              "Plan Width": 64
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "Node Type": "CTE Scan",
+                  "Parent Relationship": "Outer",
+                  "Parallel Aware": false,
+                  "Async Capable": false,
+                  "CTE Name": "o",
+                  "Alias": "o",
+                  "Startup Cost": 0,
+                  "Total Cost": 78.48,
+                  "Plan Rows": 3924,
+                  "Plan Width": 197
+                },
+                {
+                  "Node Type": "Hash",
+                  "Parent Relationship": "Inner",
+                  "Parallel Aware": false,
+                  "Async Capable": false,
+                  "Startup Cost": 76.68,
+                  "Total Cost": 76.68,
+                  "Plan Rows": 16,
+                  "Plan Width": 133,
+                  "Plans": [
+                    {
+                      "Node Type": "Hash Join",
+                      "Parent Relationship": "Outer",
+                      "Parallel Aware": false,
+                      "Async Capable": false,
+                      "Join Type": "Inner",
+                      "Startup Cost": 0.52,
+                      "Total Cost": 76.68,
+                      "Plan Rows": 16,
+                      "Plan Width": 133,
+                      "Inner Unique": false,
+                      "Hash Cond": "(su.roleid = r.oid)",
+                      "Plans": [
+                        {
+                          "Node Type": "CTE Scan",
+                          "Parent Relationship": "Outer",
+                          "Parallel Aware": false,
+                          "Async Capable": false,
+                          "CTE Name": "su",
+                          "Alias": "su",
+                          "Startup Cost": 0,
+                          "Total Cost": 64,
+                          "Plan Rows": 3200,
+                          "Plan Width": 69
+                        },
+                        {
+                          "Node Type": "Hash",
+                          "Parent Relationship": "Inner",
+                          "Parallel Aware": false,
+                          "Async Capable": false,
+                          "Startup Cost": 0.32,
+                          "Total Cost": 0.32,
+                          "Plan Rows": 16,
+                          "Plan Width": 68,
+                          "Plans": [
+                            {
+                              "Node Type": "CTE Scan",
+                              "Parent Relationship": "Outer",
+                              "Parallel Aware": false,
+                              "Async Capable": false,
+                              "CTE Name": "r",
+                              "Alias": "r",
+                              "Startup Cost": 0,
+                              "Total Cost": 0.32,
+                              "Plan Rows": 16,
+                              "Plan Width": 68
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

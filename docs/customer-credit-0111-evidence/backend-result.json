@@ -1,0 +1,128 @@
+{
+  "pass": true,
+  "results": [
+    {
+      "name": "deposit from zero: one cash inflow, one liability, no service/CxC/remuneration/custody effects",
+      "pass": true
+    },
+    {
+      "name": "deposit with positive balance",
+      "pass": true
+    },
+    {
+      "name": "partial refund and total refund use one physical outflow each",
+      "pass": true
+    },
+    {
+      "name": "refund service-generated excess independently of service",
+      "pass": true
+    },
+    {
+      "name": "direct deposit reused by unchanged 0110 service collection",
+      "pass": true
+    },
+    {
+      "name": "legacy service excess/application cycle and exact monetary amounts remain intact",
+      "pass": true
+    },
+    {
+      "name": "refund over available liability is rejected atomically",
+      "pass": true
+    },
+    {
+      "name": "refund over physical central cash is rejected despite sufficient liability",
+      "pass": true
+    },
+    {
+      "name": "backend rejects invalid amount \"0\"",
+      "pass": true
+    },
+    {
+      "name": "backend rejects invalid amount \"-1\"",
+      "pass": true
+    },
+    {
+      "name": "backend rejects invalid amount \"1.001\"",
+      "pass": true
+    },
+    {
+      "name": "backend rejects invalid amount \"NaN\"",
+      "pass": true
+    },
+    {
+      "name": "backend rejects invalid amount \"Infinity\"",
+      "pass": true
+    },
+    {
+      "name": "backend rejects invalid amount \"1e2\"",
+      "pass": true
+    },
+    {
+      "name": "backend rejects invalid amount \"\"",
+      "pass": true
+    },
+    {
+      "name": "backend rejects invalid amount \"1000000000000.00\"",
+      "pass": true
+    },
+    {
+      "name": "backend rejects invalid amount \"1,00\"",
+      "pass": true
+    },
+    {
+      "name": "backend rejects disabled method/account/operation or spoofed responsible method",
+      "pass": true
+    },
+    {
+      "name": "backend rejects disabled method/account/operation or spoofed responsible kind",
+      "pass": true
+    },
+    {
+      "name": "backend rejects disabled method/account/operation or spoofed responsible actor_id",
+      "pass": true
+    },
+    {
+      "name": "backend rejects disabled method/account/operation or spoofed responsible responsible",
+      "pass": true
+    },
+    {
+      "name": "backend rejects disabled method/account/operation or spoofed responsible cash_account_id",
+      "pass": true
+    },
+    {
+      "name": "changed customer credit requires a new explicit confirmation",
+      "pass": true
+    },
+    {
+      "name": "changed central cash requires a new explicit confirmation",
+      "pass": true
+    },
+    {
+      "name": "same request key with different economic instruction is rejected",
+      "pass": true
+    },
+    {
+      "name": "both administrative profiles allowed; responsible and historical context immutable",
+      "pass": true
+    },
+    {
+      "name": "driver cannot read or execute direct management contracts",
+      "pass": true
+    },
+    {
+      "name": "confirmed receipt, liability and cash cannot be edited or deleted; no legacy reversal",
+      "pass": true
+    },
+    {
+      "name": "late audit failure rolls back cash, liability, receipt and audit together",
+      "pass": true
+    },
+    {
+      "name": "cross-origin customer is denied even with a valid administrative session",
+      "pass": true
+    }
+  ],
+  "exact_rollback": true,
+  "production_connections": 0,
+  "production_writes": 0
+}

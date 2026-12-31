@@ -1,0 +1,24 @@
+{
+  "pass": true,
+  "results": [
+    {
+      "name": "central SC allocator: stable replay, consecutive unique codes and immutable UUID lineage",
+      "pass": true
+    },
+    {
+      "name": "administrativo full credit service: 50 applied, 0 cash, 50 remaining; unchanged price, earnings and custody",
+      "pass": true
+    },
+    {
+      "name": "conductor full credit service: 50 applied, 0 cash, 50 remaining; unchanged price, earnings and custody",
+      "pass": true
+    },
+    {
+      "name": "allocator rolls back with a late economic failure and preserves old references",
+      "pass": true
+    }
+  ],
+  "production_connections": 0,
+  "production_writes": 0,
+  "rollback": true
+}

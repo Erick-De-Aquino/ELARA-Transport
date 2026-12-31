@@ -1,0 +1,42 @@
+{
+  "pass": true,
+  "at": "2026-12-31T10:56:38.606Z",
+  "manual_visual_approved": true,
+  "manual_concurrency_obstruction": "Modal correctly blocks the background simulator button; automated evidence supplies the concurrency guarantee.",
+  "evidence": [
+    {
+      "id": "customer-credit-0111-review-20261231",
+      "certificate": {
+        "file": "docs/customer-credit-0111-evidence/certificate-review-20261231.json",
+        "sha256": "82cdf6e55727cb2886281221cd5c732a78f0340a8a038487c6930479d68c30d6"
+      }
+    }
+  ],
+  "browser": {
+    "file": "docs/customer-credit-0111-evidence/browser-result.json",
+    "sha256": "9fec6f58220e1c4504a2044531f7e37cb268e8f264bea5e83f409d1da65a27c2"
+  },
+  "postgres_concurrency": {
+    "file": "docs/customer-credit-0111-evidence/concurrency-result.json",
+    "sha256": "d60c9934343f610e9b7d8500c37ac51158d82a88a791f5d0e1d13c21224c50da"
+  },
+  "economic_regressions": {
+    "file": "docs/customer-credit-0111-evidence/backend-result.json",
+    "sha256": "c1ef59d11fadf6f360412dd50e4c524d7296dd88ee55da554d78e6d719ca394c"
+  },
+  "guarantees": [
+    "Changed preview blocks first instruction, refreshes values and requires express reconfirmation",
+    "Both pre-submit and backend races covered, admin and driver, 390/1440",
+    "Native shared wallet/cash locking rejects obsolete requests with 40001",
+    "Same concurrent request replays one receipt; no duplicate economics"
+  ],
+  "auxiliary_reconciliation": {
+    "file": "scripts/qa/publication-preflight-policy.cjs",
+    "sha256": "43c62574e42b3b1c5bf750842fe6b93332d2c637db8a9bc62688dfbb949a9098",
+    "code_changed_now": false,
+    "reason": "Existing approved classifier pending Git incorporation; already pinned by the approved 0111 evidence; include exact validated bytes so future checkouts retain the official safety procedure.",
+    "targeted_regressions": 43
+  },
+  "functional_changes_since_approval": 0,
+  "simulator_changes_since_approval": 0
+}

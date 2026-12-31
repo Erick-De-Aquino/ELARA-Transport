@@ -1,0 +1,78 @@
+[
+  {
+    "id": "security-capture-performance-20261231",
+    "kind": "regression",
+    "coverage": [
+      "security-capture-performance"
+    ],
+    "inputs": [
+      {
+        "file": "docs/customer-credit-0111-evidence/security-capture-performance/baseline-effective-analyze.json",
+        "sha256": "c6e512afc0e1ca22e4d3bd7f0f5ad9bd9628e0765a2d15873e605b7c35da7f5c"
+      },
+      {
+        "file": "docs/customer-credit-0111-evidence/security-capture-performance/baseline-effective-plan.json",
+        "sha256": "8ede9517c74b1b38fec78e7f07c0f3623643eccfe5996ed6d3ff5a61a6dbc9b9"
+      },
+      {
+        "file": "docs/customer-credit-0111-evidence/security-capture-performance/baseline-effective.sql",
+        "sha256": "d302980c82b02f1ad968a51be2906ebeac8ea0eef9f269eede5a5bf27d051417"
+      },
+      {
+        "file": "docs/customer-credit-0111-evidence/security-capture-performance/baseline-result.json",
+        "sha256": "a20792a6f537ca6bc91d1f09cc7dd778062f4e6ad71a4bd2d9a295daf5d2d8b4"
+      },
+      {
+        "file": "docs/customer-credit-0111-evidence/security-capture-performance/batched-effective-analyze.json",
+        "sha256": "cc7dd8b55bebfa4b96517a0f607e72c12827ed0d18f28570bce60a683ddb69e4"
+      },
+      {
+        "file": "docs/customer-credit-0111-evidence/security-capture-performance/batched-effective-plan.json",
+        "sha256": "7a79638908f3b76415cf44f5c431f22ab56ee256edd0e0ac2de5049fd53c5b6e"
+      },
+      {
+        "file": "docs/customer-credit-0111-evidence/security-capture-performance/batched-effective.sql",
+        "sha256": "2d966b0784ef43a2b576485f9c0054606a0a19afd6f708af5c340055fe4fd8a6"
+      },
+      {
+        "file": "docs/customer-credit-0111-evidence/security-capture-performance/batched-result.json",
+        "sha256": "4a121a26924e541a45e06e4c014ff179901982d27150330d00a677aa252c0f0d"
+      },
+      {
+        "file": "docs/customer-credit-0111-evidence/security-capture-performance/compact-effective-analyze.json",
+        "sha256": "38d302ce48775152af4cf0d6c9d39d8cb979a70427b9cedb41f3aac526d5148c"
+      },
+      {
+        "file": "docs/customer-credit-0111-evidence/security-capture-performance/compact-effective-plan.json",
+        "sha256": "40b9e62e72cdbd22f46977939c87fbee544e8aff7144a9bc169659e84a5c4527"
+      },
+      {
+        "file": "docs/customer-credit-0111-evidence/security-capture-performance/compact-effective.sql",
+        "sha256": "eb76466002de460d93c5fc2c7f246b5bd087a2ffb3d4cb1f602698258af69294"
+      },
+      {
+        "file": "docs/customer-credit-0111-evidence/security-capture-performance/compact-result.json",
+        "sha256": "9c436fc973e6a31b46cda2e6d08dfbbf5fa7a4887979b0c1c454c99c8b0ef502"
+      },
+      {
+        "file": "docs/customer-credit-0111-evidence/security-capture-performance/summary.json",
+        "sha256": "9d6f6954bcb9a1dd7f2d6d5f269cd8319d288dbccc0c59610dbea3f61af2a7a8"
+      },
+      {
+        "file": "scripts/publication/effective-privileges.cjs",
+        "sha256": "d8221fcee9bd323d452acf0d36792108aa6defc82b592192237c08434695d7e6"
+      },
+      {
+        "file": "tests/publication/security-capture.local.cjs",
+        "sha256": "be03f3bf997d5c0a86d8376394fe54cce8b7173fc934f6cf9c78a054a87dc865"
+      }
+    ],
+    "runtime": {
+      "node": "v24.19.0",
+      "postgres": "17.6.1.165",
+      "network": "none",
+      "production_connections": 0
+    },
+    "depends": []
+  }
+]

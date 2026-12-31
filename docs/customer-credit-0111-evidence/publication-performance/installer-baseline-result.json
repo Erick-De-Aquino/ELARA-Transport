@@ -1,0 +1,13 @@
+{
+  "pass": true,
+  "mode": "original_reads",
+  "production_connections": 0,
+  "production_writes": 0,
+  "committed": false,
+  "native_transaction_ms": 10871,
+  "ddl_lock_upper_bound_ms": 5949,
+  "blockers": [],
+  "pending_locks": [],
+  "rollback_confirmed": true,
+  "catalog_restored": true
+}

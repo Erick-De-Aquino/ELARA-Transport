@@ -1,0 +1,22 @@
+{
+  "pass": true,
+  "production_connections": 0,
+  "economic_writes": 0,
+  "fixture": "local session expiry/context only; existing authorized roles; mandatory rollback",
+  "original_ms": 1645.5876999999998,
+  "optimized_ms": 1669.7089000000005,
+  "contexts": [
+    "administrativo",
+    "conductor",
+    "superadmin"
+  ],
+  "denial": {
+    "orphan_contexts": 3,
+    "unauthenticated_denied": true,
+    "protected_read_rpc_denied": true,
+    "session_rows_modified": 0
+  },
+  "administration_equivalent": true,
+  "invalid_context_rejected": true,
+  "session_fixture_rolled_back": true
+}

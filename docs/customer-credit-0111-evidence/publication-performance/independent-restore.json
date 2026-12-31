@@ -1,0 +1,15 @@
+{
+  "pass": true,
+  "production_connections": 0,
+  "production_writes": 0,
+  "equivalence": {
+    "pass": true,
+    "differences": [],
+    "provenance": [],
+    "objects": 1111,
+    "effective_rows": 35552,
+    "initial_metadata_equivalent": true,
+    "method": "native-current-security-exact-with-retained-initial-provenance"
+  },
+  "ms": 82579.655
+}

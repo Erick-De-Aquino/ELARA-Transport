@@ -1,7 +1,7 @@
 'use strict';
 const fs=require('node:fs'),assert=require('node:assert/strict'),crypto=require('node:crypto');
 const docker=require('../../scripts/publication/docker.cjs'),core=require('../../scripts/publication/core.cjs'),catalog=require('../../scripts/publication/catalog.cjs');
-const state=JSON.parse(fs.readFileSync('temp/customer-credit-0110/isolated-state.json'));
+const state=JSON.parse(fs.readFileSync(process.env.ELARA_CUSTOMER_CREDIT_FIXTURE||'temp/customer-credit-0110/isolated-state.json'));
 assert.equal(state.network,'none');assert.equal(docker.run(['inspect',state.container,'--format','{{.HostConfig.NetworkMode}}']).toString().trim(),'none');
 const c=new docker.SocketClient(state.container),q=core.literal,results=[];
 // Inspect physical rows without changing the authenticated session or its claims.

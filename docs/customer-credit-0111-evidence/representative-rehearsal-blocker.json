@@ -1,0 +1,30 @@
+{
+  "result": "BLOQUEADO",
+  "at": "2026-12-31T14:00:00.755659+00:00",
+  "source": "temp/customer-credit-0111/production-projection-diagnosis/run-1798725362755",
+  "scope": "isolated network-none copy; no production connection",
+  "classification": {
+    "compatible": false,
+    "action": "ROLLBACK",
+    "category": "RISK",
+    "issues": [
+      {
+        "category": "RISK",
+        "code": "TRANSACTION_BUDGET_EXCEEDED",
+        "pid": 28666
+      }
+    ],
+    "readers": []
+  },
+  "self_pid": 28666,
+  "self_transaction_elapsed_ms": 43585,
+  "existing_limit_ms": 30000,
+  "activity_count": 1,
+  "blockers": [],
+  "wait_event_type": null,
+  "rollback_confirmed": true,
+  "committed": false,
+  "production_writes": 0,
+  "production_ddl_attempts": 0,
+  "do_not_retry_without_resolving_remaining_budget": true
+}
