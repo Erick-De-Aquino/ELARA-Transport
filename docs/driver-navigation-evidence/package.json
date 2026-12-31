@@ -1,0 +1,8 @@
+{
+  "pass": true,
+  "output": "dist/driver-navigation-20261231-final",
+  "files": 63,
+  "artifact_sha256": "0ec318290fc383273cbfb3eb48ba6967034e0d883411395543edd6af96685842",
+  "source_commit": "a74a0068ef4e79ec9c47a49512d855db80c60e73",
+  "untracked_required": []
+}

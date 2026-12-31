@@ -1,0 +1,36 @@
+{
+  "format": 1,
+  "pass": true,
+  "at": "2026-12-31T15:38:48.197Z",
+  "checks": [
+    {
+      "name": "21 navigation and 0105 frontend regressions",
+      "pass": true
+    },
+    {
+      "name": "40 native-anchor URL checks in Chromium at 390 and 1440 px",
+      "pass": true
+    },
+    {
+      "name": "route add edit delete; missing address blocks with notification",
+      "pass": true
+    },
+    {
+      "name": "identity change and stale itinerary reads rejected by existing 0105 controller",
+      "pass": true
+    },
+    {
+      "name": "no new RPC, geolocation or economic writes in navigation helpers",
+      "pass": true
+    }
+  ],
+  "unit_tests": 21,
+  "chromium_navigation_checks": 40,
+  "viewports": [
+    390,
+    1440
+  ],
+  "fixture_backend": "0105 itinerary progress, unchanged on published 0111",
+  "physical_mobile_tests": false,
+  "production_database_connections": 0
+}

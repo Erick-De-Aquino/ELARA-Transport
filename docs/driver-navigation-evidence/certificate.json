@@ -1,0 +1,29 @@
+{
+  "format": 1,
+  "id": "driver-navigation-frontend",
+  "pass": true,
+  "fingerprint": "f8548ba49ce5537d5588676a732a04055a58ee0a6355a52d0ac5017c7bed0562",
+  "results": [
+    {
+      "id": "21 navigation and 0105 frontend regressions",
+      "pass": true
+    },
+    {
+      "id": "40 native-anchor URL checks in Chromium at 390 and 1440 px",
+      "pass": true
+    },
+    {
+      "id": "route add edit delete; missing address blocks with notification",
+      "pass": true
+    },
+    {
+      "id": "identity change and stale itinerary reads rejected by existing 0105 controller",
+      "pass": true
+    },
+    {
+      "id": "no new RPC, geolocation or economic writes in navigation helpers",
+      "pass": true
+    }
+  ],
+  "source_result_sha256": "7b69709e56a5a73fd4257e22b92eca2b1cc27d0fad012f8001a72d4db804ca63"
+}

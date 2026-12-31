@@ -897,6 +897,8 @@ function renderDriverAccessState(viewName) {
 }
 
 function bindDriverEvents() {
+  document.addEventListener("click", handleDriverNavigation);
+  document.addEventListener("auxclick", handleDriverNavigation);
   document.addEventListener("click", (event) => {
     const modalClose = event.target.closest("[data-modal-close]");
 
@@ -6899,6 +6901,45 @@ function getPassengerOnboardState(service) {
   };
 }
 
+function getDriverNavigationUrl(service, provider) {
+  if (!service || !["waze", "google"].includes(provider)) return "";
+  let address;
+  if (service.isRealDriverService) {
+    const itinerary = service.itineraryContext;
+    // The authoritative controller already selects the current operational point.
+    // Never fall back to the final destination when that context is unavailable.
+    if (itinerary?.contract !== "0105" || itinerary.requires_review ||
+        !["on_way", "waiting_pickup", "on_board", "waiting_stop", "at_destination"].includes(itinerary.phase)) return "";
+    const point = itinerary.current_point;
+    if (!point || ![point.address, point.label].some(value =>
+      typeof value === "string" && /[\p{L}\p{N}]/u.test(value))) return "";
+    address = window.ElaraOperationalData.serviceLocationText(point);
+  } else {
+    address = getActiveServiceState(service).nextPoint;
+  }
+  if (typeof address !== "string" || !address.trim() || !/[\p{L}\p{N}]/u.test(address)) return "";
+  let encoded;
+  try { encoded = encodeURIComponent(address.trim()); } catch { return ""; }
+  return provider === "waze"
+    ? `https://waze.com/ul?q=${encoded}&navigate=yes`
+    : `https://www.google.com/maps/dir/?api=1&destination=${encoded}&travelmode=driving&dir_action=navigate`;
+}
+
+function handleDriverNavigation(event) {
+  const link = event.target.closest("a[data-driver-navigation]");
+  if (!link || (event.type === "auxclick" && event.button !== 1)) return;
+  const url = getDriverNavigationUrl(getServiceById(link.dataset.serviceId), link.dataset.driverNavigation);
+  if (!url) {
+    event.preventDefault();
+    link.setAttribute("href", "#");
+    window.ElaraNotifications.showToast("No hay una dirección válida para navegar. Actualiza el itinerario del servicio.", "warning");
+    return;
+  }
+  // Resolve again at activation: route edits/progress can replace the service
+  // after rendering. Let the native anchor open the app without an async popup.
+  link.href = url;
+}
+
 function renderActiveService(service) {
   const container = getElement("driver-active-service");
 
@@ -6969,11 +7010,11 @@ function renderActiveService(service) {
           ${renderActiveIncidentAction(service)}
 
           <div class="driver-active-map-actions">
-            <a class="driver-active-map driver-active-map--waze" href="https://waze.com/ul" target="_blank" rel="noopener" aria-label="Abrir en Waze">
+            <a class="driver-active-map driver-active-map--waze" href="${escapeHtml(getDriverNavigationUrl(service, "waze") || "#")}" data-driver-navigation="waze" data-service-id="${escapeHtml(service.id)}" target="_blank" rel="noopener" aria-label="Abrir en Waze">
               ${renderDriverIcon("waze")}
               <span>Waze</span>
             </a>
-            <a class="driver-active-map driver-active-map--google" href="https://maps.google.com" target="_blank" rel="noopener" aria-label="Abrir en Google Maps">
+            <a class="driver-active-map driver-active-map--google" href="${escapeHtml(getDriverNavigationUrl(service, "google") || "#")}" data-driver-navigation="google" data-service-id="${escapeHtml(service.id)}" target="_blank" rel="noopener" aria-label="Abrir en Google Maps">
               ${renderDriverIcon("maps")}
               <span>Maps</span>
             </a>

@@ -1,0 +1,230 @@
+{
+  "pass": true,
+  "out": "C:\\Users\\erick\\AppData\\Local\\Temp\\elara-itinerary-0105-VZJolr",
+  "results": [
+    {
+      "width": 390,
+      "height": 844,
+      "phase_reload": true,
+      "wait_preserved_on_edit": true,
+      "no_repeated_completed_stop": true,
+      "lost_response_replay_once": true,
+      "overflow": false
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "phase_reload": true,
+      "wait_preserved_on_edit": true,
+      "no_repeated_completed_stop": true,
+      "lost_response_replay_once": true,
+      "overflow": false
+    }
+  ],
+  "navigationChecks": [
+    {
+      "provider": "waze",
+      "expected": "Origen fijo",
+      "pass": true
+    },
+    {
+      "provider": "google",
+      "expected": "Origen fijo",
+      "pass": true
+    },
+    {
+      "provider": "waze",
+      "expected": "Origen fijo",
+      "pass": true
+    },
+    {
+      "provider": "google",
+      "expected": "Origen fijo",
+      "pass": true
+    },
+    {
+      "provider": "waze",
+      "expected": "Destino final",
+      "pass": true
+    },
+    {
+      "provider": "google",
+      "expected": "Destino final",
+      "pass": true
+    },
+    {
+      "provider": "waze",
+      "expected": "Parada A",
+      "pass": true
+    },
+    {
+      "provider": "google",
+      "expected": "Parada A",
+      "pass": true
+    },
+    {
+      "provider": "waze",
+      "expected": "Parada B editada",
+      "pass": true
+    },
+    {
+      "provider": "google",
+      "expected": "Parada B editada",
+      "pass": true
+    },
+    {
+      "provider": "waze",
+      "expected": "Destino final",
+      "pass": true
+    },
+    {
+      "provider": "google",
+      "expected": "Destino final",
+      "pass": true
+    },
+    {
+      "provider": "waze",
+      "expected": "Calle Alcalá, 25 & anexo #2",
+      "pass": true
+    },
+    {
+      "provider": "google",
+      "expected": "Calle Alcalá, 25 & anexo #2",
+      "pass": true
+    },
+    {
+      "provider": "waze",
+      "expected": "Av. Constitución, Málaga + 1",
+      "pass": true
+    },
+    {
+      "provider": "google",
+      "expected": "Av. Constitución, Málaga + 1",
+      "pass": true
+    },
+    {
+      "provider": "waze",
+      "expected": "Destino final",
+      "pass": true
+    },
+    {
+      "provider": "google",
+      "expected": "Destino final",
+      "pass": true
+    },
+    {
+      "provider": "waze",
+      "expected": "Dirección actualizada sin render",
+      "pass": true
+    },
+    {
+      "provider": "google",
+      "expected": "Dirección actualizada sin render",
+      "pass": true
+    },
+    {
+      "provider": "waze",
+      "expected": "Origen fijo",
+      "pass": true
+    },
+    {
+      "provider": "google",
+      "expected": "Origen fijo",
+      "pass": true
+    },
+    {
+      "provider": "waze",
+      "expected": "Origen fijo",
+      "pass": true
+    },
+    {
+      "provider": "google",
+      "expected": "Origen fijo",
+      "pass": true
+    },
+    {
+      "provider": "waze",
+      "expected": "Destino final",
+      "pass": true
+    },
+    {
+      "provider": "google",
+      "expected": "Destino final",
+      "pass": true
+    },
+    {
+      "provider": "waze",
+      "expected": "Parada A",
+      "pass": true
+    },
+    {
+      "provider": "google",
+      "expected": "Parada A",
+      "pass": true
+    },
+    {
+      "provider": "waze",
+      "expected": "Parada B editada",
+      "pass": true
+    },
+    {
+      "provider": "google",
+      "expected": "Parada B editada",
+      "pass": true
+    },
+    {
+      "provider": "waze",
+      "expected": "Destino final",
+      "pass": true
+    },
+    {
+      "provider": "google",
+      "expected": "Destino final",
+      "pass": true
+    },
+    {
+      "provider": "waze",
+      "expected": "Calle Alcalá, 25 & anexo #2",
+      "pass": true
+    },
+    {
+      "provider": "google",
+      "expected": "Calle Alcalá, 25 & anexo #2",
+      "pass": true
+    },
+    {
+      "provider": "waze",
+      "expected": "Av. Constitución, Málaga + 1",
+      "pass": true
+    },
+    {
+      "provider": "google",
+      "expected": "Av. Constitución, Málaga + 1",
+      "pass": true
+    },
+    {
+      "provider": "waze",
+      "expected": "Destino final",
+      "pass": true
+    },
+    {
+      "provider": "google",
+      "expected": "Destino final",
+      "pass": true
+    },
+    {
+      "provider": "waze",
+      "expected": "Dirección actualizada sin render",
+      "pass": true
+    },
+    {
+      "provider": "google",
+      "expected": "Dirección actualizada sin render",
+      "pass": true
+    }
+  ],
+  "production_connections": 0,
+  "fixture_only": true,
+  "backend_simulated": true,
+  "physical_mobile_tests": false
+}

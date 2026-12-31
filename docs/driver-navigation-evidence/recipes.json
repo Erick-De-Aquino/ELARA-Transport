@@ -1,0 +1,98 @@
+[
+  {
+    "id": "driver-navigation-frontend",
+    "kind": "regression",
+    "coverage": [
+      "navigation",
+      "itinerary",
+      "progress",
+      "authorization",
+      "backend-compatibility",
+      "public-package"
+    ],
+    "runtime": {
+      "node": "v24.19.0",
+      "chromium": "159.0.8154.113",
+      "backend": "isolated 0105 contract on published 0111",
+      "physical_mobile_tests": false
+    },
+    "inputs": [
+      {
+        "file": "src/js/driver.js",
+        "sha256": "04ad05507445418289b3b1075f2cacf8db713412e52112020011eb2daa9ab775"
+      },
+      {
+        "file": "src/js/driver-route.js",
+        "sha256": "dcda7c44715a890b20701920d96d1b7568b5b31c12ccc377dd8a9d0f4692f755"
+      },
+      {
+        "file": "src/js/operational-data.js",
+        "sha256": "d18384049b68542a3844d5e093e37c6a6d0b09a88c166f0030d0798f31d3a235"
+      },
+      {
+        "file": "src/css/pages.css",
+        "sha256": "871fa11d2f3de82359cd87133923a82a069e482f2a7c5452558ace528db25ebc"
+      },
+      {
+        "file": "src/css/responsive.css",
+        "sha256": "4bc9a6ae69f1620309ae3d30cb52fc9fdcbd653ee5a2987e32de77da42984b64"
+      },
+      {
+        "file": "src/index.html",
+        "sha256": "c5f09da261865547d0d6041c1a54f583bdd3c1c9f73c944d1036d22d5fedd5cd"
+      },
+      {
+        "file": "tests/driver-navigation.test.cjs",
+        "sha256": "2a1b25b1c63bddb60563af87494a27be6603482deb3256844d87f26e691223b8"
+      },
+      {
+        "file": "tests/itinerary-progress-0105.frontend.test.cjs",
+        "sha256": "2a0f86b868f01caf9bec9185055996debd24d42c7fe28c7984ff1955db046b7a"
+      },
+      {
+        "file": "tests/itinerary-progress-0105.visual.cjs",
+        "sha256": "efaec2d62577e1bec64f72d3975cea80c6f5106def89ab9a1b47bc16ab07577b"
+      },
+      {
+        "file": "tests/itinerary-progress-0105.browser-fixture.js",
+        "sha256": "2b3a467e03a99d9fe19ff42ba3a3fd26c417bc63b9fe86b0b4806df24cc4f65f"
+      },
+      {
+        "file": "docs/driver-navigation-evidence/validation.json",
+        "sha256": "7b69709e56a5a73fd4257e22b92eca2b1cc27d0fad012f8001a72d4db804ca63"
+      },
+      {
+        "file": "docs/driver-navigation-evidence/unit.txt",
+        "sha256": "4b7ee1c886fe164299a2cd33ef87fe8854e562348860cb5d5ff42407d53e80f2"
+      },
+      {
+        "file": "docs/driver-navigation-evidence/browser.json",
+        "sha256": "a3ce04a93abb0c0e1b2ade32f8508400c56595e7ccc19cf68bd0209d84a089ac"
+      },
+      {
+        "file": "docs/driver-navigation-evidence/package.json",
+        "sha256": "9931fb67809a307b1832ba1886df156cd0ccd5bdf97bdf6763c0c27dea03433e"
+      },
+      {
+        "file": "docs/driver-navigation-evidence/public-changes.json",
+        "sha256": "6fff0805fc0ac49b6b5c62c9f1556afa8421b4606bcf108ba1d44fad7182c349"
+      },
+      {
+        "file": "docs/driver-navigation-evidence/official-links.json",
+        "sha256": "d37134c3c924f825b5c26ad7e8dbcc28a28bc5ede0008330fb153d4168247137"
+      },
+      {
+        "file": ".github/workflows/pages.yml",
+        "sha256": "aa33710809d50c9f93029cd14b8b9cb34dc81e48daa53bb11ddb1e3380361a47"
+      },
+      {
+        "file": "scripts/pages-package.json",
+        "sha256": "fb0dda487d7f7c396396f06c35562ebc324cc3f57cddf8463f8e3d530f3d6d90"
+      },
+      {
+        "file": "scripts/package-pages.cjs",
+        "sha256": "3d93224f399629760e9eca09b97e0cfa7266cead88009a83e79ec1ff32ee8b90"
+      }
+    ]
+  }
+]

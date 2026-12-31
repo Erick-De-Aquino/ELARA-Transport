@@ -1,0 +1,11 @@
+{
+  "pass": true,
+  "checked_at": "2026-12-31T15:40:18.432Z",
+  "sources": [
+    "https://developers.google.com/waze/deeplinks/",
+    "https://developers.google.com/maps/documentation/urls/get-started"
+  ],
+  "method": "Universal HTTPS links, JavaScript encodeURIComponent; no platform-specific URI schemes, geocoding or location permission in ELARA.",
+  "physical_mobile_tests": false,
+  "limitation": "Actual app opening, address resolution and route depend on installed apps, OS and provider. Google may show preview when current location is unavailable."
+}

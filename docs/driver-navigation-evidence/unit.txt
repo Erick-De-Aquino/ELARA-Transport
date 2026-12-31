@@ -1,0 +1,29 @@
+✔ waze preserves postal text and special characters without parameter injection (14.198ms)
+✔ google preserves postal text and special characters without parameter injection (4.3558ms)
+✔ all supported authoritative phases use selected point; no legacy destination fallback (3.7491ms)
+✔ missing, malformed and unaccredited context cannot open navigation (4.6596ms)
+✔ activation resolves latest service instance and never changes route/progress (3.8308ms)
+✔ missing service/address prevents opening and informs driver, including middle button (3.8402ms)
+✔ native links remain keyboard accessible, no routing/geolocation/economic contract changes (1.3108ms)
+✔ 0105 persisted phase on_way (8.82ms)
+✔ 0105 persisted phase waiting_pickup (4.8348ms)
+✔ 0105 persisted phase on_board (2.4988ms)
+✔ 0105 persisted phase waiting_stop (2.7336ms)
+✔ 0105 persisted phase at_destination (3.5425ms)
+✔ 0105 legacy history requiring review has no advance (3.1131ms)
+✔ 0105 unknown response keeps the exact request until confirmation (4.7433ms)
+✔ 0105 confirmed route projects persistent point identity and bumps read generation (4.4423ms)
+✔ 0105 out-of-order read cannot overwrite confirmed itinerary (5.9298ms)
+✔ 0105 identity change rejects an outstanding read (4.4405ms)
+✔ 0105 backend owns progress and closure; no economic RPC is introduced (4.2349ms)
+✔ 0105 pending itinerary uses IDs and excludes completed/current points (5.6868ms)
+✔ 0105 waiting-stop header reflects waiting rather than onboard (4.3206ms)
+✔ 0105 missing authoritative context cannot use the old direct controller (2.3634ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 21
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 308.4165

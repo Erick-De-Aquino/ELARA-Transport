@@ -1,0 +1,26 @@
+{
+  "format": 1,
+  "pass": true,
+  "project": "pfdvehcyauoncxeolcjc",
+  "version": "20261230192544",
+  "backend": "0111",
+  "publication": {
+    "file": "docs/driver-navigation-evidence/backend-0111-publication.json",
+    "sha256": "6a943fd67083761ff04c90b9739c9cc03a6f0117a0a2215c57a2ea06cea599fd"
+  },
+  "backend_sources": [
+    {
+      "file": "supabase/migrations/20261230192544_direct_customer_credit_0111.sql",
+      "sha256": "b25497cac6b9d12f6826f370f359238d9d4e70ea6e4d376ae339e70e9738579b"
+    }
+  ],
+  "evidence": [
+    {
+      "file": "docs/driver-navigation-evidence/validation.json",
+      "sha256": "7b69709e56a5a73fd4257e22b92eca2b1cc27d0fad012f8001a72d4db804ca63"
+    }
+  ],
+  "live_database_query": false,
+  "method": "Pinned confirmed publication plus isolated 0105 contract tests, unchanged backend Git sources. No new SQL connection.",
+  "historical_contract_source": "0105 source is pinned separately as a local regression dependency, not asserted to be present in the published Git tree."
+}

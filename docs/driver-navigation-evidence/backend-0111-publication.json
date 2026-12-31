@@ -1,0 +1,21 @@
+{
+  "format": 1,
+  "conclusion": "PUBLICADO Y VERIFICADO",
+  "project": "pfdvehcyauoncxeolcjc",
+  "migration": "20261230192544",
+  "committed": true,
+  "commit": "a74a0068ef4e79ec9c47a49512d855db80c60e73",
+  "workflow": {
+    "id": 52988488732,
+    "url": "https://github.com/Erick-De-Aquino/ELARA-Transport/actions/runs/52988488732"
+  },
+  "verified_at": "2026-12-31T15:19:50.503Z",
+  "resources": 63,
+  "all_resource_hashes_verified": true,
+  "source": {
+    "file": "docs/customer-credit-0111-evidence/publication-performance-production-result.json",
+    "sha256": "bf703a712e32b2dda636e97e6a8c04498a0a2651bdce5e6a0386cbd1628c36bc"
+  },
+  "historical_proof": true,
+  "live_database_query": false
+}
