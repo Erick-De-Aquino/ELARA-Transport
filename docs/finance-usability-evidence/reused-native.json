@@ -1,0 +1,58 @@
+{
+  "pass": true,
+  "checks": [
+    {
+      "name": "26 native PostgreSQL checks retain exact SQL, fixture, validator and result hashes",
+      "pass": true
+    }
+  ],
+  "count": 26,
+  "inputs": [
+    {
+      "file": "supabase/migrations/20270101152936_settlement_workspace_0112.sql",
+      "sha256": "744d547fe233fa996a8261642495d6f35d5790eebfc3f587033483081358f615"
+    },
+    {
+      "file": "tests/settlement-workspace-0112.native.cjs",
+      "sha256": "4d0e99b924c1c75237478083e00e7083a97c65ee31c81b1bd783a47335fb82f3"
+    },
+    {
+      "file": "tests/manual-monthly-0107.fixture.sql",
+      "sha256": "6ee55e3cbb2f83326e09af25a7c42b3fc69f468f7b3e08a04f035396aa768200"
+    },
+    {
+      "file": "supabase/migrations/20261219121554_monthly_settlements_read_0096.sql",
+      "sha256": "bbf0ae2ad9970d5d911aa9f3da6689b1d360311a060c70a9f7ba5692d3aaaf12"
+    },
+    {
+      "file": "supabase/migrations/20261227165128_manual_monthly_generation_0107.sql",
+      "sha256": "44c3dd7ea086d69cf536ac56086d9bb21071e4b8d55f5608cb2f0f8968fe4262"
+    },
+    {
+      "file": "supabase/migrations/20261227181319_settlement_approval_review_0108.sql",
+      "sha256": "39ab4d4df26b70a22633c6b0812fad8332656b2df8ede09fc1f204649942e3f7"
+    },
+    {
+      "file": "supabase/migrations/20261228155635_settlement_cash_payment_0109.sql",
+      "sha256": "b761cff4184c1fa13df34eb0d6dfa07cab381d2fa696b32f98a448648edbc075"
+    },
+    {
+      "file": "supabase/migrations/20261229121938_customer_credit_and_different_payment_0110.sql",
+      "sha256": "11c95e2880d64c477a28e50d882a2528d923acc02a4c70acaccf2bbb6e7418df"
+    },
+    {
+      "file": "supabase/migrations/20261230192544_direct_customer_credit_0111.sql",
+      "sha256": "b25497cac6b9d12f6826f370f359238d9d4e70ea6e4d376ae339e70e9738579b"
+    },
+    {
+      "file": "docs/settlement-workspace-0112-evidence/installed-contract.sql",
+      "sha256": "2c8d64eaea37565faa5ffec21a63504333b04cf1e16ef5c50dd46836b32a3be3"
+    },
+    {
+      "file": "docs/settlement-workspace-0112-evidence/native.json",
+      "sha256": "45607367e228785e3028e04d3de38d65feac2f401c7de5ecadbd4576b46e3212"
+    }
+  ],
+  "production_connections": 0,
+  "rerun": false
+}

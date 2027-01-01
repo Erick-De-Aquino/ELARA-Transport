@@ -1,0 +1,18 @@
+{
+  "format": 1,
+  "conclusion": "PUBLICADO Y VERIFICADO",
+  "project": "pfdvehcyauoncxeolcjc",
+  "migration": "20270101152936",
+  "committed": true,
+  "commit": "eded9d4c313ec74b41f4458a1f64ff9cab9d199a",
+  "workflow": {
+    "id": 53192222930,
+    "url": "https://github.com/Erick-De-Aquino/ELARA-Transport/actions/runs/53192222930"
+  },
+  "verified_at": "2027-01-01T20:08:45.860Z",
+  "source": {
+    "file": "docs/settlement-workspace-0112-publication-result.json",
+    "sha256": "e1eda88d67a987e8948af1b10540118c7663892b3adc0fbcd737fa8c68b22731"
+  },
+  "new_production_query": false
+}

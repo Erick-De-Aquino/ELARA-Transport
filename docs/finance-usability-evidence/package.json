@@ -1,0 +1,8 @@
+{
+  "pass": true,
+  "output": "dist/finance-usability-final",
+  "files": 63,
+  "artifact_sha256": "6ead1e70c617dfc1e3a0e17bdbcdebbf8eb917c93fa624b966e22b561fa23b31",
+  "source_commit": "eded9d4c313ec74b41f4458a1f64ff9cab9d199a",
+  "untracked_required": []
+}

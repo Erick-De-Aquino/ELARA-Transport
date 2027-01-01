@@ -1,0 +1,143 @@
+{
+  "format": 1,
+  "pass": true,
+  "files": [
+    {
+      "file": "src/js/cash.js",
+      "sha256": "6a2b0f087c13f47130edad8f58738715cbf1d3d6437494ee0dec25ca8e0dbf8e"
+    },
+    {
+      "file": "src/js/settlements.js",
+      "sha256": "a236d23d9b21704b0df3af4f165d1ccab2a4a7b292d3ff2df3f62baea2fabe76"
+    },
+    {
+      "file": "scripts/qa/review-settlement-workspace-0112.cjs",
+      "sha256": "2ec75dba5bb50d81e7016414e36ba32a1d76a7ae61f5a172f1083523e1fad6fc"
+    },
+    {
+      "file": "tests/finance-usability.browser.js",
+      "sha256": "9e5c70ffb278383c48b74e4a57250373cdd57332fa21429eaeae800f036bdc35"
+    },
+    {
+      "file": "tests/finance-usability.test.cjs",
+      "sha256": "6113347f277b379a16421731525c16dc9a1174ec95ab9d71d885ffc7b3ab46d4"
+    },
+    {
+      "file": "tests/finance-usability.visual.cjs",
+      "sha256": "7432e4337109a0f5f98e7228e7c80136a846f900eb5e6f1cbbb1617bf8faaa47"
+    },
+    {
+      "file": "docs/finance-usability-local-report.md",
+      "sha256": "7736cd6855c2e061651c6dbc9cf8a3adde3eefd30ee334b18c146d8125e4c1d4"
+    },
+    {
+      "file": "docs/finance-usability-evidence/1440-admin-compensation-history.png",
+      "sha256": "5216c3b8833fbf867ecc1853eb4e8d322b704428f32ff8482dc57aa1a866d2b1"
+    },
+    {
+      "file": "docs/finance-usability-evidence/1440-cash-custody-priority.png",
+      "sha256": "78c70994fc582b7ffc17cbe72d0299f91d367f50955e9b066d1874657596c2ae"
+    },
+    {
+      "file": "docs/finance-usability-evidence/1440-closed-history.png",
+      "sha256": "152d5ade9b5b78a873e40f97aab92da31a85dc0423541b9c7fb576548d6f3c1c"
+    },
+    {
+      "file": "docs/finance-usability-evidence/1440-compact-payment-150-sources.png",
+      "sha256": "657bf88c83b863cdc90d1d00dc6c7ed7eafc14cd8b7ee37affc323ff6b029691"
+    },
+    {
+      "file": "docs/finance-usability-evidence/1440-driver-compact-payment.png",
+      "sha256": "8d845a5b41fa2bfb7d771f21fba1f96b1bd851e55443cfcd70c8a68757138f6b"
+    },
+    {
+      "file": "docs/finance-usability-evidence/1440-driver-last-closed-month.png",
+      "sha256": "61772978349f2475a4428d0da31982de13ef4e443504d0f548f0b979f2b4ff34"
+    },
+    {
+      "file": "docs/finance-usability-evidence/1440-driver-manual-period-retained.png",
+      "sha256": "cd44e1240f072860df1f7579d85649dfdc8c7fb665f90b3123da82769fb6afdf"
+    },
+    {
+      "file": "docs/finance-usability-evidence/1440-other-driver-isolated.png",
+      "sha256": "026babc6c644cd2e4535d0720f316ed9083586f165ddd127b2edd9321f3f9935"
+    },
+    {
+      "file": "docs/finance-usability-evidence/390-admin-compensation-history.png",
+      "sha256": "e767d65c72940819223a171754114f23e85a0fe512b59936e92e601bdf18f90b"
+    },
+    {
+      "file": "docs/finance-usability-evidence/390-cash-custody-priority.png",
+      "sha256": "4ec556b5a77e750bb1a7aba0221f6c34954c6e54da73dec836d06fd3837053aa"
+    },
+    {
+      "file": "docs/finance-usability-evidence/390-closed-history.png",
+      "sha256": "5e73e5d947409e952554140050f4393473e9b576aef776f8746f0b4ff951fc43"
+    },
+    {
+      "file": "docs/finance-usability-evidence/390-compact-payment-150-sources.png",
+      "sha256": "7b1f5ca3353827317378fbeac4df6bd0ec5be59bbf4f51ac2acd57a492a08512"
+    },
+    {
+      "file": "docs/finance-usability-evidence/390-driver-compact-payment.png",
+      "sha256": "a208e310d89ea954e76d5618d3ef0e894e8d01e7b915fcbc2b6fbc2e753ad28c"
+    },
+    {
+      "file": "docs/finance-usability-evidence/390-driver-last-closed-month.png",
+      "sha256": "5b8d2c46e90b549c614f6821a6a50a1b23246e48fca6ce34ac1b1fb13460f278"
+    },
+    {
+      "file": "docs/finance-usability-evidence/390-driver-manual-period-retained.png",
+      "sha256": "cf07593c04522cab0fd4af4c2d439a084248d44190e9700ed23f12786a7058d8"
+    },
+    {
+      "file": "docs/finance-usability-evidence/390-other-driver-isolated.png",
+      "sha256": "55a37aae58156ce8908acdc69d9ea0bc93b7320897850a841f2b24e45236e739"
+    },
+    {
+      "file": "docs/finance-usability-evidence/backend-0112-publication.json",
+      "sha256": "2f2d69b40209b5014a3b72bb8adf0e9ace4e068574575c72f9f2e8d33b64aae5"
+    },
+    {
+      "file": "docs/finance-usability-evidence/backend-compatibility.json",
+      "sha256": "6fda49a05de6fe4787a739cf811a5260be4064b2bd0e49eebc8383635c0780c8"
+    },
+    {
+      "file": "docs/finance-usability-evidence/browser.json",
+      "sha256": "fb5076ad13be359a5788bc7057918509898c7e55c65937501ed642ebc4606804"
+    },
+    {
+      "file": "docs/finance-usability-evidence/certificate-release.json",
+      "sha256": "f1d57dadc13f4f4697cefcb0da4355bd9bafcb619b075beb0ce5ff8ad79b3228"
+    },
+    {
+      "file": "docs/finance-usability-evidence/package.json",
+      "sha256": "b8261beca00088f955536d77fb371bcda88fc131926f09767969bc3c2a06653b"
+    },
+    {
+      "file": "docs/finance-usability-evidence/public-changes.json",
+      "sha256": "ab1bfd6cf7d2b2acf3e85f741504829729f5b7a137b0d24fead69fec404d3241"
+    },
+    {
+      "file": "docs/finance-usability-evidence/recipes.json",
+      "sha256": "3face5d450d7e1a8e18c72857639e0fedad4724651f8ebf69e45d85feebe9617"
+    },
+    {
+      "file": "docs/finance-usability-evidence/reused-native.json",
+      "sha256": "88f01932d4ee43c5029380416db168a4ab977077842abd22847029c43bb69b87"
+    },
+    {
+      "file": "docs/finance-usability-evidence/unit.txt",
+      "sha256": "bf8deb116e0c0b804739bae090a8b66c12c3efddd2385685ba1198850b79d191"
+    },
+    {
+      "file": "docs/finance-usability-evidence/validation.json",
+      "sha256": "13ce6556d41b74a2cf69985e9351728f12af0dd82175415ff2352a67d1fae065"
+    },
+    {
+      "file": "docs/finance-usability-evidence/workflow.json",
+      "sha256": "69483a9c3f8740ab7a2bf3977e38956afbdd4203f84e4fb6cf3a0132659d0770"
+    }
+  ],
+  "note": "Manifest and this index excluded from self-referential hashing; each is separately pinned by the common publisher. Preliminary local certificates preserved outside the approved artifact set."
+}

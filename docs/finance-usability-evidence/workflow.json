@@ -1,0 +1,29 @@
+{
+  "pass": true,
+  "checks": [
+    {
+      "name": "11 workflow trigger tests passed; all 63 public entries and two build dependencies synchronized",
+      "pass": true
+    }
+  ],
+  "count": 11,
+  "inputs": [
+    {
+      "file": "tests/pages-workflow-triggers.test.cjs",
+      "sha256": "cbf049c642e7421f192f7419785171f931c10d17c957e0f0b4b881f5a5ad309b"
+    },
+    {
+      "file": ".github/workflows/pages.yml",
+      "sha256": "aa33710809d50c9f93029cd14b8b9cb34dc81e48daa53bb11ddb1e3380361a47"
+    },
+    {
+      "file": "scripts/pages-package.json",
+      "sha256": "fb0dda487d7f7c396396f06c35562ebc324cc3f57cddf8463f8e3d530f3d6d90"
+    },
+    {
+      "file": "scripts/package-pages.cjs",
+      "sha256": "3d93224f399629760e9eca09b97e0cfa7266cead88009a83e79ec1ff32ee8b90"
+    }
+  ],
+  "production_connections": 0
+}

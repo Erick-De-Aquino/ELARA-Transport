@@ -1,0 +1,29 @@
+{
+  "format": 1,
+  "id": "finance-usability-local",
+  "pass": true,
+  "fingerprint": "0787b2c2a9b70a26855ee207312179d67e7b714441b06de1d489c15eb3b8777b",
+  "results": [
+    {
+      "id": "101 affected regression executions passed, including 7 new behavior cases",
+      "pass": true
+    },
+    {
+      "id": "16 Chromium surfaces at 390 and 1440; compact history with 150 source rows; profile isolation and retained month",
+      "pass": true
+    },
+    {
+      "id": "26 native PostgreSQL checks reused with 11 intact source/result pins",
+      "pass": true
+    },
+    {
+      "id": "11 workflow trigger tests, 63 resources and exactly 2 authorized public changes",
+      "pass": true
+    },
+    {
+      "id": "no backend edits, production requests or economic writes",
+      "pass": true
+    }
+  ],
+  "source_result_sha256": "13ce6556d41b74a2cf69985e9351728f12af0dd82175415ff2352a67d1fae065"
+}

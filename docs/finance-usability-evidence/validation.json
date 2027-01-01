@@ -1,0 +1,33 @@
+{
+  "pass": true,
+  "checks": [
+    {
+      "name": "101 affected regression executions passed, including 7 new behavior cases",
+      "pass": true
+    },
+    {
+      "name": "16 Chromium surfaces at 390 and 1440; compact history with 150 source rows; profile isolation and retained month",
+      "pass": true
+    },
+    {
+      "name": "26 native PostgreSQL checks reused with 11 intact source/result pins",
+      "pass": true
+    },
+    {
+      "name": "11 workflow trigger tests, 63 resources and exactly 2 authorized public changes",
+      "pass": true
+    },
+    {
+      "name": "no backend edits, production requests or economic writes",
+      "pass": true
+    }
+  ],
+  "regression_executions": 101,
+  "new_cases": 7,
+  "browser_surfaces": 16,
+  "reused_native_checks": 26,
+  "workflow_tests": 11,
+  "production_connections": 0,
+  "production_writes": 0,
+  "physical_devices": false
+}

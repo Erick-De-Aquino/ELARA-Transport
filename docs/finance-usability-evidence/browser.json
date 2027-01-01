@@ -1,0 +1,119 @@
+{
+  "pass": true,
+  "results": [
+    {
+      "label": "closed-history",
+      "body": 390,
+      "width": 390,
+      "bad": 0
+    },
+    {
+      "label": "compact-payment-150-sources",
+      "body": 390,
+      "width": 390,
+      "bad": 0
+    },
+    {
+      "label": "cash-custody-priority",
+      "body": 390,
+      "width": 390,
+      "bad": 0
+    },
+    {
+      "label": "admin-compensation-history",
+      "body": 390,
+      "width": 390,
+      "bad": 0
+    },
+    {
+      "label": "driver-last-closed-month",
+      "body": 390,
+      "width": 390,
+      "bad": 0
+    },
+    {
+      "label": "driver-compact-payment",
+      "body": 390,
+      "width": 390,
+      "bad": 0
+    },
+    {
+      "label": "driver-manual-period-retained",
+      "body": 390,
+      "width": 390,
+      "bad": 0
+    },
+    {
+      "label": "other-driver-isolated",
+      "body": 390,
+      "width": 390,
+      "bad": 0
+    },
+    {
+      "label": "closed-history",
+      "body": 1440,
+      "width": 1440,
+      "bad": 0
+    },
+    {
+      "label": "compact-payment-150-sources",
+      "body": 1440,
+      "width": 1440,
+      "bad": 0
+    },
+    {
+      "label": "cash-custody-priority",
+      "body": 1440,
+      "width": 1440,
+      "bad": 0
+    },
+    {
+      "label": "admin-compensation-history",
+      "body": 1440,
+      "width": 1440,
+      "bad": 0
+    },
+    {
+      "label": "driver-last-closed-month",
+      "body": 1440,
+      "width": 1440,
+      "bad": 0
+    },
+    {
+      "label": "driver-compact-payment",
+      "body": 1440,
+      "width": 1440,
+      "bad": 0
+    },
+    {
+      "label": "driver-manual-period-retained",
+      "body": 1440,
+      "width": 1440,
+      "bad": 0
+    },
+    {
+      "label": "other-driver-isolated",
+      "body": 1440,
+      "width": 1440,
+      "bad": 0
+    }
+  ],
+  "requests": [
+    {
+      "width": 390,
+      "denied_config": true,
+      "interaction": "native CDP keyboard/mouse; month input change event",
+      "external_network_blocked": true
+    },
+    {
+      "width": 1440,
+      "denied_config": true,
+      "interaction": "native CDP keyboard/mouse; month input change event",
+      "external_network_blocked": true
+    }
+  ],
+  "local_only": true,
+  "connect_src": "none",
+  "production_requests": 0,
+  "physical_devices": false
+}
