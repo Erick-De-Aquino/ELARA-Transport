@@ -1,0 +1,99 @@
+{
+  "pass": true,
+  "checks": [
+    {
+      "name": "Original bridge installer reproduced in isolation",
+      "pass": true
+    },
+    {
+      "name": "Session and effective installer identity reproduced natively",
+      "pass": true
+    },
+    {
+      "name": "Different installer identities change only new function catalog rows",
+      "pass": true
+    },
+    {
+      "name": "New object owners reflect executing identity without ALTER OWNER",
+      "pass": true
+    },
+    {
+      "name": "Every existing function unchanged across both trials",
+      "pass": true
+    },
+    {
+      "name": "Original strict catalog comparator detects owner and ACL divergence",
+      "pass": true
+    },
+    {
+      "name": "Same installer reproduces exactly every catalog section including ACL and grantors",
+      "pass": true
+    },
+    {
+      "name": "Unapproved owner alteration still blocks",
+      "pass": true
+    },
+    {
+      "name": "Unapproved privilege expansion still blocks",
+      "pass": true
+    },
+    {
+      "name": "Privilege loss still blocks",
+      "pass": true
+    },
+    {
+      "name": "Exact baseline preserved after every isolated ROLLBACK",
+      "pass": true
+    }
+  ],
+  "bridge_identity": {
+    "role": "none",
+    "current_user": "supabase_admin",
+    "session_user": "supabase_admin"
+  },
+  "installer_identity": {
+    "current_user": "postgres",
+    "session_user": "postgres",
+    "role": "none"
+  },
+  "differing_sections": [
+    "functions"
+  ],
+  "new_objects": [
+    {
+      "schema": "elara_private",
+      "name": "settlement_workspace_class_0112",
+      "owner": "postgres",
+      "grants": [
+        {
+          "grantee": "postgres",
+          "grantor": "postgres",
+          "grantable": false,
+          "privilege": "EXECUTE"
+        }
+      ]
+    },
+    {
+      "schema": "public",
+      "name": "list_settlement_workspace_0112",
+      "owner": "postgres",
+      "grants": [
+        {
+          "grantee": "authenticated",
+          "grantor": "postgres",
+          "grantable": false,
+          "privilege": "EXECUTE"
+        },
+        {
+          "grantee": "postgres",
+          "grantor": "postgres",
+          "grantable": false,
+          "privilege": "EXECUTE"
+        }
+      ]
+    }
+  ],
+  "production_connections": 0,
+  "production_writes": 0,
+  "rollback_verified": true
+}

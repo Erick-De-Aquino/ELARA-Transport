@@ -1,0 +1,26 @@
+{
+  "pass": true,
+  "checks": [
+    {
+      "name": "COM UUID comes from actual restored 0111 projection",
+      "pass": true
+    },
+    {
+      "name": "Payment history RPC has no pagination limit or date cutoff",
+      "pass": true
+    },
+    {
+      "name": "No schema or economic contract changes in this amendment",
+      "pass": true
+    }
+  ],
+  "source": {
+    "file": "docs/settlement-workspace-0112-evidence/baseline-0111-catalog.json",
+    "sha256": "4bc2cb6dc144ac335b2f2e401016196f33949f3250055c941a5bc5c867becba1"
+  },
+  "payment_contract_source_sha256": "62a5c4bb783e5899c9644b58ef2cff7267ecf7fb0db9661ec0de20c78f2052ad",
+  "local_only": true,
+  "production_connections": 0,
+  "reference_proposal_implemented": false,
+  "opening_payment": "Explicit synthetic fixture; never a production reconstruction"
+}

@@ -1,0 +1,112 @@
+{
+  "pass": true,
+  "checks": [
+    {
+      "name": "installed read contract probe",
+      "pass": true
+    },
+    {
+      "name": "real published projection reused without changing economic snapshots or capabilities",
+      "pass": true
+    },
+    {
+      "name": "all periods aggregate before pagination",
+      "pass": true
+    },
+    {
+      "name": "oldest period first",
+      "pass": true
+    },
+    {
+      "name": "stable page has no overlap",
+      "pass": true
+    },
+    {
+      "name": "December month filter",
+      "pass": true
+    },
+    {
+      "name": "January boundary retains other months in all-period view",
+      "pass": true
+    },
+    {
+      "name": "search applies to complete dataset and summaries",
+      "pass": true
+    },
+    {
+      "name": "approved partial is pending and only approved remainder is debt",
+      "pass": true
+    },
+    {
+      "name": "confirmed full payment exits pending",
+      "pass": true
+    },
+    {
+      "name": "confirmed full payment appears in history",
+      "pass": true
+    },
+    {
+      "name": "legacy generated is pending, not approved debt",
+      "pass": true
+    },
+    {
+      "name": "cancelled legacy preserved separately, not called paid",
+      "pass": true
+    },
+    {
+      "name": "offset-only historical settlement",
+      "pass": true
+    },
+    {
+      "name": "negative non-payable",
+      "pass": true
+    },
+    {
+      "name": "review negative",
+      "pass": true
+    },
+    {
+      "name": "Administration allowed without Superadmin capability",
+      "pass": true
+    },
+    {
+      "name": "invalid query denied 'unknown'",
+      "pass": true
+    },
+    {
+      "name": "invalid query denied 'pending',2027,null",
+      "pass": true
+    },
+    {
+      "name": "invalid query denied 'pending',null,null,null,null,null,null,null,null,201,0",
+      "pass": true
+    },
+    {
+      "name": "invalid query denied 'pending',null,null,null,null,null,null,null,null,50,-1",
+      "pass": true
+    },
+    {
+      "name": "Conductor cannot invoke administrative workspace",
+      "pass": true
+    },
+    {
+      "name": "no session fails closed",
+      "pass": true
+    },
+    {
+      "name": "minimal EXECUTE grants",
+      "pass": true
+    },
+    {
+      "name": "all workspace reads preserve cash, payments, remittances, offsets and receivables",
+      "pass": true
+    },
+    {
+      "name": "isolated data restored after rollback",
+      "pass": true
+    }
+  ],
+  "network": "none",
+  "production_connections": 0,
+  "rolled_back": true
+}

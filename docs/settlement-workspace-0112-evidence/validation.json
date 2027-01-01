@@ -1,0 +1,34 @@
+{
+  "pass": true,
+  "executions": 132,
+  "unique_ui_tests": 63,
+  "native_checks": 26,
+  "browser_surfaces": 28,
+  "checks": [
+    {
+      "name": "132 UI regression executions",
+      "pass": true
+    },
+    {
+      "name": "26 pinned native checks reused; no new database access",
+      "pass": true
+    },
+    {
+      "name": "28 Chromium surfaces with native controls",
+      "pass": true
+    },
+    {
+      "name": "63 resources; exactly 2 public changes",
+      "pass": true
+    },
+    {
+      "name": "65 workflow routes synchronized",
+      "pass": true
+    },
+    {
+      "name": "payment and idempotent executor preserved; backend sources intact",
+      "pass": true
+    }
+  ],
+  "production_connections": 0
+}

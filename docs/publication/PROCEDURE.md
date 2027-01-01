@@ -252,7 +252,20 @@ como probes productivos.
    funcionamiento mediante un mecanismo soportado. Evaluar restauración física
    a proyecto aislado de Supabase y soporte oficial; no extraer claves desde
    archivos del servidor, desactivar RLS o sustituir secretos por fixtures.
-4. Ensayar el mismo cuerpo SQL, catálogo y conservación; confirmar rollback
+4. Capturar mediante PostgreSQL la identidad efectiva del instalador
+   (`current_user`, `session_user`, `role`) junto a la referencia fresca.
+   En la conexión propia de la copia aislada, reproducir esa identidad con
+   `SET SESSION AUTHORIZATION` y `SET ROLE` soportados, verificar coincidencia
+   exacta y después ensayar. El superusuario del bootstrap de restauración no
+   es necesariamente el instalador productivo: usarlo para DDL nuevo altera
+   propietarios, grantors y privilegios predeterminados del catálogo esperado.
+   Esta reproducción sólo ocurre en la copia creada por Runtime.restore,
+   nunca en la conexión productiva. No normaliza ni reescribe propietarios,
+   ACL o roles para satisfacer una comparación; el comparador sigue siendo
+   exacto y los cambios de permisos siguen bloqueando. Regresiones:
+   `tests/publication/execution-context.test.cjs` y
+   `tests/publication/execution-context.local.cjs` (sólo copia sin red).
+   Ensayar el mismo cuerpo SQL, catálogo y conservación; confirmar rollback
    exacto. Aplicar sólo en la copia y comprobar probes READ ONLY, dependencias
    y persistencia. El catálogo esperado deriva de esa copia, no de relajar
    comparadores por migración. Eliminar únicamente el contenedor propio.

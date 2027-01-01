@@ -26,7 +26,9 @@ test('READ COMMITTED capture binds audit aggregate to the same statement as its 
   stub(cat,'capture',async()=>({columns:[]}));stub(cat,'inventory',async()=>[]);
   stub(cat,'snapshot',async()=>({'public.audit_logs':f.b.activity.audit_total}));stub(cat,'rows',async()=>[]);
   stub(security,'capture',async()=>f.a);stub(financial,'collect',async()=>({}));stub(financial,'verify',()=>({pass:true}));
-  const result=await engine.capture({query:async()=>({rows:[{at:f.a.at}]})},{profile:'elara'},'salt',{});
+  const identity={current_user:'installer',session_user:'installer',role:'none'};
+  const result=await engine.capture({query:async sql=>({rows:[sql.includes('current_user')?identity:{at:f.a.at}]})},{profile:'elara'},'salt',{});
+  assert.deepEqual(result.execution_context,identity);
   assert.deepEqual(result.data['public.audit_logs'],f.a.activity.audit_total);
   security.records({'public.audit_logs':f.b.activity.audit_total},result.data,true,f.b,result.auth);
   result.auth.activity.audit[0].fingerprint='tampered';assert.throws(()=>security.records({'public.audit_logs':f.b.activity.audit_total},result.data,true,f.b,result.auth));

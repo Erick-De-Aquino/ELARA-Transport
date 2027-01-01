@@ -80,4 +80,4 @@ async function prepareExtensions(c,source){
 function restoreList(text,source,skippedSchemas){
  const wanted=new Set(source.extensions.map(e=>e.name));return text.split(/\r?\n/).map(line=>{const m=line.match(/^\d+; \d+ \d+ (EXTENSION|SCHEMA) - (\S+)(?: (.*))?$/);if(!m){assert(!/^\d+; \d+ \d+ EXTENSION /.test(line),'AMBIGUOUS_EXTENSION_ARCHIVE_ENTRY');return line;}if(m[1]==='EXTENSION'){assert(wanted.has(m[2]),'UNEXPECTED_ARCHIVE_EXTENSION');return '; precreated with captured owner/version: '+line;}if(skippedSchemas.has(m[2]))return '; precreated extension schema: '+line;return line;}).join('\n');
 }
-module.exports={capture,differences,verify,reconcile,prepareExtensions,restoreList,objects,key,sorted};
+module.exports={capture,differences,verify,reconcile,prepareExtensions,restoreList,objects,key,sorted,requireIsolated};

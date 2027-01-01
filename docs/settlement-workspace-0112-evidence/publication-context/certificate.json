@@ -1,0 +1,29 @@
+{
+  "format": 1,
+  "id": "publication-execution-context",
+  "pass": true,
+  "fingerprint": "1953c5c8f84da7b1877806381887e684aa3c7e6a3be4d21a214cba552117d06d",
+  "results": [
+    {
+      "id": "53 approved artifacts retain exact hashes",
+      "pass": true
+    },
+    {
+      "id": "281 official unit tests, catalog, restore and 11 integral scenarios",
+      "pass": true
+    },
+    {
+      "id": "11 isolated installer-context checks",
+      "pass": true
+    },
+    {
+      "id": "Strict owner, ACL loss and ACL expansion rejection retained",
+      "pass": true
+    },
+    {
+      "id": "Functional evidence reused with byte-identical historical procedure dependency",
+      "pass": true
+    }
+  ],
+  "source_result_sha256": "108995533c471f66672dc1b59e0adcfdc6d12d95296e4a4725c3b93257f277b2"
+}

@@ -1,0 +1,14 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict');
+const context=require('../../scripts/publication/execution-context.cjs');
+const docker=require('../../scripts/publication/docker.cjs'),originalDockerRun=docker.run;
+test.before(()=>{docker.run=args=>{assert.equal(args[0],'inspect');assert.equal(args[1],'elara_publication_context_fixture');return Buffer.from(args.at(-1).includes('NetworkMode')?'none':'null');};});
+test.after(()=>{docker.run=originalDockerRun;});
+const expected={current_user:'installer',session_user:'login',role:'installer'};
+function client(result=expected){const calls=[];return Object.assign(Object.create(docker.SocketClient.prototype),{container:'elara_publication_context_fixture',calls,query:async sql=>{calls.push(sql);return {rows:sql.includes('pg_current_xact')?[{xid:null}]:[result]};}});}
+test('isolated rehearsal reproduces session identity and active role, not just role existence',async()=>{const c=client();assert.deepEqual(await context.reproduce(c,expected,{isolated:true}),expected);assert(c.calls.includes('set session authorization "login"'));assert(c.calls.includes('set role "installer"'));});
+test('ordinary login with no active SET ROLE is preserved',async()=>{const x={current_user:'login',session_user:'login',role:'none'},c=client(x);await context.reproduce(c,x,{isolated:true});assert(c.calls.includes('set role none'));});
+test('remote or unknown context is rejected before identity statements',async()=>{const c=client();await assert.rejects(context.reproduce(c,expected),/ISOLATED_EXECUTION_CONTEXT_REQUIRED/);await assert.rejects(context.reproduce(c,{current_user:'installer'},{isolated:true}),/EXECUTION_CONTEXT_REQUIRED/);assert.equal(c.calls.length,0);});
+test('failed identity switch and mismatched effective identity cannot continue',async()=>{await assert.rejects(context.reproduce(client({...expected,current_user:'bridge'}),expected,{isolated:true}),/RESTORE_INSTALLER_CONTEXT_CHANGED/);const error=Error('denied'),c=client();c.query=async()=>{throw error;};await assert.rejects(context.reproduce(c,expected,{isolated:true}),e=>e===error);});
+test('asserting isolation cannot authorize a remote client',async()=>{let queries=0;await assert.rejects(context.reproduce({query:async()=>{queries++;}},expected,{isolated:true}),/ISOLATED_RESTORE_CONNECTION_REQUIRED/);assert.equal(queries,0);});
+test('identifiers are quoted and unexpected or invalid fields are blocked',async()=>{const x={current_user:'a"b',session_user:'a"b',role:'none'},c=client(x);await context.reproduce(c,x,{isolated:true});assert(c.calls.includes('set session authorization "a""b"'));await assert.rejects(context.reproduce(client(),{...expected,extra:true},{isolated:true}),/EXECUTION_CONTEXT_REQUIRED/);await assert.rejects(context.reproduce(client(),{...expected,role:''},{isolated:true}),/EXECUTION_CONTEXT_REQUIRED/);});

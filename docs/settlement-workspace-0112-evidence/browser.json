@@ -1,0 +1,217 @@
+{
+  "pass": true,
+  "results": [
+    {
+      "label": "pending-all",
+      "body": 390,
+      "width": 390,
+      "overflow": false,
+      "bad": 0
+    },
+    {
+      "label": "december",
+      "body": 390,
+      "width": 390,
+      "overflow": false,
+      "bad": 0
+    },
+    {
+      "label": "detail-compact",
+      "body": 390,
+      "width": 390,
+      "overflow": false,
+      "bad": 0
+    },
+    {
+      "label": "all-27-services",
+      "body": 390,
+      "width": 390,
+      "overflow": false,
+      "bad": 0
+    },
+    {
+      "label": "edit-notes",
+      "body": 390,
+      "width": 390,
+      "overflow": false,
+      "bad": 0
+    },
+    {
+      "label": "send-review",
+      "body": 390,
+      "width": 390,
+      "overflow": false,
+      "bad": 0
+    },
+    {
+      "label": "individual-approval",
+      "body": 390,
+      "width": 390,
+      "overflow": false,
+      "bad": 0
+    },
+    {
+      "label": "batch-approval",
+      "body": 390,
+      "width": 390,
+      "overflow": false,
+      "bad": 0
+    },
+    {
+      "label": "generation-no-accruals",
+      "body": 390,
+      "width": 390,
+      "overflow": false,
+      "bad": 0
+    },
+    {
+      "label": "history-legacy",
+      "body": 390,
+      "width": 390,
+      "overflow": false,
+      "bad": 0
+    },
+    {
+      "label": "partial-payment",
+      "body": 390,
+      "width": 390,
+      "overflow": false,
+      "bad": 0
+    },
+    {
+      "label": "confirmed-paid-history",
+      "body": 390,
+      "width": 390,
+      "overflow": false,
+      "bad": 0
+    },
+    {
+      "label": "three-payments-35-11",
+      "body": 390,
+      "width": 390,
+      "overflow": false,
+      "bad": 0
+    },
+    {
+      "label": "administration",
+      "body": 390,
+      "width": 390,
+      "overflow": false,
+      "bad": 0
+    },
+    {
+      "label": "pending-all",
+      "body": 1440,
+      "width": 1440,
+      "overflow": false,
+      "bad": 0
+    },
+    {
+      "label": "december",
+      "body": 1440,
+      "width": 1440,
+      "overflow": false,
+      "bad": 0
+    },
+    {
+      "label": "detail-compact",
+      "body": 1440,
+      "width": 1440,
+      "overflow": false,
+      "bad": 0
+    },
+    {
+      "label": "all-27-services",
+      "body": 1440,
+      "width": 1440,
+      "overflow": false,
+      "bad": 0
+    },
+    {
+      "label": "edit-notes",
+      "body": 1440,
+      "width": 1440,
+      "overflow": false,
+      "bad": 0
+    },
+    {
+      "label": "send-review",
+      "body": 1440,
+      "width": 1440,
+      "overflow": false,
+      "bad": 0
+    },
+    {
+      "label": "individual-approval",
+      "body": 1440,
+      "width": 1440,
+      "overflow": false,
+      "bad": 0
+    },
+    {
+      "label": "batch-approval",
+      "body": 1440,
+      "width": 1440,
+      "overflow": false,
+      "bad": 0
+    },
+    {
+      "label": "generation-no-accruals",
+      "body": 1440,
+      "width": 1440,
+      "overflow": false,
+      "bad": 0
+    },
+    {
+      "label": "history-legacy",
+      "body": 1440,
+      "width": 1440,
+      "overflow": false,
+      "bad": 0
+    },
+    {
+      "label": "partial-payment",
+      "body": 1440,
+      "width": 1440,
+      "overflow": false,
+      "bad": 0
+    },
+    {
+      "label": "confirmed-paid-history",
+      "body": 1440,
+      "width": 1440,
+      "overflow": false,
+      "bad": 0
+    },
+    {
+      "label": "three-payments-35-11",
+      "body": 1440,
+      "width": 1440,
+      "overflow": false,
+      "bad": 0
+    },
+    {
+      "label": "administration",
+      "body": 1440,
+      "width": 1440,
+      "overflow": false,
+      "bad": 0
+    }
+  ],
+  "requests": [
+    {
+      "width": 390,
+      "denied_config": true,
+      "interaction": "native CDP mouse and keyboard"
+    },
+    {
+      "width": 1440,
+      "denied_config": true,
+      "interaction": "native CDP mouse and keyboard"
+    }
+  ],
+  "local_only": true,
+  "connect_src": "none",
+  "production_requests": 0,
+  "physical_devices": false
+}

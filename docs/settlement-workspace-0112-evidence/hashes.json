@@ -1,0 +1,307 @@
+{
+  "format": 1,
+  "scope": "mixed",
+  "local_only": true,
+  "artifacts": [
+    {
+      "file": "src/js/settlements.js",
+      "sha256": "02ee8d816df2dda7aa326b604c05b919b0a69b984307941cbfcc916534447cab"
+    },
+    {
+      "file": "src/css/pages.css",
+      "sha256": "0e231ffe843e0b9bde64bb39f734800df1f97041a6e267b289f741616ef16647"
+    },
+    {
+      "file": "supabase/migrations/20270101152936_settlement_workspace_0112.sql",
+      "sha256": "744d547fe233fa996a8261642495d6f35d5790eebfc3f587033483081358f615"
+    },
+    {
+      "file": "tests/monthly-settlements-read-0096-ui.test.cjs",
+      "sha256": "e53c3a160737bdfe6be4563afd22c3739d5cea368a319fb84bca0a2c431f0a17"
+    },
+    {
+      "file": "tests/settlement-approval-0108-ui.test.cjs",
+      "sha256": "cc12feb720ba5c4358504db9c84aa9888aa70d0123ddd8faaad891b1e52c56c5"
+    },
+    {
+      "file": "tests/manual-monthly-0107-ui.test.cjs",
+      "sha256": "dc75fa71077b6721911351bb2894b4478d825685aeef951ffcbadf38a27b0cae"
+    },
+    {
+      "file": "tests/settlement-workspace-0112-ui.test.cjs",
+      "sha256": "2a4c403cc676481840dcfc7b95682cb15e86ef2d3bf6cdedf18a14b92af8be34"
+    },
+    {
+      "file": "tests/settlement-workspace-0112.native.cjs",
+      "sha256": "4d0e99b924c1c75237478083e00e7083a97c65ee31c81b1bd783a47335fb82f3"
+    },
+    {
+      "file": "tests/settlement-workspace-0112.visual.cjs",
+      "sha256": "95d045bfaf02e65b281f5c583ff60d85a8b870cbb413bbb32f63e48eea198c58"
+    },
+    {
+      "file": "scripts/qa/review-settlement-workspace-0112.cjs",
+      "sha256": "57397110cf7a98a7dbe729d615efe5ad390f5a01c0cf3361ffcf0abb07fd27ee"
+    },
+    {
+      "file": "scripts/qa/settlement-workspace-0112.browser.js",
+      "sha256": "830f1bf979fbfe72958d52ad2f155155ea70392cab7687525314212dd92c5a7b"
+    },
+    {
+      "file": "scripts/qa/settlement-workspace-0112.model.cjs",
+      "sha256": "f3d5ba765878124b1abd231c5caa79a79831148b5cf1cca3a75ed10ba5d2e2c4"
+    },
+    {
+      "file": "docs/settlement-workspace-0112-local-report.md",
+      "sha256": "aa7892f797ead6dedc02b03fda207e769726e113ee2154ac3f3fe38b4b4189be"
+    },
+    {
+      "file": "docs/settlement-workspace-0112-evidence/1440-administration.png",
+      "sha256": "a5cd4b0556bb115268d28e4977aa53d5ca25b21a54bda1dcd5a565aa5f74077f"
+    },
+    {
+      "file": "docs/settlement-workspace-0112-evidence/1440-all-27-services.png",
+      "sha256": "5c3ab5dedbf9b92c3c9c72158f4061b7188766dfab48c1d12f12cc4a26fe41a3"
+    },
+    {
+      "file": "docs/settlement-workspace-0112-evidence/1440-batch-approval.png",
+      "sha256": "ed81b101d41a56fc1ddcc82b4c8d4ca3353ef515812e5f307492c85bcdfb29c4"
+    },
+    {
+      "file": "docs/settlement-workspace-0112-evidence/1440-confirmed-paid-history.png",
+      "sha256": "227406f097068e1c65cbd5e4cdd553efa4e4dc3e09047adea7847e216b92d3f0"
+    },
+    {
+      "file": "docs/settlement-workspace-0112-evidence/1440-december.png",
+      "sha256": "8737ad7d89c8d38491e21707213d9a19488b5a9e4d37e4829f4281b7cc34326d"
+    },
+    {
+      "file": "docs/settlement-workspace-0112-evidence/1440-detail-compact.png",
+      "sha256": "7a62c54970fbd41b9ae204c0cfd14c82eee3bfc61d1423c37a24f8fe64e79f4a"
+    },
+    {
+      "file": "docs/settlement-workspace-0112-evidence/1440-edit-notes.png",
+      "sha256": "823a4e79e8a468fbaa36aa510e787b9ef74b758607083e9932d2fae7156cb3fb"
+    },
+    {
+      "file": "docs/settlement-workspace-0112-evidence/1440-generation-no-accruals.png",
+      "sha256": "2a558107c64647a46e499f6b73a19c2a8ed74399b1b4e82ead4d104f64345e12"
+    },
+    {
+      "file": "docs/settlement-workspace-0112-evidence/1440-history-legacy.png",
+      "sha256": "f27aec3c5af0a0a11a785bd940dc6a85c722c78eb19f2700de13b629cb15a1bc"
+    },
+    {
+      "file": "docs/settlement-workspace-0112-evidence/1440-individual-approval.png",
+      "sha256": "22c34cb23141c30087e2c24181d96ad059ae4f794031059a8f04e62362c3a429"
+    },
+    {
+      "file": "docs/settlement-workspace-0112-evidence/1440-partial-payment.png",
+      "sha256": "dfdb87cd550fdd1d486f074fa838d18b4bac73ea4314697f51ca65df6f1e6e89"
+    },
+    {
+      "file": "docs/settlement-workspace-0112-evidence/1440-pending-all.png",
+      "sha256": "8df8482e3fd0453114dc0e668246636f5f0aa23b6aa11d5af74b328b3f9af468"
+    },
+    {
+      "file": "docs/settlement-workspace-0112-evidence/1440-send-review.png",
+      "sha256": "62bf59ab60cdd167879daabfaf29bb0f5f023cf95543e7f5e821187cd79bdd40"
+    },
+    {
+      "file": "docs/settlement-workspace-0112-evidence/1440-three-payments-35-11.png",
+      "sha256": "04abddb51e64d0e56188bc5ebbe163d1cd1a5dfa19aad53768a7f78cafe93a32"
+    },
+    {
+      "file": "docs/settlement-workspace-0112-evidence/390-administration.png",
+      "sha256": "41fcb534cd8d52a3b5d3838d4a00d5166d7763003056923a4ac66275cbce3678"
+    },
+    {
+      "file": "docs/settlement-workspace-0112-evidence/390-all-27-services.png",
+      "sha256": "0a23f11385661510c14737893c10a7a67066fcf0c4e01dcc3cb831033b57fc89"
+    },
+    {
+      "file": "docs/settlement-workspace-0112-evidence/390-batch-approval.png",
+      "sha256": "357503288b729c48e6879948716714f3a42b9d7a504c307c58e293ad7cff941a"
+    },
+    {
+      "file": "docs/settlement-workspace-0112-evidence/390-confirmed-paid-history.png",
+      "sha256": "4753f0279dc2e13dd66f3b939b5c79b265cf8aa4bbc3e5708e8c6eec63c6aa6d"
+    },
+    {
+      "file": "docs/settlement-workspace-0112-evidence/390-december.png",
+      "sha256": "849d75012b4d057d0195c61dd65eec7fa5ebc70d9f7d6e89ca5bcf44098aa757"
+    },
+    {
+      "file": "docs/settlement-workspace-0112-evidence/390-detail-compact.png",
+      "sha256": "0437c1532f87c11cab5bdda71427bebca76e4ae27f1f9c049e6ef638fedaea3d"
+    },
+    {
+      "file": "docs/settlement-workspace-0112-evidence/390-edit-notes.png",
+      "sha256": "d7dc150c4932b7f303e8c783e926bf438fe1455950fbe8525d456e0c41aae7af"
+    },
+    {
+      "file": "docs/settlement-workspace-0112-evidence/390-generation-no-accruals.png",
+      "sha256": "c40efbe68fcf218bdff42c342d28cde0a10a9089e26d9569969680b8d62a0333"
+    },
+    {
+      "file": "docs/settlement-workspace-0112-evidence/390-history-legacy.png",
+      "sha256": "89feca46dd10d87b1ce5a9999363f5e9d7c17424ba3b9b4da46967fe6b90647e"
+    },
+    {
+      "file": "docs/settlement-workspace-0112-evidence/390-individual-approval.png",
+      "sha256": "c49e58fcd3e8c956be890f76d18fc80e46b0145012724d6d2d712a4b353055b4"
+    },
+    {
+      "file": "docs/settlement-workspace-0112-evidence/390-partial-payment.png",
+      "sha256": "29df9560a2499badcb019d7693fe4dafc048bfae1ce605f38af635894ca0cbda"
+    },
+    {
+      "file": "docs/settlement-workspace-0112-evidence/390-pending-all.png",
+      "sha256": "0131720490a043118d9889718093c1ba117cc92ed26b481a1c19d38b209c9728"
+    },
+    {
+      "file": "docs/settlement-workspace-0112-evidence/390-send-review.png",
+      "sha256": "10751c145cd5b6f454539279e03a3e80c74a1668f2ad098cf050999cc1989048"
+    },
+    {
+      "file": "docs/settlement-workspace-0112-evidence/390-three-payments-35-11.png",
+      "sha256": "6e2df24503f2e8c8bb25b46eecbf8a5b414479df4d9e631f01ff9864d94d4e75"
+    },
+    {
+      "file": "docs/settlement-workspace-0112-evidence/auth-pending.json",
+      "sha256": "130a198250e08865a901f4f098183aae5ccdfa3ea67b769d2f850b544ecfd89e"
+    },
+    {
+      "file": "docs/settlement-workspace-0112-evidence/baseline-0111-catalog.json",
+      "sha256": "4bc2cb6dc144ac335b2f2e401016196f33949f3250055c941a5bc5c867becba1"
+    },
+    {
+      "file": "docs/settlement-workspace-0112-evidence/browser.json",
+      "sha256": "4963f4b982c7bcd0cf8eac0826cd93b1cc71a298fdab6eda1dc93e904d223045"
+    },
+    {
+      "file": "docs/settlement-workspace-0112-evidence/certificate-review-final.json",
+      "sha256": "5d1adc6d63f447f764403771325c6b946fb1ebe69fc93f4d64f416357ea63aba"
+    },
+    {
+      "file": "docs/settlement-workspace-0112-evidence/installed-contract.sql",
+      "sha256": "2c8d64eaea37565faa5ffec21a63504333b04cf1e16ef5c50dd46836b32a3be3"
+    },
+    {
+      "file": "docs/settlement-workspace-0112-evidence/native.json",
+      "sha256": "45607367e228785e3028e04d3de38d65feac2f401c7de5ecadbd4576b46e3212"
+    },
+    {
+      "file": "docs/settlement-workspace-0112-evidence/preservation.json",
+      "sha256": "4fa560e82edf3bbabf71c4c388bc0bb343bba2bf04847b06aa0418fef11f318f"
+    },
+    {
+      "file": "docs/settlement-workspace-0112-evidence/public-package.json",
+      "sha256": "1f11c2f2c9b9a0f1ebdc90e5cc255b5f69018c16bc3534936a5e9cb4a131bee4"
+    },
+    {
+      "file": "docs/settlement-workspace-0112-evidence/regression.txt",
+      "sha256": "3e5a971add737fdf6758f6b6dcb079f1efd2f3e83fb3ac36810ef4e3b04796d3"
+    },
+    {
+      "file": "docs/settlement-workspace-0112-evidence/ux-diagnosis.json",
+      "sha256": "5a93ff070e3105fb21bbdb11cf98eae12eb3189775d9c5c0079bb0867762b23c"
+    },
+    {
+      "file": "docs/settlement-workspace-0112-evidence/validation.json",
+      "sha256": "b9b0d37e1b213f001e9ad1176fe21a725d6816b7327ade8efc566952c19a16c7"
+    }
+  ],
+  "dependencies": [
+    {
+      "file": "src/js/operational-data.js",
+      "sha256": "d18384049b68542a3844d5e093e37c6a6d0b09a88c166f0030d0798f31d3a235"
+    },
+    {
+      "file": "src/js/driver.js",
+      "sha256": "04ad05507445418289b3b1075f2cacf8db713412e52112020011eb2daa9ab775"
+    },
+    {
+      "file": "src/index.html",
+      "sha256": "c5f09da261865547d0d6041c1a54f583bdd3c1c9f73c944d1036d22d5fedd5cd"
+    },
+    {
+      "file": "src/css/responsive.css",
+      "sha256": "4bc9a6ae69f1620309ae3d30cb52fc9fdcbd653ee5a2987e32de77da42984b64"
+    },
+    {
+      "file": "tests/settlements-presentation-harness.cjs",
+      "sha256": "61f7e33a55bb6812de9130928168eb8daf6659040a93797a9c6655d768d2f6a4"
+    },
+    {
+      "file": "tests/services-presentation-harness.cjs",
+      "sha256": "ee196cfc3420b47374baeede30a5555814a7669eb765ac39f00d90868ff4ff37"
+    },
+    {
+      "file": "tests/manual-monthly-0107.fixture.sql",
+      "sha256": "6ee55e3cbb2f83326e09af25a7c42b3fc69f468f7b3e08a04f035396aa768200"
+    },
+    {
+      "file": "tests/manual-monthly-0107-ui.test.cjs",
+      "sha256": "dc75fa71077b6721911351bb2894b4478d825685aeef951ffcbadf38a27b0cae"
+    },
+    {
+      "file": "tests/settlement-cash-payment-0109-ui.test.cjs",
+      "sha256": "caa54f06d39030a609789efee501f6049c2f2478cf0fcfa806691a1ca35ffddc"
+    },
+    {
+      "file": "docs/monthly-close-dec2026-audit-20270101.md",
+      "sha256": "a9c230c31bfc3863c37ae86c79450b5a430e713d514f3755c8d45ed52566d00c"
+    },
+    {
+      "file": "scripts/qa/review-monthly-0095.cjs",
+      "sha256": "c8363e6a9fc40c13f54dc1f7854355bddf356b7f626aee82225ec28957d24524"
+    },
+    {
+      "file": "supabase/migrations/20261219121554_monthly_settlements_read_0096.sql",
+      "sha256": "bbf0ae2ad9970d5d911aa9f3da6689b1d360311a060c70a9f7ba5692d3aaaf12"
+    },
+    {
+      "file": "supabase/migrations/20261227165128_manual_monthly_generation_0107.sql",
+      "sha256": "44c3dd7ea086d69cf536ac56086d9bb21071e4b8d55f5608cb2f0f8968fe4262"
+    },
+    {
+      "file": "supabase/migrations/20261227181319_settlement_approval_review_0108.sql",
+      "sha256": "39ab4d4df26b70a22633c6b0812fad8332656b2df8ede09fc1f204649942e3f7"
+    },
+    {
+      "file": "supabase/migrations/20261228155635_settlement_cash_payment_0109.sql",
+      "sha256": "b761cff4184c1fa13df34eb0d6dfa07cab381d2fa696b32f98a448648edbc075"
+    },
+    {
+      "file": "supabase/migrations/20261229121938_customer_credit_and_different_payment_0110.sql",
+      "sha256": "11c95e2880d64c477a28e50d882a2528d923acc02a4c70acaccf2bbb6e7418df"
+    },
+    {
+      "file": "supabase/migrations/20261230192544_direct_customer_credit_0111.sql",
+      "sha256": "b25497cac6b9d12f6826f370f359238d9d4e70ea6e4d376ae339e70e9738579b"
+    },
+    {
+      "file": ".github/workflows/pages.yml",
+      "sha256": "aa33710809d50c9f93029cd14b8b9cb34dc81e48daa53bb11ddb1e3380361a47"
+    },
+    {
+      "file": "scripts/pages-package.json",
+      "sha256": "fb0dda487d7f7c396396f06c35562ebc324cc3f57cddf8463f8e3d530f3d6d90"
+    },
+    {
+      "file": "scripts/package-pages.cjs",
+      "sha256": "3d93224f399629760e9eca09b97e0cfa7266cead88009a83e79ec1ff32ee8b90"
+    },
+    {
+      "file": "AGENTS.md",
+      "sha256": "e407aa78c6b1a7d1bf2958dbdf20541e9be00acc26d891991fd6a54116722b18"
+    },
+    {
+      "file": "docs/publication/PROCEDURE.md",
+      "sha256": "8d2935f72cfe06ad2279191fe27b1b96100912ecbb8184bc123dc9988572d970"
+    }
+  ],
+  "public_package_sha256": "8640d7c2ad25f546b8ce693a08b52ad460396604fe6f365b5149c6d698c9c0e2",
+  "manifest_self_pin_excluded": true
+}

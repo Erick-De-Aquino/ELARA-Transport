@@ -1,0 +1,333 @@
+{
+  "pass": true,
+  "output": "dist/settlement-workspace-0112-review-final-20270101",
+  "files": [
+    {
+      "path": "accept-invite.html",
+      "bytes": 1481,
+      "sha256": "5d26fe5a21fb24803e569f76f407163aedd5ea44e8c9dd0326a51bbe548d276e"
+    },
+    {
+      "path": "accept-user-invite.html",
+      "bytes": 1743,
+      "sha256": "d771f7a18f4b374d2d87c952e30ed5b88577b7b24a638c476c082c64521cc454"
+    },
+    {
+      "path": "assets/icons/car-top-view.svg",
+      "bytes": 2078,
+      "sha256": "f79516dd3a593b1545c29a79d22533221043395d83a20d6b8460f043e130d0f9"
+    },
+    {
+      "path": "css/base.css",
+      "bytes": 760,
+      "sha256": "e6dcdd73c4e35fd2d9051323de27c68bba1940ab23562c5da4984e4601727fff"
+    },
+    {
+      "path": "css/buttons.css",
+      "bytes": 923,
+      "sha256": "b553c19791c64e56c5be012895bcf7ae550658e11bd1a9c5e843a35159a3295c"
+    },
+    {
+      "path": "css/cards.css",
+      "bytes": 3054,
+      "sha256": "83c2c87fc648a953da60eb58dfedef039dd885eef70123cd7499c6255c0c1b22"
+    },
+    {
+      "path": "css/forms.css",
+      "bytes": 4038,
+      "sha256": "44d48cc34a5037d7022658f2f8deecd882952e7838e731c6830ecd4b39e89d9f"
+    },
+    {
+      "path": "css/header.css",
+      "bytes": 1529,
+      "sha256": "3e9b53d65c8eff9974a9f1195b335d4a1e0601c46d8df6e8609d9fc89c86a1fa"
+    },
+    {
+      "path": "css/layout.css",
+      "bytes": 2445,
+      "sha256": "65fd507d910236906c780d570b6d73c91d67ab904c55ae6e2cf88133bcf6f124"
+    },
+    {
+      "path": "css/modals.css",
+      "bytes": 49620,
+      "sha256": "c5dcc3d7764b02fce292b4dc83aa587febc4573aef91bfa78f5ff3eb0b4d8372"
+    },
+    {
+      "path": "css/pages.css",
+      "bytes": 107876,
+      "sha256": "0e231ffe843e0b9bde64bb39f734800df1f97041a6e267b289f741616ef16647"
+    },
+    {
+      "path": "css/responsive.css",
+      "bytes": 41062,
+      "sha256": "4bc9a6ae69f1620309ae3d30cb52fc9fdcbd653ee5a2987e32de77da42984b64"
+    },
+    {
+      "path": "css/sidebar.css",
+      "bytes": 3942,
+      "sha256": "b49775e030a02c8affa5a49b33051731c0268fbaf3e79069f2d63e65a10f8f96"
+    },
+    {
+      "path": "css/tables.css",
+      "bytes": 33378,
+      "sha256": "0e4f197d808616fc1f2a208781b27f47a5ddb02f3ef4937f83274928b93bdf28"
+    },
+    {
+      "path": "css/variables.css",
+      "bytes": 1975,
+      "sha256": "0f68cf0e5bf61c4f94a5fdfa8551f52dc5dc44e745a1c7e9cb387adbbe0c1cc5"
+    },
+    {
+      "path": "index.html",
+      "bytes": 238658,
+      "sha256": "c5f09da261865547d0d6041c1a54f583bdd3c1c9f73c944d1036d22d5fedd5cd"
+    },
+    {
+      "path": "js/accept-invite.js",
+      "bytes": 6380,
+      "sha256": "cbfe1c93611b3a2ae6be6b7776e9f1a745251f9bd597833f54494fb02b9c16e5"
+    },
+    {
+      "path": "js/accept-user-invite.js",
+      "bytes": 9055,
+      "sha256": "23c10495f281ea69e2ab89c6eccf4e865ccd233d3a8ed59e48d5fa4628dfe09b"
+    },
+    {
+      "path": "js/admin-controls.js",
+      "bytes": 13749,
+      "sha256": "5c409c0a28465185a2bd8c9cf0617d9daf46d8fd7dfd636ec366200d1c21b023"
+    },
+    {
+      "path": "js/app.js",
+      "bytes": 3894,
+      "sha256": "bfd9736c2230460abdf623adc6693028b413fe5cc83fe5c64b8b6596b1407603"
+    },
+    {
+      "path": "js/auth.js",
+      "bytes": 37954,
+      "sha256": "bce7d6b449b12e103c03a721acc73ca14c85650bc792d6621d189318f2eb9c94"
+    },
+    {
+      "path": "js/cash.js",
+      "bytes": 209098,
+      "sha256": "0f43cce7d1a92084f01f1be0464d37111a0e05ddf5e42197fed0579d95cda8aa"
+    },
+    {
+      "path": "js/catalog-admin.js",
+      "bytes": 97590,
+      "sha256": "d42107ac966edc8222a41bcd03bf2c3f29f400270a5758665f09c1c7155ada63"
+    },
+    {
+      "path": "js/collaborators.js",
+      "bytes": 98715,
+      "sha256": "817135e6acc8241243c1e720e1a3b79a058c2a587404939a1b7b1b224eccc311"
+    },
+    {
+      "path": "js/collection-reviews.js",
+      "bytes": 39485,
+      "sha256": "313de108276fedcb25328f6fb74c94a8e67e520231aff0abd472116ddbf1bb0c"
+    },
+    {
+      "path": "js/config.js",
+      "bytes": 1642,
+      "sha256": "7da8caa6b6e35f6ceac40a550d70680546b573577d4540e5654e7d715d56bca2"
+    },
+    {
+      "path": "js/customer-credit-management.js",
+      "bytes": 19306,
+      "sha256": "3e3b78d8fc045be30480fa031767964b104bc8806eff8f85a6211d9960e7ba58"
+    },
+    {
+      "path": "js/customers.js",
+      "bytes": 128502,
+      "sha256": "30eb402d08d6108545bd4f832484ffd8013ff7374b614e4241e7ce66d50ea68d"
+    },
+    {
+      "path": "js/dashboard.js",
+      "bytes": 103625,
+      "sha256": "7a56960144bc375e73f6573de35ff7f8893dc601c26d4d4c72e1e0765640c276"
+    },
+    {
+      "path": "js/driver-route.js",
+      "bytes": 14236,
+      "sha256": "dcda7c44715a890b20701920d96d1b7568b5b31c12ccc377dd8a9d0f4692f755"
+    },
+    {
+      "path": "js/driver.js",
+      "bytes": 417122,
+      "sha256": "04ad05507445418289b3b1075f2cacf8db713412e52112020011eb2daa9ab775"
+    },
+    {
+      "path": "js/expenses-core.js",
+      "bytes": 44039,
+      "sha256": "a0c2de6c38ec6c8afc5b0317596ebe498a341069cdd73b1731f6f6c6465c6264"
+    },
+    {
+      "path": "js/expenses.js",
+      "bytes": 139787,
+      "sha256": "2602ea22fd3c0bc4aa347d7c2465dbb9eaa5d581b76f47a5672f437704ad0999"
+    },
+    {
+      "path": "js/financial-close.js",
+      "bytes": 50189,
+      "sha256": "669ae0efb8ccfe223b18e41404403cfd829fd3758256aadad0e7f0ee110b3474"
+    },
+    {
+      "path": "js/icons.js",
+      "bytes": 3886,
+      "sha256": "7373e47551f54dbbcdf6855f141798b657c788291f833a3d3d5038adfeb70e90"
+    },
+    {
+      "path": "js/mock/activity-log.mock.js",
+      "bytes": 4245,
+      "sha256": "f125493c0ecdb759739887b64ca677659142e2e0a9cd6e8e327b710c6fd20715"
+    },
+    {
+      "path": "js/mock/admin-incidents.mock.js",
+      "bytes": 8086,
+      "sha256": "47554398696462d5b6167e7f1d0983e521bb72c969675a197d0e942dc86ef2c8"
+    },
+    {
+      "path": "js/mock/collaborators.mock.js",
+      "bytes": 13894,
+      "sha256": "121adb7bf23826679312f88fe1830f17ef6cd8ca02c6ed7c36a6602e8a1cdb2a"
+    },
+    {
+      "path": "js/mock/customers.mock.js",
+      "bytes": 20966,
+      "sha256": "08e91f054aa9179ec9b4a0b0c12b30d3903f579257ae0636e95cb8b0443844c4"
+    },
+    {
+      "path": "js/mock/driver.mock.js",
+      "bytes": 6867,
+      "sha256": "74b397ee92f54740098d711be5ca30c8a93739688639a3f58d2c19d1cb11c620"
+    },
+    {
+      "path": "js/mock/expenses.mock.js",
+      "bytes": 11199,
+      "sha256": "aab9d69a85d5bcdd66ee1652d4f48fccaaeb92f3a12ebb2f4d9bbcf91ea1882d"
+    },
+    {
+      "path": "js/mock/finance.mock.js",
+      "bytes": 8861,
+      "sha256": "ef0cdccbc1ddab39a5eca3ab68b31522b83287e6ebd36c34c7e108b23fe4a1f3"
+    },
+    {
+      "path": "js/mock/receivables.mock.js",
+      "bytes": 261,
+      "sha256": "4e8261942ea777e46b412991635c2922839b960b31d7212eaf98ebfc7117ba0a"
+    },
+    {
+      "path": "js/mock/services.mock.js",
+      "bytes": 13883,
+      "sha256": "fd51747ae4db7343faa3adb20beab95a31e791063098cc73a74f04d2349fb0e0"
+    },
+    {
+      "path": "js/mock/vehicles.mock.js",
+      "bytes": 23860,
+      "sha256": "f715bbdcbd02f8065c749b62689a2ab6b7198c91fb01826943a0389828565327"
+    },
+    {
+      "path": "js/notifications.js",
+      "bytes": 879,
+      "sha256": "d7222e88fbd2520befb1b46a648202cc3ca9b6c8273720503bf8f3d72c9b7230"
+    },
+    {
+      "path": "js/operational-data.js",
+      "bytes": 41315,
+      "sha256": "d18384049b68542a3844d5e093e37c6a6d0b09a88c166f0030d0798f31d3a235"
+    },
+    {
+      "path": "js/permissions.js",
+      "bytes": 7243,
+      "sha256": "433f2c1939d3076896c07880aa2eadc46da62ac7187a6f011b4c5fdf7a933738"
+    },
+    {
+      "path": "js/receivable-collections.js",
+      "bytes": 23334,
+      "sha256": "60501b410129fb455aa31ca08d19340fd13a251d0842027397215cc357450bcd"
+    },
+    {
+      "path": "js/receivables-core.js",
+      "bytes": 64844,
+      "sha256": "8b3c884797cc5843fe675916d9d9b9d2ce108362ba3790007b25b0317f9a04c0"
+    },
+    {
+      "path": "js/receivables.js",
+      "bytes": 54917,
+      "sha256": "39db353878aa1950d19b1e8d2b4fa923b1311e838d076d094d4f075150d4194e"
+    },
+    {
+      "path": "js/reports.js",
+      "bytes": 33679,
+      "sha256": "3d20ac457bd4540c08a9df20ae9e35c02402ff913b4fea887c009a361bdd60f1"
+    },
+    {
+      "path": "js/router.js",
+      "bytes": 12448,
+      "sha256": "d4c0bea0596162e6ed2e74615ccde20272c4829b8d375543c661bdff8133559c"
+    },
+    {
+      "path": "js/service-pricing.js",
+      "bytes": 56997,
+      "sha256": "6ab9d808d0b30e8a5e435bc87f609193f822faaa33ee2146a5d3ba0f0e8f4e7e"
+    },
+    {
+      "path": "js/services.js",
+      "bytes": 330177,
+      "sha256": "d81f689ed9583badb34e068f42d7903f2290758d0ea439b983b421b153cc4b6d"
+    },
+    {
+      "path": "js/settings.js",
+      "bytes": 10572,
+      "sha256": "935be32c96bae669e7d08816c130101850318eeb12835b7a09517d1b05dbd1b3"
+    },
+    {
+      "path": "js/settlements-core.js",
+      "bytes": 77780,
+      "sha256": "e251aa6fd2fcc22de11f1e42b2fdeab7c0baf15661141242e30acd1520ba9b64"
+    },
+    {
+      "path": "js/settlements.js",
+      "bytes": 202320,
+      "sha256": "02ee8d816df2dda7aa326b604c05b919b0a69b984307941cbfcc916534447cab"
+    },
+    {
+      "path": "js/supabase.js",
+      "bytes": 2291,
+      "sha256": "ba2452b621b9c8611e2665ab8df86426c32514da5c436fdfeba67fc195eefdd8"
+    },
+    {
+      "path": "js/users-admin.js",
+      "bytes": 19511,
+      "sha256": "26c227d386b76d3d020353c27d7822e419c2d3633b60e0d69eae169fb0353537"
+    },
+    {
+      "path": "js/users.js",
+      "bytes": 11888,
+      "sha256": "b8d8e8196f9133017ffeae4ed8b36ba5b4665cec8edeef180f7dc280a5adfbfe"
+    },
+    {
+      "path": "js/vehicles.js",
+      "bytes": 80963,
+      "sha256": "d3fc866320afab2a22839d58286e05d2e82cd7c1eec8707c05aecdc9fe782857"
+    },
+    {
+      "path": "manifest.webmanifest",
+      "bytes": 463,
+      "sha256": "4d5d6ee251b869d216d7db04c761d3570a6d6676f8a779bd2aeee2e162118013"
+    }
+  ],
+  "artifact_sha256": "8640d7c2ad25f546b8ce693a08b52ad460396604fe6f365b5149c6d698c9c0e2",
+  "source_commit": "3015b2ad7b2fb9830286610a8e41475882512cca",
+  "untracked_required": [],
+  "changed_resources": [
+    "css/pages.css",
+    "js/settlements.js"
+  ],
+  "workflow": {
+    "pass": true,
+    "paths": 65
+  },
+  "production_requests": 0
+}

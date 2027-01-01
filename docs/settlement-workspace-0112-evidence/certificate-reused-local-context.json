@@ -1,0 +1,33 @@
+{
+  "format": 1,
+  "id": "settlement-workspace-0112-local",
+  "pass": true,
+  "fingerprint": "bf95e99d95b4040b24494069cde8a82a9af4d35796730d79e5160ccd9dd17724",
+  "results": [
+    {
+      "id": "132 UI regression executions",
+      "pass": true
+    },
+    {
+      "id": "26 pinned native checks reused; no new database access",
+      "pass": true
+    },
+    {
+      "id": "28 Chromium surfaces with native controls",
+      "pass": true
+    },
+    {
+      "id": "63 resources; exactly 2 public changes",
+      "pass": true
+    },
+    {
+      "id": "65 workflow routes synchronized",
+      "pass": true
+    },
+    {
+      "id": "payment and idempotent executor preserved; backend sources intact",
+      "pass": true
+    }
+  ],
+  "source_result_sha256": "b9b0d37e1b213f001e9ad1176fe21a725d6816b7327ade8efc566952c19a16c7"
+}

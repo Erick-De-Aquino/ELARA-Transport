@@ -1,0 +1,11 @@
+{
+  "pass": true,
+  "at": "2027-01-01T19:56:14.346Z",
+  "unit_report": "temp/publication-regression-1nmHRH/unit.txt",
+  "catalog_security_report": "temp/publication-regression-1nmHRH/catalog-security.txt",
+  "restore_security_report": "temp/publication-regression-1nmHRH/restore-security.txt",
+  "native_evidence": "temp/publication-validation-4w6Zwg",
+  "production_connections": 0,
+  "production_writes": 0,
+  "git_mutations": 0
+}
