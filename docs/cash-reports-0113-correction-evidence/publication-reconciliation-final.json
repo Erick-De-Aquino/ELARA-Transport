@@ -1,0 +1,40 @@
+{
+  "pass": true,
+  "checks": [
+    {
+      "name": "Both prior attempts acknowledged rollback with zero DDL and no COMMIT",
+      "pass": true
+    },
+    {
+      "name": "EOF transport root cause reproduced with identical archive and TOC hashes",
+      "pass": true
+    },
+    {
+      "name": "Common tmpfs file transport verifies complete archive without suppressing errors",
+      "pass": true
+    },
+    {
+      "name": "Full representative restoration and migration rehearsal preserves security, data and economy",
+      "pass": true
+    }
+  ],
+  "previous_attempts": [
+    {
+      "directory": "temp/publications/cash-reports-0113-corrected-attempt-1",
+      "result": "BLOQUEADO",
+      "ddl_attempts": 0,
+      "committed": false,
+      "rollback_confirmed": true
+    },
+    {
+      "directory": "temp/publications/cash-reports-0113-corrected-attempt-2",
+      "result": "BLOQUEADO",
+      "ddl_attempts": 0,
+      "committed": false,
+      "rollback_confirmed": true
+    }
+  ],
+  "production_initial_version": "20270101152936",
+  "new_attempt_policy": "Fresh directory; fresh productive reference, backup, restore, preflight and all transaction controls. No blind SQL retry.",
+  "root_cause": "Windows spawnSync EOF while pg_restore --list exits before consuming complete stdin; file based archive transport removes race and retains strict error handling."
+}

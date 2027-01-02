@@ -1,0 +1,217 @@
+{
+  "pass": true,
+  "checks": [
+    {
+      "name": "internal_driver same_key",
+      "pass": true,
+      "parallel_workers": 2,
+      "first": {
+        "pass": true,
+        "code": null,
+        "ms": 2074
+      },
+      "second": {
+        "pass": true,
+        "code": null,
+        "ms": 1721
+      },
+      "central_nonnegative": true,
+      "historical_exact": true
+    },
+    {
+      "name": "internal_driver different_keys",
+      "pass": true,
+      "parallel_workers": 2,
+      "first": {
+        "pass": true,
+        "code": null,
+        "ms": 1323
+      },
+      "second": {
+        "pass": false,
+        "code": "40001",
+        "ms": 1198
+      },
+      "central_nonnegative": true,
+      "historical_exact": true
+    },
+    {
+      "name": "internal_driver shared_custody",
+      "pass": true,
+      "parallel_workers": 2,
+      "first": {
+        "pass": true,
+        "code": null,
+        "ms": 1437
+      },
+      "second": {
+        "pass": false,
+        "code": "40001",
+        "ms": 1411
+      },
+      "central_nonnegative": true,
+      "historical_exact": true
+    },
+    {
+      "name": "internal_driver remittance",
+      "pass": true,
+      "parallel_workers": 2,
+      "first": {
+        "pass": true,
+        "code": null,
+        "ms": 1368
+      },
+      "second": {
+        "pass": true,
+        "code": null,
+        "ms": 1179
+      },
+      "central_nonnegative": true,
+      "historical_exact": true
+    },
+    {
+      "name": "internal_driver central_outflow",
+      "pass": true,
+      "parallel_workers": 2,
+      "first": {
+        "pass": true,
+        "code": null,
+        "ms": 1400
+      },
+      "second": {
+        "pass": false,
+        "code": "23514",
+        "ms": 1125
+      },
+      "central_nonnegative": true,
+      "historical_exact": true
+    },
+    {
+      "name": "internal_driver regularization",
+      "pass": true,
+      "parallel_workers": 2,
+      "first": {
+        "pass": false,
+        "code": "40001",
+        "ms": 2288
+      },
+      "second": {
+        "pass": true,
+        "code": null,
+        "ms": 751
+      },
+      "central_nonnegative": true,
+      "historical_exact": true
+    },
+    {
+      "name": "external_collaborator same_key",
+      "pass": true,
+      "parallel_workers": 2,
+      "first": {
+        "pass": true,
+        "code": null,
+        "ms": 1891
+      },
+      "second": {
+        "pass": true,
+        "code": null,
+        "ms": 1518
+      },
+      "central_nonnegative": true,
+      "historical_exact": true
+    },
+    {
+      "name": "external_collaborator different_keys",
+      "pass": true,
+      "parallel_workers": 2,
+      "first": {
+        "pass": true,
+        "code": null,
+        "ms": 1550
+      },
+      "second": {
+        "pass": false,
+        "code": "40001",
+        "ms": 1433
+      },
+      "central_nonnegative": true,
+      "historical_exact": true
+    },
+    {
+      "name": "external_collaborator shared_custody",
+      "pass": true,
+      "parallel_workers": 2,
+      "first": {
+        "pass": true,
+        "code": null,
+        "ms": 2062
+      },
+      "second": {
+        "pass": false,
+        "code": "40001",
+        "ms": 1935
+      },
+      "central_nonnegative": true,
+      "historical_exact": true
+    },
+    {
+      "name": "external_collaborator remittance",
+      "pass": true,
+      "parallel_workers": 2,
+      "first": {
+        "pass": true,
+        "code": null,
+        "ms": 2781
+      },
+      "second": {
+        "pass": true,
+        "code": null,
+        "ms": 2776
+      },
+      "central_nonnegative": true,
+      "historical_exact": true
+    },
+    {
+      "name": "external_collaborator central_outflow",
+      "pass": true,
+      "parallel_workers": 2,
+      "first": {
+        "pass": true,
+        "code": null,
+        "ms": 3569
+      },
+      "second": {
+        "pass": false,
+        "code": "23514",
+        "ms": 2845
+      },
+      "central_nonnegative": true,
+      "historical_exact": true
+    },
+    {
+      "name": "external_collaborator regularization",
+      "pass": true,
+      "parallel_workers": 2,
+      "first": {
+        "pass": false,
+        "code": "40001",
+        "ms": 4202
+      },
+      "second": {
+        "pass": true,
+        "code": null,
+        "ms": 1212
+      },
+      "central_nonnegative": true,
+      "historical_exact": true
+    }
+  ],
+  "checks_count": 12,
+  "parallel_workers": 2,
+  "network": "none",
+  "public_ports": 0,
+  "production_connections": 0,
+  "historical_qa_preserved": 7,
+  "old_offsets_preserved": 2,
+  "financial_integrity": true
+}

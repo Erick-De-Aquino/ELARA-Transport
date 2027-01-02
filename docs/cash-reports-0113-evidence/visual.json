@@ -1,0 +1,152 @@
+{
+  "pass": true,
+  "checks": [
+    {
+      "name": "cash-closed",
+      "pass": true,
+      "width": 390,
+      "body": 390,
+      "bad": 0
+    },
+    {
+      "name": "custody-breakdown",
+      "pass": true,
+      "width": 390,
+      "body": 390,
+      "bad": 0
+    },
+    {
+      "name": "offset-history",
+      "pass": true,
+      "width": 390,
+      "body": 390,
+      "bad": 0
+    },
+    {
+      "name": "custody-page-two",
+      "pass": true,
+      "width": 390,
+      "body": 390,
+      "bad": 0
+    },
+    {
+      "name": "custody-search-global-total",
+      "pass": true,
+      "width": 390,
+      "body": 390,
+      "bad": 0
+    },
+    {
+      "name": "erick-december",
+      "pass": true,
+      "width": 390,
+      "body": 390,
+      "bad": 0
+    },
+    {
+      "name": "roner-december",
+      "pass": true,
+      "width": 390,
+      "body": 390,
+      "bad": 0
+    },
+    {
+      "name": "roner-january-payment",
+      "pass": true,
+      "width": 390,
+      "body": 390,
+      "bad": 0
+    },
+    {
+      "name": "yoiker-empty",
+      "pass": true,
+      "width": 390,
+      "body": 390,
+      "bad": 0
+    },
+    {
+      "name": "exports-still-disabled",
+      "pass": true,
+      "width": 390,
+      "body": 390,
+      "bad": 0
+    },
+    {
+      "name": "cash-closed",
+      "pass": true,
+      "width": 1440,
+      "body": 1440,
+      "bad": 0
+    },
+    {
+      "name": "custody-breakdown",
+      "pass": true,
+      "width": 1440,
+      "body": 1440,
+      "bad": 0
+    },
+    {
+      "name": "offset-history",
+      "pass": true,
+      "width": 1440,
+      "body": 1440,
+      "bad": 0
+    },
+    {
+      "name": "custody-page-two",
+      "pass": true,
+      "width": 1440,
+      "body": 1440,
+      "bad": 0
+    },
+    {
+      "name": "custody-search-global-total",
+      "pass": true,
+      "width": 1440,
+      "body": 1440,
+      "bad": 0
+    },
+    {
+      "name": "erick-december",
+      "pass": true,
+      "width": 1440,
+      "body": 1440,
+      "bad": 0
+    },
+    {
+      "name": "roner-december",
+      "pass": true,
+      "width": 1440,
+      "body": 1440,
+      "bad": 0
+    },
+    {
+      "name": "roner-january-payment",
+      "pass": true,
+      "width": 1440,
+      "body": 1440,
+      "bad": 0
+    },
+    {
+      "name": "yoiker-empty",
+      "pass": true,
+      "width": 1440,
+      "body": 1440,
+      "bad": 0
+    },
+    {
+      "name": "exports-still-disabled",
+      "pass": true,
+      "width": 1440,
+      "body": 1440,
+      "bad": 0
+    }
+  ],
+  "widths": [
+    390,
+    1440
+  ],
+  "production_requests": 0,
+  "physical_devices": false,
+  "interaction": "native CDP mouse and keyboard; date/search input events; offline fixture"
+}

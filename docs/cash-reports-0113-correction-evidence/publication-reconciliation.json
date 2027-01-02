@@ -1,0 +1,27 @@
+{
+  "pass": true,
+  "checks": [
+    {
+      "name": "Previous attempt did not execute DDL or COMMIT; rollback acknowledged",
+      "pass": true
+    },
+    {
+      "name": "Same encrypted backup restored by unchanged Runtime.restore with security equivalence and zero differences",
+      "pass": true
+    },
+    {
+      "name": "No production connections or writes during isolated diagnosis",
+      "pass": true
+    }
+  ],
+  "previous": {
+    "file": "docs/cash-reports-0113-correction-evidence/attempt-1-result.json",
+    "sha256": "9456a02c6004ab250e19a66ddc1a07f206e61125d995d8fd6fbe06cc8171ff97"
+  },
+  "restore": {
+    "file": "docs/cash-reports-0113-correction-evidence/restore-diagnostic.json",
+    "sha256": "fdbe62b8cdca96c66b8b47154f49a383151aa333c3dd6715051908c9dbe53f74"
+  },
+  "limitations": "First Docker command failed without retained stderr. Exact OS/process cause is not established; no data/security discrepancy reproduced. New attempt is conditional on all fresh gates and stops on recurrence.",
+  "restart": "New output directory, fresh effective-version/reference capture, fresh backup and isolated full rehearsal; no blind migration retry"
+}

@@ -1,0 +1,25 @@
+{
+  "pass": true,
+  "checks": [
+    {
+      "name": "57 affected regressions pass; 22 unchanged Reports regressions reused",
+      "pass": true
+    },
+    {
+      "name": "25 native reader permission and integrity cases pass",
+      "pass": true
+    },
+    {
+      "name": "23 pending remittance, difference, cancellation, compensation and replay checks pass; rollback confirmed",
+      "pass": true
+    },
+    {
+      "name": "20 Chromium surfaces pass at 390 and 1440",
+      "pass": true
+    },
+    {
+      "name": "Approved Reports/SETPAY and business contracts preserved; existing concurrency proof reused",
+      "pass": true
+    }
+  ]
+}

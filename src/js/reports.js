@@ -30,10 +30,10 @@ window.ElaraReports = (() => {
   const inside = (value,p) => {const d=day(value);return d!==null&&d>=p.from&&d<=p.to;};
   function months(p) {const out=[];for(let n=Number(p.from.slice(0,4))*12+Number(p.from.slice(5,7))-1,end=Number(p.to.slice(0,4))*12+Number(p.to.slice(5,7))-1;n<=end;n++)out.push(`${Math.floor(n/12)}-${String(n%12+1).padStart(2,'0')}`);return out;}
   function minor(value) {if(value===null||value===undefined||!/^\d+(?:\.\d{1,2})?$/.test(String(value)))return null;const [whole,fraction='']=String(value).split('.');return BigInt(whole)*100n+BigInt(fraction.padEnd(2,'0'));}
-  function moneyValue(value,currency) {return `${new Intl.NumberFormat('es-ES').format(value/100n)},${String(value%100n).padStart(2,'0')} ${currency}`;}
-  function totals(rows,field) {
+  function moneyValue(value,currency) {const sign=value<0n?'−':'',v=value<0n?-value:value;return `${sign}${new Intl.NumberFormat('es-ES').format(v/100n)},${String(v%100n).padStart(2,'0')} ${currency}`;}
+  function totals(rows,field,signed=false) {
     if(!Array.isArray(rows))return null;const sums=new Map();
-    for(const r of rows){const amount=minor(r[field]);if(amount===null||! /^[A-Z]{3}$/.test(r.currency_code||''))return null;sums.set(r.currency_code,(sums.get(r.currency_code)||0n)+amount);}return sums;
+    for(const r of rows){const negative=signed&&typeof r[field]!=='undefined'&&String(r[field]).startsWith('-'),amount=minor(negative?String(r[field]).slice(1):r[field]);if(amount===null||! /^[A-Z]{3}$/.test(r.currency_code||''))return null;sums.set(r.currency_code,(sums.get(r.currency_code)||0n)+(negative?-amount:amount));}return sums;
   }
   const money = sums => sums===null?'No disponible':sums.size?[...sums].sort(([a],[b])=>a.localeCompare(b)).map(([c,v])=>moneyValue(v,c)).join(' · '):'0';
   function unique(rows,key='id') {if(!Array.isArray(rows))return null;const ids=new Set();for(const r of rows){if(!r[key]||ids.has(r[key]))return null;ids.add(r[key]);}return rows;}
@@ -189,20 +189,48 @@ window.ElaraReports = (() => {
   async function driverSources(id) {
     const valid=stamp(),own=await op().readAll('service_assignments','id',{column:'driver_id',values:[id]});if(!valid())throw Error('Lectura obsoleta.');
     const ids=[...new Set(own.map(a=>a.service_id))];
-    const [assignments,headers,raw]=await Promise.all([related('service_assignments','service_id',ids,valid),op().readRpc('get_admin_settlements',{p_driver_id:id}),op().readAll('settlements','id',{column:'driver_id',values:[id]})]);if(!valid())throw Error('Lectura obsoleta.');
-    if(!unique(assignments)||!unique(headers,'settlement_id')||!unique(raw)||headers.some(h=>!raw.some(r=>r.id===h.settlement_id&&r.driver_id===id)))throw Error('Liquidaciones incompletas.');
-    op().indexRecords({assignments,headers,raw});const settlements=headers.filter(s=>s.driver_id===id&&op().isOperationalRecord(s));
-    const payments=await related('settlement_payments','settlement_id',settlements.map(s=>s.settlement_id),valid);if(!valid())throw Error('Lectura obsoleta.');
-    op().indexRecords({payments});if(!unique(payments)||payments.some(p=>!settlements.some(s=>s.settlement_id===p.settlement_id&&s.currency_code===p.currency_code)))throw Error('Pagos incompletos.');
+    const [assignments,settlements]=await Promise.all([related('service_assignments','service_id',ids,valid),driverDocuments(id,valid)]);if(!valid())throw Error('Lectura obsoleta.');
+    if(!unique(assignments))throw Error('Asignaciones incompletas.');
+    op().indexRecords({assignments});
+    const parents=[...new Set(settlements.map(s=>s.ordinary_id))],payments=await related('settlement_payments','settlement_id',parents,valid);if(!valid())throw Error('Lectura obsoleta.');
+    op().indexRecords({payments});if(!unique(payments)||payments.some(p=>!settlements.some(s=>s.ordinary_id===p.settlement_id&&s.currency_code===p.currency_code&&(!p.complementary_id?s.document_type==='ordinary':s.document_type==='complementary'&&s.id===p.complementary_id))))throw Error('Pagos incompletos.');
     return {assignments,settlements,payments};
+  }
+  async function driverDocuments(id,valid) {
+    const documents=[];
+    for(const view of ['pending','history']){
+      let offset=0,total=null;
+      do{
+        const {data,error}=await window.ElaraSupabase.client.rpc('list_settlement_workspace_0112',{p_view:view,p_driver_id:id,p_limit:200,p_offset:offset});
+        if(!valid())throw Error('Lectura obsoleta.');
+        if(error||data?.contract!=='0112'||data.view!==view||!Array.isArray(data.rows)||!Number.isSafeInteger(data.total_count)||data.total_count<0||data.rows.length>200||data.permissions?.admin!==true)throw Error('Liquidaciones no disponibles.');
+        if(total!==null&&total!==data.total_count)throw Error('El listado cambió. Actualiza el reporte.');total=data.total_count;
+        if(data.rows.some(r=>r.driver_id!==id||r.origin!=='real'||!r.ordinary_id||!['ordinary','complementary'].includes(r.document_type)))throw Error('Ámbito de liquidaciones no verificable.');
+        documents.push(...data.rows);offset+=data.rows.length;
+        if(offset>total||offset<total&&!data.rows.length||offset>10000)throw Error('Liquidaciones incompletas.');
+      }while(offset<total);
+    }
+    if(!unique(documents))throw Error('Liquidaciones duplicadas o modificadas durante la lectura.');
+    return documents;
+  }
+  function economicDocuments(rows,p) {
+    // Attribute the complete stored document to the start of its economic period;
+    // never prorate it or substitute generation/payment timestamps.
+    if(!Array.isArray(rows)||rows.some(r=>!day(r.period_start)||!day(r.period_end)||r.period_start>r.period_end))return null;
+    return rows.filter(r=>inside(r.period_start,p));
   }
   function serviceAmount(services,data) {if(!services||!data.financials)return null;const rows=[];for(const s of services){const found=data.financials.filter(f=>f.service_id===s.id);if(found.length!==1||found[0].pricing_status!=='finalized')return null;rows.push(found[0]);}return totals(rows,'total_amount');}
   function assignedEvents(data,driverId,assignments) {
     const ids=new Set(assignments.filter(a=>a.driver_id===driverId).map(a=>a.service_id));
-    const result=terminalEvents({...data,services:data.services?.filter(s=>ids.has(s.id))});let complete=result.complete;const events=[];
+    const result=terminalEvents({...data,services:data.services?.filter(s=>ids.has(s.id))});let complete=result.complete;const events=[],unassigned=[];
     for(const e of result.events){const candidates=e.assignmentId?assignments.filter(a=>a.id===e.assignmentId&&a.service_id===e.service.id):assignments.filter(a=>a.service_id===e.service.id&&a.assignment_status!=='rejected'&&Date.parse(a.assigned_at)<=Date.parse(e.date)&&(a.ended_at==null||Date.parse(a.ended_at)>=Date.parse(e.date)));
-      if(candidates.length!==1){if(assignments.some(a=>a.service_id===e.service.id&&a.driver_id===driverId))complete=false;continue;}if(candidates[0].driver_id===driverId)events.push(e);
-    }return {events,complete};
+      if(candidates.length!==1){
+        const links=assignments.filter(a=>a.service_id===e.service.id&&a.assignment_status!=='rejected');
+        const bounded=links.length&&links.every(a=>day(a.assigned_at)&&day(a.ended_at)&&Date.parse(a.assigned_at)<=Date.parse(a.ended_at));
+        if(!e.assignmentId&&e.status==='cancelled'&&!candidates.length&&bounded){unassigned.push(e);continue;}
+        if(assignments.some(a=>a.service_id===e.service.id&&a.driver_id===driverId))complete=false;continue;
+      }if(candidates[0].driver_id===driverId)events.push(e);
+    }return {events,complete,unassigned};
   }
   function detailTable(rows,columns) {const pages=Math.max(1,Math.ceil(rows.length/25));page=Math.min(page,pages);return `<div class="report-history-table-wrapper"><table class="report-history-table"><thead><tr>${columns.map(([title])=>`<th scope="col">${esc(title)}</th>`).join('')}</tr></thead><tbody>${rows.slice((page-1)*25,page*25).map(r=>`<tr>${columns.map(([,get])=>`<td>${esc(get(r))}</td>`).join('')}</tr>`).join('')}</tbody></table></div><div class="form-actions-inline cash-pagination"><button class="button button--secondary button--compact" type="button" data-report-page="-1" ${page===1?'disabled':''}>Anterior</button><span>Página ${page} de ${pages} · ${rows.length} registros</span><button class="button button--secondary button--compact" type="button" data-report-page="1" ${page===pages?'disabled':''}>Siguiente</button></div>`;}
   let detailRows=[],detailColumns=[];
@@ -223,11 +251,12 @@ window.ElaraReports = (() => {
       }else{
         const {assignments,settlements,payments}=await cachedDetail('driver/'+id,()=>driverSources(id));if(!current())return;
         const attribution=assignedEvents(base,id,assignments.filter(op().isOperationalRecord)),events=attribution.events.filter(e=>inside(e.date,p)),completed=events.filter(e=>e.status==='completed'),ids=new Set(completed.map(e=>e.service.id));
-        const generated=dated(settlements.filter(s=>s.status!=='draft'),'generated_at',p),effective=generated?.filter(s=>!['cancelled','rejected'].includes(s.status)),paid=dated(unique(payments)?.filter(r=>r.payment_status==='completed'&&op().isOperationalRecord(r)),'paid_at',p);
-        if(!attribution.complete)throw Error('No se puede confirmar la atribución completa de los servicios.');
-        cards=card('Servicios realizados',attribution.complete?completed.length:null)+card('Cancelados asociados',attribution.complete?events.filter(e=>e.status==='cancelled').length:null)+card('Importe definitivo de servicios realizados',attribution.complete?money(serviceAmount(completed.map(e=>e.service),base)):'No disponible')+card('Cobros de esos servicios en el periodo',attribution.complete?money(totals(confirmedPayments(base,p,ids),'amount')):'No disponible')+card('Liquidaciones generadas',generated?.length??null)+card('Participación registrada en liquidaciones vigentes',money(totals(effective,'driver_amount')))+card('Pagos confirmados al conductor',money(totals(paid,'amount')));
+        const generated=economicDocuments(settlements,p),effective=generated?.filter(s=>!['cancelled','rejected'].includes(s.status)),paid=dated(unique(payments)?.filter(r=>r.payment_status==='completed'&&op().isOperationalRecord(r)),'paid_at',p);
+        cards=card('Servicios realizados',attribution.complete?completed.length:null)+card('Cancelados asociados',attribution.complete?events.filter(e=>e.status==='cancelled').length:null)+card('Importe definitivo de servicios realizados',attribution.complete?money(serviceAmount(completed.map(e=>e.service),base)):'No disponible')+card('Cobros de esos servicios en el periodo',attribution.complete?money(totals(confirmedPayments(base,p,ids),'amount')):'No disponible')+card('Liquidaciones del período económico',generated?.length??null)+card('Participación registrada en liquidaciones vigentes',money(totals(effective,'driver_amount',true)))+card('Pagos confirmados al conductor',money(totals(paid,'amount')));
         rows=events.map(e=>({date:e.date,code:e.service.human_code,status:labels[e.status]}));
-        note='Servicios atribuidos al vínculo de cierre o al único vínculo vigente al cancelar. Importes y cobros de servicios son brutos, no participación del conductor. Participación: importes almacenados en liquidaciones generadas en el periodo, excluidas rechazadas/anuladas. Pagos: fecha real de pago, aunque la liquidación sea anterior.';
+        note='Servicios atribuidos al vínculo de cierre o al único vínculo vigente al cancelar. Importes y cobros de servicios son brutos, no participación del conductor. Participación: importes almacenados de ordinarias y complementarias (incluidos borradores), por inicio de su período económico; excluidas rechazadas/anuladas, sin prorratear ni recalcular. Pagos: fecha real de pago, aunque la liquidación sea anterior.';
+        evolutionAvailable=attribution.complete;
+        if(attribution.unassigned.some(e=>inside(e.date,p)))note+=' Cancelaciones sin asignación vigente acreditada: no se atribuyen al conductor.';
         if(!attribution.complete)note+=' No disponible la atribución completa: existen cierres o asignaciones ambiguos.';
       }
       if(!current())return;rows.sort((a,b)=>String(a.date).localeCompare(String(b.date))||String(a.code).localeCompare(String(b.code)));
@@ -250,5 +279,5 @@ window.ElaraReports = (() => {
     else if(input.name==='reports-kind'){kind=input.value==='customers'?'customers':'drivers';selected='';void renderDetailSelector();}
     else if(input.name==='reports-entity'){selected=input.value;void loadDetail();}
   }
-  return Object.freeze({initReports,showReports,math:Object.freeze({day,period,minor,totals,money,terminalEvents,confirmedPayments,overview,summaryCharts,assignedEvents,serviceAmount})});
+  return Object.freeze({initReports,showReports,math:Object.freeze({day,period,minor,totals,money,terminalEvents,confirmedPayments,overview,summaryCharts,assignedEvents,serviceAmount,economicDocuments})});
 })();

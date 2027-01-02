@@ -1,0 +1,29 @@
+{
+  "format": 1,
+  "id": "cash-reports-0113-final",
+  "pass": true,
+  "fingerprint": "4995936da3788d9ae21e367eae836a306ad3fd72fd9456a6854fd2b077d97919",
+  "results": [
+    {
+      "id": "Existing functional correction, Reports and responsive evidence retain exact approved inputs",
+      "pass": true
+    },
+    {
+      "id": "284 publisher unit tests, 2 catalog security tests and 4 restoration security tests pass",
+      "pass": true
+    },
+    {
+      "id": "All 11 native publisher scenarios pass, including rollback, uncertain COMMIT, concurrency and graph checks",
+      "pass": true
+    },
+    {
+      "id": "Archive file transport preserves exact bytes and rejects transport/hash errors",
+      "pass": true
+    },
+    {
+      "id": "Representative restored production reference passes full common rehearsal with zero effective security differences",
+      "pass": true
+    }
+  ],
+  "source_result_sha256": "d8fb3c86616391edf1c8d98f4a2f69ff3bf79de62d7ebc87f78b636a9ef36cd3"
+}

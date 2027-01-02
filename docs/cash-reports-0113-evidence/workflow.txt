@@ -1,0 +1,19 @@
+✔ literal filters equal every public input and both actual build dependencies (3.9873ms)
+✔ every public resource independently triggers main (0.6264ms)
+✔ each build dependency triggers main (1.9194ms)
+✔ internal documentation does not trigger deployment (0.319ms)
+✔ tests simulators and publication tools do not trigger deployment (0.3913ms)
+✔ development dependency metadata is not consumed by the static build (2.0673ms)
+✔ mixed functional and internal changes trigger deployment (0.2901ms)
+✔ non-main pushes are excluded (0.3063ms)
+✔ workflow-only and consolidation-only pushes do not deploy (0.4486ms)
+✔ manual dispatch requires explicit boolean confirmation and main (0.7501ms)
+✔ permissions environment concurrency and deployment steps are preserved (0.4241ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 260.8758

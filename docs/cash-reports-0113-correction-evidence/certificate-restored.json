@@ -1,0 +1,29 @@
+{
+  "format": 1,
+  "id": "cash-reports-0113-corrected-restore-verified",
+  "pass": true,
+  "fingerprint": "6e088616bbf4cb8b1cd14cf1c75efa71ed5188146d9f521d82b24b1303733829",
+  "results": [
+    {
+      "id": "57 affected regressions pass; 22 unchanged Reports regressions reused",
+      "pass": true
+    },
+    {
+      "id": "25 native reader permission and integrity cases pass",
+      "pass": true
+    },
+    {
+      "id": "23 pending remittance, difference, cancellation, compensation and replay checks pass; rollback confirmed",
+      "pass": true
+    },
+    {
+      "id": "20 Chromium surfaces pass at 390 and 1440",
+      "pass": true
+    },
+    {
+      "id": "Approved Reports/SETPAY and business contracts preserved; existing concurrency proof reused",
+      "pass": true
+    }
+  ],
+  "source_result_sha256": "103641fbe3a640e29bdb57aa2b90aa517a8318e6f13dfc046b0ca205752cb776"
+}

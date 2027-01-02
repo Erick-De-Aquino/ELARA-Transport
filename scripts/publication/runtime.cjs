@@ -17,8 +17,13 @@ class Runtime{
  try{dump=await asyncVault.open(record.dump);roles=await asyncVault.open(record.roles);c=x.client();if(bridge!==bootstrap)await c.query('create role '+core.qid(bridge)+' login superuser');await c.end();c=new docker.SocketClient(x.name,'postgres',bridge);
  const present=(await c.query('select rolname from pg_roles')).rows.map(r=>r.rolname);const text=roles.toString().split(/\r?\n/).filter(l=>/^(CREATE ROLE |ALTER ROLE |GRANT |COMMENT ON ROLE )/.test(l)).filter(l=>!l.startsWith('CREATE ROLE ')||!present.includes(l.slice(12,-1).replace(/^"|"$/g,''))).join('\n').replace(/ PASSWORD '(?:[^']|'')*'/g,' PASSWORD NULL');await c.query(text);await c.query('alter database postgres owner to '+core.qid(source.schema.database[0].owner));
  const skipped=await security.prepareExtensions(c,source);await c.end();c=null;
- const list=docker.run(['exec','-i',x.name,'pg_restore','--list'],dump).toString();const filtered=security.restoreList(list,source,skipped);docker.run(['exec','-i',x.name,'sh','-c','cat > /tmp/publication-restore.list'],Buffer.from(filtered));
- docker.run(['exec','-i',x.name,'pg_restore','-h','/tmp','-U',bridge,'--single-transaction','--exit-on-error','--use-list=/tmp/publication-restore.list','-d','postgres'],dump);
+ // pg_restore --list may stop after the TOC, before consuming a full stdin
+ // archive. On Windows this races with pipe writes (EOF despite exit 0).
+ // Stage the exact verified archive in the disposable tmpfs instead; do not
+ // normalize or ignore the transport error and do not relax any restore gate.
+ const archive=docker.stageArchive(x.name,dump);
+ const list=docker.run(['exec',x.name,'pg_restore','--list',archive]).toString();const filtered=security.restoreList(list,source,skipped);docker.run(['exec','-i',x.name,'sh','-c','cat > /tmp/publication-restore.list'],Buffer.from(filtered));
+ docker.run(['exec',x.name,'pg_restore','-h','/tmp','-U',bridge,'--single-transaction','--exit-on-error','--use-list=/tmp/publication-restore.list','-d','postgres',archive]);
  c=new docker.SocketClient(x.name,'postgres',bridge);await c.query('begin');await security.reconcile(c,source);await c.query('commit');await c.query('begin isolation level repeatable read read only');const restored=await security.capture(c,await require('./catalog.cjs').capture(c)),equivalence=security.differences(source,restored);await c.query('rollback');await c.end();c=null;
  if(!equivalence.pass)throw Object.assign(Error('RESTORE_SECURITY_NOT_EQUIVALENT'),{code:'RESTORE_SECURITY_NOT_EQUIVALENT',securityEvidence:equivalence});
  return {name:x.name,client:()=>new docker.SocketClient(x.name,'postgres',bridge),remove:()=>docker.remove(x.name),security_equivalence:equivalence};

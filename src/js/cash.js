@@ -4104,6 +4104,7 @@ function mountOperationalCash(panel,{controls}) {
   if(!operationalCashElements){const view=document.getElementById('caja');operationalCashElements={summary:view.querySelector('#cash-summary'),layout:view.querySelector('.cash-layout'),create:view.querySelector('#cash-adjustment-open-action')};}
   const {summary,layout}=operationalCashElements;panel.replaceChildren(summary,layout);summary.hidden=layout.hidden=false;summary.setAttribute('data-operational-summary','');
   const movements=layout.querySelector('#cash-movements-list'),section=movements.closest('.cash-panel');movements.setAttribute('data-operational-results','');
+  section.classList.add('cash-panel--custody-movements');
   section.querySelector('.panel__eyebrow').textContent='Todas las cuentas';
   section.querySelector('[data-cash-operational-controls]')?.remove();
   const source=document.createElement('div');source.dataset.cashOperationalControls='';source.className='cash-history-controls';source.innerHTML=controls;
@@ -4184,8 +4185,55 @@ function operationalCashCompensations(payments,documents) {
     return {id:p.id,remittance_id:p.id,human_code:p.human_code,kind:'settlement_offset',status:'compensated',driver_id:s.driver_id,
       driver_name:driver?op.personName(driver.person_id):'Conductor sin nombre',driver_human_code:driver?.human_code,
       submitted_at:p.paid_at,created_at:p.created_at,currency_code:p.currency_code,declared_amount:p.offset_amount,
-      document_reference:reference,notes:p.notes,observations:'Compensación aplicada al pago de '+reference+'. Sin entrega física a Caja central.'};
+      document_reference:reference,notes:operationalCashOffsetNote(p.notes,reference),observations:'Compensación aplicada al pago de '+reference+'. Sin entrega física a Caja central.'};
   });
+}
+function operationalCashOffsetNote(note,reference) {
+  const text=String(note||'').trim(),standard='Compensación aplicada al pago de '+reference;
+  // Only remove the known generated sentence, retaining any additional text.
+  const normalize=s=>s.replace(/\s+/g,' ').toLocaleLowerCase('es');
+  if(normalize(text).startsWith(normalize(standard))){
+    const match=text.match(/^Compensación\s+aplicada\s+al\s+pago\s+de\s+/i);
+    const rest=match?text.slice(match[0].length):'';
+    if(rest.startsWith(reference)&&(!rest[reference.length]||/[.\s]/.test(rest[reference.length])))
+      return rest.slice(reference.length).replace(/^[.\s]+/,'').replace(/^Sin entrega física a Caja central\.?\s*/i,'').trim();
+  }
+  return text;
+}
+function operationalCashCustodyValid(data,offset) {
+  if(data?.contract!=='0113'||data.limit!==5||data.offset!==offset||!Number.isSafeInteger(data.total_count)||data.total_count<0||!Number.isSafeInteger(data.custodian_count)||data.custodian_count<data.total_count||!Array.isArray(data.rows)||!Array.isArray(data.currencies)||data.rows.length!==Math.min(5,Math.max(0,data.total_count-offset)))throw Error('Lectura de custodia incompleta.');
+  const ids=new Set(),currencies=new Set();
+  for(const c of data.currencies){if(!/^[A-Z]{3}$/.test(c.currency_code)||currencies.has(c.currency_code)||operationalCashMinor(c.central_amount)===null||['custody_amount','reserved_amount','available_amount'].some(k=>operationalCashMinor(c[k])===null))throw Error('Totales de custodia no disponibles.');currencies.add(c.currency_code);}
+  for(const r of data.rows){if(!r.account_id||ids.has(r.account_id)||!r.name||!r.reference||!['driver','administrative','temporary'].includes(r.account_type)||!currencies.has(r.currency_code)||['pending_amount','book_amount','offset_amount','reserved_amount','available_amount'].some(k=>operationalCashMinor(r[k])===null))throw Error('Custodios no verificables.');ids.add(r.account_id);}
+  if(data.custodian_count>0&&!data.currencies.length)throw Error('Totales incompletos.');return data;
+}
+async function readOperationalCashCustody(search='',offset=0) {
+  const {data,error}=await window.ElaraSupabase.client.rpc('get_cash_custody_overview_0113',{p_search:search||null,p_limit:5,p_offset:offset});
+  if(error)throw Error('No se pudo consultar la custodia.');return operationalCashCustodyValid(data,offset);
+}
+function operationalCashCustodySummary(data) {
+  const value=field=>data?(data.currencies.map(c=>operationalCashMoney(c[field],c.currency_code)).join(' · ')||'Sin cuentas autorizadas'):'No disponible';
+  return [['Caja central','central_amount'],['Efectivo en custodia','custody_amount']].map(([label,field])=>`<article class="summary-card"><span>${label}</span><strong>${escapeCashHtml(value(field))}</strong><small>Saldo calculado · Sin conciliación física</small>${field==='custody_amount'?'<details><summary>Desglose</summary><small>Reservado: '+escapeCashHtml(value('reserved_amount'))+'</small><small>Disponible para nuevas rendiciones: '+escapeCashHtml(value('available_amount'))+'</small></details>':''}</article>`).join('');
+}
+function mountOperationalCashCustody(panel,snapshot,isCurrent) {
+  const host=panel.querySelector('[data-cash-account-balances]'),e=escapeCashHtml;let sequence=0,offset=0,search='';
+  const generation=(host.custodyGeneration||0)+1;host.custodyGeneration=generation;
+  const active=()=>isCurrent()&&host.custodyGeneration===generation;
+  host.innerHTML='<h3>Efectivo pendiente de rendir</h3><label class="field"><span>Buscar custodio</span><input type="search" maxlength="200" placeholder="Nombre o referencia" data-custody-search></label><div class="cash-list" data-custody-rows></div><p role="status" aria-live="polite" data-custody-status></p><div class="cash-pagination"><button type="button" class="button button--secondary" data-custody-prev>Anterior</button><span data-custody-page></span><button type="button" class="button button--secondary" data-custody-next>Siguiente</button></div>';
+  const rows=host.querySelector('[data-custody-rows]'),status=host.querySelector('[data-custody-status]'),prev=host.querySelector('[data-custody-prev]'),next=host.querySelector('[data-custody-next]');
+  const draw=data=>{
+    rows.innerHTML=data.rows.map(r=>`<article class="cash-row cash-custody-row"><div><strong>${e(r.name)}</strong><span>${e(r.reference)}</span><details><summary>Desglose</summary><small>Saldo antes de compensaciones: ${e(operationalCashMoney(r.book_amount,r.currency_code))}</small><small>Compensado en pagos: ${e(operationalCashMoney(r.offset_amount,r.currency_code))}</small><small>Saldo total en custodia: ${e(operationalCashMoney(r.pending_amount,r.currency_code))}</small><small>Reservado: ${e(operationalCashMoney(r.reserved_amount,r.currency_code))}</small><small>Disponible para nuevas rendiciones: ${e(operationalCashMoney(r.available_amount,r.currency_code))}</small></details></div><strong class="cash-row__amount">${e(operationalCashMoney(r.pending_amount,r.currency_code))}</strong></article>`).join('')||'<p>No hay custodios para esta búsqueda.</p>';
+    status.textContent='Calculado, sin conciliación física. Total global independiente de esta búsqueda.';
+    host.querySelector('[data-custody-page]').textContent=`Página ${Math.floor(offset/5)+1} de ${Math.max(1,Math.ceil(data.total_count/5))} · ${data.total_count} custodios`;
+    prev.disabled=offset===0;next.disabled=offset+5>=data.total_count;
+    panel.querySelector('[data-operational-summary]').innerHTML=operationalCashCustodySummary(data);
+  };
+  const load=async()=>{const n=++sequence,owner=operationalCashScope();prev.disabled=next.disabled=true;rows.replaceChildren();status.textContent='Consultando custodia…';host.querySelector('[data-custody-page]').textContent='';
+    try{const data=await readOperationalCashCustody(search,offset);if(!active()||n!==sequence||owner!==operationalCashScope())return;snapshot.custody=data;draw(data);}
+    catch(_){if(active()&&n===sequence&&owner===operationalCashScope()){snapshot.custody=null;status.textContent='No disponible: no se pudo verificar la custodia. Cambia la búsqueda o actualiza Caja.';panel.querySelector('[data-operational-summary]').innerHTML=operationalCashCustodySummary(null);}}
+  };
+  host.querySelector('[data-custody-search]').oninput=event=>{search=event.target.value;offset=0;void load();};prev.onclick=()=>{offset=Math.max(0,offset-5);void load();};next.onclick=()=>{offset+=5;void load();};
+  if(snapshot.custody)draw(snapshot.custody);else{prev.disabled=next.disabled=true;status.textContent='No disponible: actualiza Caja para consultar la custodia.';}
 }
 function operationalCashAccountCard(a,snapshot) {
   const e=escapeCashHtml,book=snapshot.balances.get(a.cash_account_id),holder=snapshot.holders.find(h=>h.account_id===a.cash_account_id);
@@ -4217,7 +4265,7 @@ function renderOperationalCashSidePanels(panel,snapshot,isCurrent) {
   diffStatus.onchange=diffType.onchange=refreshDiff;diffSearch.oninput=refreshDiff;panel.querySelector('#cash-discrepancy-clear').onclick=()=>{for(const input of [diffStatus,diffType,diffSearch])input.value='';refreshDiff();};
   const counts=panel.querySelector('#cash-counts-list');counts.querySelector('[data-cash-count-pages]')?.remove();let countPages=panel.querySelector('[data-cash-count-pages]');if(!countPages){countPages=document.createElement('div');countPages.className='cash-pagination';countPages.dataset.cashCountPages='';counts.after(countPages);}
   renderPage(()=>snapshot.counts,counts,null,countPages,'count');
-  panel.querySelector('[data-cash-account-balances]').innerHTML=snapshot.accounts.map(a=>operationalCashAccountCard(a,snapshot)).join('')||'<p>No hay saldos de cuenta disponibles.</p>';
+  mountOperationalCashCustody(panel,snapshot,isCurrent);
   window.ElaraAdminControls?.attachCash();const admin=panel.querySelector('[data-admin-control="central"]');if(admin){admin.classList.add('button','button--secondary');panel.querySelector('[data-cash-operational-admin]').appendChild(admin);}
 }
 async function showOperationalCash() {
@@ -4226,17 +4274,15 @@ async function showOperationalCash() {
   const op=window.ElaraOperationalData;let snapshot;
   const result=await op.show('caja',{title:'Caja',defaultFilters:false,pageSummary:'Control de efectivo, rendiciones y movimientos registrados.',
     load:async({isCurrent})=>{
-      const [movements,remittances,discrepancies,accounts,ledger,payments,settlementDocuments]=await Promise.all([op.readRpc('get_admin_cash_movements'),op.readRpc('get_admin_cash_remittances'),op.readRpc('get_admin_cash_discrepancies'),op.readAll('v_admin_cash_account_overview','cash_account_id'),op.readAll('cash_movements'),op.readAll('settlement_payments'),op.readAll('settlements')]);if(!isCurrent())return [];
+      const [movements,remittances,discrepancies,ledger,payments,settlementDocuments]=await Promise.all([op.readRpc('get_admin_cash_movements'),op.readRpc('get_admin_cash_remittances'),op.readRpc('get_admin_cash_discrepancies'),op.readAll('cash_movements'),op.readAll('settlement_payments'),op.readAll('settlements')]);if(!isCurrent())return [];
       op.indexRecords({movements,remittances,discrepancies,ledger,payments,settlementDocuments});
       const identifiedMovements=movements.map(r=>operationalCashMovementIdentity(r,ledger));
-      snapshot={movements:identifiedMovements,remittances:[...remittances.filter(op.isOperationalRecord),...operationalCashCompensations(payments,settlementDocuments)],discrepancies:discrepancies.filter(op.isOperationalRecord),counts:op.getCollection('cash_counts'),accounts:accounts.filter(a=>op.isOperationalRecord(a)&&op.getCollection('cash_accounts').some(c=>c.id===a.cash_account_id)),balances:new Map()};
-      try{snapshot.holders=await window.ElaraReceivableCollections?.holders(snapshot.accounts.map(a=>a.cash_account_id))||[];}catch{snapshot.holders=[];}if(!isCurrent())return [];
-      for(const account of snapshot.accounts)snapshot.balances.set(account.cash_account_id,operationalCashBalance(account,movements));
+      snapshot={movements:identifiedMovements,remittances:[...remittances.filter(op.isOperationalRecord),...operationalCashCompensations(payments,settlementDocuments)],discrepancies:discrepancies.filter(op.isOperationalRecord),counts:op.getCollection('cash_counts')};
+      try{snapshot.custody=await readOperationalCashCustody();}catch{snapshot.custody=null;}if(!isCurrent())return [];
       return identifiedMovements;
     },
     presentation:{panelClassName:'cash-operational-panel',mount:mountOperationalCash,rows:renderOperationalCashMovements,
-      summary:rows=>{const central=snapshot.accounts.filter(a=>a.account_type==='central'&&a.status==='active'),a=central.length===1?central[0]:null;
-        return [['Saldo central calculado',a?operationalCashMoney(snapshot.balances.get(a.cash_account_id),a.currency_code):'No disponible','neutral'],['Saldo conciliado','No determinado','neutral'],['Ingresos del filtro (registros)',rows.filter(r=>r.movement_type==='inflow').length,'success'],['Egresos del filtro (registros)',rows.filter(r=>r.movement_type==='outflow').length,'danger'],['Rendiciones por revisar',snapshot.remittances.filter(r=>['submitted','received'].includes(r.status)).length,'warning'],['Discrepancias abiertas',snapshot.discrepancies.filter(r=>['open','under_review'].includes(r.status)).length,'warning']].map(([label,value,tone])=>`<article class="summary-card summary-card--${tone}"><span>${escapeCashHtml(label)}</span><strong>${escapeCashHtml(value)}</strong></article>`).join('');},
+      summary:()=>operationalCashCustodySummary(snapshot.custody),
       ready:(_,{panel,isCurrent,refreshRows})=>{operationalCashCurrent=isCurrent;operationalCashRefresh=async current=>{await refreshRows(current);renderOperationalCashSidePanels(panel,snapshot,isCurrent);};renderOperationalCashSidePanels(panel,snapshot,isCurrent);placeOperationalCashCreate(isCurrent);document.getElementById('page-eyebrow').textContent='Economía';}},
     filters:[{label:'Naturaleza',value:r=>r.movement_type,text:r=>operationalCashLabel(r.movement_type)},{label:'Cuenta',value:r=>r.cash_account_id,text:r=>r.cash_account_name},{label:'Origen',value:r=>r.source_type,text:r=>operationalCashLabel(r.source_type)},{label:'Registro',value:r=>r.original_movement_id?'reversal':'registered',text:r=>r.original_movement_id?'Contramovimiento':'Registrado'},{label:'Fecha (Madrid)',value:r=>operationalCashDate(r.occurred_at,true)}],
     searchText:r=>[r.human_code,r.service_human_code,r.customer_display_name,r.description,r.cash_account_name,r.source_type,r.source_id,r.original_movement_human_code,r.remittance_human_code,r.amount,r.currency_code].join(' '),columns:[],openDetail:(r,{isCurrent})=>openOperationalCashDetail('movement',r,isCurrent)});

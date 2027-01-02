@@ -1,0 +1,24 @@
+{
+  "pass": true,
+  "checks": [
+    {
+      "name": "Exact staged archive SHA verified before use",
+      "pass": true
+    },
+    {
+      "name": "File-based TOC equals complete original TOC byte for byte",
+      "pass": true
+    },
+    {
+      "name": "EOF-with-zero-exit pipe race reproduced and avoided, never ignored",
+      "pass": true
+    }
+  ],
+  "dump_bytes": 4231205,
+  "dump_sha256": "fa920403bce1d830ac6003a0a45665c63edb28d0af10aae8e84a9274d028f4c6",
+  "toc_bytes": 357050,
+  "toc_sha256": "665ce9e38671008837622afb0d015b718b445d2f7a14f496ee874eb2175642e5",
+  "network": "none",
+  "production_connections": 0,
+  "production_writes": 0
+}

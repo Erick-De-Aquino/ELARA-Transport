@@ -1,0 +1,29 @@
+{
+  "format": 1,
+  "id": "cash-reports-0113-local",
+  "pass": true,
+  "fingerprint": "35952af7250f2564a31c3acc5677bdcc32e6f18eb124c336bf65eca7ae233291",
+  "results": [
+    {
+      "id": "78 affected regression executions passed",
+      "pass": true
+    },
+    {
+      "id": "25 isolated PostgreSQL cases; all changes rolled back",
+      "pass": true
+    },
+    {
+      "id": "20 Chromium surfaces at 390 and 1440",
+      "pass": true
+    },
+    {
+      "id": "11 workflow/package checks",
+      "pass": true
+    },
+    {
+      "id": "Existing economic SQL and settlement presentation sources intact",
+      "pass": true
+    }
+  ],
+  "source_result_sha256": "2a12d2f0a0164d683f1076ec2b11c651691f2409cfce87bc99d2196cc79af3a5"
+}

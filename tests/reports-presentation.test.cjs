@@ -40,7 +40,7 @@ test('filters are shared between sections without repeated summary reads; invali
  h.change('[name=reports-period][value=custom]','custom');h.change('[name=reports-from]','2026-12-31');h.change('[name=reports-to]','2026-01-01');assert.equal(h.document.querySelectorAll('#reports-summary strong').length,0);assert.match(h.document.getElementById('reports-status').textContent,/válido/);
 });
 test('driver analysis uses final assignment, stored participation and paid dates including older settlements',async()=>{
- const h=setup();h.tables.service_assignments.push({...h.tables.service_assignments[0],id:uuid(650),driver_id:uuid(401),assignment_status:'ended',ended_at:h.tables.service_assignments[0].assigned_at});await h.show();assert.equal(h.calls.some(c=>c.rpc==='get_admin_settlements'),false);await h.detail();const text=h.document.getElementById('reports-entity-result').textContent;assert.match(text,/Servicios realizados1/);assert.match(text,/Cancelados asociados1/);assert.match(text,/35,11 EUR/);assert.match(text,/45,11 EUR/);assert.match(text,/no participación del conductor/);assert.equal(h.calls.filter(c=>c.rpc==='get_admin_settlements').length,1);
+ const h=setup();h.tables.service_assignments.push({...h.tables.service_assignments[0],id:uuid(650),driver_id:uuid(401),assignment_status:'ended',ended_at:h.tables.service_assignments[0].assigned_at});await h.show();assert.equal(h.calls.some(c=>c.rpc==='get_admin_settlements'),false);await h.detail();const text=h.document.getElementById('reports-entity-result').textContent;assert.match(text,/Servicios realizados1/);assert.match(text,/Cancelados asociados1/);assert.match(text,/35,11 EUR/);assert.match(text,/45,11 EUR/);assert.match(text,/no participación del conductor/);assert.equal(h.calls.filter(c=>c.rpc==='list_settlement_workspace_0112').length,2);
  await h.detail('drivers',uuid(401));const other=h.document.getElementById('reports-entity-result').textContent;assert.match(other,/Servicios realizados0/);
 });
 test('customer analysis separates contracted value, receipts, recurrence and present debt, supporting company selection',async()=>{
@@ -81,7 +81,7 @@ test('payment, expense and terminal timestamps use their own Madrid date, never 
 
 test('settlement versions use stored amounts, while missing headers and mismatched payment currencies fail closed',async()=>{
  for(const version of [1,2]){const h=setup();h.tables.settlements[0].calculation_version=version;h.tables.settlements[0].cash_offset_amount='30.00';await h.show();await h.detail();assert.match(h.document.getElementById('reports-entity-result').textContent,/Participación registrada en liquidaciones vigentes35,11 EUR/);}
- for(const mutate of [h=>h.tables.settlements=[],h=>h.tables.settlement_payments[0].currency_code='USD']){const h=setup();mutate(h);await h.show();await h.detail();assert.match(h.document.getElementById('reports-entity-result').textContent,/No disponible/);}
+ for(const mutate of [h=>h.tables.workspace=[{...h.tables.get_admin_settlements[0],id:'bad',ordinary_id:null}],h=>h.tables.settlement_payments[0].currency_code='USD']){const h=setup();mutate(h);await h.show();await h.detail();assert.match(h.document.getElementById('reports-entity-result').textContent,/No disponible/);}
 });
 
 test('both report modals close by button, backdrop and Escape, preserve interior clicks and restore focus without touching other dialogs',async()=>{

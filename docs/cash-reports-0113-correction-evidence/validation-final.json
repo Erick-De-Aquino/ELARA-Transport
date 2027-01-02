@@ -1,0 +1,27 @@
+{
+  "pass": true,
+  "checks": [
+    {
+      "name": "Existing functional correction, Reports and responsive evidence retain exact approved inputs",
+      "pass": true
+    },
+    {
+      "name": "284 publisher unit tests, 2 catalog security tests and 4 restoration security tests pass",
+      "pass": true
+    },
+    {
+      "name": "All 11 native publisher scenarios pass, including rollback, uncertain COMMIT, concurrency and graph checks",
+      "pass": true
+    },
+    {
+      "name": "Archive file transport preserves exact bytes and rejects transport/hash errors",
+      "pass": true
+    },
+    {
+      "name": "Representative restored production reference passes full common rehearsal with zero effective security differences",
+      "pass": true
+    }
+  ],
+  "wrapper_limit": "The 600000ms suite wrapper expired during native scenarios; its successful unit/catalog/restore results were retained. The complete unchanged native entry was then run directly with all query, lock and transaction limits unchanged; all 11 scenarios passed.",
+  "production_test_writes": 0
+}

@@ -1,7 +1,8 @@
 'use strict';
 const cp=require('node:child_process'),crypto=require('node:crypto'),assert=require('node:assert/strict');
 const binary=process.platform==='win32'?'docker.exe':'docker';
-function run(args,input,timeout=240000){const r=cp.spawnSync(binary,args,{input,windowsHide:true,timeout,maxBuffer:128*1024*1024});assert(!r.error&&r.status===0,'DOCKER_COMMAND_FAILED');return r.stdout;}
+function run(args,input,timeout=240000){const at=performance.now(),r=cp.spawnSync(binary,args,{input,windowsHide:true,timeout,maxBuffer:128*1024*1024});if(r.error||r.status!==0)throw Object.assign(Error('DOCKER_COMMAND_FAILED'),{code:'DOCKER_COMMAND_FAILED',dockerEvidence:{operation:args[0],phase:args.includes('pg_restore')?'pg_restore':args.includes('pg_isready')?'pg_isready':args[0],status:r.status,signal:r.signal,code:r.error?.code,ms:performance.now()-at,stderr:r.stderr?.toString()||''}});return r.stdout;}
+function stageArchive(container,bytes){assert(/^elara_publication_[a-z0-9_]+$/.test(container),'ISOLATED_CONTAINER_NAME_REQUIRED');assert(Buffer.isBuffer(bytes)&&bytes.subarray(0,5).toString()==='PGDMP','DUMP_FORMAT');const file='/tmp/publication-backup.dump';run(['exec','-i',container,'sh','-c','cat > '+file],bytes);const actual=run(['exec',container,'sha256sum',file]).toString().trim().split(/\s+/)[0];assert.equal(actual,crypto.createHash('sha256').update(bytes).digest('hex'),'STAGED_ARCHIVE_CHANGED');return file;}
 const pause=ms=>new Promise(r=>setTimeout(r,ms));
 // psql meta-command arguments are parsed before libpq binding. Quote them here,
 // never interpolate values into SQL; preserve literal slashes and control bytes.
@@ -18,4 +19,4 @@ class SocketClient{
 }
 async function create(image,{user='supabase_admin'}={}){assert(/^[a-z_][a-z0-9_]*$/.test(user),'BOOTSTRAP_ROLE_NAME_UNSUPPORTED');const name='elara_publication_'+Date.now()+'_'+crypto.randomBytes(3).toString('hex');run(['run','-d','--pull=never','--network','none','--name',name,'--user','postgres','--env','BOOTSTRAP_USER='+user,'--tmpfs','/tmp:rw,mode=1777','--entrypoint','sh',image,'-c',"set -eu; initdb -D /tmp/pgdata -U \"$BOOTSTRAP_USER\" -A trust --no-locale -E UTF8 >/dev/null; exec postgres -D /tmp/pgdata -c listen_addresses='' -c unix_socket_directories=/tmp -c cron.use_background_workers=off"]);try{for(let i=0;i<80;i++){try{run(['exec',name,'pg_isready','-h','/tmp','-U',user],null,3000);break;}catch{if(i===79)throw Error('ISOLATED_START_TIMEOUT');await pause(100);}}assert.equal(run(['inspect',name,'--format','{{.HostConfig.NetworkMode}}']).toString().trim(),'none');assert(['null','{}'].includes(run(['inspect',name,'--format','{{json .HostConfig.PortBindings}}']).toString().trim()));return {name,client:()=>new SocketClient(name,'postgres',user)};}catch(e){run(['rm','-f',name]);throw e;}}
 function remove(name){assert(/^elara_publication_[a-z0-9_]+$/.test(name));run(['rm','-f',name]);}
-module.exports={run,runAsync,SocketClient,create,remove,bindArgument};
+module.exports={run,runAsync,stageArchive,SocketClient,create,remove,bindArgument};

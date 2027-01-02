@@ -1,0 +1,66 @@
+{
+  "format": 1,
+  "release": "cash-reports-0113",
+  "isolated": false,
+  "result": "BLOQUEADO",
+  "stage": "isolated_restore_and_rehearsal",
+  "gates": [
+    {
+      "id": "artifacts_and_package",
+      "pass": true,
+      "ms": 1110
+    },
+    {
+      "id": "production_version_and_reference",
+      "pass": true,
+      "ms": 11688
+    },
+    {
+      "id": "fresh_encrypted_backup",
+      "pass": true,
+      "ms": 139584
+    },
+    {
+      "id": "isolated_restore_and_rehearsal",
+      "pass": false,
+      "code": "ERR_ASSERTION",
+      "ms": 23646
+    }
+  ],
+  "reused": [
+    {
+      "id": "cash-reports-0113-corrected-restore-verified",
+      "pass": true,
+      "reused": true,
+      "fingerprint": "6e088616bbf4cb8b1cd14cf1c75efa71ed5188146d9f521d82b24b1303733829"
+    }
+  ],
+  "commit_intent": false,
+  "committed": false,
+  "rollback_confirmed": true,
+  "ddl_attempts": 0,
+  "production_business_writes": 0,
+  "backup": {
+    "at": "2027-01-02 10:20:58.693802+00",
+    "dump": {
+      "file": "C:\\Users\\erick\\OneDrive\\Documentos\\Elara\\PagWeb\\ELARA-Transport\\temp\\publications\\cash-reports-0113-corrected-attempt-2\\database.dump.dpapi",
+      "plaintext_sha256": "fa920403bce1d830ac6003a0a45665c63edb28d0af10aae8e84a9274d028f4c6",
+      "encrypted_sha256": "682a1e415a6b2381aea499b357a870aca9cb1353fa7ae0181a3e6d28946c6cd0"
+    },
+    "roles": {
+      "file": "C:\\Users\\erick\\OneDrive\\Documentos\\Elara\\PagWeb\\ELARA-Transport\\temp\\publications\\cash-reports-0113-corrected-attempt-2\\roles.sql.dpapi",
+      "plaintext_sha256": "3bd95460e1dcfbc7af4e5066f991b09c4108a5fd0a9c6a5a3e9844d931f00b8e",
+      "encrypted_sha256": "783f218eeb4371c97c5505ed29b98ec7549ee55f1db46e9e7084e8e5b2e8acda"
+    },
+    "security": {
+      "file": "C:\\Users\\erick\\OneDrive\\Documentos\\Elara\\PagWeb\\ELARA-Transport\\temp\\publications\\cash-reports-0113-corrected-attempt-2\\security-capsule.json.dpapi",
+      "plaintext_sha256": "d59604db02df1be9341074f0ca8094b033aa4be6e9ec61352d8af267d438b5cd",
+      "encrypted_sha256": "69acecb5bb1247efc3ee710216cc62eaff909099101b94f3ad1ecb39c88d6519"
+    }
+  },
+  "error": {
+    "code": "ERR_ASSERTION",
+    "check": "DOCKER_COMMAND_FAILED"
+  },
+  "finished_at": "2027-01-02T10:23:53.786Z"
+}

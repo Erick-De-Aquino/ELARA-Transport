@@ -1,0 +1,34 @@
+{
+  "pass": true,
+  "checks": [
+    {
+      "name": "src/js/reports.js intact",
+      "pass": true,
+      "file": "src/js/reports.js",
+      "sha256": "bcaa9f2628fa8dfe24957f2af047a1298125b534ca8417ba63bff8f1a8d321f5"
+    },
+    {
+      "name": "tests/reports-presentation-harness.cjs intact",
+      "pass": true,
+      "file": "tests/reports-presentation-harness.cjs",
+      "sha256": "41ae5890eaca1b389d8a0306ad3a72ba2fc8c7bc4b9f1cd3c2ec523a479864f2"
+    },
+    {
+      "name": "tests/reports-presentation.test.cjs intact",
+      "pass": true,
+      "file": "tests/reports-presentation.test.cjs",
+      "sha256": "5c8008e01883b790a5de407cf0895c3b59b77f9b3d856558bd5c91c52d1d2f2b"
+    },
+    {
+      "name": "src/js/settlements.js intact",
+      "pass": true,
+      "file": "src/js/settlements.js",
+      "sha256": "a236d23d9b21704b0df3af4f165d1ccab2a4a7b292d3ff2df3f62baea2fabe76"
+    }
+  ],
+  "reports_executions_reused": 22,
+  "concurrency_scenarios_reused": 12,
+  "concurrency_result_sha256": "5b23ffd425c05e75bcc10ef9ce61daf5d5032d4c60b083cfffe222cd7ee7a692",
+  "settlement_0109_sql_sha256": "b761cff4184c1fa13df34eb0d6dfa07cab381d2fa696b32f98a448648edbc075",
+  "note": "Existing writer lock/idempotence regressions reused; no new parallel economic race asserted. New reader does not modify any writer or ACL; isolated native reader checks compare all pre-existing public functions and ACLs."
+}

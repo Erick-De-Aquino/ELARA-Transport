@@ -1,0 +1,819 @@
+{
+  "pass": true,
+  "checks": [
+    {
+      "name": "manifest read probe is read-only and restores native claims",
+      "pass": true
+    },
+    {
+      "name": "initial exact economic cash",
+      "pass": true
+    },
+    {
+      "name": "required rendition is 520",
+      "pass": true
+    },
+    {
+      "name": "submitted preserves custody and total 1100",
+      "pass": true
+    },
+    {
+      "name": "individual custody and reservation are separate",
+      "pass": true
+    },
+    {
+      "name": "received preserves custody and total 1100",
+      "pass": true
+    },
+    {
+      "name": "submit and receive create no economic cash movements",
+      "pass": true
+    },
+    {
+      "name": "global totals independent of search and empty pages",
+      "pass": true
+    },
+    {
+      "name": "verified full transfer conserves 1100",
+      "pass": true
+    },
+    {
+      "name": "verification creates exactly one balanced transfer pair",
+      "pass": true
+    },
+    {
+      "name": "verification replay rejected without duplicate transfer",
+      "pass": true
+    },
+    {
+      "name": "verification difference transfers actual 300 only",
+      "pass": true
+    },
+    {
+      "name": "difference recorded without fictitious missing cash",
+      "pass": true
+    },
+    {
+      "name": "insufficient identified sources defer excess verification",
+      "pass": true
+    },
+    {
+      "name": "deferred difference preserves cash and reservations",
+      "pass": true
+    },
+    {
+      "name": "cancellation releases reservations without cash movement",
+      "pass": true
+    },
+    {
+      "name": "second independent pending rendition is 580",
+      "pass": true
+    },
+    {
+      "name": "two pending renditions conserve cash and reserve it once",
+      "pass": true
+    },
+    {
+      "name": "same reserved sources cannot be rendered twice",
+      "pass": true
+    },
+    {
+      "name": "cancelling one pending rendition frees only its sources",
+      "pass": true
+    },
+    {
+      "name": "applied compensation reduces economic custody without central cash transfer",
+      "pass": true
+    },
+    {
+      "name": "identical compensation key has one payment",
+      "pass": true
+    },
+    {
+      "name": "reader DDL rolled back",
+      "pass": true
+    }
+  ],
+  "observations": [
+    {
+      "label": "initial",
+      "rows": [
+        {
+          "name": "Erick De Aquino",
+          "status": "active",
+          "reference": "DRV-0012",
+          "account_id": "057b822c-f879-4a94-9afd-88c38253f1f0",
+          "book_amount": "520.00",
+          "account_type": "driver",
+          "currency_code": "EUR",
+          "offset_amount": "0",
+          "pending_amount": "520.00",
+          "reserved_amount": "0",
+          "available_amount": "520.00"
+        },
+        {
+          "name": "Roner De Aquino",
+          "status": "active",
+          "reference": "DRV-0013",
+          "account_id": "c8f77cd8-bba1-44cc-944c-0d29d3cda427",
+          "book_amount": "580.00",
+          "account_type": "driver",
+          "currency_code": "EUR",
+          "offset_amount": "0",
+          "pending_amount": "580.00",
+          "reserved_amount": "0",
+          "available_amount": "580.00"
+        },
+        {
+          "name": "Yoiker Herrera",
+          "status": "active",
+          "reference": "DRV-0014",
+          "account_id": "790f301b-b147-4f11-8995-3d0f14b39fcf",
+          "book_amount": "0.00",
+          "account_type": "driver",
+          "currency_code": "EUR",
+          "offset_amount": "0",
+          "pending_amount": "0.00",
+          "reserved_amount": "0",
+          "available_amount": "0"
+        }
+      ],
+      "currencies": [
+        {
+          "currency_code": "EUR",
+          "central_amount": "0.00",
+          "custody_amount": "1100.00",
+          "reserved_amount": "0",
+          "available_amount": "1100.00"
+        }
+      ]
+    },
+    {
+      "label": "submitted",
+      "rows": [
+        {
+          "name": "Erick De Aquino",
+          "status": "active",
+          "reference": "DRV-0012",
+          "account_id": "057b822c-f879-4a94-9afd-88c38253f1f0",
+          "book_amount": "520.00",
+          "account_type": "driver",
+          "currency_code": "EUR",
+          "offset_amount": "0",
+          "pending_amount": "520.00",
+          "reserved_amount": "520.00",
+          "available_amount": "0.00"
+        },
+        {
+          "name": "Roner De Aquino",
+          "status": "active",
+          "reference": "DRV-0013",
+          "account_id": "c8f77cd8-bba1-44cc-944c-0d29d3cda427",
+          "book_amount": "580.00",
+          "account_type": "driver",
+          "currency_code": "EUR",
+          "offset_amount": "0",
+          "pending_amount": "580.00",
+          "reserved_amount": "0",
+          "available_amount": "580.00"
+        },
+        {
+          "name": "Yoiker Herrera",
+          "status": "active",
+          "reference": "DRV-0014",
+          "account_id": "790f301b-b147-4f11-8995-3d0f14b39fcf",
+          "book_amount": "0.00",
+          "account_type": "driver",
+          "currency_code": "EUR",
+          "offset_amount": "0",
+          "pending_amount": "0.00",
+          "reserved_amount": "0",
+          "available_amount": "0"
+        }
+      ],
+      "currencies": [
+        {
+          "currency_code": "EUR",
+          "central_amount": "0.00",
+          "custody_amount": "1100.00",
+          "reserved_amount": "520.00",
+          "available_amount": "580.00"
+        }
+      ]
+    },
+    {
+      "label": "individual search",
+      "rows": [
+        {
+          "name": "Erick De Aquino",
+          "status": "active",
+          "reference": "DRV-0012",
+          "account_id": "057b822c-f879-4a94-9afd-88c38253f1f0",
+          "book_amount": "520.00",
+          "account_type": "driver",
+          "currency_code": "EUR",
+          "offset_amount": "0",
+          "pending_amount": "520.00",
+          "reserved_amount": "520.00",
+          "available_amount": "0.00"
+        }
+      ],
+      "currencies": [
+        {
+          "currency_code": "EUR",
+          "central_amount": "0.00",
+          "custody_amount": "1100.00",
+          "reserved_amount": "520.00",
+          "available_amount": "580.00"
+        }
+      ]
+    },
+    {
+      "label": "received",
+      "rows": [
+        {
+          "name": "Erick De Aquino",
+          "status": "active",
+          "reference": "DRV-0012",
+          "account_id": "057b822c-f879-4a94-9afd-88c38253f1f0",
+          "book_amount": "520.00",
+          "account_type": "driver",
+          "currency_code": "EUR",
+          "offset_amount": "0",
+          "pending_amount": "520.00",
+          "reserved_amount": "520.00",
+          "available_amount": "0.00"
+        },
+        {
+          "name": "Roner De Aquino",
+          "status": "active",
+          "reference": "DRV-0013",
+          "account_id": "c8f77cd8-bba1-44cc-944c-0d29d3cda427",
+          "book_amount": "580.00",
+          "account_type": "driver",
+          "currency_code": "EUR",
+          "offset_amount": "0",
+          "pending_amount": "580.00",
+          "reserved_amount": "0",
+          "available_amount": "580.00"
+        },
+        {
+          "name": "Yoiker Herrera",
+          "status": "active",
+          "reference": "DRV-0014",
+          "account_id": "790f301b-b147-4f11-8995-3d0f14b39fcf",
+          "book_amount": "0.00",
+          "account_type": "driver",
+          "currency_code": "EUR",
+          "offset_amount": "0",
+          "pending_amount": "0.00",
+          "reserved_amount": "0",
+          "available_amount": "0"
+        }
+      ],
+      "currencies": [
+        {
+          "currency_code": "EUR",
+          "central_amount": "0.00",
+          "custody_amount": "1100.00",
+          "reserved_amount": "520.00",
+          "available_amount": "580.00"
+        }
+      ]
+    },
+    {
+      "label": "unfiltered",
+      "rows": [
+        {
+          "name": "Erick De Aquino",
+          "status": "active",
+          "reference": "DRV-0012",
+          "account_id": "057b822c-f879-4a94-9afd-88c38253f1f0",
+          "book_amount": "520.00",
+          "account_type": "driver",
+          "currency_code": "EUR",
+          "offset_amount": "0",
+          "pending_amount": "520.00",
+          "reserved_amount": "520.00",
+          "available_amount": "0.00"
+        },
+        {
+          "name": "Roner De Aquino",
+          "status": "active",
+          "reference": "DRV-0013",
+          "account_id": "c8f77cd8-bba1-44cc-944c-0d29d3cda427",
+          "book_amount": "580.00",
+          "account_type": "driver",
+          "currency_code": "EUR",
+          "offset_amount": "0",
+          "pending_amount": "580.00",
+          "reserved_amount": "0",
+          "available_amount": "580.00"
+        },
+        {
+          "name": "Yoiker Herrera",
+          "status": "active",
+          "reference": "DRV-0014",
+          "account_id": "790f301b-b147-4f11-8995-3d0f14b39fcf",
+          "book_amount": "0.00",
+          "account_type": "driver",
+          "currency_code": "EUR",
+          "offset_amount": "0",
+          "pending_amount": "0.00",
+          "reserved_amount": "0",
+          "available_amount": "0"
+        }
+      ],
+      "currencies": [
+        {
+          "currency_code": "EUR",
+          "central_amount": "0.00",
+          "custody_amount": "1100.00",
+          "reserved_amount": "520.00",
+          "available_amount": "580.00"
+        }
+      ]
+    },
+    {
+      "label": "unmatched search",
+      "rows": [],
+      "currencies": [
+        {
+          "currency_code": "EUR",
+          "central_amount": "0.00",
+          "custody_amount": "1100.00",
+          "reserved_amount": "520.00",
+          "available_amount": "580.00"
+        }
+      ]
+    },
+    {
+      "label": "empty page",
+      "rows": [],
+      "currencies": [
+        {
+          "currency_code": "EUR",
+          "central_amount": "0.00",
+          "custody_amount": "1100.00",
+          "reserved_amount": "520.00",
+          "available_amount": "580.00"
+        }
+      ]
+    },
+    {
+      "label": "verified",
+      "rows": [
+        {
+          "name": "Erick De Aquino",
+          "status": "active",
+          "reference": "DRV-0012",
+          "account_id": "057b822c-f879-4a94-9afd-88c38253f1f0",
+          "book_amount": "0.00",
+          "account_type": "driver",
+          "currency_code": "EUR",
+          "offset_amount": "0",
+          "pending_amount": "0.00",
+          "reserved_amount": "0",
+          "available_amount": "0.00"
+        },
+        {
+          "name": "Roner De Aquino",
+          "status": "active",
+          "reference": "DRV-0013",
+          "account_id": "c8f77cd8-bba1-44cc-944c-0d29d3cda427",
+          "book_amount": "580.00",
+          "account_type": "driver",
+          "currency_code": "EUR",
+          "offset_amount": "0",
+          "pending_amount": "580.00",
+          "reserved_amount": "0",
+          "available_amount": "580.00"
+        },
+        {
+          "name": "Yoiker Herrera",
+          "status": "active",
+          "reference": "DRV-0014",
+          "account_id": "790f301b-b147-4f11-8995-3d0f14b39fcf",
+          "book_amount": "0.00",
+          "account_type": "driver",
+          "currency_code": "EUR",
+          "offset_amount": "0",
+          "pending_amount": "0.00",
+          "reserved_amount": "0",
+          "available_amount": "0"
+        }
+      ],
+      "currencies": [
+        {
+          "currency_code": "EUR",
+          "central_amount": "520.00",
+          "custody_amount": "580.00",
+          "reserved_amount": "0",
+          "available_amount": "580.00"
+        }
+      ]
+    },
+    {
+      "label": "partial difference",
+      "rows": [
+        {
+          "name": "Erick De Aquino",
+          "status": "active",
+          "reference": "DRV-0012",
+          "account_id": "057b822c-f879-4a94-9afd-88c38253f1f0",
+          "book_amount": "220.00",
+          "account_type": "driver",
+          "currency_code": "EUR",
+          "offset_amount": "0",
+          "pending_amount": "220.00",
+          "reserved_amount": "0",
+          "available_amount": "220.00"
+        },
+        {
+          "name": "Roner De Aquino",
+          "status": "active",
+          "reference": "DRV-0013",
+          "account_id": "c8f77cd8-bba1-44cc-944c-0d29d3cda427",
+          "book_amount": "580.00",
+          "account_type": "driver",
+          "currency_code": "EUR",
+          "offset_amount": "0",
+          "pending_amount": "580.00",
+          "reserved_amount": "0",
+          "available_amount": "580.00"
+        },
+        {
+          "name": "Yoiker Herrera",
+          "status": "active",
+          "reference": "DRV-0014",
+          "account_id": "790f301b-b147-4f11-8995-3d0f14b39fcf",
+          "book_amount": "0.00",
+          "account_type": "driver",
+          "currency_code": "EUR",
+          "offset_amount": "0",
+          "pending_amount": "0.00",
+          "reserved_amount": "0",
+          "available_amount": "0"
+        }
+      ],
+      "currencies": [
+        {
+          "currency_code": "EUR",
+          "central_amount": "300.00",
+          "custody_amount": "800.00",
+          "reserved_amount": "0",
+          "available_amount": "800.00"
+        }
+      ]
+    },
+    {
+      "label": "excess deferred",
+      "rows": [
+        {
+          "name": "Erick De Aquino",
+          "status": "active",
+          "reference": "DRV-0012",
+          "account_id": "057b822c-f879-4a94-9afd-88c38253f1f0",
+          "book_amount": "520.00",
+          "account_type": "driver",
+          "currency_code": "EUR",
+          "offset_amount": "0",
+          "pending_amount": "520.00",
+          "reserved_amount": "520.00",
+          "available_amount": "0.00"
+        },
+        {
+          "name": "Roner De Aquino",
+          "status": "active",
+          "reference": "DRV-0013",
+          "account_id": "c8f77cd8-bba1-44cc-944c-0d29d3cda427",
+          "book_amount": "580.00",
+          "account_type": "driver",
+          "currency_code": "EUR",
+          "offset_amount": "0",
+          "pending_amount": "580.00",
+          "reserved_amount": "0",
+          "available_amount": "580.00"
+        },
+        {
+          "name": "Yoiker Herrera",
+          "status": "active",
+          "reference": "DRV-0014",
+          "account_id": "790f301b-b147-4f11-8995-3d0f14b39fcf",
+          "book_amount": "0.00",
+          "account_type": "driver",
+          "currency_code": "EUR",
+          "offset_amount": "0",
+          "pending_amount": "0.00",
+          "reserved_amount": "0",
+          "available_amount": "0"
+        }
+      ],
+      "currencies": [
+        {
+          "currency_code": "EUR",
+          "central_amount": "0.00",
+          "custody_amount": "1100.00",
+          "reserved_amount": "520.00",
+          "available_amount": "580.00"
+        }
+      ]
+    },
+    {
+      "label": "cancelled",
+      "rows": [
+        {
+          "name": "Erick De Aquino",
+          "status": "active",
+          "reference": "DRV-0012",
+          "account_id": "057b822c-f879-4a94-9afd-88c38253f1f0",
+          "book_amount": "520.00",
+          "account_type": "driver",
+          "currency_code": "EUR",
+          "offset_amount": "0",
+          "pending_amount": "520.00",
+          "reserved_amount": "0",
+          "available_amount": "520.00"
+        },
+        {
+          "name": "Roner De Aquino",
+          "status": "active",
+          "reference": "DRV-0013",
+          "account_id": "c8f77cd8-bba1-44cc-944c-0d29d3cda427",
+          "book_amount": "580.00",
+          "account_type": "driver",
+          "currency_code": "EUR",
+          "offset_amount": "0",
+          "pending_amount": "580.00",
+          "reserved_amount": "0",
+          "available_amount": "580.00"
+        },
+        {
+          "name": "Yoiker Herrera",
+          "status": "active",
+          "reference": "DRV-0014",
+          "account_id": "790f301b-b147-4f11-8995-3d0f14b39fcf",
+          "book_amount": "0.00",
+          "account_type": "driver",
+          "currency_code": "EUR",
+          "offset_amount": "0",
+          "pending_amount": "0.00",
+          "reserved_amount": "0",
+          "available_amount": "0"
+        }
+      ],
+      "currencies": [
+        {
+          "currency_code": "EUR",
+          "central_amount": "0.00",
+          "custody_amount": "1100.00",
+          "reserved_amount": "0",
+          "available_amount": "1100.00"
+        }
+      ]
+    },
+    {
+      "label": "simultaneous pending",
+      "rows": [
+        {
+          "name": "Erick De Aquino",
+          "status": "active",
+          "reference": "DRV-0012",
+          "account_id": "057b822c-f879-4a94-9afd-88c38253f1f0",
+          "book_amount": "520.00",
+          "account_type": "driver",
+          "currency_code": "EUR",
+          "offset_amount": "0",
+          "pending_amount": "520.00",
+          "reserved_amount": "520.00",
+          "available_amount": "0.00"
+        },
+        {
+          "name": "Roner De Aquino",
+          "status": "active",
+          "reference": "DRV-0013",
+          "account_id": "c8f77cd8-bba1-44cc-944c-0d29d3cda427",
+          "book_amount": "580.00",
+          "account_type": "driver",
+          "currency_code": "EUR",
+          "offset_amount": "0",
+          "pending_amount": "580.00",
+          "reserved_amount": "580.00",
+          "available_amount": "0.00"
+        },
+        {
+          "name": "Yoiker Herrera",
+          "status": "active",
+          "reference": "DRV-0014",
+          "account_id": "790f301b-b147-4f11-8995-3d0f14b39fcf",
+          "book_amount": "0.00",
+          "account_type": "driver",
+          "currency_code": "EUR",
+          "offset_amount": "0",
+          "pending_amount": "0.00",
+          "reserved_amount": "0",
+          "available_amount": "0"
+        }
+      ],
+      "currencies": [
+        {
+          "currency_code": "EUR",
+          "central_amount": "0.00",
+          "custody_amount": "1100.00",
+          "reserved_amount": "1100.00",
+          "available_amount": "0.00"
+        }
+      ]
+    },
+    {
+      "label": "one cancelled",
+      "rows": [
+        {
+          "name": "Erick De Aquino",
+          "status": "active",
+          "reference": "DRV-0012",
+          "account_id": "057b822c-f879-4a94-9afd-88c38253f1f0",
+          "book_amount": "520.00",
+          "account_type": "driver",
+          "currency_code": "EUR",
+          "offset_amount": "0",
+          "pending_amount": "520.00",
+          "reserved_amount": "0",
+          "available_amount": "520.00"
+        },
+        {
+          "name": "Roner De Aquino",
+          "status": "active",
+          "reference": "DRV-0013",
+          "account_id": "c8f77cd8-bba1-44cc-944c-0d29d3cda427",
+          "book_amount": "580.00",
+          "account_type": "driver",
+          "currency_code": "EUR",
+          "offset_amount": "0",
+          "pending_amount": "580.00",
+          "reserved_amount": "580.00",
+          "available_amount": "0.00"
+        },
+        {
+          "name": "Yoiker Herrera",
+          "status": "active",
+          "reference": "DRV-0014",
+          "account_id": "790f301b-b147-4f11-8995-3d0f14b39fcf",
+          "book_amount": "0.00",
+          "account_type": "driver",
+          "currency_code": "EUR",
+          "offset_amount": "0",
+          "pending_amount": "0.00",
+          "reserved_amount": "0",
+          "available_amount": "0"
+        }
+      ],
+      "currencies": [
+        {
+          "currency_code": "EUR",
+          "central_amount": "0.00",
+          "custody_amount": "1100.00",
+          "reserved_amount": "580.00",
+          "available_amount": "520.00"
+        }
+      ]
+    },
+    {
+      "label": "before offset",
+      "rows": [
+        {
+          "name": "Erick De Aquino",
+          "status": "active",
+          "reference": "DRV-0012",
+          "account_id": "057b822c-f879-4a94-9afd-88c38253f1f0",
+          "book_amount": "520.00",
+          "account_type": "driver",
+          "currency_code": "EUR",
+          "offset_amount": "0",
+          "pending_amount": "520.00",
+          "reserved_amount": "0",
+          "available_amount": "520.00"
+        },
+        {
+          "name": "Payment0109 5ea04536-0fa4-48f5-82d7-443e18cae0f0",
+          "status": "active",
+          "reference": "DRV-0018",
+          "account_id": "415351b4-4d1d-4e33-8434-087529332c95",
+          "book_amount": "9.54",
+          "account_type": "driver",
+          "currency_code": "EUR",
+          "offset_amount": "0",
+          "pending_amount": "9.54",
+          "reserved_amount": "0",
+          "available_amount": "9.54"
+        },
+        {
+          "name": "Roner De Aquino",
+          "status": "active",
+          "reference": "DRV-0013",
+          "account_id": "c8f77cd8-bba1-44cc-944c-0d29d3cda427",
+          "book_amount": "580.00",
+          "account_type": "driver",
+          "currency_code": "EUR",
+          "offset_amount": "0",
+          "pending_amount": "580.00",
+          "reserved_amount": "0",
+          "available_amount": "580.00"
+        },
+        {
+          "name": "Yoiker Herrera",
+          "status": "active",
+          "reference": "DRV-0014",
+          "account_id": "790f301b-b147-4f11-8995-3d0f14b39fcf",
+          "book_amount": "0.00",
+          "account_type": "driver",
+          "currency_code": "EUR",
+          "offset_amount": "0",
+          "pending_amount": "0.00",
+          "reserved_amount": "0",
+          "available_amount": "0"
+        }
+      ],
+      "currencies": [
+        {
+          "currency_code": "EUR",
+          "central_amount": "0.00",
+          "custody_amount": "1109.54",
+          "reserved_amount": "0",
+          "available_amount": "1109.54"
+        }
+      ]
+    },
+    {
+      "label": "after offset",
+      "rows": [
+        {
+          "name": "Erick De Aquino",
+          "status": "active",
+          "reference": "DRV-0012",
+          "account_id": "057b822c-f879-4a94-9afd-88c38253f1f0",
+          "book_amount": "520.00",
+          "account_type": "driver",
+          "currency_code": "EUR",
+          "offset_amount": "0",
+          "pending_amount": "520.00",
+          "reserved_amount": "0",
+          "available_amount": "520.00"
+        },
+        {
+          "name": "Payment0109 5ea04536-0fa4-48f5-82d7-443e18cae0f0",
+          "status": "active",
+          "reference": "DRV-0018",
+          "account_id": "415351b4-4d1d-4e33-8434-087529332c95",
+          "book_amount": "9.54",
+          "account_type": "driver",
+          "currency_code": "EUR",
+          "offset_amount": "4.77",
+          "pending_amount": "4.77",
+          "reserved_amount": "0",
+          "available_amount": "4.77"
+        },
+        {
+          "name": "Roner De Aquino",
+          "status": "active",
+          "reference": "DRV-0013",
+          "account_id": "c8f77cd8-bba1-44cc-944c-0d29d3cda427",
+          "book_amount": "580.00",
+          "account_type": "driver",
+          "currency_code": "EUR",
+          "offset_amount": "0",
+          "pending_amount": "580.00",
+          "reserved_amount": "0",
+          "available_amount": "580.00"
+        },
+        {
+          "name": "Yoiker Herrera",
+          "status": "active",
+          "reference": "DRV-0014",
+          "account_id": "790f301b-b147-4f11-8995-3d0f14b39fcf",
+          "book_amount": "0.00",
+          "account_type": "driver",
+          "currency_code": "EUR",
+          "offset_amount": "0",
+          "pending_amount": "0.00",
+          "reserved_amount": "0",
+          "available_amount": "0"
+        }
+      ],
+      "currencies": [
+        {
+          "currency_code": "EUR",
+          "central_amount": "0.00",
+          "custody_amount": "1104.77",
+          "reserved_amount": "0",
+          "available_amount": "1104.77"
+        }
+      ]
+    }
+  ],
+  "network": "none",
+  "production_connections": 0,
+  "production_writes": 0,
+  "rolled_back": true,
+  "cancellation_test": "Existing database lifecycle triggers, no new cancellation RPC"
+}

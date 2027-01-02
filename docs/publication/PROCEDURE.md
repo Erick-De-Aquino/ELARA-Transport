@@ -1,5 +1,19 @@
 # Procedimiento oficial de publicación — ELARA v1
 
+## Transporte del archivo de restauración
+
+Runtime restaura desde un archivo completo en el tmpfs de su propio contenedor
+aislado, sin red ni puertos. `stageArchive` exige formato PGDMP y comprueba su
+SHA-256 antes de ejecutar `pg_restore --list` y la restauración desde ese archivo.
+No se envía el dump por stdin a `pg_restore --list`: este puede terminar después
+de leer el índice sin consumir el archivo entero y provocar EOF en el transporte
+Windows aunque su código de salida sea cero. Los errores de transporte siguen
+siendo bloqueantes; no se ignoran ni se amplían tiempos de espera. El contenedor
+propio y su tmpfs se eliminan al terminar. El diagnóstico de Docker conserva
+estado, código, duración y stderr en la evidencia cifrada del intento; no incluye
+stdin, credenciales ni argumentos. Regresiones: `docker-errors.test.cjs` y
+`archive-transport.local.cjs`, dentro de `tests/publication`.
+
 ## Rendimiento, tiempos y atomicidad
 
 El circuito backend/mixto genera `performance.json` en cada intento. Registra

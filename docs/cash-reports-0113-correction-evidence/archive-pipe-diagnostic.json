@@ -1,0 +1,29 @@
+{
+  "input_bytes": 4231205,
+  "input_sha256": "fa920403bce1d830ac6003a0a45665c63edb28d0af10aae8e84a9274d028f4c6",
+  "checks": [
+    {
+      "operation": "pg_restore --list over stdin",
+      "status": 0,
+      "error": null,
+      "stdout_bytes": 357050,
+      "stdout_sha256": "665ce9e38671008837622afb0d015b718b445d2f7a14f496ee874eb2175642e5"
+    },
+    {
+      "operation": "pg_restore --list over stdin",
+      "status": 0,
+      "error": "EOF",
+      "stdout_bytes": 357050,
+      "stdout_sha256": "665ce9e38671008837622afb0d015b718b445d2f7a14f496ee874eb2175642e5"
+    },
+    {
+      "operation": "pg_restore --list over stdin",
+      "status": 0,
+      "error": "EOF",
+      "stdout_bytes": 357050,
+      "stdout_sha256": "665ce9e38671008837622afb0d015b718b445d2f7a14f496ee874eb2175642e5"
+    }
+  ],
+  "production_connections": 0,
+  "production_writes": 0
+}

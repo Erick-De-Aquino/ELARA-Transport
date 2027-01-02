@@ -1,0 +1,17 @@
+{
+  "pass": true,
+  "project": "pfdvehcyauoncxeolcjc",
+  "source": "official_supabase_dashboard_read_only_native_visual",
+  "observed_at": "2027-01-02T10:44:31.211Z",
+  "source_url": "https://supabase.com/dashboard/project/pfdvehcyauoncxeolcjc/auth/sessions",
+  "jwt_expiry_seconds": 3600,
+  "refresh_token_reuse_interval_seconds": 10,
+  "refresh_token_rotation_enabled": true,
+  "timebox_hours": 0,
+  "inactivity_timeout_hours": 0,
+  "single_session_per_user": false,
+  "settings_modified": false,
+  "secrets_read_or_exported": false,
+  "observation": "Authenticated official production Sessions page. Native accessibility and screenshots show 3600,10,0,0; single-session off; refresh rotation green/on; all Save changes disabled. Only tab selection and scrolling performed.",
+  "page_reloaded": true
+}

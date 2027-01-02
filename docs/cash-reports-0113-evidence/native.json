@@ -1,0 +1,170 @@
+{
+  "pass": true,
+  "checks": [
+    {
+      "name": "driver pending amounts equal published availability contract",
+      "pass": true
+    },
+    {
+      "name": "published pending and offset semantics reused",
+      "pass": true
+    },
+    {
+      "name": "all authorized non-central custody types included; page bounded at five",
+      "pass": true
+    },
+    {
+      "name": "aggregate independent of page 0",
+      "pass": true
+    },
+    {
+      "name": "aggregate independent of page 5",
+      "pass": true
+    },
+    {
+      "name": "aggregate independent of page 10",
+      "pass": true
+    },
+    {
+      "name": "aggregate independent of page 15",
+      "pass": true
+    },
+    {
+      "name": "pagination complete without duplicates",
+      "pass": true
+    },
+    {
+      "name": "name search is global, summary unaffected",
+      "pass": true
+    },
+    {
+      "name": "reference search retains full identifier, no truncation",
+      "pass": true
+    },
+    {
+      "name": "empty successful search not a failed/partial aggregate",
+      "pass": true
+    },
+    {
+      "name": "QA account excluded from search and aggregate",
+      "pass": true
+    },
+    {
+      "name": "central isolated; non-driver book amounts included exactly",
+      "pass": true
+    },
+    {
+      "name": "invalid inputs rejected null,6,0",
+      "pass": true
+    },
+    {
+      "name": "invalid inputs rejected null,5,-1",
+      "pass": true
+    },
+    {
+      "name": "invalid inputs rejected repeat('x',201),5,0",
+      "pass": true
+    },
+    {
+      "name": "Administration allowed",
+      "pass": true
+    },
+    {
+      "name": "conductor denied",
+      "pass": true
+    },
+    {
+      "name": "no-session denied",
+      "pass": true
+    },
+    {
+      "name": "revoked denied",
+      "pass": true
+    },
+    {
+      "name": "minimal execute grants; no anonymous/service access",
+      "pass": true
+    },
+    {
+      "name": "all existing public contracts and ACLs intact",
+      "pass": true
+    },
+    {
+      "name": "all economic records unchanged by reader/migration",
+      "pass": true
+    },
+    {
+      "name": "scale above old 100-account cap with five returned rows",
+      "pass": true
+    },
+    {
+      "name": "new reader not persisted in restored baseline",
+      "pass": true
+    }
+  ],
+  "timings": [
+    {
+      "accounts": 4,
+      "rows": 3,
+      "ms": 76.92
+    },
+    {
+      "accounts": 17,
+      "rows": 5,
+      "ms": 74.05
+    },
+    {
+      "accounts": 17,
+      "rows": 5,
+      "ms": 119.2
+    },
+    {
+      "accounts": 17,
+      "rows": 5,
+      "ms": 74.28
+    },
+    {
+      "accounts": 17,
+      "rows": 5,
+      "ms": 51.37
+    },
+    {
+      "accounts": 17,
+      "rows": 1,
+      "ms": 49.24
+    },
+    {
+      "accounts": 17,
+      "rows": 1,
+      "ms": 39.55
+    },
+    {
+      "accounts": 17,
+      "rows": 1,
+      "ms": 36.89
+    },
+    {
+      "accounts": 17,
+      "rows": 0,
+      "ms": 45.19
+    },
+    {
+      "accounts": 17,
+      "rows": 0,
+      "ms": 36.1
+    },
+    {
+      "accounts": 17,
+      "rows": 5,
+      "ms": 34.68
+    },
+    {
+      "accounts": 217,
+      "rows": 5,
+      "ms": 92.09
+    }
+  ],
+  "network": "none",
+  "production_writes": 0,
+  "rolled_back": true
+}
